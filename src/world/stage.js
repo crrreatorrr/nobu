@@ -380,6 +380,8 @@ export class Stage {
   dispose() {
     this.scene.traverse((o) => {
       if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+      // Each stage's sun owns a 2048 x 2048 shadow map: left alone it stays on the GPU for good.
+      if (o.isLight) o.shadow?.dispose?.();
     });
   }
 }
