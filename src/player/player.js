@@ -409,7 +409,7 @@ export class Player {
     const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
     const h = dt / steps;
     const wasGrounded = this.body.grounded;
-    rideGround(this.body);
+    rideGround(this.body, stage.world);
     // external push (boss wind gusts, suction): moved through collision like normal velocity, cleared each frame
     const noPush = this.mode === 'dead' || this.mode === 'trapped';
     const px = noPush ? 0 : this.pushX || 0, pz = noPush ? 0 : this.pushZ || 0;

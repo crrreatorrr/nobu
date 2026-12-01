@@ -101,24 +101,42 @@ const scratch = [];
 
 // Body: { pos:{x,y,z}, vel:{x,y,z}, hw, hd, h, grounded, ground, onLand(solid), onHead(solid) }
 // Carry a grounded body with its moving platform. Call ONCE per frame (deltas are per frame).
-export function rideGround(body) {
+export function rideGround(body, world) {
   if (body.grounded && body.ground && body.ground.enabled && body.ground.delta) {
     const d = body.ground.delta;
-    body.pos.x += d.x; body.pos.y += d.y; body.pos.z += d.z;
+    if (!world) {
+      body.pos.x += d.x; body.pos.y += d.y; body.pos.z += d.z;
+      return;
+    }
+    const p = body.pos;
+    if (d.y) {
+      const nextY = p.y + d.y;
+      const hits = world.query(p.x - body.hw, Math.min(p.y, nextY), p.z - body.hd,
+        p.x + body.hw, Math.max(p.y, nextY) + body.h, p.z + body.hd, scratch);
+      let stop = nextY;
+      for (const solid of hits) {
+        if (solid === body.ground) continue;
+        if (d.y > 0 && solid.min.y >= p.y + body.h - EPS) stop = Math.min(stop, solid.min.y - body.h - EPS);
+        if (d.y < 0 && solid.max.y <= p.y + EPS) stop = Math.max(stop, solid.max.y);
+      }
+      p.y = stop;
+    }
+    if (d.x || d.z) slideHorizontal(world, body, d.x, d.z, false);
   }
 }
 
 export function moveBody(world, body, dt) {
-  // conveyors push every substep
+  let dx = body.vel.x * dt, dz = body.vel.z * dt;
+  // Conveyors and intent share the same collision sweep.
   if (body.grounded && body.ground) {
     const g = body.ground;
-    if (g.enabled && g.conveyor) { body.pos.x += g.conveyor.x * dt; body.pos.z += g.conveyor.z * dt; }
+    if (g.enabled && g.conveyor) { dx += g.conveyor.x * dt; dz += g.conveyor.z * dt; }
     if (g === TRACK_GROUND && body.groundSpan && body.groundSpan.conveyor && world.track) {
       const c = body.groundSpan.conveyor, t = world.track;
       const tan = t.tangent(body.s ?? 0, _cv1), rt = t.right(body.s ?? 0, _cv2);
       // conveyor {x: rightward, z: backward} in track space
-      body.pos.x += (rt.x * c.x - tan.x * c.z) * dt;
-      body.pos.z += (rt.z * c.x - tan.z * c.z) * dt;
+      dx += (rt.x * c.x - tan.x * c.z) * dt;
+      dz += (rt.z * c.x - tan.z * c.z) * dt;
     }
   }
 
@@ -128,24 +146,23 @@ export function moveBody(world, body, dt) {
   const prevBottom = body.pos.y;
   const prevX = body.pos.x, prevZ = body.pos.z;
 
-  // --- X axis
-  body.pos.x += body.vel.x * dt;
-  resolveHorizontal(world, body, 'x', body.vel.x, wasGrounded);
-  // --- Z axis
-  body.pos.z += body.vel.z * dt;
-  resolveHorizontal(world, body, 'z', body.vel.z, wasGrounded);
+  slideHorizontal(world, body, dx, dz, wasGrounded);
   // --- Y axis
   body.pos.y += body.vel.y * dt;
-  const hits = world.query(body.pos.x - body.hw, body.pos.y, body.pos.z - body.hd, body.pos.x + body.hw, body.pos.y + body.h, body.pos.z + body.hd, scratch);
-  let landed = null;
+  const hits = world.query(body.pos.x - body.hw, Math.min(prevBottom, body.pos.y), body.pos.z - body.hd,
+    body.pos.x + body.hw, Math.max(prevBottom, body.pos.y) + body.h, body.pos.z + body.hd, scratch);
+  let landed = null, ceiling = null;
   for (const s of hits) {
     if (body.vel.y <= 0 && prevBottom >= s.max.y - 0.25 + Math.min(0, s.delta.y)) {
       if (!landed || s.max.y > landed.max.y) landed = s;
     } else if (body.vel.y > 0 && prevBottom + body.h <= s.min.y + 0.25) {
-      body.pos.y = s.min.y - body.h - EPS;
-      body.vel.y = 0;
-      if (body.onHead) body.onHead(s);
+      if (!ceiling || s.min.y < ceiling.min.y) ceiling = s;
     }
+  }
+  if (ceiling) {
+    body.pos.y = ceiling.min.y - body.h - EPS;
+    body.vel.y = 0;
+    if (body.onHead) body.onHead(ceiling);
   }
   if (landed) {
     body.pos.y = landed.max.y;
@@ -236,25 +253,45 @@ function land(body, gy, span, wasGrounded) {
   if (fresh && body.onLand && !wasGrounded) body.onLand(TRACK_GROUND, impact, wasGrounded);
 }
 
-function resolveHorizontal(world, body, axis, v, wasGrounded) {
+// Keep fast diagonal travel close to the actual path while retaining axis sliding.
+function slideHorizontal(world, body, dx, dz, wasGrounded) {
+  const steps = Math.max(1, Math.ceil(Math.min(Math.abs(dx) / body.hw, Math.abs(dz) / body.hd)));
+  for (let i = 0; i < steps; i++) {
+    moveHorizontal(world, body, 'x', dx / steps, wasGrounded);
+    moveHorizontal(world, body, 'z', dz / steps, wasGrounded);
+  }
+}
+
+function moveHorizontal(world, body, axis, distance, wasGrounded) {
+  const p = body.pos, start = p[axis], end = start + distance;
   const h = axis === 'x' ? body.hw : body.hd;
-  const hits = world.query(body.pos.x - body.hw, body.pos.y + EPS, body.pos.z - body.hd, body.pos.x + body.hw, body.pos.y + body.h, body.pos.z + body.hd, scratch);
-  for (const s of hits) {
-    // step up onto low ledges
-    const rise = s.max.y - body.pos.y;
-    if (wasGrounded && rise > 0 && rise <= STEP_HEIGHT && s.kind !== 'breakable' && headroom(world, body, s.max.y)) {
-      body.pos.y = s.max.y;
-      continue;
-    }
+  const hits = world.query(p.x - body.hw + (axis === 'x' ? Math.min(0, distance) : 0), p.y + EPS,
+    p.z - body.hd + (axis === 'z' ? Math.min(0, distance) : 0),
+    p.x + body.hw + (axis === 'x' ? Math.max(0, distance) : 0), p.y + body.h,
+    p.z + body.hd + (axis === 'z' ? Math.max(0, distance) : 0), scratch);
+  p[axis] = end;
+  // Resolve the first face along the path, independent of spatial hash insertion order.
+  if (hits.length > 1 && distance) hits.sort(distance > 0
+    ? (a, b) => a.min[axis] - b.min[axis] : (a, b) => b.max[axis] - a.max[axis]);
+  for (const solid of hits) {
+    const rise = solid.max.y - p.y;
     if (rise <= 0.02) continue;
-    const c = axis === 'x' ? (s.min.x + s.max.x) / 2 : (s.min.z + s.max.z) / 2;
-    const p = body.pos[axis];
-    let dir = Math.sign(v);
-    if (dir === 0) dir = p < c ? 1 : -1;
-    if (dir > 0) body.pos[axis] = (axis === 'x' ? s.min.x : s.min.z) - h - EPS;
-    else body.pos[axis] = (axis === 'x' ? s.max.x : s.max.z) + h + EPS;
+    const dir = Math.sign(distance) || (start < (solid.min[axis] + solid.max[axis]) / 2 ? 1 : -1);
+    const face = dir > 0 ? solid.min[axis] - h : solid.max[axis] + h;
+    if (wasGrounded && rise <= STEP_HEIGHT && solid.kind !== 'breakable') {
+      p[axis] = dir > 0 ? Math.min(end, Math.max(start, face + EPS)) : Math.max(end, Math.min(start, face - EPS));
+      if (headroom(world, body, solid.max.y)) {
+        p.y = solid.max.y;
+        // A higher body may now meet a lintel absent from the first query.
+        const remaining = end - p[axis];
+        if (remaining) moveHorizontal(world, body, axis, remaining, true);
+        return;
+      }
+    }
+    p[axis] = face - dir * EPS;
     body.wallHit = true;
-    if (body.onWall) body.onWall(s, axis);
+    if (body.onWall) body.onWall(solid, axis);
+    break;
   }
 }
 

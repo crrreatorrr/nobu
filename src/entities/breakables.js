@@ -243,7 +243,7 @@ export class Trampoline extends Breakable {
       this.obj.add(this.top);
       this.mat = new THREE.Object3D();
       this.setBox(1.4, 0.5, 1.4);
-      this.solid = stage.world.add(new Solid({ x: x - 0.7, y, z: z - 0.7 }, { x: x + 0.7, y: y + Math.min(0.7, sc * 0.8), z: z + 0.7 }, { kind: 'breakable', ref: this }));
+      this.solid = stage.world.add(new Solid({ x: x - 0.7, y, z: z - 0.7 }, { x: x + 0.7, y: y + sc * 0.88, z: z + 0.7 }, { kind: 'breakable', ref: this }));
       this.squash = 0;
       this.spent = false;
       this.glb = true;
