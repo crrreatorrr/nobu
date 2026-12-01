@@ -29,3 +29,20 @@ it('still frees unshared geometry and keeps shared geometry', () => {
   expect(freedOwn).toHaveBeenCalledOnce();
   expect(freedShared).not.toHaveBeenCalled();
 });
+
+// three.js r186 uploads a geometry once per frame number and stamps shadow casters with the next
+// render's number, so a shared geometry (Nobu's, used by the title screen's Nobu too) disposed right
+// after a render was not uploaded again and its mesh stayed invisible. Checked in a browser: the
+// title Nobu covered 0 pixels after a finished gauntlet, and about 8400 with this in place.
+it('starts a new renderer frame number, so three.js uploads disposed shared geometry again', () => {
+  const render = { frame: 41 };
+  const stage = new Stage({ session: null, renderer: { info: { render } } }, 1);
+  stage.dispose();
+  expect(render.frame).toBe(42);
+  stage.dispose(); // a second pass after a quit fade (Game retireSession)
+  expect(render.frame).toBe(43);
+});
+
+it('disposes without a renderer (tests, a failed boot)', () => {
+  expect(() => new Stage({ session: null }, 1).dispose()).not.toThrow();
+});

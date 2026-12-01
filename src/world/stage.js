@@ -383,6 +383,16 @@ export class Stage {
       // Each stage's sun owns a 2048 x 2048 shadow map: left alone it stays on the GPU for good.
       if (o.isLight) o.shadow?.dispose?.();
     });
+    // Nobu, the mask and every asset model share their geometry with copies in other scenes (the
+    // title screen's Nobu, the Kennel's dogs, the next stage). three.js uploads a geometry at most
+    // once per frame number, and its shadow pass stamps a shadow caster with the number the *next*
+    // render starts on (WebGLRenderer.render counts the frame after projecting the scene, before
+    // the shadow pass). A geometry disposed right after such a render was therefore not uploaded
+    // again for the next one: its mesh got a vertex array with no buffers, kept it, and was never
+    // drawn again (no Nobu on the title screen after a finished gauntlet). A new frame number makes
+    // the next render upload everything this disposed.
+    const frames = this.game?.renderer?.info?.render;
+    if (frames) frames.frame++;
   }
 }
 
