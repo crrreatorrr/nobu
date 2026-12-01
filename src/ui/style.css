@@ -238,11 +238,22 @@ html, body {
 /* The new summit pin sits above the Factory: keep its caption above its dot. */
 .map-island .map-node[data-level="5"] { padding-bottom: 32px; }
 .map-island .map-node[data-level="5"] .label { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); margin-top: 0; }
-.map-details { flex: 0 1 auto; max-height: 42vh; overflow: auto; pointer-events: auto; }
+/* The details panel takes the height its lines need and the map viewport gives way (down to its
+   min-height); only when even that is not enough does the panel scroll. A fixed 42vh cap cut the
+   panel's last lines off at 1280x720 and 960x540. */
+.map-details { flex: 0 1 auto; min-height: 0; overflow: auto; pointer-events: auto; }
 .map-details:empty { display: none; }
 .map-details .map-panel { position: relative; bottom: auto; left: auto; transform: none; min-width: 0; width: min(100%, 760px); margin: 0 auto; padding: 12px 18px; box-sizing: border-box; }
 .map-details .hint { font-size: clamp(16px, 2vw, 20px); }
 .map-details .sub-title { font-size: clamp(24px, 3vw, 34px); }
+/* Short windows (960x540): tighter lines so the panel fits beside the map's minimum viewport. */
+@media (max-height: 620px) {
+  .map-layout { gap: 6px; padding: 6px 12px; }
+  .map-details .map-panel { padding: 6px 14px; }
+  .map-details .hint { font-size: 15px; line-height: 1.2; }
+  .map-details .sub-title { font-size: 22px; }
+  .map-details .trail-atlas-nav button { min-height: 32px; padding: 4px 10px; }
+}
 .chapter-map-paths { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .map-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
 .map-node .dot { width: 64px; height: 64px; border-radius: 50%; background: var(--gold); border: 5px solid var(--ink); box-shadow: 0 5px 0 var(--ink); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 34px; color: var(--ink); }
@@ -332,6 +343,13 @@ html, body {
 .popup img { width: 110px; height: 110px; object-fit: contain; flex: none; }
 .popup .p-title { font-family: var(--font-display); font-size: 26px; color: var(--gold); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; }
 .popup .p-text { font-size: 19px; font-weight: 800; line-height: 1.2; }
+/* Under 640 px, 40vw left the text a sliver beside the 110 px picture: the card takes the width. */
+@media (max-width: 640px) {
+  .popup { right: 12px; width: min(380px, calc(100vw - 24px)); box-sizing: border-box; padding: 10px 12px; gap: 10px; }
+  .popup img { width: 64px; height: 64px; }
+  .popup .p-title { font-size: 22px; }
+  .popup .p-text { font-size: 16px; }
+}
 .key { display: inline-block; background: var(--cream); color: var(--ink); border-radius: 6px; padding: 0 7px; margin: 0 2px; font-weight: 800; box-shadow: 0 3px 0 var(--ink); font-size: 0.85em; }
 
 /* ---------- Banner / toasts ---------- */
@@ -488,3 +506,23 @@ html, body {
 .ctl-msg { min-height: 1.3em; font-size: clamp(14px, 2.3vh, 18px); color: var(--gold); }
 .ctl-hint { font-size: clamp(14px, 2.3vh, 18px); }
 .ctl-fixed { font-size: clamp(12px, 1.9vh, 15px); opacity: 0.75; font-weight: 700; }
+
+/* ---------- Narrow windows (a 390 px phone held upright) ----------
+   Fixes overflow only: menus, panels and the tutorial card stay inside the window. */
+@media (max-width: 520px) {
+  .menu { padding: 6px 10px; }
+  .menu-item { font-size: min(38px, 7vw); }
+  .sys-panel .menu-item, .title-menu .menu-item, .screen.pause-screen .menu-item,
+  .screen.gameover-screen .menu-item { font-size: min(36px, 6.4vw); }
+  .sys-panel, .ctl-panel, .wardrobe-panel { box-sizing: border-box; max-width: calc(100vw - 16px); }
+  .sys-panel { padding: 12px 10px; }
+  .sys-panel .big-title, .screen.pause-screen .big-title { font-size: min(64px, 12vw); }
+  .exchange-panel { box-sizing: border-box; min-width: 0; width: calc(100vw - 16px); padding: 12px 14px; }
+  .wardrobe-panel { left: 8px; right: 8px; min-width: 0; }
+  .ctl-panel { padding: 10px 8px; }
+  .ctl-row { grid-template-columns: minmax(92px, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 3px; padding: 3px 4px; }
+  .ctl-wide { grid-template-columns: minmax(92px, 1.3fr) 4fr; }
+  .ctl-wide > *, .ctl-value { min-width: 0; overflow: hidden; }
+  .ctl-value { gap: 4px; }
+  .ctl-bar { width: 56px; }
+}
