@@ -19,6 +19,13 @@ const SESSION_KEY = 'hub:nobu:session';
 const LOCK_NAME = 'nobu-hub-writes';
 const OUTBOX_STORE = 'writes';
 
+// The key store belongs to one hub account, like the save's wallet. Earn keys are bare UUIDs and
+// the hub keys idempotency per player, so a row queued under player A and sent from player B's
+// session credits B. The bare key belongs to the first account that writes it (`owner`); this
+// tab's account uses `${STORAGE_KEY}@<playerId>` while the bare key is another player's.
+// A standalone tab (no session) keeps using the bare key. Module state: each tab has its own.
+let tabOwner = null;
+
 export { TICKETS_PER_VERSE };
 export const MAX_EXCHANGE_TICKETS = VERSE_DAILY_CAP * TICKETS_PER_VERSE;
 
@@ -98,6 +105,7 @@ function uuidv7() {
 function emptyStore() {
   return {
     v: 1,
+    owner: null,
     attempts: {},
     earns: {},
     relics: {},
@@ -123,6 +131,7 @@ function asIdList(value) {
 function sanitize(parsed) {
   const store = emptyStore();
   if (!parsed || typeof parsed !== 'object') return store;
+  if (typeof parsed.owner === 'string' && parsed.owner) store.owner = parsed.owner;
   for (const [id, rec] of Object.entries(asRecord(parsed.attempts))) {
     if (rec && (typeof rec.level === 'string' || typeof rec.level === 'number')) {
       const attempt = { level: String(rec.level) };
@@ -311,10 +320,21 @@ function discardLegacyStore() {
   }
 }
 
-function readStore() {
+// This tab's store: the bare key unless it is owned by a different account than this tab's.
+function activeKey() {
+  if (!tabOwner) return STORAGE_KEY;
+  try {
+    const owner = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')?.owner;
+    return typeof owner === 'string' && owner && owner !== tabOwner ? `${STORAGE_KEY}@${tabOwner}` : STORAGE_KEY;
+  } catch {
+    return STORAGE_KEY;
+  }
+}
+
+function readStore(key = activeKey()) {
   discardLegacyStore();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return emptyStore();
     return sanitize(JSON.parse(raw));
   } catch {
@@ -434,6 +454,7 @@ function mergeStore(disk, ours) {
   const right = sanitize(ours);
   return {
     v: 1,
+    owner: left.owner || right.owner || null,
     attempts: mergeAttempts(left.attempts, right.attempts),
     earns: mergeEarns(left.earns, right.earns),
     held: mergeHeld(left.held, right.held),
@@ -450,11 +471,14 @@ function mergeStore(disk, ours) {
 function writeMerged(produce) {
   const run = () => {
     try {
-      const disk = readStore();
+      // Chosen inside the lock, so two accounts cannot both claim an unowned bare key.
+      const key = activeKey();
+      const disk = readStore(key);
       const draft = produce(structuredClone(disk)) || disk;
-      const latest = readStore();
+      const latest = readStore(key);
       const finalStore = mergeStore(latest, draft);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(finalStore));
+      if (tabOwner && !finalStore.owner) finalStore.owner = tabOwner;
+      localStorage.setItem(key, JSON.stringify(finalStore));
       return true;
     } catch (err) {
       console.warn('[hub] key store was not saved', err);
@@ -817,6 +841,7 @@ class HubBridge {
       hash: typeof location !== 'undefined' ? location.hash : '',
     });
     this.keyWarning = null;
+    tabOwner = sessionPlayerId();
     this.sessionCapLeft = null;
     this.dailyCapLeft = null;
     this.rejectionRemaining = null;
@@ -862,6 +887,8 @@ class HubBridge {
       console.warn(`[hub] ${keyWarning}`);
       this.keyWarning = KEY_WARNING_STATUS;
     }
+    // Rows written from now on (and the flush below) belong to this account, or stay unowned standalone.
+    tabOwner = this.inSession ? this.playerId() : null;
     this._claimProgress();
     this._authed?.();
     if (this.reach === 'ready' && this.inSession) {

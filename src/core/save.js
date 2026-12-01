@@ -251,7 +251,8 @@ function sanitize(d) {
     : Object.fromEntries(earned.slice(0, d.kennel.seen).map((id) => [id, true]));
   d.unlocked = Math.min(3, Math.max(1, Math.floor(finite(d.unlocked, 1))));
   d.lives = finite(d.lives, f.lives);
-  d.tickets = finite(d.tickets, 0);
+  // Whole Tickets, never negative: the hub balance this mirrors in a session is the same.
+  d.tickets = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(finite(d.tickets, 0))));
   d.lastLevel = finite(d.lastLevel, 1);
   // A gain: anything outside 0..1 (a damaged save) would blast or invert the mix.
   d.musicVol = Math.min(1, Math.max(0, finite(d.musicVol, f.musicVol)));
