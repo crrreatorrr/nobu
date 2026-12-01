@@ -136,7 +136,7 @@ export class GameCamera {
       st.tan = snap || want >= st.tan ? want : Math.max(want, st.tan - ARENA_FIT.inRate * st.base * dt);
     }
     const fov = Math.atan(st.tan) * 360 / Math.PI;
-    if (Math.abs(fov - cam.fov) > 1e-4) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    if (fov !== cam.fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
   }
 
   setMode(mode, opts = {}, blend = 0.6) {
