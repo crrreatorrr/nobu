@@ -246,6 +246,9 @@ Progress belongs to whoever earned it (`src/core/save.js`):
   the cloud) merges and only keeps or improves records.
 - **Settings** (volumes, rumble, model, pixels, God Mode) stay with this browser
   (`nobu-saviour-dog-settings-v1`).
+- **Hub Tickets** are paid only for clears played inside a hub session (opened from the hub). A clear
+  in a standalone tab keeps its local Tickets (and their extra lives) but queues nothing for the hub, so
+  a later hub visit does not bank it. A session whose hub is briefly unreachable still queues its clears.
 - **Wallet and run state** (local Tickets, lives, last level and its misses, equipped gear, the Kennel
   buddy and fur) can go down, so they never sync. Each owner keeps its own copy in this browser
   (`nobu-saviour-dog-local-v1`, or `...@<playerId>` for an account).

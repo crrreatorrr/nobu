@@ -14,7 +14,7 @@ export function chaseDda(session) {
 }
 class PursuerRig {
   constructor({ model = 'giant_coconut', scale = 1, count = 1, lanes = [0] }) {
-    this.root = new THREE.Group(); this.parts = []; this.gait = 0;
+    this.root = new THREE.Group(); this.parts = []; this.gait = 0; this.textures = [];
     let template;
     if (model === 'giant_coconut') template = new THREE.Mesh(new THREE.SphereGeometry(2.25, 10, 8), toon(0x6a4020));
     else if (model === 'smog_wall') {
@@ -24,7 +24,7 @@ class PursuerRig {
         const i = (y * 32 + x) * 4, a = Math.max(0, 1 - Math.hypot(x - 15.5, y - 15.5) / 16);
         pixels[i] = pixels[i+1] = pixels[i+2] = 255; pixels[i+3] = Math.round(a * a * 255);
       }
-      const map = new THREE.DataTexture(pixels, 32, 32); map.needsUpdate = true;
+      const map = new THREE.DataTexture(pixels, 32, 32); map.needsUpdate = true; this.textures.push(map);
       for (let i = 0; i < 14; i++) {
         const card = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0x6a5a7a, transparent: true, opacity: .55, depthWrite: false }));
         card.position.set((i % 5 - 2) * 1.8, 1 + Math.floor(i / 5) * 2, 0); card.scale.set(3, 3, 1); template.add(card);
@@ -64,6 +64,7 @@ export class Chaser extends Entity {
     this.catchUpSpeed = this.legacy ? Infinity : (opts.catchUpSpeed ?? Infinity);
     this.catchAt = this.legacy ? 2.4 : (opts.catchAt ?? 2.4);
     this.rig = opts.rig || new PursuerRig(track.mirror && opts.lanes ? { ...opts, lanes: opts.lanes.map(u => track.authorU(u)) } : opts);
+    if (!opts.rig) for (const texture of this.rig.textures) stage.ownTexture?.(texture); // the smog wall's puff map
     this.obj.add(this.rig.root);
     this.alwaysActive = true;
     this.interactive = false;

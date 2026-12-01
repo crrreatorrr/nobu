@@ -15,6 +15,8 @@ crashGuard.installGlobal(window);
 // Errors while the tab was hidden (no frames ran) must not count toward a halt once it is back.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') crashGuard.resetStreak();
+  // Music (and sound) stops in a hidden tab and picks up where it was when the tab returns.
+  audio.setHidden(document.visibilityState === 'hidden');
 });
 crashGuard.onHalt((info) => {
   try { audio.stopMusic(); } catch { /* audio may be what broke; the panel matters more */ }

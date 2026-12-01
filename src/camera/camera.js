@@ -92,8 +92,10 @@ export function stepPeek(peek, stick, dt, cfg = PEEK) {
 }
 
 export class GameCamera {
-  constructor(aspect) {
+  constructor(aspect, { random = rand } = {}) {
     this.cam = new THREE.PerspectiveCamera(58, aspect, 0.1, 800);
+    // Shake jitter source, rand(a, b). Tests pass a seeded one so a framing failure replays.
+    this.random = random;
     this.mode = 'behind';
     this.opts = {};
     this.pos = new THREE.Vector3(0, 5, 10);
@@ -327,9 +329,9 @@ export class GameCamera {
     if (this.shakeT > 0) {
       this.shakeT -= dt;
       const a = this.shakeAmp * Math.max(0, this.shakeT / this.shakeDur);
-      this.cam.position.x += rand(-a, a);
-      this.cam.position.y += rand(-a, a);
-      this.cam.position.z += rand(-a, a) * 0.5;
+      this.cam.position.x += this.random(-a, a);
+      this.cam.position.y += this.random(-a, a);
+      this.cam.position.z += this.random(-a, a) * 0.5;
       if (player && !this.cine) this._constrainBackstop(player, this.cam.position);
     }
     this.cam.lookAt(this.look);

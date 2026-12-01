@@ -721,7 +721,9 @@ export function conveyorStrip(stage, track, span) {
     g.fillStyle = '#ffd23f';
     for (let i = 0; i < 2; i++) { g.beginPath(); g.moveTo(8, 8 + i * 32); g.lineTo(32, 20 + i * 32); g.lineTo(56, 8 + i * 32); g.lineTo(56, 16 + i * 32); g.lineTo(32, 28 + i * 32); g.lineTo(8, 16 + i * 32); g.fill(); }
   }, { repeat: true });
+  // A clone is its own GPU texture (it scrolls on its own): it goes with the stage.
   const tex = conveyorTex.clone();
+  stage.ownTexture?.(tex);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.needsUpdate = true;
   const pos = [], uv = [], idx = [];
@@ -758,6 +760,7 @@ export function sign(stage, x, y, z, lines, { yaw = 0, color = '#7a4a22' } = {})
     g.font = '30px Luckiest Guy, Arial Black, sans-serif';
     lines.forEach((l, i) => g.fillText(l, 128, 80 + (i - (lines.length - 1) / 2) * 38));
   });
+  stage.ownTexture?.(tex);
   const grp = new THREE.Group();
   const wood = toon(0x6a3a18);
   const board = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 0.08), [wood, wood, wood, wood, new THREE.MeshBasicMaterial({ map: tex }), wood]);
@@ -789,6 +792,7 @@ export function bossGate(stage, x, y, z, label, color = 0x6a2fb0, yaw = 0) {
     g.fillStyle = '#ffd23f'; g.font = '56px Luckiest Guy, Arial Black, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(label, 256, 68);
   });
+  stage.ownTexture?.(tex);
   const lm = new THREE.MeshBasicMaterial({ map: tex });
   const top = new THREE.Mesh(new THREE.BoxGeometry(8.8, 1.6, 0.6), [m, m, m, m, lm, lm]);
   top.position.y = 6;

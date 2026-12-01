@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { save, START_LIVES } from '../src/core/save.js';
 import { TicketSystem } from '../src/entities/tickets.js';
 import { hub } from '../src/hub/hubBridge.js';
-import { Session } from '../src/game/session.js';
+import { Session, startingLifeLine } from '../src/game/session.js';
 import { rawTicketsForWhole } from '../src/config/tickets.js';
 import { levelEndCalls, readyHub, resetWorld } from './helpers.js';
 import { creditedEarnTotal, sdk } from './sdkState.js';
@@ -74,18 +74,48 @@ function checkpoint(session, tickets, levelTickets = tickets, fieldRaw = session
 }
 
 describe('case 5: 1UPs and the rolled-back balance', () => {
-  it('spending below a multiple and crossing it again grants one 1UP', () => {
+  // Tickets are only spent on the map (the exchange), between attempts.
+  it('spending below a multiple and crossing it again grants one 1UP', async () => {
     const session = playSession();
     checkpoint(session, 0, 0, 0);
     session.addTickets(rawTicketsForWhole(100));
     expect(session.oneUps).toBe(1);
     expect(save.data.lives).toBe(START_LIVES + 1);
+    expect(save.data.lifeLine).toBe(1);
 
-    save.data.tickets = 40;
-    session.addTickets(rawTicketsForWhole(60));
+    sdk.exchangeResponder = async (tickets) => ({ receiptId: 'r-1', ticketsDebited: tickets, balance: 40, verseCredited: tickets / 10 });
+    await hub.exchange(60);
+    expect(save.data.tickets).toBe(40);
+    expect(save.data.lifeLine).toBe(0);
 
-    expect(session.oneUps).toBe(2);
+    const next = playSession();
+    next.lifeLine = startingLifeLine(save.data);
+    checkpoint(next, 40, 0, 0);
+    next.addTickets(rawTicketsForWhole(60));
+    expect(next.oneUps).toBe(1);
     expect(save.data.lives).toBe(START_LIVES + 2);
+  });
+
+  it('a hub sync that lowers the wallet without a spend does not pay the same hundred again', async () => {
+    const session = playSession();
+    checkpoint(session, 90, 0, 0);
+    session.lifeLine = startingLifeLine(save.data);
+    session.addTickets(rawTicketsForWhole(20));
+    expect(session.oneUps).toBe(1);
+    // A capped level clear: the hub balance is the old one; the haul waits in the carry.
+    save.data.tickets = 90;
+
+    const next = playSession();
+    next.lifeLine = startingLifeLine(save.data);
+    checkpoint(next, 90, 0, 0);
+    next.addTickets(rawTicketsForWhole(20));
+    expect(next.oneUps, 're-crossing 100 after the sync paid a second 1UP').toBe(0);
+
+    // Mid-level too: a sync dropping the wallet does not re-arm the hundred.
+    save.data.tickets = 95;
+    next.addTickets(rawTicketsForWhole(10));
+    expect(next.oneUps).toBe(0);
+    expect(save.data.lives).toBe(START_LIVES + 1);
   });
 
   it('dying, rolling back, and crossing the same multiple does not grant another 1UP', () => {

@@ -142,7 +142,8 @@ export class Game {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // three r186 removed PCFSoftShadowMap: it warned and used PCFShadowMap anyway.
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.camera = new GameCamera(innerWidth / innerHeight);
     this.state = 'loading';
     this.session = null;
@@ -170,9 +171,13 @@ export class Game {
     window.addEventListener('storage', (e) => save.storageChanged(e.key));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void save.flush(); });
     window.addEventListener('beforeunload', (e) => {
-      if (this.hubExit) return;
-      if (this.state === 'play') { e.preventDefault(); e.returnValue = ''; }
+      if (this.unloadWarns()) { e.preventDefault(); e.returnValue = ''; }
     });
+  }
+
+  /** Closing the tab mid-level (playing or paused) asks first: the level's Tickets are not banked yet. */
+  unloadWarns() {
+    return !this.hubExit && (this.state === 'play' || this.state === 'pause');
   }
 
   _redrawProgress() {
@@ -237,6 +242,8 @@ export class Game {
     if (hubInit !== hubReady) hubInit.then(() => this._redrawProgress(), () => {});
     // Progress that arrives later (the account's cloud save, another tab) shows on the open menu.
     save.subscribe(() => this._redrawProgress());
+    // A hub balance (an earn settling, a sync, an exchange) changes the wallet the map shows.
+    hub.onBalance?.(() => this._redrawProgress());
     if (unavailable.length) this.ui.banner('Gear unavailable', unavailable.join(', '), 2.4);
     this.mask = new SprotoMask(this);
     this.resize();
@@ -457,6 +464,9 @@ export class Game {
     this._launchEpoch = (this._launchEpoch || 0) + 1;
     this.ui.trialTime(null);
     this.state = 'title';
+    // A level's banner goes with it; a banner shown with no level running (boot) stays.
+    if (this.session) this.ui.clearBanner?.();
+    this._pauseQueued = false;
     retireSession(this.session);
     this.session = null; this.ui.godTally?.(null);
     this._refreshTitleNobu();
@@ -596,6 +606,9 @@ export class Game {
     this.ui?.clearTutorialQueue?.({ current: true });
     const fromRemix = !!this.session?.remix;
     this._launchEpoch = (this._launchEpoch || 0) + 1;
+    // A level's banner goes with it; a banner shown with no level running (boot) stays.
+    if (this.session) this.ui.clearBanner?.();
+    this._pauseQueued = false;
     retireSession(this.session);
     this.session = null; this.ui.godTally?.(null);
     sel = levelDef(sel)?.gauntlet ? levelDef(sel).host : sel;
@@ -888,6 +901,9 @@ export class Game {
     if (levelDef(n)?.gauntlet) opts = { ...opts, trial: false };
     const epoch = this._launchEpoch = (this._launchEpoch || 0) + 1;
     const previous = this.session;
+    // A level's banner goes with it; a banner shown with no level running (boot) stays.
+    if (this.session) this.ui.clearBanner?.();
+    this._pauseQueued = false;
     retireSession(this.session);
     await this.ui.fade(1);
     if (epoch !== this._launchEpoch) return false;
@@ -923,7 +939,16 @@ export class Game {
     if (!s) return;
     if (input.pressed('god')) { this.toggleGod(); audio.play('select'); }
     // Start pauses; so does losing the pad mid-level, so Nobu never runs on without the player.
-    if ((input.pressed('pause') || input.padLost()) && !this.ui.talking && !s.dying && !s.disposed) { this.openPause(); return; }
+    // While the loading screen is up the pause menu would open hidden under it: the press waits and
+    // the menu opens as soon as the level shows.
+    const wantsPause = input.pressed('pause') || input.padLost();
+    const loadingUp = !!this.ui.loadingShown?.();
+    if (wantsPause && loadingUp) this._pauseQueued = true;
+    else if ((wantsPause || this._pauseQueued) && !loadingUp && !this.ui.talking && !s.dying && !s.disposed) {
+      this._pauseQueued = false;
+      this.openPause();
+      return;
+    }
     if (this.camera) this.camera.peekInput = input.look; // right stick: camera peek (see GameCamera._applyPeek)
     if (this.hitstopT > 0) {
       // Hitstop: the world holds for a few frames. Presses made meanwhile are kept for the first live frame.

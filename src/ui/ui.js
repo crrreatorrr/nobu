@@ -165,6 +165,8 @@ export class UI {
     await new Promise((r) => setTimeout(r, LOADING_FADE_MS));
     return token === this._loadEpoch;
   }
+  /** True while the level loading screen covers the game. */
+  loadingShown() { return !!this.loadEl?.classList.contains('show'); }
   cancelLoading(token) {
     if (token == null || token !== this._loadEpoch) return false;
     this._loadEpoch++;
@@ -365,6 +367,14 @@ export class UI {
     this.bannerT = dur;
     // the tutorial card moves out from under the banner (it sits top right, clear of the low band)
     this.popup?.classList.toggle('dodge', !this.bannerAvoid || this.bannerEl.classList.contains('high'));
+  }
+
+  /** Takes the banner down now (leaving a level: its "RUN!" or "1UP!" must not sit on the next screen). */
+  clearBanner() {
+    this.bannerT = 0;
+    this.bannerAvoid = false;
+    this.bannerEl.classList.remove('show');
+    this.popup?.classList.remove('dodge');
   }
 
   // Puts an avoidBoss banner in the band clear of the boss; false when neither band is clear.

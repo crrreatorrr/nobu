@@ -64,6 +64,9 @@ function fresh() {
     secretSeen: false,
     lives: START_LIVES,
     tickets: 0,
+    // Highest hundred of this wallet already paid as a 1UP (100 Tickets = 1UP). A hub sync can lower
+    // the wallet without a spend; only a spend (an exchange) lowers this, so re-crossing pays once.
+    lifeLine: 0,
     seenIntro: false,
     finished: false,
     seenCh2: false,
@@ -253,6 +256,7 @@ function sanitize(d) {
   d.lives = finite(d.lives, f.lives);
   // Whole Tickets, never negative: the hub balance this mirrors in a session is the same.
   d.tickets = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(finite(d.tickets, 0))));
+  d.lifeLine = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(finite(d.lifeLine, 0))));
   d.lastLevel = finite(d.lastLevel, 1);
   // A gain: anything outside 0..1 (a damaged save) would blast or invert the mix.
   d.musicVol = Math.min(1, Math.max(0, finite(d.musicVol, f.musicVol)));
@@ -441,7 +445,7 @@ const ownerId = (owner) => owner.kind === 'account' ? `account:${owner.playerId}
 
 /** Local part: wallet, lives, run state, gear and the Kennel look. */
 function pickLocal(d) {
-  return { tickets: d.tickets, lives: d.lives, lastLevel: d.lastLevel, lastMiss: d.lastMiss, loadout: d.loadout,
+  return { tickets: d.tickets, lifeLine: d.lifeLine, lives: d.lives, lastLevel: d.lastLevel, lastMiss: d.lastMiss, loadout: d.loadout,
     kennel: { buddy: d.kennel?.buddy ?? null, tint: d.kennel?.tint ?? null } };
 }
 const pickSettings = (d) => Object.fromEntries(SETTINGS_FIELDS.map((k) => [k, d[k]]));
@@ -485,7 +489,7 @@ function adoptProgress(p) {
 
 function adoptLocal(local) {
   const l = local ?? pickLocal(fresh());
-  Object.assign(data, clone({ tickets: l.tickets, lives: l.lives, lastLevel: l.lastLevel, lastMiss: l.lastMiss, loadout: l.loadout }));
+  Object.assign(data, clone({ tickets: l.tickets, lifeLine: l.lifeLine ?? 0, lives: l.lives, lastLevel: l.lastLevel, lastMiss: l.lastMiss, loadout: l.loadout }));
   data.kennel = { ...data.kennel, buddy: l.kennel.buddy, tint: l.kennel.tint };
 }
 

@@ -61,7 +61,20 @@ export const isPipelineSession = (session) => Number(session?.level) === 5 && se
 export const ownsAsyncLifecycle = (session) => !!(session?.remix || isPipelineSession(session) ||
   (session?.def?.goal && !session.def.bonus));
 
+/** A new attempt's paid hundreds: the wallet's, or more if a hub sync lowered it without a spend. */
+export function startingLifeLine(data) {
+  return Math.max(Math.floor(Math.max(0, Number(data?.tickets) || 0) / 100), Math.floor(Number(data?.lifeLine) || 0));
+}
+
 export class Session {
+  // Mirrored into the wallet (save.data.lifeLine) so the paid hundreds outlive this session.
+  get lifeLine() { return this._lifeLine || 0; }
+  set lifeLine(value) {
+    const line = Math.max(0, Math.floor(Number(value) || 0));
+    this._lifeLine = line;
+    save.data.lifeLine = line;
+  }
+
   constructor(game, level, options = {}) {
     this.game = game;
     this.level = level;
@@ -86,8 +99,9 @@ export class Session {
     this.coconutSpawned = 0;  // coconuts launched this attempt; not rolled back on death
     this.coconutSeq = 0;
     this.collectedCoconuts = new Set();
-    this.lifeLine = Math.floor(Math.max(0, Number(save.data.tickets) || 0) / 100);
-    this._lifeLineHold = false;
+    // The wallet's paid hundreds carry over (save.data.lifeLine): a hub sync that lowered the
+    // wallet (a capped earn, a carry) is not a spend, so re-crossing that hundred pays no 1UP.
+    this.lifeLine = startingLifeLine(save.data);
     this.stats = null;
     this.snack = { raw: 0, potential: 0 };
     this.freedIds = new Set();
@@ -415,7 +429,6 @@ export class Session {
       this.snack.raw = B.snackRaw;
       this.freedIds = new Set(B.freedIds);
       this.coconutRaw = B.coconutRaw;
-      this._lifeLineHold = true;
       this._pushHud();
     } else B.tray.used = true;
     audio.play(kept ? 'checkpoint' : 'fade');
@@ -948,11 +961,8 @@ export class Session {
     const gain = whole - this.levelTickets;
     if (gain <= 0) return;
     this.levelTickets = whole;
-    const before = save.data.tickets;
-    if (!this._lifeLineHold) {
-      const spentLine = Math.floor(Math.max(0, before) / 100);
-      if (spentLine < (this.lifeLine || 0)) this._setLifeLine(spentLine);
-    }
+    // No Tickets are spent inside a level, so a lower wallet here is a hub sync or a rollback,
+    // never a spend: the paid hundreds stay (an exchange lowers save.data.lifeLine instead).
     save.data.tickets += gain;
     this._grantLifeLines();
     this.game.ui.setHud('tickets', save.data.tickets);
@@ -1033,7 +1043,6 @@ export class Session {
     this.chain.sphereGiven = false;
     this.cp = { pos: pos.clone(), facing: this.game.player.facing, seq: this.seq, tickets: save.data.tickets, levelTickets: this.levelTickets, fieldRaw: this.fieldRaw, coconutRaw: this.coconutRaw, lifeLine: this.lifeLine || 0, snackRaw: this.snack.raw, freedIds: new Set(this.freedIds) };
     for (const entity of this.stage.entities) if (entity.kind !== 'mystery') entity.onCheckpoint?.();
-    this._lifeLineHold = false;
     this.deathsAtCp = 0;
     this.game.feedback?.breadcrumb('checkpoint', { x: Math.round(pos.x), y: Math.round(pos.y), z: Math.round(pos.z) });
     this.game.ui.banner('CHECKPOINT!', 'yum', 1.4);
@@ -1130,7 +1139,6 @@ export class Session {
     this._undoLifeLinesAbove(lineBefore);
     const restored = Number.isFinite(cp.lifeLine) ? cp.lifeLine : lineBefore;
     if ((this.lifeLine || 0) < restored) this._setLifeLine(restored);
-    this._lifeLineHold = true;
     save.data.tickets = cp.tickets;
     this.levelTickets = cp.levelTickets;
     this.fieldRaw = cp.fieldRaw || 0;
