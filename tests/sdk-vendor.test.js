@@ -59,12 +59,12 @@ const REFERENCE_TARBALL_SHA256 = '634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a6
 // one outbox handle, lean sub-path entries), vendored from the hub checkout.
 //   7ab851a9f1314e6bce313818f0fe804c378ca226bb75e99f26114123c9f310bf
 //   iife d74ffe49c3a59390040e57ad0016d25db194bd68410fbcf5a0e199a1acbe17be
-// 0.12.0 / hub branch claude/fix-all-1201 at 8d05a7a (request timeouts, no-session earn result,
+// 0.12.0 / hub branch claude/fix-all-1201 at 7df55b3 (request timeouts, no-session earn result,
 // godMode option, HubSdkError.details, send result and reconnect caps), vendored with the hub's
 // scripts/vendor-sdk.mjs. The hub branch must merge before this one.
 // File sha256 of dist/hub-sdk.iife.js:
-const CONTENT_MANIFEST_SHA256 = '772337e590c78803eb524725b712050233bbcf9a04e475be5d5dddc923955b54';
-const IIFE_SHA256 = 'b73b273058594926e21897946bdba721ea7849c05349b6adcc4deb8b468a5cbe';
+const CONTENT_MANIFEST_SHA256 = '3c89d0f5f8c1465beef8a038a076a3cd419a79f685abad20756533923a4c5bd5';
+const IIFE_SHA256 = '019543fa747ab0ee238cb38a414e06d94fff396782fe2217733cd4f82d28fc3c';
 
 function listFiles(dir) {
   const out = [];
@@ -136,7 +136,7 @@ describe('vendored hub SDK', () => {
 
   it('pins generated provenance and has no source maps or mapping URLs', () => {
     const note = fs.readFileSync(path.resolve('vendor/hub-sdk/VENDOR.md'), 'utf8');
-    expect(note).toContain('- branch: claude/fix-all-1201\n- sha: 8d05a7a\n- package: packages/hub-sdk @ 0.12.0');
+    expect(note).toContain('- branch: claude/fix-all-1201\n- sha: 7df55b3\n- package: packages/hub-sdk @ 0.12.0');
     expect(note).toContain(`- iife sha256: ${IIFE_SHA256}`);
     const iifePath = path.resolve('vendor/hub-sdk/dist/hub-sdk.iife.js');
     const iife = fs.readFileSync(iifePath);

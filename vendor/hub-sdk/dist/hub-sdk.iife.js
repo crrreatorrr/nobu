@@ -4234,6 +4234,7 @@ var HubSDK = (() => {
             rawSend({ match_data_send: entry.queued[0] });
             entry.queued.shift();
           }
+          entry.rejoined = true;
           entry.rejoin.emit();
         } catch (error) {
           if (error instanceof HubSdkError && (error.code === "rt_disconnected" || error.code === "rt_closed")) throw error;
@@ -4291,6 +4292,7 @@ var HubSDK = (() => {
         for (const entry of [...matches.values()]) closeMatch(entry, "rejoin_failed");
         return;
       }
+      for (const entry of matches.values()) entry.rejoined = false;
       setState("reconnecting", { code, reason });
       const delay = Math.min(reconnectCfg.maxDelayMs, reconnectCfg.baseDelayMs * 2 ** attempt) * Math.random();
       attempt += 1;
@@ -4332,11 +4334,11 @@ var HubSDK = (() => {
         },
         get state() {
           if (entry.closed) return "closed";
-          return state === "open" ? "open" : "reconnecting";
+          return state === "open" || entry.rejoined ? "open" : "reconnecting";
         },
         send(opCode, data, opts) {
           if (entry.closed) return false;
-          const live = !!socket && socket.readyState === OPEN && state === "open";
+          const live = !!socket && socket.readyState === OPEN && (state === "open" || entry.rejoined);
           if (!live && !opts?.queue) return false;
           const body = {
             match_id: entry.matchId,
@@ -4564,7 +4566,8 @@ var HubSDK = (() => {
           rejoin: new Emitter(),
           close: new Emitter(),
           closed: false,
-          queued: []
+          queued: [],
+          rejoined: false
         };
         matches.set(matchId, entry);
         return matchHandle(entry);
