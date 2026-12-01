@@ -42,6 +42,7 @@ import { TRIAL_TARGETS, trialMedal, fmtTime, trialLayout, trialVariant } from '.
 // After a skipped death card, Jump and Bite presses are swallowed this long, so mashing through the card does not act.
 const RESPAWN_GUARD_SEC = 0.3, RESPAWN_GUARD_ACTIONS = ['jump', 'bite', 'confirm'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const PAUSE_POLL_MS = 100;
 // Let the loading bar paint before the next synchronous build step. rAF stops in a
 // hidden tab, so a short timeout also ends the wait.
 const nextFrame = () => new Promise((r) => {
@@ -108,10 +109,41 @@ export class Session {
   }
 
   _pipelineCurrent(stage, boss, epoch) {
-    // Reuse Queen's owned transitions for every Remix boss without changing
-    // ordinary Bird/Cat/Cone behavior or their selected retry policy.
-    return (!isPipelineSession(this) && !this.remix) || (this._lifecycleCurrent(stage, epoch) && (!boss || this.boss === boss));
+    // Reuse Queen's owned transitions for every Remix boss without changing the retry policy of the
+    // ordinary Bird/Cat/Cone fights. Those sessions still stop once the game has retired them
+    // (quit to the map or title, or a new level): their timers must not act on the next screen.
+    if (!isPipelineSession(this) && !this.remix) return !this.disposed;
+    return this._lifecycleCurrent(stage, epoch) && (!boss || this.boss === boss);
   }
+
+  /** True once the game has retired this session, or an owned transition has been superseded. */
+  _abandoned(stage, epoch) {
+    return !!this.disposed || (ownsAsyncLifecycle(this) && !this._lifecycleCurrent(stage, epoch));
+  }
+
+  // Timers and fades keep running behind the pause menu, which only stops update(). A transition
+  // waits here before it would swap the screen, load a stage or start a dialogue under the menu.
+  _paused() { return this.game.state === 'pause' && !this.disposed && this.game.session === this; }
+  async _resumed() { while (this._paused()) await wait(PAUSE_POLL_MS); }
+  /** Runs `fn` now, or once the pause menu has closed. Nothing runs if the session was retired meanwhile. */
+  _whenResumed(fn) {
+    if (this._paused()) { setTimeout(() => this._whenResumed(fn), PAUSE_POLL_MS); return; }
+    if (!this.disposed) fn();
+  }
+  // Fade to black for a transition, then run `fn`. The fade covers the pause menu, so one that ends
+  // under a menu opened meanwhile is lifted again until play resumes. A session retired before the
+  // fade starts gets `retired` instead, and the screen is left alone.
+  _afterFadeOut(fn, retired = () => {}) {
+    if (this.disposed) { retired(); return; }
+    if (this._paused()) { setTimeout(() => this._afterFadeOut(fn, retired), PAUSE_POLL_MS); return; }
+    const ui = this.game.ui;
+    ui.fade(1).then(() => {
+      if (!this._paused()) { fn(); return; }
+      ui.fade(0, 0);
+      this._afterFadeOut(fn, retired);
+    });
+  }
+  _fadeOut() { return new Promise((resolve) => this._afterFadeOut(resolve, resolve)); }
 
   _pipelineDelay(ms) {
     if (!isPipelineSession(this) && !this.remix) return wait(ms);
@@ -236,13 +268,13 @@ export class Session {
     const mainGoal = ownsAsyncLifecycle(this);
     let stage = this.stage;
     const epoch = this._lifecycleEpoch || 0;
-    const abandoned = () => mainGoal && !this._lifecycleCurrent(stage, epoch);
+    const abandoned = () => this._abandoned(stage, epoch);
     if (abandoned()) return false;
     this.busy = true;
     this.loading = true;
     this.phase = 'level';
     const loadToken = ui.showLoading(this.trial ? 'TIME TRIAL' : this.def.bonus ? 'BONUS STAGE' : `LEVEL ${this.level}`, this.def.name.toUpperCase());
-    if (mainGoal) this._goalLoadingToken = loadToken;
+    this._goalLoadingToken = loadToken;
     ui.loadingProgress(0.05, 'Saving progress...');
     const attempt = await hub.beginAttempt(this.level);
     if (abandoned()) return false;
@@ -284,9 +316,10 @@ export class Session {
     audio.setRate(this.def.gauntlet ? 1.08 : 1);
     audio.playMusic(stage.gauntletInfo?.music || stage.theme.music);
     ui.fade(0, 0);
-    await (mainGoal ? ui.hideLoading(undefined, this._goalLoadingToken) : ui.hideLoading());
+    await ui.hideLoading(undefined, loadToken);
     if (abandoned()) return false;
     this._goalLoadingToken = null;
+    if (this._paused()) { await this._resumed(); if (abandoned()) return false; }
     ui.showHud(4);
     this._pushHud();
     this.buddy = this.def.gauntlet ? null : addBuddy(this, save.data, LEVELS);
@@ -341,14 +374,14 @@ export class Session {
     p.frozen = true;
     audio.play('boing');
     await g.ui.fade(1, 0.25);
-    if (R.onFoot && !current()) return;
+    if (this.disposed || (R.onFoot && !current())) return;
     this.bonusRound = { tray, R, rideConfig, seq: this.nextSeq(), tickets: save.data.tickets, levelTickets: this.levelTickets, fieldRaw: this.fieldRaw, coconutRaw: this.coconutRaw, lifeLine: this.lifeLine || 0, snackRaw: this.snack.raw, freedIds: new Set(this.freedIds) };
     if (rideConfig) p.setRide(null);
     p.spawnAt(R.start, R.facing);
     g.camera.snap(p);
     g.mask.snapTo(p);
     await g.ui.fade(0, 0.25);
-    if (R.onFoot && !current()) return;
+    if (this.disposed || (R.onFoot && !current())) return;
     g.ui.banner('BONUS ROUND!', 'Fall off and the haul is lost (but not a life)', 2);
     p.frozen = false;
     this.busy = false;
@@ -385,14 +418,14 @@ export class Session {
     } else B.tray.used = true;
     audio.play(kept ? 'checkpoint' : 'fade');
     await g.ui.fade(1, 0.25);
-    if (B.R.onFoot && !current()) return;
+    if (this.disposed || (B.R.onFoot && !current())) return;
     this.bonusRound = null;
     p.spawnAt(B.R.back, B.R.facing);
     if (B.rideConfig) p.setRide(B.rideConfig);
     g.camera.snap(p);
     g.mask.snapTo(p);
     await g.ui.fade(0, 0.25);
-    if (B.R.onFoot && !current()) return;
+    if (this.disposed || (B.R.onFoot && !current())) return;
     g.ui.banner(kept ? 'BONUS CLEAR!' : 'BONUS LOST', kept ? 'Haul kept!' : 'Try again, or carry on', 1.6);
     p.frozen = false;
     this.busy = false;
@@ -412,7 +445,7 @@ export class Session {
     audio.play('whoosh');
     audio.play('oneUp');
     g.ui.banner('SECRET WARP!', LEVEL_NAMES[target], 2);
-    setTimeout(() => g.startLevel(target), 1200);
+    setTimeout(() => this._whenResumed(() => g.startLevel(target)), 1200);
     return true;
   }
 
@@ -457,7 +490,7 @@ export class Session {
     g.ui.trialTime(null);
     g.player.frozen = true;
     audio.play(medal ? 'oneUp' : 'checkpoint');
-    g.ui.fade(1).then(() => { if (this._pipelineCurrent(stage, null, epoch)) g.trialDone(this, t, medal, best); });
+    this._afterFadeOut(() => { if (this._pipelineCurrent(stage, null, epoch)) g.trialDone(this, t, medal, best); });
   }
 
   _startChase(s, delay, first, { banner = true } = {}) {
@@ -469,7 +502,7 @@ export class Session {
   }
 
   async reachBossGate() {
-    const g = this.game, stage = this.stage, epoch = this._lifecycleEpoch || 0;
+    const stage = this.stage, epoch = this._lifecycleEpoch || 0;
     const current = () => this._pipelineCurrent(stage, null, epoch);
     if (this.phase !== 'level' || this.busy || !current()) return;
     if (import.meta.env.DEV) this.game.devTuning?.gate(this);
@@ -483,7 +516,7 @@ export class Session {
     this.game.player.frozen = true;
     await this._missedRain();
     if (!current()) return;
-    await g.ui.fade(1);
+    await this._fadeOut();
     if (!current()) return;
     return this.startBoss();
   }
@@ -491,8 +524,7 @@ export class Session {
   // Goal stages capture the field before the rain, then show their results.
   async reachGoal() {
     const g = this.game, stage = this.stage, epoch = this._lifecycleEpoch || 0;
-    const mainGoal = ownsAsyncLifecycle(this);
-    const abandoned = () => mainGoal && !this._lifecycleCurrent(stage, epoch);
+    const abandoned = () => this._abandoned(stage, epoch);
     if (this.phase !== 'level' || this.busy || abandoned()) return;
     if (this.def.gauntlet) return this._finishGauntlet();
     if (import.meta.env.DEV) this.game.devTuning?.gate(this);
@@ -509,7 +541,7 @@ export class Session {
     if (abandoned()) return;
     await this._missedRain();
     if (abandoned()) return;
-    await g.ui.fade(1);
+    await this._fadeOut();
     if (abandoned()) return;
     g.player.setRide(null);
     if (this.remix) { this._remixClearReached = { stage, epoch }; this._finishRemix(); }
@@ -543,6 +575,7 @@ export class Session {
     if (this.attemptDurable && result.claimDurable) bankAttempt(this, { durable: true });
     // A committed claim still settles after leaving, but must never change the new screen.
     if (this.disposed || this.game.session !== this) return result;
+    if (this._paused()) { await this._resumed(); if (this.disposed || this.game.session !== this) return result; }
     this.game.player.frozen = true;
     audio.setRate(1);
     audio.play('checkpoint');
@@ -568,7 +601,7 @@ export class Session {
   async _missedRain() {
     const g = this.game, p = g.player, stage = this.stage;
     const epoch = this._lifecycleEpoch || 0;
-    const abandoned = () => ownsAsyncLifecycle(this) && !this._lifecycleCurrent(stage, epoch);
+    const abandoned = () => this._abandoned(stage, epoch);
     if (abandoned()) return;
     if (!this.breakablesTotal) return;
     const missed = this.stage.entities.filter((e) => e instanceof Breakable && e.countable && !e.broken).length;
@@ -592,7 +625,7 @@ export class Session {
   }
 
   _cancelGoalRain() {
-    if (!ownsAsyncLifecycle(this) || !this.rain) return;
+    if (!this.rain) return;
     const rain = this.rain;
     this.rain = null;
     for (const drop of rain.list) this.stage?.scene.remove(drop.m);
@@ -684,7 +717,7 @@ export class Session {
     if (isPipelineSession(this) || this.remix) { this.loading = true; this.busy = true; }
     this.tickets.clearFlying?.();
     const loadToken = g.ui.showLoading('BOSS FIGHT', this.def.name.toUpperCase());
-    if (isPipelineSession(this) || this.remix) this._goalLoadingToken = loadToken;
+    this._goalLoadingToken = loadToken;
     g.ui.loadingProgress(0.1, 'Building the arena...');
     await nextFrame();
     if (!current()) return false;
@@ -718,13 +751,15 @@ export class Session {
     g.camera.cinematic(new THREE.Vector3(bp.x + 3, Math.max(3, bp.y + 1.5), bp.z + 9), new THREE.Vector3(bp.x, bp.y + 1, bp.z), 2.5);
     g.camera.pos.set(bp.x + 6, bp.y + 4, bp.z + 16);
     g.ui.fade(0, 0);
-    await (isPipelineSession(this) || this.remix ? g.ui.hideLoading(undefined, loadToken) : g.ui.hideLoading());
+    await g.ui.hideLoading(undefined, loadToken);
     if (!current()) return false;
     this._goalLoadingToken = null;
+    if (this._paused()) { await this._resumed(); if (!current()) return false; }
     audio.play('bossRoar');
     g.camera.shake(0.4, 0.5);
     await boss.intro?.();
     if (!current()) return false;
+    if (this._paused()) { await this._resumed(); if (!current()) return false; }
     const intro = this.remix ? Promise.resolve() : g.ui.say(BOSS_TALK[this.def.bossKey].intro);
     if (!this.remix && isPipelineSession(this)) this._goalIntroDialog = g.ui.dialog;
     await intro;
@@ -776,6 +811,7 @@ export class Session {
     g.ui.banner(`STAGE ${phase}: ${boss.stageNames[phase]}`, boss.stagePowers[phase], 2.6);
     await this._pipelineDelay(1300);
     if (!current()) return;
+    if (this._paused()) { await this._resumed(); if (!current()) return; }
     const lines = BOSS_TALK[this.def.bossKey]['phase' + phase];
     if (lines && !this.remix) {
       const dialogue = g.ui.say(lines);
@@ -817,18 +853,18 @@ export class Session {
     audio.play('bossRoar');
     if (!this.remix && this.def.bossKey === 'cone') g.ui.say(BOSS_TALK.cone.death);
     if (!this.remix && this.def.bossKey === 'queen') { g.ui.say(BOSS_TALK.queen.death); if (isPipelineSession(this) || this.remix) this._goalIntroDialog = g.ui.dialog; }
-    setTimeout(() => {
+    setTimeout(() => this._whenResumed(() => {
       if (!current()) return;
       g.ui.bossHide();
       g.player.victory();
       g.camera.cinematic(g.player.pos.clone().add(new THREE.Vector3(0, 2.2, 5.5)), g.player.pos.clone().add(new THREE.Vector3(0, 1, 0)), 2);
       audio.playMusic('complete');
       this._showBossMedals?.();
-    }, 2600);
-    setTimeout(() => {
+    }), 2600);
+    setTimeout(() => this._whenResumed(() => {
       if (!current()) return;
-      g.ui.fade(1).then(() => { if (current()) this.remix ? this._finishRemix() : g.levelCleared(this); });
-    }, 6200);
+      this._afterFadeOut(() => { if (current()) this.remix ? this._finishRemix() : g.levelCleared(this); });
+    }), 6200);
   }
 
   // ---------- events from entities ----------
@@ -1211,10 +1247,9 @@ export class Session {
   dispose() {
     this.disposed = true;
     this._retirePipelineTransitions();
-    if (ownsAsyncLifecycle(this)) {
-      this.game.ui.cancelLoading?.(this._goalLoadingToken);
-      this.game.ui.cancelSay?.(this._goalIntroDialog);
-    }
+    // Only what this session put up: a newer loading screen or dialogue has another token or owner.
+    this.game.ui.cancelLoading?.(this._goalLoadingToken);
+    this.game.ui.cancelSay?.(this._goalIntroDialog);
     this._cancelGoalRain();
     clearGauntletLook(this.game.player);
     if (this.def?.gauntlet) audio.setRate(1);

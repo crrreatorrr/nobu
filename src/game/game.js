@@ -53,6 +53,17 @@ function esc(text) {
 
 const hostGauntlet = (host) => Object.values(LEVELS).find((def) => def.gauntlet && def.host === host);
 const retiresOnLeave = (session) => !!(session?.rush || session?.def?.gauntlet || ownsAsyncLifecycle(session));
+/**
+ * Retires the session the game is leaving (map, title, another level). Its timers, fades and
+ * dialogue must not act on the next screen, and its stage gives back its GPU memory. A session
+ * retired before its last frames were drawn (a quit fades out over the level) has its stage
+ * disposed once more here, for what those frames uploaded again.
+ */
+function retireSession(session) {
+  if (!session) return;
+  if (!session.disposed) session.dispose?.();
+  else session.stage?.dispose?.();
+}
 const pipelineCurrent = (game, session, stage = session.stage, epoch = session._lifecycleEpoch || 0) =>
   !isPipelineSession(session) || (!session.disposed && !session.over && game.session === session &&
     game.stage === stage && session.stage === stage && epoch === (session._lifecycleEpoch || 0));
@@ -436,7 +447,7 @@ export class Game {
     this._launchEpoch = (this._launchEpoch || 0) + 1;
     this.ui.trialTime(null);
     this.state = 'title';
-    if (retiresOnLeave(this.session) && !this.session.disposed) this.session.dispose();
+    retireSession(this.session);
     this.session = null; this.ui.godTally?.(null);
     this._refreshTitleNobu();
     this.applyKennelTint(this.titleNobu, {});
@@ -609,7 +620,7 @@ export class Game {
     this.ui?.clearTutorialQueue?.({ current: true });
     const fromRemix = !!this.session?.remix;
     this._launchEpoch = (this._launchEpoch || 0) + 1;
-    if (retiresOnLeave(this.session) && !this.session.disposed) this.session.dispose();
+    retireSession(this.session);
     this.session = null; this.ui.godTally?.(null);
     sel = levelDef(sel)?.gauntlet ? levelDef(sel).host : sel;
     if (!fromRemix) this._unlockMainChapters();
@@ -877,9 +888,11 @@ export class Game {
     if (levelDef(n)?.gauntlet && !isOpen(n, save.data)) return;
     if (levelDef(n)?.gauntlet) opts = { ...opts, trial: false };
     const epoch = this._launchEpoch = (this._launchEpoch || 0) + 1;
-    if (retiresOnLeave(this.session) && !this.session.disposed) this.session.dispose();
+    const previous = this.session;
+    retireSession(this.session);
     await this.ui.fade(1);
     if (epoch !== this._launchEpoch) return false;
+    if (this.session === previous) retireSession(this.session); // frames drawn under the fade (a secret warp)
     this.ui.clearScreen();
     this.ui.trialTime(null);
     if (n !== 'rush') {
@@ -911,7 +924,7 @@ export class Game {
     if (!s) return;
     if (input.pressed('god')) { this.toggleGod(); audio.play('select'); }
     // Start pauses; so does losing the pad mid-level, so Nobu never runs on without the player.
-    if ((input.pressed('pause') || input.padLost()) && !this.ui.talking && !s.dying) { this.openPause(); return; }
+    if ((input.pressed('pause') || input.padLost()) && !this.ui.talking && !s.dying && !s.disposed) { this.openPause(); return; }
     if (this.camera) this.camera.peekInput = input.look; // right stick: camera peek (see GameCamera._applyPeek)
     if (this.hitstopT > 0) {
       // Hitstop: the world holds for a few frames. Presses made meanwhile are kept for the first live frame.
@@ -1042,7 +1055,7 @@ export class Game {
     const session = this.session;
     const epoch = this._launchEpoch;
     if (!session.rush) save.write();
-    if (retiresOnLeave(session) && !session.disposed) session.dispose();
+    if (!session.disposed) session.dispose?.();
     this.ui.fade(1).then(() => { if (this._launchEpoch === epoch && this.session === session) go(session); });
   }
 
