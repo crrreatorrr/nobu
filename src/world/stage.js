@@ -78,6 +78,8 @@ export const THEMES = {
 export class Stage {
   constructor(game, themeKey) {
     this.game = game;
+    // Textures made for this stage alone (sign boards, gate labels, conveyor clones): dispose() frees them.
+    this.ownedTextures = new Set();
     this.theme = THEMES[themeKey];
     this.remix = !!game.session?.remix && game.session.phase !== 'boss';
     if (this.remix) {
@@ -379,7 +381,15 @@ export class Stage {
     this.sky.position.z = camera.position.z;
   }
 
+  /** Registers a texture only this stage uses, so dispose() frees it with the stage. Returns it. */
+  ownTexture(texture) {
+    if (texture) this.ownedTextures.add(texture);
+    return texture;
+  }
+
   dispose() {
+    for (const texture of this.ownedTextures) texture.dispose();
+    this.ownedTextures.clear();
     this.scene.traverse((o) => {
       if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
       // Each stage's sun owns a 2048 x 2048 shadow map: left alone it stays on the GPU for good.
