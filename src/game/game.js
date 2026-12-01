@@ -237,6 +237,8 @@ export class Game {
     if (hubInit !== hubReady) hubInit.then(() => this._redrawProgress(), () => {});
     // Progress that arrives later (the account's cloud save, another tab) shows on the open menu.
     save.subscribe(() => this._redrawProgress());
+    // A hub balance (an earn settling, a sync, an exchange) changes the wallet the map shows.
+    hub.onBalance?.(() => this._redrawProgress());
     if (unavailable.length) this.ui.banner('Gear unavailable', unavailable.join(', '), 2.4);
     this.mask = new SprotoMask(this);
     this.resize();

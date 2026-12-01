@@ -769,6 +769,7 @@ class HubBridge {
     this._scoreFailures = 0;
     this._scoreTimer = null;
     this._topCache = new Map();
+    this._balanceListeners = new Set();
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('online', () => { this.flushScores().catch(() => {}); });
     }
@@ -928,10 +929,24 @@ class HubBridge {
     if (account.allowance != null && !account.capsFromHook) this.rejectionRemaining = account.allowance;
     if (live && account.balance != null) this.serverBalance = account.balance;
     if (applyBalance && live && account.balance != null) {
+      const changed = save.data.tickets !== account.balance;
       save.data.tickets = account.balance;
       save.write();
+      if (changed) this._notifyBalance();
     }
     return account;
+  }
+
+  /** `fn()` runs after the hub changes the local wallet, so an open screen can redraw. Returns an unsubscribe. */
+  onBalance(fn) {
+    this._balanceListeners.add(fn);
+    return () => this._balanceListeners.delete(fn);
+  }
+
+  _notifyBalance() {
+    for (const fn of [...this._balanceListeners]) {
+      try { fn(); } catch (err) { console.warn('[hub] balance listener failed', err); }
+    }
   }
 
   // In a hub session the exchangeable amount is the server wallet only.
@@ -1534,17 +1549,21 @@ class HubBridge {
     // Each chunk's earnTickets result updates the wallet and caps; tickets.balance is read once,
     // after the last chunk this call sent (it was one RPC per chunk: 20 for a 200-Ticket clear).
     let lastPaid = null, res = null;
+    // A carry banked at level start (startCarry) settles while the level is played: its balance
+    // does not hold this level's unbanked pickups, so it must not replace the wallet mid-level.
+    // The level's own bank (or the next init) applies the balance.
+    const applyBalance = this._flushing || !isCarryEarn(id);
     try {
-      res = await this._sendEarnChunks(id, rec, chunks, credited, (result) => { lastPaid = result; });
+      res = await this._sendEarnChunks(id, rec, chunks, credited, (result) => { lastPaid = result; }, applyBalance);
       return res;
     } finally {
       // After a cap refusal _noteCap holds the newer caps: the last paid result would undo them.
       const capped = typeof res?.code === 'string' && res.code.endsWith('_cap');
-      if (lastPaid && !capped) await this._syncTicketAccount(lastPaid);
+      if (lastPaid && !capped) await this._syncTicketAccount(lastPaid, { applyBalance });
     }
   }
 
-  async _sendEarnChunks(id, rec, chunks, credited, paid) {
+  async _sendEarnChunks(id, rec, chunks, credited, paid, applyBalance = true) {
     for (const chunk of chunks) {
       if (credited >= chunk.offset + chunk.amount) continue;
       const key = chunkKey(id, chunk.index, chunks.length);
@@ -1560,7 +1579,7 @@ class HubBridge {
         credited = chunk.offset + chunk.amount;
         await this._markEarn(id, { credited });
         paid(result);
-        const account = await this._syncTicketAccount(result, { query: false });
+        const account = await this._syncTicketAccount(result, { query: false, applyBalance });
         // Caps the earn result carries are already net of this chunk.
         const capsInPayload = account.sessionCapLeft != null || account.dailyCapLeft != null;
         if (!account.capsFromHook && !capsInPayload) this._spendAllowance(chunk.amount);
@@ -1654,7 +1673,10 @@ class HubBridge {
         save.data.tickets = Math.max(0, save.data.tickets - debited);
         if (this.serverBalance != null) this.serverBalance = Math.max(0, this.serverBalance - debited);
       }
+      // A spend: the hundreds above the new wallet can pay a 1UP again (src/game/session.js).
+      save.data.lifeLine = Math.min(Math.floor(Number(save.data.lifeLine) || 0), Math.floor(save.data.tickets / 100));
       save.write();
+      this._notifyBalance();
     }
     this.status = Number.isFinite(norm.verseCredited) ? `Verse +${norm.verseCredited}` : 'Exchanged';
   }

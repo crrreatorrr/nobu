@@ -68,7 +68,7 @@ export class FactoryDetourRecovery extends Entity {
     s.snack.raw=b.snackRaw; s.freedIds=new Set(b.freedIds); s.lifeLine=b.lifeLine;
     if (s.cp) s.cp.lifeLine=b.cpLifeLine;
     if (s.chain) s.chain.sphereGiven=b.sphereGiven;
-    s._lifeLineHold=true; s._pushHud();
+    s._pushHud();
     const p=g.player; p.hang=null; p.spawnAt(b.back,this.detour.track.yaw(this.detour.entryD));
     const pr=this.detour.track.project(p.pos.x,p.pos.z); p.body.s=pr.s; p.body.u=pr.u;
     g.camera.snap(p); g.mask.snapTo(p);
