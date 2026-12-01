@@ -138,6 +138,12 @@ export class ControlsScreen {
     this.draw();
   }
 
+  finishReset(confirmed) {
+    this.resetChoice = null;
+    if (confirmed) this.reset();
+    else this.draw();
+  }
+
   close() {
     if (this.closed) return;
     this.closed = true;
@@ -152,7 +158,7 @@ export class ControlsScreen {
     if (r.kind === 'bind') this.listen(r.action, this.col);
     else if (r.kind === 'vibration') this.toggleVibration();
     else if (r.kind === 'deadzone') this.nudgeDeadzone(1);
-    else if (r.kind === 'reset') this.reset();
+    else if (r.kind === 'reset') { this.resetChoice = 0; this.draw(); }
     else if (r.kind === 'back') this.close();
   }
 
@@ -166,6 +172,12 @@ export class ControlsScreen {
     const down = key('ArrowDown', 'KeyS') || i.padDir('down');
     const left = key('ArrowLeft', 'KeyA') || i.padDir('left');
     const right = key('ArrowRight', 'KeyD') || i.padDir('right');
+    if (this.resetChoice != null) {
+      if (up || down || left || right) { this.resetChoice = 1 - this.resetChoice; this.draw(); }
+      if (key('Escape', 'Backspace') || i.padButton(PAD.B)) this.finishReset(false);
+      else if (key('Enter', 'NumpadEnter', 'Space') || i.padButton(PAD.A) || i.padButton(PAD.START)) this.finishReset(this.resetChoice === 1);
+      return;
+    }
     const n = this.rows.length;
     if (up || down) { this.row = (this.row + (down ? 1 : -1) + n) % n; this.msg = ''; this.audio?.play?.('menu'); this.draw(); }
     const r = this.rows[this.row];
@@ -182,6 +194,11 @@ export class ControlsScreen {
 
   /** Mouse: a cell binds, a row toggles or adjusts, Back closes. */
   click(e) {
+    if (this.resetChoice != null) {
+      const choice = e.target?.closest?.('[data-reset-choice]');
+      if (choice) this.finishReset(choice.dataset.resetChoice === '1');
+      return !!choice;
+    }
     const el = e.target?.closest?.('[data-ctl-row]');
     if (!el) return false;
     if (this.listening) { this.stopListening('Cancelled'); return true; }
@@ -242,6 +259,15 @@ export class ControlsScreen {
 
   draw() {
     if (this.closed) return;
+    if (this.resetChoice != null) {
+      const choices = ['Keep my bindings', 'Restore defaults'].map((label,i) =>
+        `<button type="button" class="trail-row" data-reset-choice="${i}">${label}</button>`).join('');
+      this.ui.setModal(`<section class="trail-book"><header><span>CONTROLLER BINDINGS</span><h1>Restore defaults?</h1></header><div class="trail-leaf"><div class="trail-rows">${choices}</div></div><footer>This replaces your keyboard and controller bindings and restores the default stick dead zone.</footer></section>`, 'trail-paper', {raw:true});
+      const buttons = this.ui.modal?.querySelectorAll?.('[data-reset-choice]') || [];
+      for (const button of buttons) button.onfocus = () => { this.resetChoice = Number(button.dataset.resetChoice); };
+      buttons[this.resetChoice]?.focus();
+      return;
+    }
     this.ui.setModal(this.html(), 'controls-screen', { raw: true });
     // Keep the selected row in view inside the list (never scroll the page).
     const list = this.ui.modal?.querySelector?.('.ctl-list');

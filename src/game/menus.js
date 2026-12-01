@@ -42,6 +42,7 @@ export const MENU_METHODS = {
       ...(kind === 'kennel' ? [{ id: 'map', label: 'LEVEL MAP' }] : []),
       MAIN_MENU,
       exitHub(),
+      { id: 'settings', label: 'SETTINGS' },
       CONTROLS,
       ...fullscreenItems(),
     ];
@@ -64,6 +65,7 @@ export const MENU_METHODS = {
   closeSystemMenu() {
     this.sysMenu = null;
     this.ui.clearModal();
+    if (this.trail) this.drawTrail('system');
     input.clear(); // the closing press must not also act on the screen underneath
   },
 
@@ -78,6 +80,13 @@ export const MENU_METHODS = {
 
   _sysActivate(it) {
     const kind = this.sysMenu.kind;
+    if (it.id === 'settings') {
+      const parentSystem = {sys:this.sysMenu, trail:this.trail};
+      this.sysMenu = null;
+      this.showTrail('settings');
+      this.trail.parentSystem = parentSystem;
+      return;
+    }
     if (it.id === 'resume') { audio.play('menu'); this.closeSystemMenu(); return; }
     if (it.id === 'controls') { this.openControls(() => this._drawSysMenu()); return; }
     if (it.id === 'fullscreen') { this._toggleFullscreen(); return; }
@@ -123,6 +132,7 @@ export const MENU_METHODS = {
   _activeMenuItem() {
     if (this.controlsScreen) return null;
     if (this.sysMenu) return this._sysItems()[this.sysMenu.sel] || null;
+    if (this.trail) return this.trail.items.find(it => it.id === this.trail.focus);
     if (this.state === 'title' && this.titleMenu) return this._titleItems()[this.titleSel] || null;
     if (this.state === 'pause' && this.pauseExitSel == null && !this.pauseMoves) return this._pauseItems()[this.pauseSel] || null;
     if (this.state === 'gameover' && this.goT > 0.8) return this._gameOverItems()[this.goSel] || null;
@@ -139,11 +149,11 @@ export const MENU_METHODS = {
   // ---------------- mouse ----------------
   /** A click on a menu item selects and activates it, the same as moving there and confirming. */
   _onMenuClick(e) {
-    if (this.held || this._hubExiting) return;
+    if (this.held || this._hubExiting || this.leavingSession) return;
     if (this.controlsScreen) { if (this.controlsScreen.click(e)) input.clear(); return; }
     const el = e.target?.closest?.('[data-mi]');
     const kind = el?.closest('[data-menu]')?.dataset.menu;
-    if (!kind) return;
+    if (!kind || (this.trail && !this.sysMenu)) return;
     const i = Number(el.dataset.mi);
     if (this.sysMenu && kind !== 'sys') return; // the system menu is on top
     const pick = {

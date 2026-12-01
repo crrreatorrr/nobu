@@ -48,15 +48,15 @@ afterEach(() => {
 });
 
 describe('menu option sets', () => {
-  it('title menu: hub, controller settings and full screen, but no MAIN MENU', () => {
+  it('title signpost offers the hub, Settings, Wardrobe, and New Game', () => {
     const g = game();
     const list = ids(g._titleItems());
-    expect(list).toEqual(expect.arrayContaining(['hub', 'controls', 'fullscreen', 'new', 'wardrobe', 'model', 'pixel', 'god']));
+    expect(list).toEqual(expect.arrayContaining(['hub', 'settings', 'new', 'wardrobe']));
     expect(list).not.toContain('title');
     expect(g._titleItems().find((i) => i.id === 'hub').label).toBe('RETURN TO HUB');
   });
 
-  it('NEW GAME starts at once on a fresh save and asks for a second press when there is progress', () => {
+  it('NEW GAME starts at once on a fresh save and defaults to keeping existing progress', () => {
     const fresh = game({ titleMenu: true, titleSel: 0, playCutscene: vi.fn() });
     fresh._titleActivate(fresh._titleItems().find((i) => i.id === 'new'));
     expect(fresh.playCutscene).toHaveBeenCalledTimes(1);
@@ -64,17 +64,16 @@ describe('menu option sets', () => {
     save.data.seenIntro = true; save.setBeaten(1); save.write();
     const g = game({ titleMenu: true, titleSel: 1, playCutscene: vi.fn(), _drawTitleMenu: vi.fn() });
     const reset = vi.spyOn(save, 'reset');
-    g._titleActivate(g._titleItems().find((i) => i.id === 'new'));
-    expect(reset).not.toHaveBeenCalled(); expect(g.playCutscene).not.toHaveBeenCalled();
-    expect(g._titleItems().find((i) => i.id === 'new').label).toMatch(/ERASE/);
-    // moving the cursor disarms it
-    press('down'); g.titleMenu = true; g.titleAnim = { update: () => ({}) }; g.titleNobu = { apply() {} }; g.titleMask = { position: {}, rotation: {} }; g.titleIdle = 0;
-    g.updateTitle(0.016); input.clear();
-    expect(g._titleItems().find((i) => i.id === 'new').label).toBe('NEW GAME');
-    g._titleActivate(g._titleItems().find((i) => i.id === 'new'));
+    const selectNew = () => g._titleActivate(g._titleItems().find(i => i.id === 'new'));
+    selectNew();
+    expect(g.trail.items[0].id).toBe('keep');
+    g.activateTrail(g.trail.items[0]);
     expect(reset).not.toHaveBeenCalled();
-    g._titleActivate(g._titleItems().find((i) => i.id === 'new'));
-    expect(reset).toHaveBeenCalledTimes(1); expect(g.playCutscene).toHaveBeenCalledTimes(1);
+    expect(save.beatenOf(1)).toBe(true);
+    selectNew();
+    g.activateTrail(g.trail.items.find(i => i.id === 'replace'));
+    expect(reset).toHaveBeenCalledOnce();
+    expect(g.playCutscene).toHaveBeenCalledOnce();
     expect(save.beatenOf(1)).toBe(false);
   });
 
@@ -92,9 +91,9 @@ describe('menu option sets', () => {
     expect(titleStageSpot('credits', 16 / 9)).toEqual([titleStageSpot('title', 16 / 9)[0], -0.55]);
     expect(titleStageSpot('wardrobe', 16 / 9)).toEqual([1.1, 0]);
   });
-  it('pause, game over and every system menu have the full set plus what they had', () => {
+  it('pause groups options in its notebook and game-over and system menus keep their destinations', () => {
     const g = game();
-    expect(ids(g._pauseItems())).toEqual(expect.arrayContaining([...STANDARD, 'resume', 'moves', 'wardrobe', 'model', 'pixel', 'music', 'sfx', 'rumble', 'feedback', 'quit']));
+    expect(ids(g._pauseItems())).toEqual(expect.arrayContaining(['resume', 'moves', 'wardrobe', 'settings', 'controls', 'feedback', 'leave']));
     expect(ids(g._gameOverItems())).toEqual(expect.arrayContaining([...STANDARD, 'continue']));
     for (const kind of ['map', 'kennel', 'complete']) expect(ids(g._sysItems(kind)), kind).toEqual(expect.arrayContaining([...STANDARD, 'resume']));
     expect(ids(g._sysItems('kennel'))).toContain('map');
@@ -111,11 +110,12 @@ describe('menu actions', () => {
   it('pause MAIN MENU asks first, then quits the level to the title', async () => {
     const g = game({ state: 'pause', session: { level: 2, def: {} } });
     g.openPause();
-    g.pauseSel = ids(g._pauseItems()).indexOf('title');
+    g.pauseSel = ids(g._pauseItems()).indexOf('leave');
     press('confirm'); g.updatePause();
     expect(g.toTitle).not.toHaveBeenCalled();
-    expect(g.ui.screen.innerHTML).toContain('QUIT TO MAIN MENU?');
-    expect(g.ui.screen.innerHTML).toMatch(/menu-item sel">KEEP PLAYING/);
+    expect(g.ui.screen.innerHTML).toContain('Leave this level?');
+    expect(g.pauseExitSel).toBe(0);
+    press('down'); g.updatePause();
     press('down'); g.updatePause();
     press('confirm'); g.updatePause();
     await Promise.resolve(); await Promise.resolve();
@@ -171,17 +171,21 @@ describe('FULL SCREEN', () => {
   it('a confirm key on the item toggles inside keydown, and the menu frame does not toggle again', () => {
     const g = game({ state: 'pause', session: null });
     g.openPause();
-    g.pauseSel = ids(g._pauseItems()).indexOf('fullscreen');
+    document.body.appendChild(g.ui.modal);
+    g.showTrail('settings');
+    g.trail.category = 'Display';
+    g.drawTrail('fullscreen');
     input.gestureHook = (acts) => g._menuGesture(acts);
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' }));
     expect(document.documentElement.requestFullscreen).toHaveBeenCalledOnce();
-    input.poll(); g.updatePause();
+    input.poll(); g.updateTrail();
     expect(document.documentElement.requestFullscreen).toHaveBeenCalledOnce();
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter' }));
     // A pad press has no keydown: the menu frame toggles (exits here).
-    fullscreen.reset(); press('confirm'); g.updatePause();
+    fullscreen.reset(); press('confirm'); g.updateTrail();
     expect(document.exitFullscreen).toHaveBeenCalledOnce();
-    expect(g._pauseItems().find((i) => i.id === 'fullscreen').label).toBe('FULL SCREEN: OFF');
+    expect(g.trail.items.find(i => i.id === 'fullscreen').value).toBe('Off');
+    g.ui.modal.remove();
     input.gestureHook = null;
   });
 

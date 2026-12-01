@@ -62,7 +62,7 @@ test('pause menu: B and Backspace resume like Start and Esc', () => {
     expect(g.closePause).toHaveBeenCalledOnce();
     up();
   }
-  const g = { pauseExitSel: 1, _drawPause: vi.fn(), _drawPauseExit: vi.fn(), _pauseExitItems: Game.prototype._pauseExitItems, updatePauseExit: Game.prototype.updatePauseExit, exitToHub: vi.fn() };
+  const g = { _pauseExitActivate: Game.prototype._pauseExitActivate, pauseExitSel: 1, _drawPause: vi.fn(), _drawPauseExit: vi.fn(), _pauseExitItems: Game.prototype._pauseExitItems, updatePauseExit: Game.prototype.updatePauseExit, exitToHub: vi.fn() };
   press(1); Game.prototype.updatePause.call(g);
   expect(g.pauseExitSel).toBe(null); expect(g.exitToHub).not.toHaveBeenCalled();
 });

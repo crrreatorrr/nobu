@@ -74,7 +74,7 @@ describe('pause menu MOVES page', () => {
     game.refreshPrompts();
     expect(game.pauseMoves).toBe(true);
     expect(screen.html).toContain('<b>ZOOMIES</b>');
-    expect(screen.html).not.toContain('PAUSED');
+    expect(screen.html).not.toContain('Adventure paused');
     expect(screen.html).toContain(padPrompt(TUTORIALS.bite.text));
   });
 
@@ -84,7 +84,7 @@ describe('pause menu MOVES page', () => {
     press(action); game.updatePause();
     expect(game.state).toBe('pause');
     expect(game.pauseMoves).toBe(false);
-    expect(screen.html).toContain('PAUSED');
+    expect(screen.html).toContain('Adventure paused');
     press('pause'); game.updatePause();
     expect(game.state).toBe('play');
   });

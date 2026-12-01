@@ -72,6 +72,7 @@ function fresh() {
     tutorials: {},
     nobuModel: 'glb',        // 'glb' (Higgsfield 3D) or 'classic' (primitives)
     pixelated: false,
+    reduceMenuMotion: false,
     godMode: false,          // title-screen cheat: no damage + 4 jumps in a row
     // Equip choice only. Ownership is not stored here; effects are derived at runtime.
     loadout: { slots: { head: null, neck: null, back: null, body: null } },
@@ -258,6 +259,7 @@ function sanitize(d) {
   d.rumble = d.rumble !== false;
   d.nobuModel = d.nobuModel === 'classic' ? 'classic' : 'glb';
   d.pixelated = d.pixelated === true;
+  d.reduceMenuMotion = d.reduceMenuMotion === true;
   d.godMode = d.godMode === true;
   d.tutorials = boolMap(d.tutorials, TUTORIAL_IDS);
   d.colorBones = boolMap(d.colorBones, COLORS);
@@ -282,7 +284,7 @@ const STORY_FIELDS = ['unlocked', 'open', 'beaten', 'bones', 'bestDogs', 'boneBo
   'chainBadges', 'remix', 'kennel', 'bonus', 'colorBones', 'secretSeen', 'seenIntro', 'finished', 'seenCh2', 'heardVoice', 'tutorials'];
 // Trial and mastery records are permanent: NEW GAME keeps them.
 const MASTERY_FIELDS = ['trials', 'trialsClassic', 'bossMedals', 'perfect', 'rush', 'gauntlets'];
-const SETTINGS_FIELDS = ['musicVol', 'sfxVol', 'rumble', 'nobuModel', 'pixelated', 'godMode'];
+const SETTINGS_FIELDS = ['musicVol', 'sfxVol', 'rumble', 'nobuModel', 'pixelated', 'godMode', 'reduceMenuMotion'];
 
 /** The progress part of a sanitized save. The Kennel's buddy and fur are a look, kept locally. */
 function pickProgress(d) {

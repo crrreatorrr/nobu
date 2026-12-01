@@ -14,7 +14,7 @@ function pausedGame() {
   game._drawPause = vi.fn();
   game.exitToHub = vi.fn();
   game.openPause();
-  game.pauseSel = game._pauseItems().findIndex((i) => i.id === 'hub');
+  game.pauseSel = game._pauseItems().findIndex((i) => i.id === 'leave');
   return { game, screen };
 }
 
@@ -33,16 +33,16 @@ describe('pause menu EXIT TO HUB', () => {
     game.updatePause();
     expect(game.exitToHub).not.toHaveBeenCalled();
     expect(game.state).toBe('pause');
-    expect(screen.html).toContain('EXIT TO HUB?');
-    expect(screen.html).toMatch(/menu-item sel">KEEP PLAYING/);
+    expect(screen.html).toContain('Leave this level?');
+    expect(screen.html).toContain('Keep playing');
+    expect(game.pauseExitSel).toBe(0);
   });
 
   it('leaves once EXIT TO HUB is confirmed', () => {
     const { game } = pausedGame();
     press('confirm');
     game.updatePause();
-    press('down');
-    game.updatePause();
+    for (let i=0; i<3; i++) { press('down'); game.updatePause(); }
     press('confirm');
     game.updatePause();
     expect(game.exitToHub).toHaveBeenCalledTimes(1);

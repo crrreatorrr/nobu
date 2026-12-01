@@ -219,7 +219,7 @@ describe('local-only tickets', () => {
     save.data.tickets = amount;
     const game = Object.create(Game.prototype);
     game.session = session;
-    game.pauseSel = game._pauseItems().findIndex((i) => i.id === 'hub');
+    game.pauseSel = game._pauseItems().findIndex((i) => i.id === 'leave');
     game.ui = { pinHud() {}, fade: () => Promise.resolve(), setScreen() {} };
     game._drawPause = () => {};
     game.toMap = () => {};
@@ -227,7 +227,7 @@ describe('local-only tickets', () => {
     game.updatePause();
     // EXIT TO HUB asks first mid-level; confirm leaving.
     expect(sdk.calls.earn).toHaveLength(0);
-    game.pauseExitSel = 1;
+    game.pauseExitSel = game._pauseExitItems().findIndex(i => i.id === 'hub');
     game.updatePause();
     await expectStillLocal(amount);
   });
@@ -381,7 +381,7 @@ describe('local-only tickets', () => {
     save.data.tickets = amount;
     const game = Object.create(Game.prototype);
     game.session = quit;
-    game.pauseSel = game._pauseItems().findIndex((i) => i.id === 'hub');
+    game.pauseSel = game._pauseItems().findIndex((i) => i.id === 'leave');
     game.ui = { pinHud() {}, fade: () => Promise.resolve(), setScreen() {} };
     game._drawPause = () => {};
     game.toMap = () => {};
@@ -389,7 +389,7 @@ describe('local-only tickets', () => {
     game.updatePause();
     // EXIT TO HUB asks first mid-level; confirm leaving.
     expect(sdk.calls.earn).toHaveLength(0);
-    game.pauseExitSel = 1;
+    game.pauseExitSel = game._pauseExitItems().findIndex(i => i.id === 'hub');
     game.updatePause();
     expect(sdk.calls.earn).toHaveLength(0);
     resetHub(hub);
