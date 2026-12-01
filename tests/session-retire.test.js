@@ -195,6 +195,21 @@ it('holds the boss gate behind the pause menu and loads the arena on resume', as
   expect(start).toHaveBeenCalledOnce();
 });
 
+it('holds the boss victory behind the feedback window, which freezes the game without pausing it', async () => {
+  const { game, s } = fixture();
+  const cleared = vi.spyOn(game, 'levelCleared').mockImplementation(noop);
+  s.phase = 'boss';
+  s.onBossDefeated(fakeBoss(s));
+  await flush(1000);
+  const token = game.hold();
+  await flush(9000);
+  expect(game.state).toBe('play');
+  expect(cleared).not.toHaveBeenCalled();
+  game.release(token);
+  await flush(300);
+  expect(cleared).toHaveBeenCalledWith(s);
+});
+
 it('lifts a transition fade that ended under the pause menu, then fades again on resume', async () => {
   const { game, s } = fixture();
   const start = vi.spyOn(s, 'startBoss').mockResolvedValue(true);

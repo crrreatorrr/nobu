@@ -121,9 +121,10 @@ export class Session {
     return !!this.disposed || (ownsAsyncLifecycle(this) && !this._lifecycleCurrent(stage, epoch));
   }
 
-  // Timers and fades keep running behind the pause menu, which only stops update(). A transition
-  // waits here before it would swap the screen, load a stage or start a dialogue under the menu.
-  _paused() { return this.game.state === 'pause' && !this.disposed && this.game.session === this; }
+  // Timers and fades keep running behind the pause menu and the feedback window (Game.hold), which
+  // only stop update(). A transition waits here before it would swap the screen, load a stage or
+  // start a dialogue under either.
+  _paused() { return (this.game.state === 'pause' || !!this.game.held) && !this.disposed && this.game.session === this; }
   async _resumed() { while (this._paused()) await wait(PAUSE_POLL_MS); }
   /** Runs `fn` now, or once the pause menu has closed. Nothing runs if the session was retired meanwhile. */
   _whenResumed(fn) {
