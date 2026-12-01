@@ -88,3 +88,18 @@ test('map: Y is the time trial and View the Sniffer, so they never collide', () 
   expect(input.pressed('sniffer')).toBe(true); expect(input.pressed('bark')).toBe(true);
   key('KeyE', 'keyup');
 });
+
+test('Start during the loading screen waits and opens the pause menu once the level shows', () => {
+  const g = playGame();
+  let loading = true;
+  g.ui.loadingShown = () => loading;
+  press(9); Game.prototype.updatePlay.call(g, 1 / 60);
+  expect(g.openPause).not.toHaveBeenCalled();
+  release(9); Game.prototype.updatePlay.call(g, 1 / 60);
+  expect(g.openPause).not.toHaveBeenCalled();
+  loading = false;
+  Game.prototype.updatePlay.call(g, 1 / 60);
+  expect(g.openPause).toHaveBeenCalledOnce();
+  Game.prototype.updatePlay.call(g, 1 / 60);
+  expect(g.openPause).toHaveBeenCalledOnce();
+});

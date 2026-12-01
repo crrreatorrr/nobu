@@ -464,6 +464,9 @@ export class Game {
     this._launchEpoch = (this._launchEpoch || 0) + 1;
     this.ui.trialTime(null);
     this.state = 'title';
+    // A level's banner goes with it; a banner shown with no level running (boot) stays.
+    if (this.session) this.ui.clearBanner?.();
+    this._pauseQueued = false;
     retireSession(this.session);
     this.session = null; this.ui.godTally?.(null);
     this._refreshTitleNobu();
@@ -603,6 +606,9 @@ export class Game {
     this.ui?.clearTutorialQueue?.({ current: true });
     const fromRemix = !!this.session?.remix;
     this._launchEpoch = (this._launchEpoch || 0) + 1;
+    // A level's banner goes with it; a banner shown with no level running (boot) stays.
+    if (this.session) this.ui.clearBanner?.();
+    this._pauseQueued = false;
     retireSession(this.session);
     this.session = null; this.ui.godTally?.(null);
     sel = levelDef(sel)?.gauntlet ? levelDef(sel).host : sel;
@@ -895,6 +901,9 @@ export class Game {
     if (levelDef(n)?.gauntlet) opts = { ...opts, trial: false };
     const epoch = this._launchEpoch = (this._launchEpoch || 0) + 1;
     const previous = this.session;
+    // A level's banner goes with it; a banner shown with no level running (boot) stays.
+    if (this.session) this.ui.clearBanner?.();
+    this._pauseQueued = false;
     retireSession(this.session);
     await this.ui.fade(1);
     if (epoch !== this._launchEpoch) return false;
@@ -930,7 +939,16 @@ export class Game {
     if (!s) return;
     if (input.pressed('god')) { this.toggleGod(); audio.play('select'); }
     // Start pauses; so does losing the pad mid-level, so Nobu never runs on without the player.
-    if ((input.pressed('pause') || input.padLost()) && !this.ui.talking && !s.dying && !s.disposed) { this.openPause(); return; }
+    // While the loading screen is up the pause menu would open hidden under it: the press waits and
+    // the menu opens as soon as the level shows.
+    const wantsPause = input.pressed('pause') || input.padLost();
+    const loadingUp = !!this.ui.loadingShown?.();
+    if (wantsPause && loadingUp) this._pauseQueued = true;
+    else if ((wantsPause || this._pauseQueued) && !loadingUp && !this.ui.talking && !s.dying && !s.disposed) {
+      this._pauseQueued = false;
+      this.openPause();
+      return;
+    }
     if (this.camera) this.camera.peekInput = input.look; // right stick: camera peek (see GameCamera._applyPeek)
     if (this.hitstopT > 0) {
       // Hitstop: the world holds for a few frames. Presses made meanwhile are kept for the first live frame.
