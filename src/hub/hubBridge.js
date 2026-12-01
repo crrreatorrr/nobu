@@ -1,6 +1,7 @@
 // Hub bridge for NOBU. Wraps @metaverse/hub-sdk and a localStorage key store.
 // Keys are written before any RPC. If the hub is unreachable, play continues
-// and unacked writes stay queued for the next init.
+// and unacked writes stay queued for the next init. Only clears played inside a
+// hub session are queued: standalone play keeps its Tickets locally and pays none.
 import { createHubSdk, HubEvent, HUB_OUTBOX_DB, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
 import { save } from '../core/save.js';
 import { CARRY_MAX, LEVEL_END_MAX_AMOUNT } from '../config/tickets.js';
@@ -18,6 +19,8 @@ const LEGACY_STORAGE_KEY = 'nobu-hub-writes-v1';
 const SESSION_KEY = 'hub:nobu:session';
 const LOCK_NAME = 'nobu-hub-writes';
 const OUTBOX_STORE = 'writes';
+// The SDK's own default (15 s), named here so the boot wait in game.js can be read against it.
+export const HUB_REQUEST_TIMEOUT_MS = 15_000;
 
 // The key store belongs to one hub account, like the save's wallet. Earn keys are bare UUIDs and
 // the hub keys idempotency per player, so a row queued under player A and sent from player B's
@@ -786,7 +789,9 @@ class HubBridge {
   get sdk() {
     // Same-origin /v2. The SDK redeems #t= with custom auth (server key only) and then
     // sends only the session token.
-    if (!this._sdk) this._sdk = createHubSdk({ serverUrl: '', serverKey: this.serverKey, hubUrl: HUB_URL });
+    // Every hub request gives up after HUB_REQUEST_TIMEOUT_MS (SDK 0.12.0), so a hung init settles
+    // as `timeout`: the visit plays on with progress released to this browser instead of held.
+    if (!this._sdk) this._sdk = createHubSdk({ serverUrl: '', serverKey: this.serverKey, hubUrl: HUB_URL, requestTimeoutMs: HUB_REQUEST_TIMEOUT_MS });
     return this._sdk;
   }
 
@@ -975,6 +980,11 @@ class HubBridge {
     const earned = Math.floor(Number(amount)) || 0;
     if (!attemptId || earned <= 0) return;
     if (this._carryJob) await this._carryJob;
+    // Only a clear played inside a hub session pays (owner decision, 2026-12-01). A standalone
+    // tab keeps its local Tickets and queues nothing, so a later hub visit cannot bank it.
+    // A session whose hub is unreachable right now still queues: that clear was in a session.
+    await this.init();
+    if (!this.inSession) return;
     const attempt = readStore().attempts[attemptId];
     if (!durable || !attempt) {
       console.warn('[hub] earn not sent; attempt id was not saved');
@@ -1030,6 +1040,9 @@ class HubBridge {
   // Its body is only the carry, under the carry's own key. A carry can be up to
   // CARRY_MAX, so the send is split into level_end chunks of LEVEL_END_MAX_AMOUNT.
   async bankCarry() {
+    // A carry is an in-session remainder. A standalone tab never sends or re-keys it.
+    if (!this._flushing) await this.init();
+    if (!this.inSession) return;
     await this._expireCarry();
     let carry = readStore().carry;
     if (!carry || !(carry.amount > 0)) return;
@@ -1537,8 +1550,9 @@ class HubBridge {
       const key = chunkKey(id, chunk.index, chunks.length);
       try {
         const result = await this.sdk.earnTickets(chunk.amount, EARN_REASON, key);
-        // Standalone no-op is { balance: 0, capped: false } and must stay queued.
-        if (!result || typeof result.balance !== 'number' || (result.balance === 0 && result.capped === false) || !hasSession()) {
+        // SDK 0.12.0 answers { ok: false, reason: 'no_session' } when it has no live session and
+        // sends nothing; the row stays queued. A server answer has no `ok`.
+        if (!result || result.ok === false || typeof result.balance !== 'number' || !hasSession()) {
           return { queued: true, accepted: rec.amount };
         }
         // Boundary, not +=, so an idempotent replay of this same chunk cannot
@@ -1610,6 +1624,8 @@ class HubBridge {
       await this._applyReceipt(current.id, norm);
       await this._syncTicketAccount(result);
     } catch (err) {
+      // SDK 0.12.0 keeps the server's error fields in `details` (a Verse cap refusal names verseCapLeft).
+      if (err?.details) this._noteVerseCap(err.details);
       const dropped = await this._failWrite(err, current.id);
       if (dropped && pendingExchange()?.id !== current.id) {
         const info = errorInfo(err);
