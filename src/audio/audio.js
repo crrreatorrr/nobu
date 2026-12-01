@@ -67,6 +67,21 @@ class AudioEngine {
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
 
+  // A hidden tab stops making sound: the context is suspended (music and its clock freeze) and
+  // resumed when the tab is shown again, only if it was this call that suspended it.
+  setHidden(hidden) {
+    const c = this.ctx;
+    if (!c) return;
+    if (hidden) {
+      if (c.state !== 'running') return;
+      this._hiddenSuspend = true;
+      c.suspend?.()?.catch?.(() => {});
+    } else if (this._hiddenSuspend) {
+      this._hiddenSuspend = false;
+      if (c.state === 'suspended') c.resume?.()?.catch?.(() => {});
+    }
+  }
+
   setVolumes(music, sfx) {
     this.musicVol = music; this.sfxVol = sfx;
     if (this.ctx) {
