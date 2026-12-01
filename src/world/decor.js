@@ -238,13 +238,40 @@ function place(ox, oy, oz, yaw, lx, ly, lz) {
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
+// The track's side walls already block the outer banks. Only build prop colliders
+// on the playable side, and on supported ground for the free-roaming boss arenas.
+function sceneryWorld(stage, x, y, z) {
+  if (stage.track) {
+    const point = stage.track.project(x, z);
+    const wall = stage.track.wallAt(point.s);
+    if (wall && (point.u < -wall.left || point.u > wall.right)) return null;
+  } else if (stage.world && String(stage.themeKey).startsWith('boss') &&
+    !Number.isFinite(stage.world.groundBelow(x, y + 0.3, z))) return null;
+  return stage.world;
+}
+
+function sceneryYaw(stage, x, z) {
+  const mirror = stage.track?.mirror;
+  const authorX = mirror ? 2 * stage.track.mirrorAxisX - x : x;
+  const phase = Math.sin(Math.round(authorX * 100) + Math.round(z * 100) * 0.37) * 19;
+  return mirror ? Math.PI - phase : phase;
+}
+
 // ---------- jungle ----------
 export function palm(stage, x, y, z, h = 5) {
+  const world = sceneryWorld(stage, x, y, z);
   const g = geos();
-  const yaw = rand(0, Math.PI * 2);
+  const yaw = sceneryYaw(stage, x, z);
   const ti = Math.floor(rand(0, g.trunks.length));
   const bend = [0.3, 0.55, 0.8, 1.05][ti];
   stage.decor(g.trunks[ti], pick([0x9a6a36, 0x8a5c2e, 0xa47240]), V(x, y, z), { y: yaw }, V(1, h, 1));
+  // Follow the curved trunk. Fronds stay clear above the route.
+  for (let i = 0; i < 4; i++) {
+    const t = (i + 0.5) / 4;
+    const p = place(x, y, z, yaw, bend * (t * t + 0.12 * Math.sin(t * Math.PI)), i * h / 4, 0);
+    const width = 2 * (0.25 - 0.1 * t + 0.16 * (1 - t) ** 8);
+    world?.addBox(p.x, p.y, p.z, width, h / 4, width);
+  }
   const top = place(x, y + h, z, yaw, bend, 0, 0);
   // crown: lower drooping fronds, then an upper layer reaching out and up
   const n = 9;
@@ -321,19 +348,31 @@ export function flowers(stage, x, y, z) {
 // paint: optional per-vertex recolour (moss on top for jungle, strata bands for the canyon)
 const MOSS = new THREE.Color(0x5aa83a);
 export function rock(stage, x, y, z, s = 1, color = 0x8a8a7a, { moss = false, strata = false } = {}) {
+  const world = sceneryWorld(stage, x, y, z);
   const c = new THREE.Color(color).offsetHSL(0, 0, rand(-0.05, 0.05));
   const band = new THREE.Color(color).offsetHSL(0.01, 0.05, 0.1);
   const paint = moss ? (px, py, pz, ny, out) => { if (ny > 0.55) out.lerp(MOSS, 0.75); }
     : strata ? (px, py, pz, ny, out) => { if (Math.sin(py * 7) > 0.35) out.lerp(band, 0.6); } : null;
-  stage.decor(pick(geos().rocks), c.getHex(), V(x, y - 0.08 * s, z), { y: rand(0, 6) }, V(s, s * rand(0.65, 0.9), s), { paint });
+  const mesh = pick(geos().rocks), yaw = rand(0, 6), height = s * rand(0.65, 0.9);
+  stage.decor(mesh, c.getHex(), V(x, y - 0.08 * s, z), { y: yaw }, V(s, height, s), { paint });
+  if (!mesh.boundingBox) mesh.computeBoundingBox();
+  const top = mesh.boundingBox.max.y * height;
+  world?.addBox(x, y - 0.08 * s, z, 1.35 * s, top * 0.67, 1.35 * s);
+  world?.addBox(x, y - 0.08 * s + top * 0.67, z, 0.8 * s, top * 0.33, 0.8 * s);
 }
 
 export function fencePost(stage, x, y, z) {
+  const world = sceneryWorld(stage, x, y, z);
+  world?.addBox(x, y, z, 0.14, 1.1, 0.14);
   stage.decor(geos().box, 0xc89058, V(x, y + 0.55, z), null, V(0.14, 1.1, 0.14));
 }
 
 // ---------- cat canyon ----------
 export function scratchPost(stage, x, y, z, h = 6) {
+  const world = sceneryWorld(stage, x, y, z);
+  world?.addBox(x, y, z, 1.6, 0.2, 1.6);
+  world?.addBox(x, y + 0.2, z, 1.2, h - 0.2, 1.2);
+  world?.addBox(x, y + h, z, 2, 0.3, 2);
   const g = geos();
   stage.decor(g.box, 0xd8b890, V(x, y + 0.1, z), null, V(1.6, 0.2, 1.6));
   stage.decor(g.cyl, 0xc9a26b, V(x, y + h / 2, z), null, V(0.6, h, 0.6));
@@ -379,9 +418,11 @@ export function coneStack(stage, x, y, z, n = 3) {
 
 // Factory pipe: flanged riser, elbow, and a vent that puffs steam now and then.
 export function pipe(stage, x, y, z, h, color = 0x7a5aa0) {
+  const world = sceneryWorld(stage, x, y, z);
   const g = geos();
-  const yaw = rand(0, Math.PI * 2);
+  const yaw = sceneryYaw(stage, x, z);
   const dark = new THREE.Color(color).offsetHSL(0, -0.05, -0.12).getHex();
+  world?.addBox(x, y, z, 0.8, h, 0.8);
   stage.decor(g.cyl, color, V(x, y + h / 2, z), { y: yaw }, V(0.4, h, 0.4));
   for (let fy = 0.3; fy < h; fy += 2.2) stage.decor(g.flange, dark, V(x, y + fy, z), null, V(0.52, 0.16, 0.52));
   stage.decor(g.cyl, 0xffd23f, V(x, y + h * 0.62, z), null, V(0.45, 0.28, 0.45));
@@ -390,6 +431,10 @@ export function pipe(stage, x, y, z, h, color = 0x7a5aa0) {
   const out = place(x, y + h + 0.55, z, yaw, 0.9, 0, 0);
   stage.decor(g.cyl, color, out, new THREE.Euler(0, yaw, Math.PI / 2, 'YXZ'), V(0.4, 0.7, 0.4));
   const mouth = place(x, y + h + 0.55, z, yaw, 1.27, 0, 0);
+  for (const t of [0.3, 0.8, 1.18]) {
+    const p = place(x, y, z, yaw, t, h + 0.15, 0);
+    world?.addBox(p.x, p.y, p.z, 0.76, 0.8, 0.76);
+  }
   stage.decor(g.flange, dark, mouth, new THREE.Euler(0, yaw, Math.PI / 2, 'YXZ'), V(0.5, 0.12, 0.5));
   if (Math.random() < 0.45) {
     const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -399,8 +444,10 @@ export function pipe(stage, x, y, z, h, color = 0x7a5aa0) {
 }
 
 export function vat(stage, x, y, z, s = 1.6) {
+  const world = sceneryWorld(stage, x, y, z);
   const g = geos();
   const body = 0x5a4a70;
+  world?.addBox(x, y + 0.4, z, s * 1.6, s * 1.1, s * 1.6);
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
     stage.decor(g.cylLo, 0x3a2e4a, V(x + Math.cos(a) * s * 0.75, y + 0.2, z + Math.sin(a) * s * 0.75), null, V(0.14, 0.4, 0.14));
