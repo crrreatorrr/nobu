@@ -142,7 +142,8 @@ export class Game {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // three r186 removed PCFSoftShadowMap: it warned and used PCFShadowMap anyway.
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.camera = new GameCamera(innerWidth / innerHeight);
     this.state = 'loading';
     this.session = null;

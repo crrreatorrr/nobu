@@ -27,8 +27,9 @@ function rng(seed) {
 const makePlayer = (x = 0, z = 0, y = 0) => ({ pos: new THREE.Vector3(x, y, z), body: { grounded: y === 0, s: 0, u: 0 } });
 
 /** A camera on one arena with a fight to frame. `scene.points` is [x, y, z, kind] rows added to Nobu's own. */
-function rig(key, [vw, vh], scene, { fit = true } = {}) {
-  const camera = new GameCamera(vw / vh);
+function rig(key, [vw, vh], scene, { fit = true, random = rng(vw * 31 + vh) } = {}) {
+  // Seeded shake jitter: the same scene shakes the same way on every run.
+  const camera = new GameCamera(vw / vh, { random });
   const opts = arenaCamera(key);
   const base = ARENA_CAMERAS[key].fov;
   opts.focus = scene.boss; opts.focusWeight = 0.2; // as Session sets it when the fight starts

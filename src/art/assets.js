@@ -288,9 +288,9 @@ export class AssetStore {
         // Even untransformed aliases get their own Texture: tiled() must not
         // change the wrapping of a source also used as a sky or portrait.
         const texture = source.clone();
-        // Texture.clone shares THREE.Source; assigning image on that clone would
-        // otherwise replace the original portrait's pixels too.
-        texture.source = new THREE.Source(source.image);
+        // Texture.clone shares the TextureSource (r186 renamed THREE.Source); assigning image on
+        // that clone would otherwise replace the original portrait's pixels too.
+        texture.source = new THREE.TextureSource(source.image);
         const transformed = fallback.tint !== undefined || fallback.hue !== undefined || fallback.opacity !== undefined;
         if (transformed) {
           const canvas = document.createElement('canvas');
