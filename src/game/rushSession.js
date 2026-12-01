@@ -118,6 +118,8 @@ export class RushSession extends Session {
     if (!this._alive(epoch)) return;
     await this.boss.intro?.();
     if (!this._alive(epoch)) return;
+    // Timers run behind the pause menu (Session._resumed): the dialogue waits for the player.
+    if (this._paused()) { await this._resumed(); if (!this._alive(epoch)) return; }
     await this._say(BOSS_TALK[this.def.bossKey].intro);
     if (!this._alive(epoch)) return;
     g.camera.endCinematic();
@@ -145,6 +147,7 @@ export class RushSession extends Session {
     g.player.frozen = true;
     await boss.evolve(phase);
     if (!this._alive(epoch) || g.player.dead) return;
+    if (this._paused()) { await this._resumed(); if (!this._alive(epoch) || g.player.dead) return; }
     const lines = BOSS_TALK[this.def.bossKey][`phase${phase}`];
     if (lines) await this._say(lines);
     if (!this._alive(epoch) || g.player.dead) return;
@@ -204,9 +207,11 @@ export class RushSession extends Session {
     audio.stopMusic();
     this.transition = (async () => {
       if (!await this._delay(2600, epoch)) return;
+      // Paused after the last hit: the next arena, or the results, wait for the menu to close.
+      if (this._paused()) { await this._resumed(); if (!this._alive(epoch)) return; }
       g.ui.bossHide();
       g.player.victory();
-      await g.ui.fade(1);
+      await this._fadeOut();
       if (!this._alive(epoch)) return;
       if (!this.run.complete) return this._enterBoss(this.run.index, { carryGuard: guard });
       this.run.godUsed ||= !!(save.data.godMode || g.player.god);

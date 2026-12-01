@@ -288,3 +288,32 @@ it('quits Rush through the real pause handler without saving stale currency', as
   expect(write).not.toHaveBeenCalled();
   noExternalWrites();
 });
+
+// Timers run behind the pause menu, which only stops update(): pausing after the last hit used to
+// load the next arena (and open its intro dialogue) under the menu, or swap the menu for the results.
+it('holds the next arena behind the pause menu after a boss falls', async () => {
+  const { game, session: s } = fixture(); await enter(s);
+  const next = vi.spyOn(s, '_enterBoss');
+  const boss = s.boss; boss.hp = 1; boss.hitCool = 0; boss.vulnerable = true; boss.damage();
+  await vi.advanceTimersByTimeAsync(1000);
+  game.state = 'pause';
+  game.ui.fade.mockClear();
+  await vi.advanceTimersByTimeAsync(8000);
+  expect(next).not.toHaveBeenCalled();
+  expect(game.ui.fade).not.toHaveBeenCalled(); // the fade would black out the menu
+  expect(s.run.index).toBe(1);
+  game.state = 'play';
+  await vi.advanceTimersByTimeAsync(200); await s.transition;
+  expect(next).toHaveBeenCalledWith(1, expect.anything());
+});
+it('holds the Rush results behind the pause menu after the final boss', async () => {
+  const { game, session: s } = fixture(); s.run.index = 4; await enter(s, 4);
+  const boss = s.boss; boss.hp = 1; boss.hitCool = 0; boss.vulnerable = true; boss.damage();
+  await vi.advanceTimersByTimeAsync(1000);
+  game.state = 'pause';
+  await vi.advanceTimersByTimeAsync(8000);
+  expect(game.rushCompleted).not.toHaveBeenCalled();
+  game.state = 'play';
+  await vi.advanceTimersByTimeAsync(200); await s.transition;
+  expect(game.rushCompleted).toHaveBeenCalledOnce();
+});
