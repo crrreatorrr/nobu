@@ -42,6 +42,7 @@ import { bankPerfect } from './mastery.js';
 import { trialTargetLine, eligibleTrialLine, bossMedalPanel, perfectPaw } from './masteryView.js';
 import { applyFurTint } from '../player/furTint.js';
 import { fullscreen } from '../ui/fullscreen.js';
+import { TRAIL_METHODS, notebook, signpost, trailList, bindTrailList } from './trailMenus.js';
 import { MENU_METHODS, MAIN_MENU, CONTROLS, exitHub, fullscreenItems, menuHtml, ensureMenuTip } from './menus.js';
 
 const HUB_GAME_ID = 'nobu'; // hub SDK game id (src/hub/hubBridge.js)
@@ -177,6 +178,11 @@ export class Game {
   _redrawProgress() {
     if (!this.ui) return;
     this.ui.godBadge?.(save.data.godMode, hub.inSession);
+    if (this.controlsScreen || this.sysMenu) return;
+    if (this.trail) {
+      if (this.state === 'map' && ['junction', 'stages', 'modes'].includes(this.trail.page)) this.drawTrail();
+      return;
+    }
     if (this.state === 'map') this._drawMap();
     else if (this.state === 'title' && this.titleMenu) this._drawTitleMenu();
   }
@@ -211,6 +217,7 @@ export class Game {
     await Promise.race([hubReady, new Promise((r) => setTimeout(r, 6000))]);
     this.uiRoot.innerHTML = '';
     this.ui = new UI(this.uiRoot);
+    document.documentElement.classList.toggle('trail-reduced-motion', save.data.reduceMenuMotion);
     this.ui.onClick = (e) => this._onMenuClick(e);
     input.gestureHook = (acts) => this._menuGesture(acts);
     // FULL SCREEN labels follow the browser, including Esc or F11 leaving full screen.
@@ -292,8 +299,9 @@ export class Game {
   // Redraw the open menu so its control prompts match the device just used (keyboard or pad), and
   // so FULL SCREEN shows the browser's state.
   refreshPrompts() {
-    if (this.controlsScreen) this.controlsScreen.draw();
-    else if (this.sysMenu) this._drawSysMenu();
+    if (this.controlsScreen) { this.controlsScreen.draw(); return; }
+    if (this.sysMenu) { this._drawSysMenu(); return; }
+    if (this.trail) { this.drawTrail(); return; }
     if (this.state === 'title' && this.titleMenu) this._drawTitleMenu();
     else if (this.state === 'gameover') this._drawGameOver();
     else if (this.state === 'map') this._drawMap();
@@ -314,6 +322,7 @@ export class Game {
     // CONTROLLER SETTINGS and the system menu sit on top of whatever screen opened them.
     if (this.controlsScreen) { this.controlsScreen.update(dt); return; }
     if (this.sysMenu) { this.updateSysMenu(dt); return; }
+    if (this.trail) { this.updateTrail(); return; }
     switch (this.state) {
       case 'title': this.updateTitle(dt); break;
       case 'cutscene': this.updateCutscene(dt); break;
@@ -330,7 +339,8 @@ export class Game {
   }
 
   render() {
-    if (this.state === 'title' || this.state === 'credits' || this.state === 'wardrobe') {
+    if (this.state === 'title' || this.trail || (this.state === 'pause' && !this.pauseMoves)) return;
+    if (this.state === 'credits' || this.state === 'wardrobe') {
       this._placeTitleStage();
       this.renderer.render(this.titleScene, this.titleCam);
     } else if (this.state === 'kennel') {
@@ -452,14 +462,12 @@ export class Game {
     this._refreshTitleNobu();
     this.applyKennelTint(this.titleNobu, {});
     this.titleScene.background = Assets.tex('bg_title');
-    this.titleMenu = null;
-    this.newGameArmed = false;
+    if (this.trail) this.dismissTrail();
+    this.titleMenu = true;
+    this.titleSel = 0;
     this.ui.hideHud();
     this.ui.bossHide();
-    this.ui.setScreen(`
-      <img class="title-logo" src="${Assets.url('logo')}">
-      <div class="press-start">PRESS START</div>
-      <div class="title-footer">${HINTS.title}</div>`);
+    this._drawTitleMenu();
     this.ui.fade(0);
     audio.playMusic('title');
   }
@@ -467,13 +475,9 @@ export class Game {
   _titleItems() {
     const items = [];
     if (save.hasProgress()) items.push({ id: 'continue', label: 'CONTINUE' });
-    // With progress in the save, NEW GAME asks first: the same item, pressed a second time (see _titleActivate).
-    items.push({ id: 'new', label: this.newGameArmed ? 'ERASE STORY PROGRESS? PRESS AGAIN' : 'NEW GAME' });
+    items.push({ id: 'new', label: 'NEW GAME' });
     items.push({ id: 'wardrobe', label: 'WARDROBE' });
-    items.push({ id: 'model', label: `NOBU: ${save.data.nobuModel === 'glb' ? '3D SCAN' : 'CLASSIC'}` });
-    items.push({ id: 'pixel', label: `PS1 PIXELS: ${save.data.pixelated ? 'ON' : 'OFF'}` });
-    items.push({ id: 'god', label: `GOD MODE: ${save.data.godMode ? 'ON' : 'OFF'}` });
-    items.push(CONTROLS, ...fullscreenItems());
+    items.push({ id: 'settings', label: 'SETTINGS' });
     // Standalone too: exitToHub then opens the hub page (hub.exit falls back to its URL).
     items.push(exitHub('RETURN TO HUB'));
     return items;
@@ -482,76 +486,43 @@ export class Game {
   _drawTitleMenu() {
     const items = this._titleItems();
     this.titleSel = Math.min(this.titleSel, items.length - 1);
-    this.ui.setScreen(`<img class="title-logo" src="${Assets.url('logo')}"><div class="title-menu"><div class="hint">${BONE_TEXT.goodBoyPercent(goodBoyPercent(save.data, LEVELS).total)}</div>${menuHtml('title', items, this.titleSel)}</div>`);
+    const status = save.hasProgress() ? BONE_TEXT.goodBoyPercent(goodBoyPercent(save.data, LEVELS).total) : 'Bark Jungle · Trailhead';
+    this.ui.setScreen(signpost('Nobu: Saviour Dog', trailList('title', items, this.titleSel), status), 'trail-scenic');
+    bindTrailList(this, 'title', this.titleSel);
   }
 
-  updateTitle(dt) {
-    // Nobu idles on the title screen: the animator cycles through his silly idles
-    this.titleIdle += dt;
-    const pose = this.titleAnim.update(dt, { mode: save.data.kennel.goldenSeen ? 'victory' : 'normal', speed: 0, vy: 0, grounded: true, biteT: -1, flipT: -1, landT: 1, jumpT: 1, idleTime: this.titleIdle, flopPhase: null });
-    this.titleNobu.apply(pose);
-    this.titleMask.position.y = 1.55 + Math.sin(this.titleIdle * 2) * 0.1;
-    this.titleMask.rotation.y = Math.sin(this.titleIdle * 1.3) * 0.3;
-    if (!this.titleMenu) {
-      if (input.anyPressed()) {
-        audio.unlock();
-        audio.play('select');
-        this.titleMenu = true;
-        this.titleSel = 0;
-        this._drawTitleMenu();
-      }
-      return;
-    }
+  updateTitle() {
     const items = this._titleItems();
     if (this.titleSel >= items.length) this.titleSel = items.length - 1;
-    if (input.pressed('up')) { this.newGameArmed = false; this.titleSel = (this.titleSel + items.length - 1) % items.length; audio.play('menu'); this._drawTitleMenu(); }
-    if (input.pressed('down')) { this.newGameArmed = false; this.titleSel = (this.titleSel + 1) % items.length; audio.play('menu'); this._drawTitleMenu(); }
+    if (input.pressed('up') || input.pressed('left')) { this.titleSel = (this.titleSel + items.length - 1) % items.length; audio.play('menu'); this._drawTitleMenu(); }
+    if (input.pressed('down') || input.pressed('right')) { this.titleSel = (this.titleSel + 1) % items.length; audio.play('menu'); this._drawTitleMenu(); }
     if (input.confirmPressed() || input.pressed('bite')) {
       this._titleActivate(items[this.titleSel]);
       return; // pad Start is confirm as well as pause: it must not also leave the menu
     }
-    if (input.pressed('pause') || input.pressed('back')) { this.titleMenu = null; this.newGameArmed = false; this.toTitle(); }
+    if (input.pressed('pause') || input.pressed('back')) { this.titleSel = 0; this._drawTitleMenu(); }
   }
 
   _titleActivate(it) {
-    // NEW GAME wipes the story save (levels, dogs, bones, Tickets): one stray press or click next to
-    // CONTINUE must not do that. Any other item, or moving the cursor, disarms it.
-    const armed = this.newGameArmed;
-    this.newGameArmed = false;
-    if (it.id === 'new' && save.hasProgress() && !armed) {
-      this.newGameArmed = true;
-      audio.play('menu');
-      this._drawTitleMenu();
-      return;
-    }
-    if (it.id === 'controls') { this.openControls(() => this._drawTitleMenu()); return; }
-    if (it.id === 'fullscreen') { this._toggleFullscreen(); return; }
+    audio.unlock();
+    if (it.id === 'new' && save.hasProgress()) { this.showTrail('overwrite'); return; }
+    if (it.id === 'settings') { this.showTrail('settings'); return; }
     audio.play('select');
     if (it.id === 'new') {
-      save.reset();
-      this.playCutscene(INTRO, () => { save.data.seenIntro = true; save.write(); this.toMap(1); });
+      this._startNewAdventure();
     } else if (it.id === 'wardrobe') {
       this.openWardrobe('title');
     } else if (it.id === 'continue') {
       if (save.data.lives < 0) save.data.lives = START_LIVES;
       this.toMap(save.data.lastLevel ?? 1);
-    } else if (it.id === 'model') {
-      save.data.nobuModel = save.data.nobuModel === 'glb' ? 'classic' : 'glb';
-      save.write();
-      this._refreshTitleNobu();
-      this.player.rebuildModel(save.data.nobuModel);
-      this._drawTitleMenu();
-    } else if (it.id === 'god') {
-      this.toggleGod();
-      this._drawTitleMenu();
-    } else if (it.id === 'pixel') {
-      save.data.pixelated = !save.data.pixelated;
-      save.write();
-      this.resize();
-      this._drawTitleMenu();
     } else if (it.id === 'hub') {
       this.exitToHub();
     }
+  }
+
+  _startNewAdventure() {
+    save.reset();
+    this.playCutscene(INTRO, () => { save.data.seenIntro = true; save.write(); this.toMap(1); });
   }
 
   // ---------------- cutscenes (comic panels) ----------------
@@ -576,7 +547,12 @@ export class Game {
     const prev = c.i > 0 ? c.panels[c.i - 1].img : null;
     const caption = `${p.speaker ? `<span class="speaker">${p.speaker}</span>` : ''}${p.text}`;
     if (prev !== p.img || !this.ui.screen.querySelector('.cut-panel')) {
-      this.ui.setScreen(`<div class="cut-panel" style="background-image:url('${Assets.url(p.img)}')"></div><div class="cut-caption">${caption}</div><div class="cut-skip">${HINTS.cutscene}</div>`, 'dim');
+      this.ui.setScreen(`<div class="cut-panel" style="background-image:url('${Assets.url(p.img)}')"></div><div class="cut-caption">${caption}</div><div class="cut-skip">${HINTS.cutscene}</div><button type="button" class="trail-done cut-skip-button">Skip scene</button>`, 'dim');
+      this.ui.screen.querySelector('.cut-skip-button')?.addEventListener('click', () => {
+        if (!current() || !this.cut) return;
+        const done = this.cut.onDone;
+        this.cut = null; this.ui.clearScreen(); input.clear(); done();
+      });
       requestAnimationFrame(() => { if (current()) this.ui.screen.querySelector('.cut-panel')?.classList.add('show'); });
       audio.play('whoosh');
     } else {
@@ -630,6 +606,7 @@ export class Game {
     }
     if (!fromRemix && this._trySecretEnding(() => this.toMap(sel))) return;
     this.exchangeOpen = false;
+    this.mapJunction = true;
     this.ui.trialTime(null);
     this.state = 'map';
     this.session = null;
@@ -645,6 +622,11 @@ export class Game {
   }
 
   _drawMap(fresh = []) {
+    if (this.mapJunction && !this.exchangeOpen) {
+      this.ui.clearScreen();
+      if (!this.trail) this.showTrail('junction', this.junctionFocus);
+      return;
+    }
     const d = save.data;
     const available = remixAvailable(d, levelDef(this.mapSel));
     if (!available) this.mapRemix = false;
@@ -698,6 +680,23 @@ export class Game {
       <div class="hint">Lives ${d.lives} · Tickets ${d.tickets}</div>${pendingNote}</div>`;
     const exchange = this.exchangeOpen ? this._exchangeHtml() : '';
     this.ui.setScreen(`<div class="map-layout"><div class="map-scroll"><div class="map-surface"><div class="map-island"><div class="map-bg" style="background-image:url('${Assets.url('level_map')}')"></div>${chapterMapMarkup(chapterMapPaths(d,LEVELS,fresh))}${nodes}</div></div></div><div class="map-details">${this.exchangeOpen ? '' : info}</div></div>${exchange}`);
+    if (this.ui.screen?.querySelector && !this.exchangeOpen) {
+      const details = this.ui.screen.querySelector('.map-details');
+      details?.insertAdjacentHTML('afterbegin', '<div class="trail-atlas-nav"><button data-atlas="back">Trail junction</button><button data-atlas="select">Select stage</button></div>');
+      for (const el of this.ui.screen.querySelectorAll('.map-node:not(.locked)')) {
+        el.onclick = () => { this.mapSel = MAP_ORDER.find(id => String(id) === el.dataset.level); this._drawMap(); };
+      }
+      this.ui.screen.querySelector('[data-atlas="back"]')?.addEventListener('click', () => { this.mapJunction = true; this._drawMap(); });
+      this.ui.screen.querySelector('[data-atlas="select"]')?.addEventListener('click', () => {
+        if (this.mapSel === 'kennel') this.openKennel();
+        else { this.mapJunction = true; this.showTrail('modes'); }
+      });
+    }
+    if (this.exchangeOpen && this.ui.screen?.querySelectorAll) {
+      for (const button of this.ui.screen.querySelectorAll('[data-exchange]')) {
+        button.onclick = () => this.updateExchange(button.dataset.exchange);
+      }
+    }
     // Scroll only the map viewport: scrollIntoView also moves overflow-hidden
     // UI ancestors and can pull the controls (and hidden popups) into view.
     const viewport = this.ui.screen?.querySelector?.('.map-scroll');
@@ -752,7 +751,7 @@ export class Game {
     let status = view.pending ? 'Exchange pending' : view.status;
     if (!status && view.reach === 'pending') status = 'Connecting to the hub…';
     else if (!status && !view.inSession) status = 'Open this game from the hub to exchange.';
-    const nudge = (label, off) => `<div class="ex-nudge${off ? ' disabled' : ''}">${label}</div>`;
+    const nudge = (label, off) => `<button data-exchange="${label.startsWith('-') ? 'less' : 'more'}" class="ex-nudge" ${off ? 'disabled' : ''}>${label}</button>`;
     return `<div class="exchange-panel">
       <div class="sub-title">EXCHANGE</div>
       <div class="hint">${TICKETS_PER_VERSE} Tickets = 1 Verse</div>
@@ -764,7 +763,7 @@ export class Game {
       </div>
       <div class="hint">Worth ${verse} Verse</div>
       ${cap}
-      <div class="menu-item ${can ? 'sel' : 'disabled'}">EXCHANGE</div>
+      <button data-exchange="confirm" class="menu-item ${can ? 'sel' : 'disabled'}" ${can ? '' : 'disabled'}>EXCHANGE</button><button data-exchange="back">Back</button>
       ${status ? `<div class="hint">${status}</div>` : ''}
       <div class="hint">${locked ? HINTS.exchangeLocked : HINTS.exchange}</div>
     </div>`;
@@ -784,8 +783,8 @@ export class Game {
     if (pending) hub.resendExchange().then(() => { if (this.exchangeOpen && this.state === 'map') this._drawMap(); });
   }
 
-  updateExchange() {
-    if (input.pressed('pause') || input.pressed('back')) {
+  updateExchange(action) {
+    if (action === 'back' || input.pressed('pause') || input.pressed('back')) {
       audio.play('menu');
       this.exchangeOpen = false;
       this._drawMap();
@@ -795,21 +794,21 @@ export class Game {
     if (view.pending || this.exBusy) return;
     const spendable = view.inSession ? hub.exchangeableTickets() : save.data.tickets;
     const max = maxExchangeTickets(spendable);
-    if (input.pressed('left') || input.pressed('down')) {
+    if (action === 'less' || input.pressed('left') || input.pressed('down')) {
       if (this.exAmount > TICKETS_PER_VERSE) {
         this.exAmount -= TICKETS_PER_VERSE;
         audio.play('menu');
         this._drawMap();
       }
     }
-    if (input.pressed('right') || input.pressed('up')) {
+    if (action === 'more' || input.pressed('right') || input.pressed('up')) {
       if (this.exAmount + TICKETS_PER_VERSE <= max) {
         this.exAmount += TICKETS_PER_VERSE;
         audio.play('menu');
         this._drawMap();
       }
     }
-    if ((input.confirmPressed() || input.pressed('bite')) && this.exAmount >= TICKETS_PER_VERSE && this.exAmount % TICKETS_PER_VERSE === 0 && this.exAmount <= max && view.reach === 'ready' && view.inSession) {
+    if ((action === 'confirm' || input.confirmPressed() || input.pressed('bite')) && this.exAmount >= TICKETS_PER_VERSE && this.exAmount % TICKETS_PER_VERSE === 0 && this.exAmount <= max && view.reach === 'ready' && view.inSession) {
       audio.play('select');
       this._confirmExchange();
     }
@@ -991,7 +990,6 @@ export class Game {
     this.state = 'pause';
     this.pauseSel = 0;
     this.pauseExitSel = null;
-    this.pauseExitTarget = 'hub';
     this.pauseMoves = false;
     this.ui.pinHud(true);
     audio.play('menu');
@@ -1003,60 +1001,64 @@ export class Game {
       { id: 'resume', label: 'RESUME' },
       { id: 'moves', label: 'MOVES' },
       { id: 'wardrobe', label: 'WARDROBE' },
-      { id: 'model', label: `NOBU MODEL: ${save.data.nobuModel === 'glb' ? '3D SCAN' : 'CLASSIC'}` },
-      { id: 'pixel', label: `PS1 PIXELS: ${save.data.pixelated ? 'ON' : 'OFF'}` },
-      { id: 'music', label: `MUSIC: ${Math.round(save.data.musicVol * 10)}` },
-      { id: 'sfx', label: `SFX: ${Math.round(save.data.sfxVol * 10)}` },
-      { id: 'rumble', label: `RUMBLE: ${save.data.rumble === false ? 'OFF' : 'ON'}` },
-      CONTROLS,
-      ...fullscreenItems(),
+      { id: 'settings', label: 'SETTINGS' },
+      { id: 'controls', label: 'CONTROLLER BINDINGS' },
       { id: 'feedback', label: 'SEND FEEDBACK' },
-      exitHub(),
-      { id: 'quit', label: 'QUIT TO MAP' },
-      MAIN_MENU,
+      { id: 'leave', label: 'LEAVE LEVEL' },
     ];
   }
 
-  /**
-   * Leaving mid-level asks first: KEEP PLAYING (the default) resumes, the second item leaves.
-   * pauseExitTarget is 'hub' (EXIT TO HUB) or 'title' (MAIN MENU).
-   */
   _pauseExitItems() {
     return [
-      { id: 'stay', label: 'KEEP PLAYING' },
-      this.pauseExitTarget === 'title' ? { id: 'leave', label: 'MAIN MENU' } : { id: 'leave', label: 'EXIT TO HUB' },
+      { id: 'stay', label: 'Keep playing' },
+      { id: 'quit', label: 'Quit to map' },
+      { id: 'title', label: 'Main menu' },
+      { id: 'hub', label: 'Return to hub' },
+      { id: 'back', label: 'Back' },
     ];
   }
 
   _drawPauseExit() {
-    const items = this._pauseExitItems();
-    const title = this.pauseExitTarget === 'title' ? 'QUIT TO MAIN MENU?' : 'EXIT TO HUB?';
-    this.ui.setScreen(`<div class="big-title">${title}</div><div class="hint">This level ends here. Tickets from it are not banked.</div>${menuHtml('pauseExit', items, this.pauseExitSel)}
-      <div class="hint" style="margin-top:20px">${HINTS.pauseExit}</div>`, 'dim');
+    const content = trailList('pauseExit', this._pauseExitItems(), this.pauseExitSel);
+    this.ui.setScreen(notebook('Leave this level?', content,
+      'This attempt ends. Tickets collected in this level have not been banked.'), 'trail-paper');
+    bindTrailList(this, 'pauseExit', this.pauseExitSel);
   }
 
   updatePauseExit() {
     const items = this._pauseExitItems();
-    if (input.pressed('up') || input.pressed('down')) { this.pauseExitSel = 1 - this.pauseExitSel; audio.play('menu'); this._drawPauseExit(); }
-    if (input.pressed('pause') || input.pressed('back')) { this.pauseExitSel = null; audio.play('menu'); this._drawPause(); return; }
+    const step = input.pressed('up') || input.pressed('left') ? -1 : input.pressed('down') || input.pressed('right') ? 1 : 0;
+    if (step) {
+      this.pauseExitSel = (this.pauseExitSel + step + items.length) % items.length;
+      audio.play('menu'); this._drawPauseExit();
+    }
+    if (input.pressed('back') || (input.pressed('pause') && !input.confirmPressed())) { this._pauseExitActivate({id:'back'}); return; }
     if (input.confirmPressed() || input.pressed('bite')) this._pauseExitActivate(items[this.pauseExitSel]);
   }
 
   _pauseExitActivate(it) {
+    if (this.leavingSession || this._hubExiting) return;
     this.pauseExitSel = null;
-    if (it.id !== 'leave') { this.closePause(); return; }
-    if (this.pauseExitTarget === 'title') this._quitLevel(() => this.toTitle());
-    else this.exitToHub();
+    if (it.id === 'back') this._drawPause();
+    else if (it.id === 'stay') this.closePause();
+    else if (it.id === 'hub') this.exitToHub();
+    else if (it.id === 'title') this._quitLevel(() => this.toTitle());
+    else if (it.id === 'quit') this._quitLevel(s => this.toMap(s.level));
   }
 
   /** QUIT TO MAP and MAIN MENU: save, retire the session, fade out, then go. */
   _quitLevel(go) {
     this.ui.pinHud(false);
     const session = this.session;
+    if (this.leavingSession === session) return;
+    this.leavingSession = session;
     const epoch = this._launchEpoch;
     if (!session.rush) save.write();
     if (!session.disposed) session.dispose?.();
-    this.ui.fade(1).then(() => { if (this._launchEpoch === epoch && this.session === session) go(session); });
+    this.ui.fade(1).then(() => {
+      if (this.leavingSession === session) this.leavingSession = null;
+      if (this._launchEpoch === epoch && this.session === session) go(session);
+    });
   }
 
   /** The moves the player has right now: base moves, earned moves once owned, gear moves while worn. */
@@ -1072,7 +1074,8 @@ export class Game {
     const group = (id) => { const list = rows.filter((m) => m.group === id); return list.length ? `<div class="move-group">${MOVES_TEXT[id]}</div>${list.map(row).join('')}` : ''; };
     const earned = group('earned') || `<div class="move-group">${MOVES_TEXT.earned}</div><div class="move-row"><span>${MOVES_TEXT.none}</span></div>`;
     this.ui.setScreen(`<div class="big-title">${MOVES_TEXT.title}</div><div class="moves">${group('base')}${earned}${group('gear')}</div>
-      <div class="hint" style="margin-top:12px">${HINTS.pauseExit}</div>`, 'dim');
+      <button class="trail-done" type="button">Back</button><div class="hint" style="margin-top:12px">${HINTS.pauseExit}</div>`, 'dim');
+    this.ui.screen?.querySelector?.('.trail-done')?.addEventListener('click', () => { this.pauseMoves = false; this._drawPause(); });
   }
 
   updateMoves() {
@@ -1090,26 +1093,23 @@ export class Game {
     const stats = s?.def?.gauntlet
       ? `<div class="sub-title">${esc(s.def.name)}</div><div class="hint">${GAUNTLET_TEXT.allBoxes}: ${live?.broken || 0} / ${live?.breakables || 0} · ${GAUNTLET_TEXT.deaths(s.deaths)}</div>`
       : live ? `${board}<div class="hint">${BONE_TEXT.liveStats(live, pct)} · ${BONE_TEXT.deaths(live.deathsAtGate)}</div><div class="hint">${esc(s.remix ? REMIX_TEXT.complete.missed : goalHint(this, s.level, live))}</div>` : '';
-    this.ui.setScreen(`<div class="big-title">PAUSED</div>${stats}${menuHtml('pause', items, this.pauseSel)}
-      <div class="hint" style="margin-top:20px">${HINTS.pause}</div>`, 'dim pause-screen');
+    const content = trailList('pause', items, this.pauseSel) + (stats ? '<details class="trail-stats"><summary>Trail progress</summary>' + stats + '</details>' : '');
+    this.ui.setScreen(notebook('Adventure paused', content, s?.def?.name || 'Bark Jungle'), 'trail-paper');
+    bindTrailList(this, 'pause', this.pauseSel);
+
   }
 
   updatePause() {
+    if (this.leavingSession) return;
     if (this.pauseExitSel != null) { this.updatePauseExit(); return; }
     if (this.pauseMoves) { this.updateMoves(); return; }
     const items = this._pauseItems();
     const it = items[this.pauseSel];
-    if (input.pressed('up')) { this.pauseSel = (this.pauseSel + items.length - 1) % items.length; audio.play('menu'); this._drawPause(); }
-    if (input.pressed('down')) { this.pauseSel = (this.pauseSel + 1) % items.length; audio.play('menu'); this._drawPause(); }
-    const adj = input.pressed('right') ? 1 : input.pressed('left') ? -1 : 0;
-    if (adj && (it.id === 'music' || it.id === 'sfx')) {
-      const key = it.id === 'music' ? 'musicVol' : 'sfxVol';
-      save.data[key] = Math.max(0, Math.min(1, Math.round((save.data[key] + adj * 0.1) * 10) / 10));
-      audio.setVolumes(save.data.musicVol, save.data.sfxVol);
-      audio.play('menu');
-      save.write();
-      this._drawPause();
+    if(document.activeElement?.matches('summary') && input.confirmPressed()) {
+      const details = document.activeElement.parentElement; details.open = !details.open; return;
     }
+    if (input.pressed('up') || input.pressed('left')) { this.pauseSel = (this.pauseSel + items.length - 1) % items.length; audio.play('menu'); this._drawPause(); }
+    if (input.pressed('down') || input.pressed('right')) { this.pauseSel = (this.pauseSel + 1) % items.length; audio.play('menu'); this._drawPause(); }
     if (input.pressed('pause') || input.pressed('back')) { this.closePause(); return; }
     if (input.confirmPressed() || input.pressed('bite')) this._pauseActivate(it);
   }
@@ -1118,23 +1118,12 @@ export class Game {
     if (it.id === 'resume') this.closePause();
     else if (it.id === 'moves') { this.pauseMoves = true; audio.play('menu'); this._drawMoves(); }
     else if (it.id === 'wardrobe') this.openWardrobe('pause');
-    else if (it.id === 'model') {
-      save.data.nobuModel = save.data.nobuModel === 'glb' ? 'classic' : 'glb';
-      save.write();
-      this.player.rebuildModel(save.data.nobuModel);
-      this._drawPause();
-    } else if (it.id === 'pixel') { save.data.pixelated = !save.data.pixelated; save.write(); this.resize(); this._drawPause(); }
-    else if (it.id === 'rumble') {
-      save.data.rumble = save.data.rumble === false;
-      save.write();
-      if (save.data.rumble) input.rumble(...RUMBLE.maskLost); // a sample, so the player feels what they chose
-      this._drawPause();
-    }
+    else if (it.id === 'settings') this.showTrail('settings');
+    else if (it.id === 'leave') { this.pauseExitSel = 0; this._drawPauseExit(); }
     else if (it.id === 'controls') this.openControls(() => { if (this.state === 'pause') this._drawPause(); });
     else if (it.id === 'fullscreen') this._toggleFullscreen();
     else if (it.id === 'feedback') { audio.play('select'); this.feedback?.open(); }
-    else if (it.id === 'hub' || it.id === 'title') { this.pauseExitTarget = it.id; this.pauseExitSel = 0; audio.play('menu'); this._drawPauseExit(); }
-    else if (it.id === 'quit') this._quitLevel((session) => this.toMap(session.level));
+
   }
 
   closePause() {
@@ -1184,7 +1173,14 @@ export class Game {
       banner += `<div class="wardrobe-offline">${esc(note)}</div>`;
     }
     this.ui.setScreen(`<div class="wardrobe-panel"><div class="sub-title">WARDROBE</div>${banner}${rows}
-      <div class="hint" style="margin-top:14px">${HINTS.wardrobe}</div></div>`, 'dim');
+      <button class="trail-done" type="button">Done</button><div class="hint" style="margin-top:14px">${HINTS.wardrobe}</div></div>`, 'dim');
+    this.ui.screen?.querySelector?.('.trail-done')?.addEventListener('click', () => this.closeWardrobe());
+    for (const [i, row] of Array.from(this.ui.screen?.querySelectorAll?.('.ward-row') || []).entries()) {
+      if (this.loadout.options(slots[i]).length > 1) {
+        row.querySelector('.ward-item').insertAdjacentHTML('beforeend', '<button class="trail-done" type="button">Change</button>');
+        row.querySelector('button').onclick = () => { this.wardSlot = i; this._cycleWardrobe(1); };
+      }
+    }
   }
 
   _cycleWardrobe(dir) {
@@ -1436,7 +1432,7 @@ export class Game {
     this.ui.fade(0);
   }
   _gameOverItems() {
-    return [{ id: 'continue', label: 'CONTINUE' }, MAIN_MENU, exitHub(), CONTROLS, ...fullscreenItems()];
+    return [{ id: 'continue', label: 'RETRY LEVEL' }, MAIN_MENU, exitHub(), {id:'settings', label:'SETTINGS'}, CONTROLS, ...fullscreenItems()];
   }
   _drawGameOver() {
     const items = this._gameOverItems();
@@ -1453,6 +1449,7 @@ export class Game {
     if (this.goT > 0.8 && (input.confirmPressed() || input.pressed('bite'))) this._gameOverActivate(this._gameOverItems()[this.goSel]);
   }
   _gameOverActivate(it) {
+    if (it.id === 'settings') { this.showTrail('settings'); return; }
     if (it.id === 'controls') { this.openControls(() => { if (this.state === 'gameover') this._drawGameOver(); }); return; }
     if (it.id === 'fullscreen') { this._toggleFullscreen(); return; }
     audio.play('select');
@@ -1491,4 +1488,4 @@ export class Game {
   }
 }
 
-Object.assign(Game.prototype, MENU_METHODS);
+Object.assign(Game.prototype, MENU_METHODS, TRAIL_METHODS);

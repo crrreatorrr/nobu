@@ -277,10 +277,16 @@ it('quits Rush through the real pause handler without saving stale currency', as
   game._pauseItems = Game.prototype._pauseItems;
   game._pauseActivate = Game.prototype._pauseActivate;
   game._quitLevel = Game.prototype._quitLevel;
-  game.pauseSel = game._pauseItems().findIndex(item => item.id === 'quit');
+  game._drawPauseExit = vi.fn();
+  game._pauseExitItems = Game.prototype._pauseExitItems;
+  game._pauseExitActivate = Game.prototype._pauseExitActivate;
+  game.updatePauseExit = Game.prototype.updatePauseExit;
+  game.pauseSel = game._pauseItems().findIndex(item => item.id === 'leave');
   game.toMap = vi.fn();
   vi.spyOn(input, 'pressed').mockReturnValue(false);
   vi.spyOn(input, 'confirmPressed').mockReturnValue(true);
+  Game.prototype.updatePause.call(game);
+  game.pauseExitSel = game._pauseExitItems().findIndex(item => item.id === 'quit');
   Game.prototype.updatePause.call(game);
   await Promise.resolve();
   expect(session.disposed).toBe(true);

@@ -93,7 +93,8 @@ it('disposes the stage again after a quit that faded out over it', async () => {
   const { game, s, stage } = fixture();
   game.openPause();
   const freed = vi.spyOn(stage, 'dispose');
-  game._pauseActivate({ id: 'quit' });
+  game._pauseActivate({ id: 'leave' });
+  game._pauseExitActivate({ id: 'quit' });
   expect(s.disposed).toBe(true);
   expect(freed).toHaveBeenCalledTimes(1); // the quit retires it at once; frames are still drawn under the fade
   await flush(0);

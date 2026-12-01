@@ -50,7 +50,7 @@ function fixture({trial=false,realUI=false,level=5}={}) {
 }
 async function pauseQuit(game) {
  const pressed=vi.spyOn(input,'pressed').mockImplementation(k=>k==='pause');game.updatePlay(.016);expect(game.state).toBe('pause');
- pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
+ pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='leave');game.updatePause();game.pauseExitSel=game._pauseExitItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
  expect(game.state).toBe('map');expect(game.session).toBeNull();
 }
 function deferred(){let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve};}

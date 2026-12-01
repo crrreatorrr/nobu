@@ -15,6 +15,7 @@ export function openCompleteTally(game, n, stats, fresh, bonus, { board, hint, m
   game.tallyStats = stats;
   game.tally = tallyPlan(stats,fresh,hint,milestones.map((m) => m.id));
   game.completeMinT = game.tally.duration;
+  if (save.data.reduceMenuMotion) game.completeT = game.tally.duration;
   const row = (key,img) => `<div class="stat-row" data-tally="${key}"><img src="${Assets.url(img)}"><span>${REWARD_TEXT[key]}</span><span class="val">0</span></div>`;
   audio.playMusic('complete');
   game.ui.setScreen(`<div class="big-title" style="margin-bottom:2vh">${esc(bonus ? REWARD_TEXT.bonusComplete : REWARD_TEXT.complete(n))}</div>

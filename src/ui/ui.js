@@ -400,11 +400,12 @@ export class UI {
 
   /** Modal layer (system menu, controller settings). `raw` skips the pad prompt rewrite. */
   setModal(html, cls = '', { raw = false } = {}) {
+    this.screen.inert = true;
     this.modal.className = `screen modal show ${cls}`;
     this.modal.innerHTML = raw ? html : input.prompt(html);
     scrollMenuToSel(this.modal);
   }
-  clearModal() { this.modal.className = 'screen modal'; this.modal.innerHTML = ''; }
+  clearModal() { this.screen.inert = false; this.modal.className = 'screen modal'; this.modal.innerHTML = ''; }
   get modalOpen() { return this.modal.classList.contains('show'); }
 
   fade(to, dur = 0.45) {

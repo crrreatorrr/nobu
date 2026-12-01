@@ -53,7 +53,7 @@ it.each(['wait900','rain','finalFade'])('rejects a retired main goal at %s after
  if(boundary==='rain')await vi.advanceTimersByTimeAsync(900);
  if(boundary==='finalFade'){await vi.advanceTimersByTimeAsync(2750);expect(release).toBeTypeOf('function');}
  const pressed=vi.spyOn(input,'pressed').mockImplementation(k=>k==='pause');game.updatePlay(.016);expect(game.state).toBe('pause');
- pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
+ pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='leave');game.updatePause();game.pauseExitSel=game._pauseExitItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
  expect(game.state).toBe('map');expect(game.session).toBeNull();expect(save.data.beaten[6]).not.toBe(true);expect(hub.bank).not.toHaveBeenCalled();
  release?.();await vi.runAllTimersAsync();await done;
  expect(save.data.beaten[6]).not.toBe(true);expect(hub.bank).not.toHaveBeenCalled();expect(game.state).toBe('map');
@@ -88,7 +88,7 @@ it('rejects deferred main-goal startup after actual pause-quit while Hub begin i
  let release;vi.spyOn(hub,'beginAttempt').mockImplementation(()=>new Promise(r=>release=r));vi.spyOn(hub,'startCarry').mockImplementation(()=>{});
  const launch=s.startLevel().catch(error=>error);expect(s.loading).toBe(true);expect(release).toBeTypeOf('function');
  const pressed=vi.spyOn(input,'pressed').mockImplementation(k=>k==='pause');game.updatePlay(.016);expect(game.state).toBe('pause');
- pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
+ pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='leave');game.updatePause();game.pauseExitSel=game._pauseExitItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
  expect(game.state).toBe('map');expect(game.session).toBeNull();expect(s.disposed).toBe(true);game.ui.showHud.mockClear();game.ui.banner.mockClear();game.player.pos.set(100,10,100);
  release({id:'retired-loading',ok:false});await vi.runAllTimersAsync();const error=await launch;
  expect(error).toBe(false);expect(game.ui.showHud).not.toHaveBeenCalled();expect(game.ui.banner).not.toHaveBeenCalled();expect(hub.startCarry).not.toHaveBeenCalled();expect(game.player.pos.toArray()).toEqual([100,10,100]);
@@ -99,7 +99,7 @@ it('rejects retired loading presentation after actual pause-quit during warm-up'
  s._warmUp=()=>new Promise(r=>release=r);vi.spyOn(hub,'beginAttempt').mockResolvedValue({id:'loading-warm-up',ok:false});vi.spyOn(hub,'startCarry').mockImplementation(()=>{});
  const launch=s.startLevel();await vi.advanceTimersByTimeAsync(100);expect(release).toBeTypeOf('function');expect(s.loading).toBe(true);
  const pressed=vi.spyOn(input,'pressed').mockImplementation(k=>k==='pause');game.updatePlay(.016);expect(game.state).toBe('pause');
- pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
+ pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='leave');game.updatePause();game.pauseExitSel=game._pauseExitItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
  expect(game.state).toBe('map');expect(game.session).toBeNull();expect(s.disposed).toBe(true);game.ui.showHud.mockClear();game.ui.banner.mockClear();
  release();await vi.runAllTimersAsync();await launch;
  expect(game.ui.showHud).not.toHaveBeenCalled();expect(game.ui.banner).not.toHaveBeenCalled();expect(game.state).toBe('map');
