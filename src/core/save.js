@@ -250,8 +250,9 @@ function sanitize(d) {
   d.lives = finite(d.lives, f.lives);
   d.tickets = finite(d.tickets, 0);
   d.lastLevel = finite(d.lastLevel, 1);
-  d.musicVol = finite(d.musicVol, f.musicVol);
-  d.sfxVol = finite(d.sfxVol, f.sfxVol);
+  // A gain: anything outside 0..1 (a damaged save) would blast or invert the mix.
+  d.musicVol = Math.min(1, Math.max(0, finite(d.musicVol, f.musicVol)));
+  d.sfxVol = Math.min(1, Math.max(0, finite(d.sfxVol, f.sfxVol)));
   d.rumble = d.rumble !== false;
   d.nobuModel = d.nobuModel === 'classic' ? 'classic' : 'glb';
   d.pixelated = d.pixelated === true;
