@@ -58,7 +58,10 @@ export class Kennel {
   draw() {
     const c = this.copy;
     let content;
-    if (this.mode === 'golden') content = `<div class="sub-title">${esc(c.goldenTitle)}</div><p><b>${esc(c.goldenSpeaker)}</b>: ${esc(c.golden)}</p><div class="hint">${esc(c.continue)}</div>`;
+    if (this.mode === 'golden') {
+      const nobu = c.goldenNobu ? `<p><b>${esc(c.goldenNobuSpeaker || 'NOBU')}</b>: ${esc(c.goldenNobu)}</p>` : '';
+      content = `<div class="sub-title">${esc(c.goldenTitle)}</div><p><b>${esc(c.goldenSpeaker)}</b>: ${esc(c.golden)}</p>${nobu}<div class="hint">${esc(c.continue)}</div>`;
+    }
     else if (this.mode === 'main') {
       const milestones = this.status.milestones.map((m) => `<div class="hint">${m.remaining ? esc(c.needed(m.remaining)) : '✓'} ${esc(c.names[m.id])}</div>`).join('');
       const buttons = this.options.map((id, i) => `<button data-kennel="${esc(id)}" class="menu-item ${i === this.cursor ? 'sel' : ''}">${esc(c.names[id])}</button>`).join('');

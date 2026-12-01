@@ -19,7 +19,7 @@ import { rushAvailable } from './rushArenas.js';
 import { Session, LEVEL_NAMES, TRIAL_TARGETS, fmtTime, ownsAsyncLifecycle, isPipelineSession } from './session.js';
 import { trialLayout, trialVariant } from '../config/trials.js';
 import { remixAvailable, sessionModes } from './remix.js';
-import { REMIX_TEXT, MOVES, MOVES_TEXT, TUTORIALS } from '../story/script.js';
+import { REMIX_TEXT, MOVES, MOVES_TEXT, TUTORIALS, KENNEL_NOBU, COLOR_BONE_NOBU, BONE_PICKUP_NOBU, BONUS_CLEAR_NOBU } from '../story/script.js';
 import { nextMainLevel, isFinalStoryLevel, unlockFollowingMain } from './mainProgression.js';
 import { chapterMapPaths, chapterMapMarkup } from './chapterMapPaths.js';
 import { LEVELS, MAP_ORDER, levelDef, isOpen, playOrder } from '../levels/registry.js';
@@ -1168,10 +1168,12 @@ export class Game {
       const name = def ? def.name : '— empty —';
       const arrows = options.length > 1;
       const fx = def ? `${def.blurb}${ranked ? ' (off in ranked)' : ''}` : '';
+      const nobu = def?.nobu ? `<div class="ward-fx">NOBU: ${esc(def.nobu)}</div>` : '';
       return `<div class="ward-row ${i === this.wardSlot ? 'sel' : ''}">
         <div class="ward-slot">${SLOT_LABEL[slot]}</div>
         <div class="ward-item">${arrows ? '◀ ' : ''}${esc(name)}${arrows ? ' ▶' : ''}</div>
         ${fx ? `<div class="ward-fx ${ranked ? 'off' : ''}">${esc(fx)}</div>` : ''}
+        ${nobu}
       </div>`;
     }).join('');
     let banner = ranked ? '<div class="wardrobe-ranked">RANKED · gear is cosmetic only</div>' : '';
@@ -1239,7 +1241,8 @@ export class Game {
     this.completeMinT = 2.3; this.completeNext = { n: session.level, bonus: true };
     this.ui.hideHud(); this.ui.bossHide(); audio.playMusic('complete');
     const text = result.fresh ? REMIX_TEXT.complete.earned : result.golden ? REMIX_TEXT.complete.already : REMIX_TEXT.complete.missed;
-    this.ui.setScreen(`<div class="big-title">${esc(REMIX_TEXT.complete.title)}</div><div class="sub-title">${esc(session.def.name)}</div><div class="big-title">${result.golden ? '🦴' : '○'}</div><div class="hint">${esc(text)}</div>`, 'dim');
+    const nobu = result.fresh ? `<div class="hint">NOBU: ${esc(REMIX_TEXT.complete.nobu)}</div>` : '';
+    this.ui.setScreen(`<div class="big-title">${esc(REMIX_TEXT.complete.title)}</div><div class="sub-title">${esc(session.def.name)}</div><div class="big-title">${result.golden ? '🦴' : '○'}</div><div class="hint">${esc(text)}</div>${nobu}`, 'dim');
     this.ui.fade(0);
     return true;
   }
@@ -1290,7 +1293,9 @@ export class Game {
     save.data.colorBones[color] = true;
     save.write();
     audio.play('oneUp');
-    this.ui.banner(`${color.toUpperCase()} BONE!`, fresh ? `A ${color} path has opened in ${where[color]}` : 'Already found', 2.2);
+    const opened = `A ${color} path has opened in ${where[color]}`;
+    const nobu = fresh && COLOR_BONE_NOBU[color] ? `${opened} NOBU: ${COLOR_BONE_NOBU[color]}` : opened;
+    this.ui.banner(`${color.toUpperCase()} BONE!`, fresh ? nobu : 'Already found', 2.2);
   }
 
   // Time trial finished at the boss gate: time, dog tag, personal best.
@@ -1334,7 +1339,8 @@ export class Game {
       <div class="hint">${GAUNTLET_TEXT.clear} · ${GAUNTLET_TEXT.allBoxes} · ${GAUNTLET_TEXT.flawless}</div>
       <div class="hint">${st.broken} / ${st.breakables} · ${GAUNTLET_TEXT.deaths(st.deaths)} · ${fmtTime(st.ms / 1000)}</div>
       ${row.bestMs ? `<div class="hint">${GAUNTLET_TEXT.localBest} ${fmtTime(row.bestMs / 1000)}</div>` : ''}
-      ${result.tickets ? `<div class="hint">${GAUNTLET_TEXT.firstClear}</div>` : ''}
+      ${result.tickets ? `<div class="hint">${GAUNTLET_TEXT.firstClear}</div><div class="hint">NOBU: ${esc(GAUNTLET_TEXT.nobuClear)}</div>` : ''}
+      ${(result.medals || []).includes('flawless') ? `<div class="hint">NOBU: ${esc(GAUNTLET_TEXT.nobuFlawless)}</div>` : ''}
       <div class="hint" style="margin-top:3vh">${GAUNTLET_TEXT.continue}</div>`, 'dim');
     this.ui.fade(0);
   }
@@ -1350,6 +1356,7 @@ export class Game {
     d.open[n] = true;
     save.write();
     bankAttempt(session);
+    if (BONUS_CLEAR_NOBU[n]) this.ui?.banner?.('NOBU', BONUS_CLEAR_NOBU[n], 2.2);
     this._showComplete(n, st, fresh, true);
   }
 
@@ -1357,7 +1364,10 @@ export class Game {
     this.feedback?.breadcrumb('level_clear', { level: String(n), bonus, deaths: st?.deathsAtGate ?? this.session?.deaths ?? 0 });
     openCompleteTally(this, n, st, fresh, bonus, {
       board: this.ui.boneBoard(n, { bonus }), hint: goalHint(this, n, st),
-      milestones: (st.kennelFresh || []).map((id) => ({ id, text: BONE_TEXT.kennel(id) })),
+      milestones: [
+        ...(st.kennelFresh || []).map((id) => ({ id, text: `${BONE_TEXT.kennel(id)}${KENNEL_NOBU[id] ? ` NOBU: ${KENNEL_NOBU[id]}` : ''}` })),
+        ...(fresh || []).filter((k) => BONE_PICKUP_NOBU[k]).map((k) => ({ id: k, text: `NOBU: ${BONE_PICKUP_NOBU[k]}` })),
+      ],
     });
   }
 
@@ -1373,7 +1383,7 @@ export class Game {
     this.completeNext = { n: 'rush', bonus: true };
     audio.playMusic('complete');
     const medal = result.eligible ? (result.noHit ? RUSH_TEXT.noHit : RUSH_TEXT.record) : RUSH_TEXT.ineligible;
-    this.ui.setScreen(`<div class="big-title">${RUSH_TEXT.clear}</div><div class="big-title">${fmtTime(result.ms / 1000)}</div><div class="sub-title">${medal}</div><div class="hint">${RUSH_TEXT.continue}</div>`, 'dim');
+    this.ui.setScreen(`<div class="big-title">${RUSH_TEXT.clear}</div><div class="big-title">${fmtTime(result.ms / 1000)}</div><div class="sub-title">${medal}</div><div class="hint">NOBU: ${esc(RUSH_TEXT.nobuClear)}</div><div class="hint">${RUSH_TEXT.continue}</div>`, 'dim');
     this.ui.fade(0);
   }
 

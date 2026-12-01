@@ -35,6 +35,7 @@ export const NOBU_ITEMS = [
     name: 'Wizard Hat',
     relic: 'tinubu_crown',
     blurb: SPELL_BARK_BLURB,
+    nobu: "A bark with extra room. I'll be careful around the pack.",
     effect: SPELL_BARK,
     cosmetic: { mesh: 'nobu_wizard_hat', fallback: 'procedural' },
   },
@@ -45,6 +46,7 @@ export const NOBU_ITEMS = [
     name: 'Wizard Hat II',
     relic: 'breakwater_coin',
     blurb: SPELL_BARK_BLURB,
+    nobu: 'Same hat, other world. Still a good bark.',
     effect: SPELL_BARK,
     // No model of its own: draws the Wizard Hat (GLB model_nobu_wizard_hat, else procedural).
     cosmetic: { mesh: 'nobu_wizard_hat', fallback: 'procedural' },
@@ -56,6 +58,7 @@ export const NOBU_ITEMS = [
     name: "Champion's Crown",
     relic: 'tidebreaker_belt',
     blurb: 'Triple jump, and a wider bite.',
+    nobu: "One more jump. I'll use it to reach dogs, not show off. Maybe both.",
     // Effect ids and values match the hub item matrix (server/modules/src/effects.ts).
     effects: [
       // One more air jump on top of the double jump: ground + 2 in the air.
@@ -78,6 +81,7 @@ export const NOBU_ITEMS = [
     name: 'Golden Collar',
     relic: 'genesis_shard',
     blurb: 'Absorbs one hit. The next hit costs a life. Pits still kill.',
+    nobu: 'One hit for free. I still have to be careful.',
     effect: {
       id: 'damage_guard',
       params: { guard_charges: 1, invuln_s: 1.7, knockback: 6 },
@@ -91,6 +95,7 @@ export const NOBU_ITEMS = [
     name: 'Clown-Nose Collar',
     relic: 'hpos10i_core',
     blurb: 'One horizontal air dash per jump.',
+    nobu: 'A dash from the hills. I remember that door.',
     effect: {
       id: 'air_dash',
       params: { charges_per_jump: 1, distance_m: 3, dash_time_s: 0.18 },
