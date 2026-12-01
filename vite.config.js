@@ -52,15 +52,17 @@ const shipAssets = {
 // Production is served at /nobu/. Local `vite` dev is mounted at /play/nobu/.
 // VITE_BASE overrides either one. It is not applied to VITE_HUB_URL: Exit to Hub
 // stays on the hub origin path (default /hub/#from=nobu).
-function viteBase(command, mode) {
+// `vite preview` serves the production build, whose pages point at /nobu/: it is a 'serve' command
+// too, and under the dev base every script and stylesheet of the built page was a 404.
+function viteBase(command, mode, isPreview) {
   const env = loadEnv(mode, process.cwd(), '');
-  const fallback = command === 'serve' ? '/play/nobu/' : '/nobu/';
+  const fallback = command === 'serve' && !isPreview ? '/play/nobu/' : '/nobu/';
   const raw = String(env.VITE_BASE || fallback).trim() || fallback;
   return raw.endsWith('/') ? raw : `${raw}/`;
 }
 
-export default defineConfig(({ command, mode }) => ({
-  base: viteBase(command, mode),
+export default defineConfig(({ command, mode, isPreview }) => ({
+  base: viteBase(command, mode, isPreview),
   plugins: [devShot, shipAssets],
   define: { __NOBU_VERSION__: JSON.stringify(buildVersion()) },
   build: {

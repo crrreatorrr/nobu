@@ -1,7 +1,7 @@
 // Classic regression fixtures; active layout2 migration/upload gating is checked separately.
 vi.mock('../src/config/trialLayouts.js',()=>({LAYOUT:{1:1,2:1,3:1},HUB_LAYOUT:{1:1,2:1,3:1}}));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CORRUPT_KEY, SAVE_KEY, migrateSave, save } from '../src/core/save.js';
+import { CORRUPT_KEY, SAVE_KEY, SETTINGS_KEY, migrateSave, save } from '../src/core/save.js';
 import { LEVEL_DOGS } from '../src/levels/metadata.js';
 import { MAP_ORDER, isOpen, levelDef } from '../src/levels/registry.js';
 import { Game } from '../src/game/game.js';
@@ -203,5 +203,27 @@ describe('keyed runtime readers', () => {
     expect(save.data.open[4]).toBe(Number(id) === 3 ? true : undefined);
     for (let opened = 1; opened <= Math.min(3, Number(id) + 1); opened++) expect(isOpen(opened, save.data)).toBe(true);
     bank.mockRestore();
+  });
+});
+
+describe('volume settings', () => {
+  // The pause menu only ever stores 0..1 in steps of 0.1, but a damaged or hand-edited save could
+  // hold anything finite: 50 played the music at 25 times full gain, and -3 inverted the effects.
+  it('clamps stored volumes to 0..1, from the legacy save and from the settings', () => {
+    load({ v: 3, musicVol: 50, sfxVol: -3 });
+    expect(save.data.musicVol).toBe(1);
+    expect(save.data.sfxVol).toBe(0);
+    localStorage.clear();
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ musicVol: -0.5, sfxVol: 7 }));
+    save.load();
+    expect(save.data.musicVol).toBe(0);
+    expect(save.data.sfxVol).toBe(1);
+  });
+
+  it('keeps volumes in range and falls back to the defaults for a value that is not a number', () => {
+    load({ v: 3, musicVol: 0.3, sfxVol: 0 });
+    expect(save.data).toMatchObject({ musicVol: 0.3, sfxVol: 0 });
+    load({ v: 3, musicVol: 'loud', sfxVol: null });
+    expect(save.data).toMatchObject({ musicVol: 0.6, sfxVol: 0.8 });
   });
 });
