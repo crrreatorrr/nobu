@@ -7,7 +7,7 @@ import { FX } from '../entities/fx.js';
 import { Projectiles } from '../bosses/common.js';
 import { BlueSphere } from '../entities/breakables.js';
 import { Breakable } from '../entities/entity.js';
-import { BOSS_TALK } from '../story/script.js';
+import { BOSS_TALK, RUSH_TEXT } from '../story/script.js';
 import { audio } from '../audio/audio.js';
 import { save } from '../core/save.js';
 
@@ -124,6 +124,7 @@ export class RushSession extends Session {
     if (!this._alive(epoch)) return;
     g.camera.endCinematic();
     g.player.frozen = false;
+    if (index === 0) g.ui.banner('NOBU', RUSH_TEXT.nobuStart, 2.2, { avoidBoss: true });
     g.ui.bossShow(this.boss.name, this.boss.portrait, this.boss.stages);
     g.ui.bossCharge(0, false);
     audio.playMusic(stage.theme.music);

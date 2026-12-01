@@ -196,7 +196,9 @@ export class Stage {
   // A geometry may carry baked `color` multipliers and `sway` wind weights (see world/decor.js).
   // opts: sway (scales the baked weights, or a constant weight), grad (vertical shading), paint(x, y, z, ny, color)
   decor(geometry, color, position, rotation = null, scale = null, opts = {}) {
-    const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+    const g = geometry.clone();
+    // Keep shared vertices through the level merge (including wind and baked colour).
+    if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
     for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal' && name !== 'color' && name !== 'sway') g.deleteAttribute(name);
     if (!g.attributes.normal) g.computeVertexNormals();
     const m = new THREE.Matrix4();

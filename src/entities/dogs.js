@@ -7,6 +7,7 @@ import { audio } from '../audio/audio.js';
 import { makeShadow } from './fx.js';
 import { rand, pick } from '../core/util.js';
 import { TUNING } from '../player/player.js';
+import { rescueSpeech } from '../story/rescues.js';
 
 export const BREEDS = ['shiba', 'corgi', 'pug', 'dalmatian'];
 const coneGeo = new THREE.CylinderGeometry(0.45, 0.15, 0.45, 16, 1, true);
@@ -117,7 +118,9 @@ export class ConedDog extends Entity {
     this.freed = true;
     this.interactive = false;
     this.seq = this.session.nextSeq();
-    this.session.rescueDog(this);
+    const speech = rescueSpeech(this, this.rescueSays || 0);
+    this.rescueSays = (this.rescueSays || 0) + 1;
+    this.session.rescueDog(this, speech);
     this.sad.visible = false;
     this.happy.visible = true;
     this.cone.visible = true;

@@ -23,7 +23,8 @@ import { FreezePack } from '../entities/secrets.js';
 import { Backpack, ZippedBackpack } from '../entities/breakables.js';
 import { LEVELS, levelDef, LEVEL_NAMES } from '../levels/registry.js';
 import { preloadVictory } from './victoryPreload.js';
-import { MASTERY_TEXT, LEVEL_INTRO, BOSS_TALK, BOSS_MEDAL_TEXT, SECTION_TEXT } from '../story/script.js';
+import { MASTERY_TEXT, LEVEL_INTRO, BOSS_TALK, BOSS_MEDAL_TEXT, SECTION_TEXT, VOICE_STING } from '../story/script.js';
+import { rescueSpeech } from '../story/rescues.js';
 import { createChain, refreshChain, chainPitch } from './rewards.js';
 import { hitSessionChain, finishSessionChain, updateSessionChain, removeChainDrops } from './chain.js';
 import { missesBySection, boundedMiss } from './hints.js';
@@ -773,6 +774,7 @@ export class Session {
     audio.playMusic(stage.theme.music);
     g.ui.banner('FIGHT!', boss.name, 1, { avoidBoss: true }); // small, in a band clear of the boss
     boss.start();
+    this._voiceSting(boss);
     this.bossRun = newBossRun();
     this.bossClock = 0;
     this.bossDeaths = {};
@@ -852,8 +854,13 @@ export class Session {
     g.ui.bossHp(0, 0);
     audio.stopMusic();
     audio.play('bossRoar');
-    if (!this.remix && this.def.bossKey === 'cone') g.ui.say(BOSS_TALK.cone.death);
-    if (!this.remix && this.def.bossKey === 'queen') { g.ui.say(BOSS_TALK.queen.death); if (isPipelineSession(this) || this.remix) this._goalIntroDialog = g.ui.dialog; }
+    if (!this.remix) {
+      const death = BOSS_TALK[this.def.bossKey]?.death;
+      if (death) {
+        g.ui.say(death);
+        if (this.def.bossKey === 'queen' && (isPipelineSession(this) || this.remix)) this._goalIntroDialog = g.ui.dialog;
+      }
+    }
     setTimeout(() => this._whenResumed(() => {
       if (!current()) return;
       g.ui.bossHide();
@@ -995,11 +1002,31 @@ export class Session {
     this.game.ui.setHud('mask', n);
   }
 
-  rescueDog(dog) {
+  // The cone fight's one unnamed line. A banner, so the arena keeps moving. Once per playthrough.
+  _voiceSting(boss) {
+    if (this.remix || this.rush || this.trial || this.def?.bossKey !== 'cone' || save.data.heardVoice) return;
+    save.data.heardVoice = true;
+    save.write();
+    const stage = this.stage, epoch = this._lifecycleEpoch || 0;
+    setTimeout(() => this._whenResumed(() => {
+      if (!this._pipelineCurrent(stage, boss, epoch) || this.over) return;
+      this.game.ui.banner(VOICE_STING.text, `NOBU: ${VOICE_STING.nobu}`, 2.4, { avoidBoss: true });
+    }), 1400);
+  }
+
+  rescueDog(dog, speech = null) {
     if (dog?.dogId) this.freedIds.add(dog.dogId);
     const freed = this.stage.entities.filter((e) => e instanceof ConedDog && e.freed).length;
     this.game.ui.setHud('dogs', `${freed}/${this.dogsTotal}`);
-    if (freed === this.dogsTotal && this.dogsTotal > 0) this.game.ui.banner('ALL DOGS FREE!', '', 1.6);
+    const all = freed === this.dogsTotal && this.dogsTotal > 0;
+    const quiet = !!(this.trial || this.remix || this.rush || this.def?.gauntlet);
+    if (quiet) {
+      if (all) this.game.ui.banner('ALL DOGS FREE!', '', 1.6);
+      return;
+    }
+    const line = speech || (dog ? rescueSpeech(dog, dog.rescueSays || 0) : null);
+    if (all) this.game.ui.banner('ALL DOGS FREE!', line?.pack ? `NOBU: ${line.pack}` : '', 2);
+    else if (line?.text) this.game.ui.banner(line.text, line.nobu ? `NOBU: ${line.nobu}` : '', 2);
   }
 
   checkpoint(pos, snacks) {

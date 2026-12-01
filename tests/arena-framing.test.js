@@ -116,6 +116,22 @@ describe('arena fit: the framing guarantee', () => {
     }
   });
 
+  it.each(['bird', 'queen'])('%s applies the final fraction of a degree at the widest lens', (key) => {
+    const half = ARENA_CAMERAS[key].half;
+    const scene = { player: makePlayer(0, -half), boss: new THREE.Vector3(half, 9, half), points: [] };
+    const { camera, base } = rig(key, [1280, 720], scene);
+    const widestTan = Math.tan(base * Math.PI / 360) / ARENA_FIT.minZoom;
+    const widestFov = Math.atan(widestTan) * 360 / Math.PI;
+    expect(camera.cam.fov).toBeCloseTo(widestFov, 12);
+
+    // A previous frame can have landed just short of the limit during shake.
+    camera.cam.fov = widestFov - 0.00005;
+    camera.cam.updateProjectionMatrix();
+    camera.update(1 / 60, scene.player);
+    expect(camera.cam.fov).toBeCloseTo(widestFov, 12);
+    expect(camera.cam.projectionMatrix.elements[5]).toBeCloseTo(1 / widestTan, 12);
+  });
+
   it('a threat that appears outside the frame is framed on the very next update', () => {
     for (const key of FIT_ARENAS) for (const vp of VIEWPORTS) {
       // Nobu at the far edge: the authored camera pans up the arena and the near floor leaves the frame

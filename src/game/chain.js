@@ -43,7 +43,7 @@ export function hitSessionChain(session, entity) {
     const sphere = new BlueSphere(session.stage, at.x, at.y, at.z);
     sphere.countable = false; sphere.chainDrop = true; sphere.chainSeq = session.nextSeq();
     session.stage.add(sphere);
-    g.ui.banner(...REWARD_TEXT.chainSphere, 1.2);
+    g.ui.banner(REWARD_TEXT.chainSphere[0], `${REWARD_TEXT.chainSphere[1]} NOBU: ${REWARD_TEXT.chainNobu}`, 1.6);
   }
   return hit;
 }

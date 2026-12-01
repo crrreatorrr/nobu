@@ -33,7 +33,7 @@ export class Polaroid extends Entity {
     this.update(0);if(!this.available)return false;
     const row=(save.data.gauntlets||={})[this.id]||={};row.found=row.polaroid=true;
     save.write();this.visible=this.obj.visible=false;this.available=false;
-    this.game.ui.banner(GAUNTLET_TEXT.polaroid,GAUNTLET_TEXT.polaroidFound,2);audio.play('oneUp');return true;
+    this.game.ui.banner(GAUNTLET_TEXT.polaroid,`${GAUNTLET_TEXT.polaroidFound} NOBU: ${GAUNTLET_TEXT.nobuGrab}`,2.4);audio.play('oneUp');return true;
   }
 }
 export function installPolaroidHelper(k,stage){k.polaroid=(x,y,d,id)=>stage.add(new Polaroid(stage,...k.W(x,y,d).toArray(),{id}));return k;}
