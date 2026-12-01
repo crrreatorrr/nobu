@@ -171,9 +171,13 @@ export class Game {
     window.addEventListener('storage', (e) => save.storageChanged(e.key));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void save.flush(); });
     window.addEventListener('beforeunload', (e) => {
-      if (this.hubExit) return;
-      if (this.state === 'play') { e.preventDefault(); e.returnValue = ''; }
+      if (this.unloadWarns()) { e.preventDefault(); e.returnValue = ''; }
     });
+  }
+
+  /** Closing the tab mid-level (playing or paused) asks first: the level's Tickets are not banked yet. */
+  unloadWarns() {
+    return !this.hubExit && (this.state === 'play' || this.state === 'pause');
   }
 
   _redrawProgress() {
