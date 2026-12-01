@@ -67,6 +67,7 @@ function fresh() {
     seenIntro: false,
     finished: false,
     seenCh2: false,
+    heardVoice: false,       // the unnamed line in the first Cone fight, once per playthrough
     lastLevel: 1,
     tutorials: {},
     nobuModel: 'glb',        // 'glb' (Higgsfield 3D) or 'classic' (primitives)
@@ -222,6 +223,7 @@ function sanitize(d) {
   const f = fresh();
   d.seenCh2 = d.seenCh2 === true;
   d.seenIntro = d.seenIntro === true;
+  d.heardVoice = d.heardVoice === true;
   d.finished = d.finished === true;
   d.playthrough = whole(d.playthrough);
   Object.assign(d, migrateTrialLayouts(d.trials, d.trialsClassic));
@@ -277,7 +279,7 @@ function readWhole(raw) {
 
 // Story progress belongs to one playthrough: NEW GAME clears it.
 const STORY_FIELDS = ['unlocked', 'open', 'beaten', 'bones', 'bestDogs', 'boneBoard', 'dogsFreed', 'bestChain',
-  'chainBadges', 'remix', 'kennel', 'bonus', 'colorBones', 'secretSeen', 'seenIntro', 'finished', 'seenCh2', 'tutorials'];
+  'chainBadges', 'remix', 'kennel', 'bonus', 'colorBones', 'secretSeen', 'seenIntro', 'finished', 'seenCh2', 'heardVoice', 'tutorials'];
 // Trial and mastery records are permanent: NEW GAME keeps them.
 const MASTERY_FIELDS = ['trials', 'trialsClassic', 'bossMedals', 'perfect', 'rush', 'gauntlets'];
 const SETTINGS_FIELDS = ['musicVol', 'sfxVol', 'rumble', 'nobuModel', 'pixelated', 'godMode'];
@@ -340,6 +342,7 @@ function mergeStory(a, b) {
     seenIntro: a.seenIntro || b.seenIntro,
     finished: a.finished || b.finished,
     seenCh2: a.seenCh2 || b.seenCh2,
+    heardVoice: a.heardVoice || b.heardVoice,
     tutorials: union(a.tutorials, b.tutorials),
   };
 }

@@ -3,7 +3,7 @@ import { Entity } from './entity.js';
 import { Assets } from '../art/assets.js';
 import { save } from '../core/save.js';
 import { audio } from '../audio/audio.js';
-import { BONE_TEXT } from '../story/script.js';
+import { BONE_TEXT, HIDDEN_BONE_NOBU } from '../story/script.js';
 export class HiddenBone extends Entity {
   constructor(stage, x, y, z, { move = null } = {}) {
     super(stage, x, y, z);
@@ -22,7 +22,8 @@ export class HiddenBone extends Entity {
     if (this.owned || this.dead || !this.session.collectHiddenBone()) return;
     this.dead = true; this.obj.visible = false;
     audio.play('oneUp'); audio.play('chime');
-    this.game.ui.banner(BONE_TEXT.hiddenTitle, BONE_TEXT.hiddenSub, 2);
+    const nobu = HIDDEN_BONE_NOBU[String(this.session.level)];
+    this.game.ui.banner(BONE_TEXT.hiddenTitle, nobu ? `${BONE_TEXT.hiddenSub} NOBU: ${nobu}` : BONE_TEXT.hiddenSub, 2.4);
     this.fx.sparkle(this.pos.x, this.pos.y + 1, this.pos.z, { count: 26, color: 0x74ffff, size: 0.8, speed: 5 });
   }
   onTouch() { this.collect(); }

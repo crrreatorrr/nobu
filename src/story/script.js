@@ -1,22 +1,30 @@
 // All story text: cutscenes, boss smack talk, mask tips, tutorial pop-ups, death captions.
-// Nobu never speaks. Everyone else does.
+// Nobu speaks too: short, warm, a little mechanical. Sprotos are minds, not machines.
 
 export const SPEAKERS = {
   queen: { name: 'THE PUMP QUEEN', portrait: 'portrait_queen', blip: 'blip' },
   mask: { name: 'SPROTO MASK', portrait: 'sproto_mask', blip: 'blip' },
+  nobu: { name: 'NOBU', portrait: 'nobu_head', blip: 'blip' },
   titan: { name: 'ROOMBA TITAN', portrait: 'portrait_titan', blip: 'blipLow' },
   bird: { name: 'MECHA BIRD', portrait: 'portrait_bird', blip: 'blip' },
   cat: { name: 'THE BIG CAT', portrait: 'portrait_cat', blip: 'blipLow' },
   cone: { name: 'THE EVIL CONE', portrait: 'portrait_cone', blip: 'blipLow' },
+  // Unnamed. One line, once. Never a creator.
+  voice: { name: '', portrait: null, blip: 'blipLow' },
   narrator: { name: '', portrait: null, blip: 'blip' },
 };
+
+// Mid-fight sting on the first Evil Cone fight. A banner, so the arena does not pause.
+export const VOICE_STING = { text: "You shouldn't be awake.", nobu: 'Watch me.' };
 
 export const INTRO = [
   { img: 'story_intro_1', speaker: 'THE EVIL CONE', text: 'At last! My Cone of Shame Network is complete. Every dog on this island... in a CONE. Forever. MWAHAHA!' },
   { img: 'story_intro_2', speaker: '', text: 'His Broccoli Head army and the Mecha Bird swept the island. Corgis, pugs, dalmatians... one by one, coned. Zero tail wags detected.' },
   { img: 'story_intro_3', speaker: '', text: 'But in a cage at the Cone Factory, one Akita chewed through the bars. His cone? Shattered. His vibe? Immaculate.' },
+  { img: 'story_intro_3', speaker: 'NOBU', text: 'That cone is done. I\'m not.' },
   { img: 'story_intro_4', speaker: '', text: 'Nobu. The one dog who got away. The island needs a saviour dog... and he is NOT sitting this one out.' },
   { img: 'story_intro_4', speaker: 'SPROTO MASK', text: 'Yo Nobu! The name\'s Sproto. Smash blue spheres and I\'ll have your back. Let\'s go un-cone some doggos. WAGMI!' },
+  { img: 'story_intro_4', speaker: 'NOBU', text: 'Good. I can smell them. This way.' },
 ];
 
 export const RESCUE = {
@@ -24,10 +32,12 @@ export const RESCUE = {
   { img: 'story_rescue_3', speaker: '', text: 'The Pump Queen deflates with a long, sad squeak. Her crown rolls across the floor and spins to a stop.' },
   { img: 'story_rescue_3', speaker: 'THE PUMP QUEEN', text: 'It was supposed to go up... FOREVER...' },
   { img: 'story_rescue_3', speaker: 'SPROTO MASK', text: 'Nothing goes up forever. Except Nobu. Nobu goes up now.' },
+  { img: 'story_rescue_3', speaker: 'NOBU', text: 'He\'s still out there. I can smell the last piece.' },
 ],
 4: [
   { img: 'story_rescue_1', speaker: '', text: 'The Roomba Titan sputters, beeps sadly and spits out a mountain of cones. And one soggy map.' },
   { img: 'story_rescue_1', speaker: 'SPROTO MASK', text: 'The map shows a river of smog running from the House to some kind of... Pipeline. First stop: the rapids.' },
+  { img: 'story_rescue_1', speaker: 'NOBU', text: 'River goes somewhere new. I always find those.' },
 ],
   1: [
     { img: 'story_rescue_1', speaker: '', text: 'The Mecha Bird is scrap! Its cargo cage bursts open and the cones go flying.' },
@@ -36,29 +46,38 @@ export const RESCUE = {
   2: [
     { img: 'story_rescue_2', speaker: '', text: 'The Big Cat is down for the count. Dizzy. Humbled. Coughing up one last hairball.' },
     { img: 'story_rescue_2', speaker: 'SPROTO MASK', text: 'That\'s a W! Only the Cone Factory left. The big guy himself is waiting.' },
+    { img: 'story_rescue_2', speaker: 'NOBU', text: 'Factory next. I chewed out of there once.' },
   ],
   3: [
     { img: 'story_rescue_3', speaker: 'THE EVIL CONE', text: 'No... NO! My beautiful plastic... I was supposed to be... a lampshade of POWER...' },
     { img: 'story_rescue_3', speaker: '', text: 'With the Evil Cone shattered, every cone on the island pops off at once. POP. POP. POP POP POP.' },
+    { img: 'story_rescue_3', speaker: 'NOBU', text: 'The tip of my old cone. It remembers being a cage. Other worlds will too.' },
+    { img: 'story_rescue_3', speaker: 'NOBU', text: 'He wobbled off. I can still smell him.' },
+    { img: 'story_rescue_3', speaker: 'SPROTO MASK', text: 'They always come back. I know that one from experience.' },
   ],
 };
 
 export const ENDING = [
   { img: 'story_ending', speaker: '', text: 'Every dog on the island is free. The zoomies can be heard from space.' },
   { img: 'story_ending', speaker: 'SPROTO MASK', text: 'Nobu, you absolute legend. Speech! Say something!' },
-  { img: 'story_ending', speaker: '', text: 'Nobu says nothing. Nobu does a goofy little dance instead.' },
+  { img: 'story_ending', speaker: 'NOBU', text: 'No more cones. That\'s the speech.' },
+  { img: 'story_ending', speaker: '', text: 'Then he does a goofy little dance anyway.' },
   { img: 'story_ending', speaker: 'SPROTO MASK', text: '...honestly? Iconic. THE END. (Golden Bones still waiting, if you\'re a completionist.)' },
+  { img: 'story_ending', speaker: 'NOBU', text: 'He\'s still out there. I can smell the last piece.' },
 ];
 
 export const QUEEN_ENDING = [
   { img: 'story_ending', speaker: '', text: 'The pipeline falls quiet. Every ticker reads $0.00. Somewhere, a tail starts wagging.' },
   { img: 'story_ending', speaker: 'SPROTO MASK', text: 'No more pumps. No more cones. Just one very good dog with a MOON JUMP.' },
+  { img: 'story_ending', speaker: 'NOBU', text: 'Moon later. Pack first.' },
+  { img: 'story_ending', speaker: 'NOBU', text: 'He\'s still out there. I can smell the last piece.' },
 ];
 
 export const SECRET_ENDING = [
   { img: 'story_ending', speaker: '', text: 'Back at the Kennel, the rescued dogs gather beneath the stars. Nobu has brought more than a victory home.' },
   { img: 'story_ending', speaker: 'SPROTO MASK', text: 'Look at this pack, Nobu. Every rescue, every adventure... this is what being a good boy was for.' },
-  { img: 'story_ending', speaker: '', text: 'Nobu says nothing. He leaps toward the moon. The whole Kennel joins in the zoomies.' },
+  { img: 'story_ending', speaker: 'NOBU', text: 'Zoomies. All of us. To the moon.' },
+  { img: 'story_ending', speaker: '', text: 'He leaps. The whole Kennel follows.' },
   { img: 'story_ending', speaker: 'SPROTO MASK', text: 'TO THE MOON, GOOD BOYS. THE TRUE END.' },
 ];
 
@@ -70,6 +89,7 @@ queen: {
     ['queen', 'Well well. The little Akita who keeps crashing my charts.'],
     ['queen', 'Who do you think pumped the Evil Cone? Me, darling. Every cone on this island is my bag.'],
     ['queen', 'Now be a good boy and buy the top.'],
+    ['nobu', 'You pumped a cone. I will deflate you.'],
     ['mask', 'She only opens up at the top of a PUMP. Hop the pills to reach her CROWN!'],
   ],
   phase2: [['queen', 'Don\'t you feel it, puppy? The FOMO? Come closer...'], ['mask', 'That beam pulls you in! ZOOMIES out, or GLIDE to a candle!']],
@@ -81,6 +101,7 @@ titan: {
   intro: [
     ['titan', 'BEEP. FOREIGN OBJECT DETECTED. CLASSIFICATION: DOG. CLASSIFICATION: DIRT.'],
     ['titan', 'The Pump Queen has scheduled a DEEP CLEAN. All collars will be... collected.'],
+    ['nobu', 'I\'m not dirt.'],
     ['mask', 'It\'s too tough to bite! Make it CRASH into a wall, then BELLY FLOP the red button!'],
   ],
   phase2: [['titan', 'SUCTION MODE ENGAGED. Resistance is... absorbed.'], ['mask', 'Mega BARK at it while it sucks! It hates that.']],
@@ -91,26 +112,31 @@ titan: {
     intro: [
       ['bird', 'SQUAWK! A loose Akita? I\'ve got a cone in my cargo bay with your name on it!'],
       ['bird', 'Hold still, mutt. Delivery guaranteed in 30 seconds or your cone is free!'],
+      ['nobu', 'You\'re not delivering me. Not again.'],
       ['mask', 'Wait for it to crash into the ground, then BITE or JUMP on it!'],
     ],
     phase2: [['bird', 'Lucky dodge! Try my FEATHER MISSILES. Premium shipping!'], ['mask', 'It drops the CAGE where your shadow is. Keep moving! Stuck? Mash BITE!']],
     phase3: [['bird', 'ENOUGH! Plan C: cones from ABOVE. Look up, doggo!'], ['mask', 'Those drones fly low. Bite one for a Blue Sphere!']],
+    death: [['bird', 'Special... delivery... delayed...']],
   },
   cat: {
     intro: [
       ['cat', 'Ohhh, look who ran all this way. You\'re cornered, little puppy.'],
       ['cat', 'The Evil Cone pays me in tuna to put that Akita in a cone. Easiest job ever.'],
+      ['nobu', 'Tuna\'s a bad reason.'],
       ['mask', 'When it counts 3-2-1, MOVE! If it misses the pounce, jump on its HEAD or bite it!'],
       ['mask', 'See that red dot? It CANNOT resist it. Lead it into a wall!'],
     ],
     phase2: [['cat', 'Hsssss! Lucky. Now I pounce TWICE. Cats always land on their feet.'], ['cat', 'Oops. Did I knock that off the shelf? I meant to.']],
     phase3: [['cat', 'MROWR! No more playing. Nine lives, puppy. How many do YOU have?'], ['mask', 'Catnip! Bite it and the cat goes wild: faster, but dizzier!']],
+    death: [['cat', 'Worth... every... can...']],
   },
   cone: {
     intro: [
       ['cone', 'So. The Akita who escaped. Do you know what you\'ve cost me? THREE henchmen. And a bird.'],
       ['cone', 'I am the Cone of Shame! I am inevitable! Every dog wears me eventually.'],
       ['cone', 'Now hold still while I put you in a cone. Forever.'],
+      ['nobu', 'I broke you once. I\'ll break you again.'],
       ['mask', 'He only opens up for a second after his combos. Be ready, Nobu!'],
       ['mask', 'And watch those pump.fun pills. They pump with every hop, then they DUMP. Pop them early!'],
       ['mask', 'If he cones you, you can\'t bite! BELLY FLOP or double jump to shake it off.'],
@@ -127,38 +153,46 @@ export const LEVEL_INTRO = {
   ['mask', 'The Pump & Dump Pipeline. Green means up, red means down. Just like my portfolio.'],
   ['mask', 'Watch the arrows: platforms move one beat after they light up. Hop pump pills to make them rise. Don\'t hang around. They DUMP.'],
   ['mask', 'Whoever pumped the Evil Cone is at the end of this pipe. Let\'s go say hi.'],
+  ['nobu', 'A market built out of cages. I hate it.'],
 ],
 6: [
   ['mask', 'The Titan\'s dust bag burst and ALL that smog went down the drain. Straight into the river.'],
   ['mask', 'And the river runs right down to the Pump & Dump Pipeline. Convenient. Suspiciously convenient.'],
   ['mask', 'Hop in the Owner\'s laundry basket. Steer with LEFT / RIGHT, hop with SPACE. Mind the whirlpools!'],
+  ['nobu', 'This current was arranged. We ride it anyway.'],
 ],
 4: [
   ['mask', 'Laundry Day! Everything in here is HUGE. Or we\'re tiny. Let\'s not think about it.'],
   ['mask', 'Break stuff back to back for a CHOMP CHAIN. Keep it going and I\'ll pop out to help.'],
   ['mask', 'Clotheslines: BITE to grab on, JUMP to let go. Wheee.'],
+  ['nobu', 'No one is home. Only machines. I don\'t like that.'],
 ],
   1: [
     ['mask', 'Welcome to Bark Jungle! The Broccoli Heads have coned this whole park.'],
     ['mask', 'Bite with J or SHIFT. Jump with SPACE, then jump again in the air for a double jump.'],
+    ['nobu', 'I hate those cones. Let\'s pop them.'],
   ],
   2: [
     ['mask', 'Scratchpost Canyon... I hear purring. Big purring. Uh oh.'],
     ['mask', 'If that giant cat shows up: RUN toward the camera. Hold DOWN. Don\'t look back. Okay, look back a LITTLE.'],
+    ['nobu', 'Cat works for the cone. I don\'t like that either.'],
   ],
   3: [
     ['mask', 'The Cone Factory. This is where it all started, Nobu. Where YOU started.'],
     ['mask', 'Crushers, conveyors, every trick he\'s got. Breathe. Bite. Believe.'],
+    ['nobu', 'I chewed out of here once. I can do it again.'],
   ],
   ride: [
     ['mask', 'The Owner\'s House! The Vacuum Bot\'s big brother went haywire and it\'s heading for the door.'],
     ['mask', 'Hop on and ride it out! It drives itself. Steer with LEFT / RIGHT, hop cables and gaps with SPACE.'],
     ['mask', 'Ram backpacks and mice. NOT toy piles, table legs, cats or rugs.'],
+    ['nobu', 'Big vacuum. Not a friend of dogs.'],
   ],
   cave: [
     ['mask', 'Glowworm Grotto. Can\'t see a thing... oh hey, a glowworm! Her name\'s Lumi.'],
     ['mask', 'Lumi\'s glow fades over time. Pass a glowing mushroom nest to top her up.'],
     ['mask', 'If she runs out she\'ll wait at the next nest. Follow the little light!'],
+    ['nobu', 'Hi, Lumi. I\'ll follow your light.'],
   ],
 };
 
@@ -167,29 +201,35 @@ export const BETWEEN = {
 5: [
   ['mask', 'NEW MOVE: MOON JUMP! Hold SLIDE without moving, then JUMP. To the moon!'],
   ['mask', 'See those glowing ledges way up high in every level? Moon Ledges. Go see what\'s up there.'],
+  ['nobu', 'Up. There\'s always something up. Moon later. Pack first.'],
 ],
 6: [
   ['mask', 'That pipe at the end... it\'s PUMPING the smog in. Someone is buying it up by the barrel.'],
   ['mask', 'The Pump & Dump Pipeline is open. Whoever runs that place is about to get rugged.'],
+  ['nobu', 'She inflated a cone. I will deflate her.'],
 ],
 4: [
   ['mask', 'NEW MOVE: DUST DASH! SLIDE, then BITE mid-slide to burst forward.'],
   ['mask', 'Grey fuzzy walls? Dash right through them. There were a few of those back in the old levels...'],
+  ['nobu', 'Grey walls were hiding places. Not anymore.'],
 ],
   1: [
     ['mask', 'You took that bird\'s rotor trick! NEW MOVE: TAIL GLIDE. Out of jumps? Press SPACE again and HOLD it to helicopter down.'],
     ['mask', 'Pro tip: hold SPACE to jump farther. A SLIDE + JUMP gives a small burst of speed. Ctrl or K, then SPACE.'],
     ['mask', 'Also: break every backpack and free every dog in a level to earn a Golden Bone. Shiny. Very shiny.'],
+    ['nobu', 'Its trick, our way down. I like that.'],
   ],
   2: [
     ['mask', 'You outran a cat the size of a house. Your cardio is unmatched.'],
     ['mask', 'NEW MOVE: ZOOMIES! Slide, and KEEP HOLDING Ctrl or K to stay at sprint speed.'],
     ['mask', 'Belly flop tip: jump, then press Ctrl or K. Smashes everything around you. Spiky stuff too.'],
     ['mask', 'Rumor says the Evil Cone gets dizzy after his combos. Hit him then, not before!'],
+    ['nobu', 'His speed, our sprint. Factory next.'],
   ],
   3: [
     ['mask', 'It\'s over. Every cone is popped. Every dog is free. I\'m not crying, YOU\'RE crying.'],
     ['mask', 'Oh, and you earned the MEGA BARK. Press L or E. Those cracked rocks back in the old levels? Something\'s inside...'],
+    ['nobu', 'The rocks will open. I can hear what\'s inside. ...He\'s still out there. I can smell him.'],
   ],
 };
 
@@ -296,7 +336,7 @@ export const DEATH_CAPTIONS = {
 
 export const DEATH_ART = { angel: 'death_angel', fall: 'death_angel', puff: 'death_angel', flat: 'death_flat', cone: 'death_cone', rug: 'death_rug', splash: 'death_splash', whirl: 'death_whirl' };
 export const REWARD_TEXT = {
-  chainSphere: ['CHOMP CHAIN x8!', 'Sproto Mask!'], chainBest: 'NEW BEST CHAIN',
+  chainSphere: ['CHOMP CHAIN x8!', 'Sproto Mask!'], chainNobu: 'Mask popped out. Good timing.', chainBest: 'NEW BEST CHAIN',
   backpacks: 'BACKPACKS', dogs: 'DOGS FREED', tickets: 'TICKETS', bestChain: 'BEST CHAIN',
   continue: 'Press any key', complete: (n) => `LEVEL ${n} COMPLETE!`, bonusComplete: 'BONUS STAGE CLEAR!',
   hintGolden: ({ dogs, packs, section }) => `Golden Bone: ${[dogs ? `${dogs} ${dogs === 1 ? 'dog' : 'dogs'}` : '', packs ? `${packs} ${packs === 1 ? 'backpack' : 'backpacks'}` : ''].filter(Boolean).join(' and ')} missed${section ? ` near ${section}` : ''}.`,
@@ -327,9 +367,45 @@ export const BONE_TEXT = {
   liveStats: (s, p) => `Breakables ${s.broken}/${s.breakables} · Dogs ${s.dogs}/${s.dogsTotal} · Snacks ${p}%`,
   deaths: (n) => `${n}/3 deaths`, kennel: (id) => `KENNEL: ${id.toUpperCase()} UNLOCKED!`,
 };
+export const KENNEL_NOBU = {
+  jukebox: 'A song for the yard. They earned it.',
+  buddy: 'Pick a buddy. Nobody walks alone now.',
+  fur: 'New coats. The pack is getting louder.',
+  gallery: "Look at them. That's a gallery of good dogs.",
+  sniffer: "My ears just came online. If a dog is missing, I'll point.",
+  golden: "All 54. The island is done. The next place isn't.",
+};
+export const COLOR_BONE_NOBU = {
+  red: "A light from under the park. The first trail wasn't finished.",
+  blue: "The plant had a key to the cat's canyon. Of course it did.",
+  green: 'House dirt opens two old doors. Waste and start share a color.',
+  purple: 'Follow the used cones and you can walk back into the plant.',
+  yellow: 'The market kept a second key to the hunt. I smelled it.',
+};
+export const HIDDEN_BONE_NOBU = {
+  1: "A first-world burrow, waiting for a cleaner to fall. I found a secret. That's my favorite part.",
+  ride: 'Highest sofa in the house. Secret bed. I found a secret.',
+  2: 'A cat flap is a door the pack can use too.',
+  cave: 'Her home was the secret. Thank you, Lumi.',
+  3: 'The tunnels only listen when I get loud.',
+  4: 'The basement kept what the deep-clean was hiding.',
+  6: 'The pump house admits what the river is for.',
+  5: 'The last secret was above the chart. Up. Always up.',
+};
+export const BONE_PICKUP_NOBU = {
+  golden: 'Every backpack. Every dog. Shiny. Very shiny.',
+  goodBoy: 'Three falls or fewer. Proud of us.',
+  snack1: 'Snacks counted. Good.',
+  snack2: 'Snacks counted. Good.',
+  snack3: 'Snacks counted. Good.',
+};
+export const BONUS_CLEAR_NOBU = {
+  ride: "The door it was racing for can wait. These four couldn't.",
+  cave: 'A light that waits. I can work with that.',
+};
 export const REMIX_TEXT = {
   banner: { title: 'SMOG REMIX', subtitle: 'Mirrored · no assistance · earn its own Golden Bone' },
-  complete: { title: 'SMOG REMIX CLEAR!', earned: 'REMIX GOLDEN BONE!', missed: 'Every backpack and every dog in one run', already: 'Remix Golden Bone already earned' },
+  complete: { title: 'SMOG REMIX CLEAR!', earned: 'REMIX GOLDEN BONE!', missed: 'Every backpack and every dog in one run', already: 'Remix Golden Bone already earned', nobu: 'Same trail, backwards. The pack still counts.' },
   toggle: 'SMOG REMIX', locked: 'Beat the Pump Queen to unlock Smog Remixes', controls: 'R: Smog Remix',
   bone: 'Remix Golden Bone', normal: 'NORMAL',
 };
@@ -354,6 +430,7 @@ export const KENNEL_TEXT = {
   count: (freed, total) => `${freed}/${total} dogs rescued`, needed: (n) => `${n} dogs to go:`, more: (n) => `+${n} more dogs`,
   badges: 'CHOMP CHAIN BADGES', goldenTitle: 'GOLDEN KENNEL', goldenSpeaker: 'SPROTO MASK',
   golden: 'Every. Single. Dog. Nobu, the island owes you a lifetime supply of belly rubs.',
+  goldenNobuSpeaker: 'NOBU', goldenNobu: KENNEL_NOBU.golden,
   continue: 'SPACE / ENTER: continue', play: 'SPACE: play · ESC: stop', choose: 'SPACE / ENTER: choose',
   controls: '◀ ▶ choose · SPACE / ENTER select · L / E bark for Sniffer · ESC back',
   mainControls: '◀ ▶ choose · SPACE / ENTER select · L / E bark for Sniffer · ESC menu · BACKSPACE map',
@@ -395,6 +472,7 @@ export const CHAPTER2 = [
   { img: 'story_ch2_1', speaker: 'SPROTO MASK', text: 'Smog?! We popped the Evil Cone! Unless... somebody was PUMPING him the whole time.' },
   { img: 'story_ch2_2', speaker: '', text: 'Down the hill, the Owner\'s House hums. Something enormous is vacuuming up every popped cone on the island.' },
   { img: 'story_ch2_2', speaker: 'SPROTO MASK', text: 'Chapter 2, Nobu: The Smog Returns. Stretch those legs. We\'re going to the House.' },
+  { img: 'story_ch2_2', speaker: 'NOBU', text: 'Smog has a smell. Someone is collecting our work.' },
 ];
 
 export const MAIN_UNLOCK_TEXT = {
@@ -410,6 +488,9 @@ export const GAUNTLET_TEXT = {
   names: { g1: 'Jungle Crates', g2: 'Assembly Rush', g3: 'Hamper Hop' },
   startSign: ['BOX', 'GAUNTLET'],
   polaroid: 'POLAROID!', polaroidGrey: 'POLAROID', polaroidFound: 'A Box Gauntlet is on the map.',
+  nobuGrab: "A picture of a good run. I'll hold the door.",
+  nobuClear: 'Boxes down. No cones. I like this room.',
+  nobuFlawless: 'Not a scratch. Proud of us.',
   continue: 'Press any key',
   title: 'BOX GAUNTLET', clear: 'CLEAR', allBoxes: 'ALL BOXES', flawless: 'FLAWLESS',
   firstClear: 'First clear: 5 Tickets', localBest: 'LOCAL BEST',
@@ -424,6 +505,8 @@ export const RUSH_TEXT = {
   locked: 'Beat the Pump Queen to unlock the Cone Gauntlet', controls: '◀ ▶ choose · SPACE / ENTER play · ESC menu',
   clear: 'BOSS RUSH CLEAR!', noHit: 'NO-HIT CLEAR!', ineligible: 'God Mode · no Rush record',
   record: 'CLEAR MEDAL', noHitRecord: 'NO-HIT MEDAL', best: 'Best', continue: 'Press any key',
+  nobuStart: "Five of them. No help. I'm still here.",
+  nobuClear: 'Again, and cleaner. Good.',
 };
 
 export const L6_TEXT = {
