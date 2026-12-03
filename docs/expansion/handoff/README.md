@@ -49,8 +49,8 @@ what "done" means and the PR text.
 - **Don't edit `vendor/hub-sdk` by hand.** Follow `vendor/hub-sdk/VENDOR.md`.
 - **Keep the house style:** no on-screen attack timers for bosses, telegraphs by animation and sound,
   and every new string in `src/story/script.js`.
-- **Review:** a different agent reviews each PR (`agent-task review <path>` on the owner's machine, or a
-  Claude Code review). Put "Reviewer: please check …" notes in the PR for anything risky.
+- **Review:** review your own work before opening the PR. No other agent has to review it. Put
+  "Reviewer: please check …" notes in the PR for anything risky.
 - **Manual playtest.** There is no headless WebGL test. Each task lists what to play through with
   `npm run dev`. Say in the PR which of those you did, and what you could not do.
 

@@ -918,7 +918,7 @@ no headless WebGL harness in this repo.
 
 ## 11. Milestones
 
-Each milestone is one PR from a `claude/<slug>` branch, reviewed by a different agent per `AGENTS.md`.
+Each milestone is one PR from a `claude/<slug>` branch.
 
 | # | Milestone | Contents | Done when |
 | --- | --- | --- | --- |
