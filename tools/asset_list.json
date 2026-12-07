@@ -1678,6 +1678,51 @@
       "model": "Original painted Jungle Crates environment art",
       "usedFor": "Tropical inlet, forest terraces and a waterfall",
       "prompt": ""
+    },
+    {
+      "id": "bonus_g2_floor",
+      "url": "",
+      "dest": "textures/bonus_g2_floor.webp",
+      "ops": [],
+      "model": "Original painted Assembly Rush environment art",
+      "usedFor": "Blued steel floor plates along the assembly line",
+      "prompt": ""
+    },
+    {
+      "id": "bonus_g2_deck",
+      "url": "",
+      "dest": "textures/bonus_g2_deck.webp",
+      "ops": [],
+      "model": "Original painted Assembly Rush environment art",
+      "usedFor": "Brass tread on raised service platforms",
+      "prompt": ""
+    },
+    {
+      "id": "bonus_g2_wall",
+      "url": "",
+      "dest": "textures/bonus_g2_wall.webp",
+      "ops": [],
+      "model": "Original painted Assembly Rush environment art",
+      "usedFor": "Recessed sea-green enamel machine casings",
+      "prompt": ""
+    },
+    {
+      "id": "bonus_g2_inlay",
+      "url": "",
+      "dest": "textures/bonus_g2_inlay.webp",
+      "ops": [],
+      "model": "Original painted Assembly Rush environment art",
+      "usedFor": "Copper roller bed on the transfer landing",
+      "prompt": ""
+    },
+    {
+      "id": "bonus_g2_sky",
+      "url": "",
+      "dest": "backgrounds/bonus_g2_sky.webp",
+      "ops": [],
+      "model": "Original painted Assembly Rush environment art",
+      "usedFor": "Assembly hall with clerestory windows, gantries and an annealing bay",
+      "prompt": ""
     }
   ]
 }
