@@ -620,5 +620,50 @@
     "model": "Original painted Smog Rapids environment art",
     "usedFor": "Downstream barge sheds, cranes, pump house and tidal floodgates",
     "prompt": ""
+  },
+  {
+    "id": "bonus_ride_floor",
+    "url": "",
+    "dest": "textures/bonus_ride_floor.webp",
+    "ops": [],
+    "model": "Original painted Roomba Rush environment art",
+    "usedFor": "Oak herringbone parquet under the vacuum",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_ride_deck",
+    "url": "",
+    "dest": "textures/bonus_ride_deck.webp",
+    "ops": [],
+    "model": "Original painted Roomba Rush environment art",
+    "usedFor": "Cloth-bound book platforms and shelf ledges",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_ride_wall",
+    "url": "",
+    "dest": "textures/bonus_ride_wall.webp",
+    "ops": [],
+    "model": "Original painted Roomba Rush environment art",
+    "usedFor": "Ivory and blue striped floral wallpaper",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_ride_inlay",
+    "url": "",
+    "dest": "textures/bonus_ride_inlay.webp",
+    "ops": [],
+    "model": "Original painted Roomba Rush environment art",
+    "usedFor": "Kitchen tile on the slippery passage",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_ride_sky",
+    "url": "",
+    "dest": "backgrounds/bonus_ride_sky.webp",
+    "ops": [],
+    "model": "Original painted Roomba Rush environment art",
+    "usedFor": "Sunlit living room, hallway and kitchen at dog height",
+    "prompt": ""
   }
 ]

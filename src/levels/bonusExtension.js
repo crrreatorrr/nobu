@@ -78,7 +78,7 @@ export function buildRideExtension(k,game,stage) {
   F(281,285,{y:[0,1.8]});F(290,295);
   k.pitySnacks(0,0,277);
   k.tixArc(0,1.6,267,0,271,1.6,3);k.tixArc(0,1.8,285,0,290,2,4);
-  F(379,419,{style:'platform',slippery:true});
+  F(379,419,{style:'inlay',slippery:true});
   k.cable(403);k.toys(0,0,413,2.4);
   F(419,429);F(429,434,{y:[0,2.2]});F(441,447);k.pitySnacks(0,0,423);
   k.platform(-3,4,438,3.6,.4,4);k.platform(3,4,438,3.6,.4,4);
