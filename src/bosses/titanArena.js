@@ -4,6 +4,7 @@ import { Cat, explode } from '../entities/breakables.js';
 import { ConveyorZone } from './arena.js';
 import { Glowworm } from '../entities/glowworm.js';
 import { toon } from '../player/nobuPrims.js';
+import { arenaImpact } from './arenaArt.js';
 import { Assets } from '../art/assets.js';
 
 export const TITAN_PILLARS = Object.freeze(
@@ -28,7 +29,16 @@ export class TitanBlock extends Entity {
     this.alwaysActive = true;
     this.interactive = false;
     this.dimensions = { w, h, d };
-    this.mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon(color));
+    const wood = stage.theme?.bossInk ? Assets.tiled(stage.theme.wall) : null;
+    const geo = new THREE.BoxGeometry(w, h, d);
+    if (wood) {
+      const { uv, normal } = geo.attributes;
+      for (let i = 0; i < uv.count; i++) {
+        const side = Math.abs(normal.getX(i)) > .5, top = Math.abs(normal.getY(i)) > .5;
+        uv.setXY(i, uv.getX(i) * (side ? d : w) / 3, uv.getY(i) * (top ? d : h) / 3);
+      }
+    }
+    this.mesh = new THREE.Mesh(geo, toon(wood ? 0xe7c8a8 : color, { map: wood }));
     this.mesh.position.y = h / 2;
     this.obj.add(this.mesh);
     this.solid = stage.world.addBox(x, y, z, w, h, d, { kind: 'moving', ref: this });
@@ -60,6 +70,7 @@ export class TitanTNT extends Cat {
     this.hide();
     this.count.visible = false;
     this.cooldown = 6;
+    arenaImpact(this.stage, this.pos.x, .8, this.pos.z, 4.6, 0xffc179);
     explode(this.stage, this.pos.x, 0.4, this.pos.z, 2.3, { kind: 'flat', source: this, color: 0xffb070 });
   }
   update(dt) {
@@ -79,7 +90,7 @@ export class TitanRug extends ConveyorZone {
     super(stage, { x0: -4, x1: 4, z0: -4, z1: 4, y: 0 }, { x: 0, z: 1 }, 3);
     this.mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(8, 8).rotateX(-Math.PI / 2),
-      new THREE.MeshLambertMaterial({ map: Assets.tex('rug') })
+      new THREE.MeshLambertMaterial({ map: Assets.tex(stage.theme?.bossInk ? stage.theme.platform : 'rug') })
     );
     this.mesh.position.y = 0.012;
     this.obj.add(this.mesh);

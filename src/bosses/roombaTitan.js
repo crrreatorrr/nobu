@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Boss, flamePart, glowPart, pullToward } from './common.js';
+import { arenaImpact, paintBossMaterial, paintSummon } from './arenaArt.js';
 import { styleLane } from './readability.js';
 import { Vacuum } from '../entities/enemies.js';
 import { Assets } from '../art/assets.js';
@@ -152,6 +153,7 @@ export class RoombaTitan extends Boss {
     this.rig.add(this.fb);
     add(new THREE.CylinderGeometry(3, 3, 1.6, 36), 0x3a3d44, 0, 0.8, 0, this.fb);
     add(new THREE.CylinderGeometry(2.4, 2.4, 0.2, 36), 0x64666d, 0, 1.7, 0, this.fb);
+    paintBossMaterial(this.fb.children[0].material, this.stage);
     const model = Assets.model('model_roomba_titan', 1.8);
     if (model) {
       const radius = normalizeTitanModel(model);
@@ -160,6 +162,7 @@ export class RoombaTitan extends Boss {
         this.fb.visible = false;
         this.rig.add(model);
         this.glb = model;
+        paintSummon(model, this.stage);
       }
     }
     this.bumper = add(new THREE.TorusGeometry(3.05, 0.18, 8, 32, Math.PI), 0x222222, 0, 0.4, 0);
@@ -358,6 +361,8 @@ export class RoombaTitan extends Boss {
     this.pos.z = THREE.MathUtils.clamp(this.pos.z, -r, r);
     this.pos.addScaledVector(this.chargeDir, -0.6);
     this.bumperT = 0.2;
+    arenaImpact(this.stage, this.pos.x + this.chargeDir.x * this.radius, .7,
+      this.pos.z + this.chargeDir.z * this.radius, 3.8, 0xffc369);
     this.game.camera.shake(0.5, 0.25);
     audio.play('bonk');
     if (this.phase < 3) {
@@ -417,6 +422,7 @@ export class RoombaTitan extends Boss {
           { chase: true, speed: 3.2 * (this.phase === 3 ? 1.2 : 1) }
         )
       );
+      paintSummon(m.glbWrap || m.model, this.stage);
       m.alwaysActive = true;
       this.minions.push(m);
     }
@@ -431,6 +437,12 @@ export class RoombaTitan extends Boss {
     this.bumper.scale.z = this.bumperT > 0 ? 0.8 : 1;
     const s = this.state,
       t = this.stateT;
+    // The motor loads against the suspension, then the body settles after contact.
+    const charging = s === 'charge' || s === 'recharge';
+    const wind = charging && t < this.tell ? Math.min(t / this.tell, 1) : 0;
+    this.rig.rotation.x = THREE.MathUtils.damp(this.rig.rotation.x,
+      0.10 * wind - 0.14 * (this.bumperT || 0) / 0.2, 15, dt);
+    this.dustBag.scale.y = 1 + wind * .14 + wind * .04 * Math.sin(t * 24);
     this.ledRing.material.color.setHex(
       s === 'charge' || s === 'recharge' ? (t < this.tell ? 0xffbc45 : 0xff3030) : 0x40e0ff
     );
@@ -543,6 +555,7 @@ export class RoombaTitan extends Boss {
           r: 1.2,
           delay: this.tell,
           onLand: () => {
+            arenaImpact(this.stage, target.x, .8, target.z, 3.6, 0xffdaa3);
             if (this.active && !this.defeated && this.phase === 3) this.arena.addLeg(target.x, target.z);
           }
         });

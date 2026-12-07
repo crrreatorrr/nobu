@@ -1212,6 +1212,41 @@
       "model": "Original painted Throne of Shame environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "arena_titan_floor": {
+      "file": "textures/arena_titan_floor.webp",
+      "usedFor": "Warm oak marquetry fighting floor",
+      "model": "Original painted Titan Living Room environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_titan_deck": {
+      "file": "textures/arena_titan_deck.webp",
+      "usedFor": "Teal woven upholstery on the moving rug platform",
+      "model": "Original painted Titan Living Room environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_titan_wall": {
+      "file": "textures/arena_titan_wall.webp",
+      "usedFor": "Carved walnut furniture and brass trim",
+      "model": "Original painted Titan Living Room environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_titan_ink": {
+      "file": "textures/arena_titan_ink.webp",
+      "usedFor": "Inked chrome panel lines for Titan and its vacuum swarm",
+      "model": "Original painted Titan Living Room environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_titan_sky": {
+      "file": "backgrounds/arena_titan_sky.webp",
+      "usedFor": "Rain-blue window, peacock velvet sofa and pools of lamplight",
+      "model": "Original painted Titan Living Room environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }
