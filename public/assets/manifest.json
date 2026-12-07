@@ -841,6 +841,48 @@
       "model": "Original painted Laundry Day environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "pipeline_plate": {
+      "file": "textures/pipeline_plate.webp",
+      "usedFor": "Bolted steel floor plates in the Pump & Dump Pipeline",
+      "model": "Original painted pipeline environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "pipeline_tread": {
+      "file": "textures/pipeline_tread.webp",
+      "usedFor": "Raised steel tread and brass rivets for pipeline catwalks and landing pads",
+      "model": "Original painted pipeline environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "pipeline_manifold": {
+      "file": "textures/pipeline_manifold.webp",
+      "usedFor": "Enamel flow pipes and flanged joints on pipeline walls",
+      "model": "Original painted pipeline environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "pipeline_grid": {
+      "file": "textures/pipeline_grid.webp",
+      "usedFor": "Etched metal panels on the Candle Chart arena ring",
+      "model": "Original painted pipeline environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "pipeline_harbor": {
+      "file": "backgrounds/pipeline_harbor.webp",
+      "usedFor": "Dusk panorama of pipe bridges, flare stacks and the refinery harbor",
+      "model": "Original painted pipeline environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "pipeline_gallery": {
+      "file": "backgrounds/pipeline_gallery.webp",
+      "usedFor": "Brass control gallery overlooking the refinery in the Candle Chart arena",
+      "model": "Original painted pipeline environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

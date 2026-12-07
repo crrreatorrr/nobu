@@ -7,15 +7,23 @@ import { advanceBeatClocks } from '../entities/boxes.js';
 
 const colorRamp = (...stops) => stops.map(hex => new THREE.Color(hex));
 
+// Opening Bell steel, Pump Field teal, Smog Wave copper, Trading Floor violet,
+// green chimney enamel, icy Rug Pull steel, then the Liquidation Line's red oxide.
+const pipelineDeckColors = colorRamp(
+  0x94c9ff, 0x68e9cc, 0xffb88f, 0xcba0ff, 0x9be594, 0xb7e5f8, 0xf39592,
+);
+
 export const THEMES = {
   5: {
-    name: 'Pump & Dump Pipeline', ground: 'tex_l5_ground', wall: 'tex_l5_wall', platform: 'tex_l5_platform',
-    sky: 'bg_level5', fog: 0x160a24, fogNear: 30, fogFar: 95, hemiSky: 0x8affc8, hemiGround: 0x2a0830,
+    name: 'Pump & Dump Pipeline', ground: 'pipeline_plate', wall: 'pipeline_manifold', platform: 'pipeline_tread',
+    wallLayerSize: 4.5, terrainColorsBySection: true,
+    terrainColors: { ground: pipelineDeckColors, platform: pipelineDeckColors, bank: pipelineDeckColors },
+    sky: 'pipeline_harbor', fog: 0x160a24, fogNear: 30, fogFar: 95, hemiSky: 0x8affc8, hemiGround: 0x2a0830,
     sun: 0xffd0f0, sunI: 1.3, hemiI: 1.2, rimI: .5, dust: 0xc8ffd8, music: 'level5', bpm: 128,
   },
   boss5: {
-    name: 'The Candle Chart', ground: 'tex_l3_ground', wall: 'tex_l3_wall', platform: 'tex_l3_platform',
-    sky: 'bg_boss5', fog: 0x1a0828, fogNear: 40, fogFar: 120, hemiSky: 0xffa0d0, hemiGround: 0x062014, sun: 0xc8ffd8, sunI: 1.3, hemiI: 1.2,
+    name: 'The Candle Chart', ground: 'pipeline_grid', wall: 'pipeline_manifold', platform: 'pipeline_tread',
+    sky: 'pipeline_gallery', fog: 0x1a0828, fogNear: 40, fogFar: 120, hemiSky: 0xffa0d0, hemiGround: 0x062014, sun: 0xc8ffd8, sunI: 1.3, hemiI: 1.2,
     dust: 0xc8ffd8, music: 'boss5',
   },
   river: {

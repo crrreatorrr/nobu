@@ -512,5 +512,59 @@
     "model": "Original painted Laundry Day environment art",
     "usedFor": "Lamplit living room panorama for the Roomba Titan arena",
     "prompt": ""
+  },
+  {
+    "id": "pipeline_plate",
+    "url": "",
+    "dest": "textures/pipeline_plate.webp",
+    "ops": [],
+    "model": "Original painted pipeline environment art",
+    "usedFor": "Bolted steel floor plates in the Pump & Dump Pipeline",
+    "prompt": ""
+  },
+  {
+    "id": "pipeline_tread",
+    "url": "",
+    "dest": "textures/pipeline_tread.webp",
+    "ops": [],
+    "model": "Original painted pipeline environment art",
+    "usedFor": "Raised steel tread and brass rivets for pipeline catwalks and landing pads",
+    "prompt": ""
+  },
+  {
+    "id": "pipeline_manifold",
+    "url": "",
+    "dest": "textures/pipeline_manifold.webp",
+    "ops": [],
+    "model": "Original painted pipeline environment art",
+    "usedFor": "Enamel flow pipes and flanged joints on pipeline walls",
+    "prompt": ""
+  },
+  {
+    "id": "pipeline_grid",
+    "url": "",
+    "dest": "textures/pipeline_grid.webp",
+    "ops": [],
+    "model": "Original painted pipeline environment art",
+    "usedFor": "Etched metal panels on the Candle Chart arena ring",
+    "prompt": ""
+  },
+  {
+    "id": "pipeline_harbor",
+    "url": "",
+    "dest": "backgrounds/pipeline_harbor.webp",
+    "ops": [],
+    "model": "Original painted pipeline environment art",
+    "usedFor": "Dusk panorama of pipe bridges, flare stacks and the refinery harbor",
+    "prompt": ""
+  },
+  {
+    "id": "pipeline_gallery",
+    "url": "",
+    "dest": "backgrounds/pipeline_gallery.webp",
+    "ops": [],
+    "model": "Original painted pipeline environment art",
+    "usedFor": "Brass control gallery overlooking the refinery in the Candle Chart arena",
+    "prompt": ""
   }
 ]

@@ -17,7 +17,7 @@ export function buildLevel5(game,stage,tickets,{corrections=true,sealed=true,dec
  stage.tier=5;
  const track=makeTrack(stage,turtle([0,0,10],L5_TRACK));
  const k=installBoneHelpers(installPipelineKit(makeKit(game,stage,tickets,track),game,stage),game,stage);
- const F=(a,b,o={})=>k.floor(a,b,{style:'platform',...o});
+ const F=k.floor;
  const dog=(id,breed,x,y,d,kit=k)=>kit.dog(x,y,d,breed,{id:`5:${id}`});
  k.walls([[-8,4.3,4.3,3],[48,4.3,4.3,3],[52,10.2,4.3,3],[114,10.2,4.3,3],[118,4.3,4.3,3],[123,4.6,4.6,3],[205,4.6,4.6,3],[209,4.3,4.3,3],[280,4.3,4.3,3],[284,4.6,4.6,18],[332,4.6,4.6,18],[336,4.3,4.3,3],[386,4.3,4.3,3],[390,4.3,4.3,1.2],[446,4.3,4.3,1.2],[450,4.3,4.3,3],[L5_END+2,4.3,4.3,3]]);k.backstop(-8);k.backstop(L5_END);
  k.section(-8,50,text.sections.opening);F(-8,16);k.sign(-3,0,3,text.signs.market,{rot:-.3});k.ticker(3,1.6,6,{group:'a'});k.tut(4,'market');
@@ -44,7 +44,7 @@ export function buildLevel5(game,stage,tickets,{corrections=true,sealed=true,dec
  k.tix(0,0,213,0,0,229,6);k.tix(-2.6,0,254,-2.6,0,262,4);k.tix(0,0,270,0,0,278,4);
  k.section(280,335,text.sections.chimney);F(280,290);k.snacks(0,0,282);k.camZone(288,330,'rise',{dist:9.5,height:2.2,lookUp:3});k.tut(287,'chimney');
  for(const[x,y,d,invert]of[[0,1.6,292.5,false],[2.2,4,295.5,true],[-2,6.4,298.5,false],[1.6,8.8,301.5,true]])k.market(x,y,d,{amp:1.2,group:'e',invert});
- k.platform(-1.8,10,304.5,2.6,2.6);k.fan(-1.8,10.4,304.5,{height:6});F(306,316,{y:15,w:3.4});F(322,330,{y:15,w:3.4});k.tut(314,'glide');
+ k.platform(-1.8,10,304.5,2.6,2.6);k.fan(-1.8,10.4,304.5,{height:6});F(306,316,{y:15,w:3.4,style:'platform'});F(322,330,{y:15,w:3.4,style:'platform'});k.tut(314,'glide');
  k.platform(4,14.2,319,1.8,1.8);k.colorBone(4,14.2,319,'yellow');k.packs([[-1,310],[1,310]],15);k.sphere(0,15,326);
  k.tixArc(0,1.6,293,-2,298.5,3.2,4);k.tix(0,15,307,0,15,315,4);k.tixArc(0,15,316,0,322,1.6,5);F(332,corrections?346:352);
  k.section(335,385,text.sections.rug);k.tut(343,'rugpull');k.rugPull(348,360,{x:0,w:3,tile:2.4,speed:7.4,triggerOnAnyTile:true});k.drone(0,1.8,356,{range:2});k.pumpStone(0,.4,362.5,{maxPump:1,float:1.2});k.market(0,0,366.5,{amp:1,group:'f'});k.rugPull(369,380,{x:0,w:3,tile:2.2,speed:7.6,triggerOnAnyTile:true});k.cat(-1,0,377.4);k.cat(1,0,379.6);F(380,392);dog('shiba-b','shiba',2.6,0,384);k.tix(0,0,349,0,0,359,5);k.tix(0,0,370,0,0,379,4);
