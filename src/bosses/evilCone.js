@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { Boss, makeMarker, setMarkerRim, dirTo, rotY, attachGlb, Beam, flamePart, glowPart, spikePart, pullToward } from './common.js';
 import { styleLane } from './readability.js';
+import { arenaImpact, paintBossMaterial, paintSummon } from './arenaArt.js';
 import { autoRig, sstep, chain, blendPose } from './autorig.js';
 import { Broccoli, PumpPill } from '../entities/enemies.js';
 import { toon } from '../player/nobuPrims.js';
@@ -144,6 +145,7 @@ export class EvilCone extends Boss {
 
   buildModel() {
     const plastic = new THREE.MeshPhongMaterial({ color: 0xc8b4ff, emissive: 0x000000, shininess: 90, specular: 0xffffff, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
+    paintBossMaterial(plastic, this.stage);
     const purple = toon(0x5a1f9a), steel = toon(0x9a8ab8);
     const red = new THREE.MeshBasicMaterial({ color: 0xff2030 });
     this.rig = new THREE.Group();
@@ -192,7 +194,11 @@ export class EvilCone extends Boss {
     this.glb = attachGlb(this.coneBody, 'model_evil_cone', 4.0, -2.2, [this.coneBody, ...this.fbArms]);
     if (this.glb) {
       const r = autoRig(this.glb, { height: 4.0, joints: CJ, parents: CPARENTS, weigh: weighCone });
-      if (r) { this.bones = r.bones; this.bones.shadow.scale.setScalar(0.0001); }
+      if (r) {
+        this.bones = r.bones;
+        this.bones.shadow.scale.setScalar(0.0001);
+        paintBossMaterial(r.mesh.material, this.stage);
+      }
     }
   }
 
@@ -347,6 +353,7 @@ export class EvilCone extends Boss {
           const n = this.phase === 1 ? 5 : this.phase === 2 ? 7 : 9;
           const dir = dirTo(this.pos, p.pos);
           const off = this.shots === 2 ? 0.12 : 0;
+          arenaImpact(this.stage, this.pos.x, ground + 1.05, this.pos.z, 2.4, 0xd6c4ff);
           for (let i = 0; i < n; i++) {
             const from = this.pos.clone(); from.y = ground + 1.05;
             this.proj.cone(from, rotY(dir, (i - (n - 1) / 2) * 0.2 + off), 9.5 * sp);
@@ -401,9 +408,12 @@ export class EvilCone extends Boss {
         else this.pos.y = Math.max(top, this.pos.y - 30 * dt);
         const idx = Math.floor(this.stateT / cycle);
         const landed = this.pos.y <= top + 0.01;
-        this.anim(dt, { squash: rising ? 0.2 : landed ? -0.3 : 0.1, armL: [0, 0, rising ? -0.8 : 0.6], armR: [0, 0, rising ? 1.1 : -0.4], snap: !rising });
+        // The mantle twists on ascent and snaps open when the rim hits.
+        const twist = rising ? Math.sin(Math.PI * (this.stateT % cycle) / wind) : 0;
+        this.anim(dt, { upper: [rising ? -.16 : .18, .42 * twist, 0], squash: rising ? 0.2 : landed ? -0.3 : 0.1, armL: [0, 0, rising ? -0.8 : 0.6], armR: [0, 0, rising ? 1.1 : -0.4], snap: !rising });
         if (this.stateT % cycle > wind + .05 / sp && landed && this.shots <= idx) {
           this.shots = idx + 1;
+          arenaImpact(this.stage, this.pos.x, ground + .85, this.pos.z, 5, 0xddafff);
           this.proj.shockwave(this.pos.x, ground, this.pos.z, 7.5 * sp, ARENA_R + 2);
           this.game.camera.shake(0.5, 0.3);
           this.fx.ring(this.pos.x, ground, this.pos.z, { color: 0xd8c8ff, radius: 2.4 });
@@ -439,6 +449,7 @@ export class EvilCone extends Boss {
           if (this.phase >= 2) {
             const [x, z] = this.freeSpot(5, 9);
             const m = new Broccoli(this.stage, x, ground, z, { variant: this.phase === 3 ? 'spiky' : 'normal', chase: true, speed: 2.0 + this.phase * 0.3, range: 0 });
+            paintSummon(m.glbWrap || m.model, this.stage);
             m.alwaysActive = true;
             this.stage.add(m);
             this.minions.push(m);
@@ -787,6 +798,7 @@ export class EvilCone extends Boss {
     for (let i = 0; i < n; i++) {
       const [x, z] = this.freeSpot(4, 10);
       const m = new PumpPill(this.stage, x, this.ground, z, { maxPump: this.phase >= 3 ? 3 : 4 });
+      for (const material of m.mats) paintBossMaterial(material, this.stage);
       m.alwaysActive = true;
       this.stage.add(m);
       this.minions.push(m);
@@ -798,6 +810,7 @@ export class EvilCone extends Boss {
     const p = this.player;
     this.pos.y = ground + 1.45;
     this.slammed = true;
+    arenaImpact(this.stage, this.pos.x, ground + .85, this.pos.z, 4.6, 0xffb0df);
     this.marker.visible = false;
     audio.play('stomp');
     this.game.camera.shake(0.8, 0.4);
