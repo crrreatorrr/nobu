@@ -75,9 +75,9 @@ export function buildGauntlet(id,game,stage,tickets,{corrections=true,decor=true
     k.floor(147,158,{y:4,style:'platform'});k.pack(-2,4,151,0);k.pack(2,4,151,0);
   }else if(id==='g2'){
     k.floor(-8,8);k.pack(-2.5,0,4,0);k.pack(2.5,0,4,0);k.floor(28.5,36);k.pack(0,0,31,0);
-    k.floor(53,64,{y:5});checkpoint(k,0,5,58);stack(k,2.5,5,61,2);
-    k.floor(84,92,{y:5});k.pitySnacks(0,5,86);k.floor(92,100,{y:[5,0]});
-    k.floor(114,124);checkpoint(k,0,0,120);k.floor(141,145);k.pitySnacks(0,0,143);
+    k.floor(53,64,{y:5,style:'platform'});checkpoint(k,0,5,58);stack(k,2.5,5,61,2);
+    k.floor(84,92,{y:5,style:'platform'});k.pitySnacks(0,5,86);k.floor(92,100,{y:[5,0]});
+    k.floor(114,124,{style:'inlay'});checkpoint(k,0,0,120);k.floor(141,145);k.pitySnacks(0,0,143);
     k.floor(169.5,180,{y:2});k.pack(-2,2,173,0);k.pack(2,2,173,0);
   }else{
     k.floor(-8,6);k.floor(29.5,36);k.pack(0,0,33,0);

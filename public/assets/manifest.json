@@ -1030,6 +1030,41 @@
       "model": "Original painted Jungle Crates environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "bonus_g2_floor": {
+      "file": "textures/bonus_g2_floor.webp",
+      "usedFor": "Blued steel floor plates along the assembly line",
+      "model": "Original painted Assembly Rush environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g2_deck": {
+      "file": "textures/bonus_g2_deck.webp",
+      "usedFor": "Brass tread on raised service platforms",
+      "model": "Original painted Assembly Rush environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g2_wall": {
+      "file": "textures/bonus_g2_wall.webp",
+      "usedFor": "Recessed sea-green enamel machine casings",
+      "model": "Original painted Assembly Rush environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g2_inlay": {
+      "file": "textures/bonus_g2_inlay.webp",
+      "usedFor": "Copper roller bed on the transfer landing",
+      "model": "Original painted Assembly Rush environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g2_sky": {
+      "file": "backgrounds/bonus_g2_sky.webp",
+      "usedFor": "Assembly hall with clerestory windows, gantries and an annealing bay",
+      "model": "Original painted Assembly Rush environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

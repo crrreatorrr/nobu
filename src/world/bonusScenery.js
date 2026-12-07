@@ -25,4 +25,8 @@ export const BONUS_SCENERY = {
     [0, 0xf8dec0], [36.5, 0xacdfab], [61, 0xe9b288], [86.5, 0xa5d6d1],
     [113, 0xeaca84], [147, 0xd6ae9f],
   ], { bank: 'bark_jungle_grass' }),
+  g2: scenery('g2', [
+    [0, 0xbdd5f5], [28.5, 0x9bdbc8], [53, 0xffcf91], [84, 0xc3a4e9],
+    [114, 0xd8c9a6], [141, 0xa3d8e5], [169.5, 0xe5a299],
+  ]),
 };
