@@ -5,6 +5,8 @@ import { Assets } from '../art/assets.js';
 import { World, Solid } from './physics.js';
 import { advanceBeatClocks } from '../entities/boxes.js';
 
+const colorRamp = (...stops) => stops.map(hex => new THREE.Color(hex));
+
 export const THEMES = {
   5: {
     name: 'Pump & Dump Pipeline', ground: 'tex_l5_ground', wall: 'tex_l5_wall', platform: 'tex_l5_platform',
@@ -45,6 +47,12 @@ export const THEMES = {
   2: {
     name: 'Scratchpost Canyon', ground: 'canyon_trail', wall: 'canyon_strata', platform: 'canyon_boards',
     wallLayerSize: 5,
+    // From the canyon mouth to the exit: ochre, sage, rose, honey, blue shale, then red clay.
+    terrainColors: {
+      ground: colorRamp(0xffdd9c, 0x83ddc8, 0xdeb8e3, 0xffdfa7, 0x7bbcff, 0xf3b596),
+      wall:   colorRamp(0xe6c5de, 0xf5c6a4, 0xbac2ed, 0xdcac94, 0x96cfe5, 0xebbac2),
+      bank:   colorRamp(0xaaceb0, 0xc4cab7, 0xf2cdab, 0xbac7d7, 0xb4c6a0, 0xb9b5d0),
+    },
     sky: 'canyon_mesas', fog: 0xf5b98a, fogNear: 40, fogFar: 115, hemiSky: 0xffe0c0, hemiGround: 0x8a4a2a, sun: 0xffd8a0, sunI: 1.5, hemiI: 1.2,
     dust: 0xf6d2a8, music: 'level2',
   },

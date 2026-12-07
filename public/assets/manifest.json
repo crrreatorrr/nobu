@@ -731,29 +731,29 @@
       "prompt": ""
     },
     "canyon_trail": {
-      "file": "textures/canyon_trail.webp",
-      "usedFor": "Wind-worn sandstone floor in Scratchpost Canyon",
+      "file": "textures/canyon_limestone.webp",
+      "usedFor": "Mineral-flecked limestone trail, tinted by position along Scratchpost Canyon",
       "model": "Original painted canyon environment art",
       "jobId": "",
       "prompt": ""
     },
     "canyon_boards": {
-      "file": "textures/canyon_boards.webp",
-      "usedFor": "Weathered timber for Scratchpost Canyon bridges and platforms",
+      "file": "textures/canyon_painted_boards.webp",
+      "usedFor": "Sun-worn teal, russet and honey timber decking",
       "model": "Original painted canyon environment art",
       "jobId": "",
       "prompt": ""
     },
     "canyon_strata": {
-      "file": "textures/canyon_strata.webp",
-      "usedFor": "Layered sandstone cliff faces in Scratchpost Canyon",
+      "file": "textures/canyon_mineral_beds.webp",
+      "usedFor": "Exposed ochre, rose, limestone and sage mineral beds",
       "model": "Original painted canyon environment art",
       "jobId": "",
       "prompt": ""
     },
     "canyon_mesas": {
-      "file": "backgrounds/canyon_mesas.webp",
-      "usedFor": "Scratchpost Canyon skyline with sandstone spires and a natural arch",
+      "file": "backgrounds/canyon_river_valley.webp",
+      "usedFor": "Cerulean sky over a turquoise river, cottonwoods and distant mesas",
       "model": "Original painted canyon environment art",
       "jobId": "",
       "prompt": ""

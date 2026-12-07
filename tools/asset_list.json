@@ -1295,37 +1295,37 @@
     {
       "id": "canyon_trail",
       "url": "",
-      "dest": "textures/canyon_trail.webp",
+      "dest": "textures/canyon_limestone.webp",
       "ops": [],
       "model": "Original painted canyon environment art",
-      "usedFor": "Wind-worn sandstone floor in Scratchpost Canyon",
+      "usedFor": "Mineral-flecked limestone trail, tinted by position along Scratchpost Canyon",
       "prompt": ""
     },
     {
       "id": "canyon_boards",
       "url": "",
-      "dest": "textures/canyon_boards.webp",
+      "dest": "textures/canyon_painted_boards.webp",
       "ops": [],
       "model": "Original painted canyon environment art",
-      "usedFor": "Weathered timber for Scratchpost Canyon bridges and platforms",
+      "usedFor": "Sun-worn teal, russet and honey timber decking",
       "prompt": ""
     },
     {
       "id": "canyon_strata",
       "url": "",
-      "dest": "textures/canyon_strata.webp",
+      "dest": "textures/canyon_mineral_beds.webp",
       "ops": [],
       "model": "Original painted canyon environment art",
-      "usedFor": "Layered sandstone cliff faces in Scratchpost Canyon",
+      "usedFor": "Exposed ochre, rose, limestone and sage mineral beds",
       "prompt": ""
     },
     {
       "id": "canyon_mesas",
       "url": "",
-      "dest": "backgrounds/canyon_mesas.webp",
+      "dest": "backgrounds/canyon_river_valley.webp",
       "ops": [],
       "model": "Original painted canyon environment art",
-      "usedFor": "Scratchpost Canyon skyline with sandstone spires and a natural arch",
+      "usedFor": "Cerulean sky over a turquoise river, cottonwoods and distant mesas",
       "prompt": ""
     }
   ]
