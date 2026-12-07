@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { paintBossMaterial } from './arenaArt.js';
 import { Entity } from '../entities/entity.js';
 import { PumpPill } from '../entities/enemies.js';
 import { BlueSphere, explode } from '../entities/breakables.js';
@@ -13,6 +14,7 @@ export class QueenPill extends PumpPill {
     super(stage, candle.pos.x, candle.pos.y, candle.pos.z, { maxPump: 4 });
     this.candle = candle;
     this.queen = queen;
+    for (const material of this.mats) paintBossMaterial(material, stage);
     this.pump = pump;
     this.alwaysActive = true;
     const owned = this.glb ? materialSet(this.glb) : new Set();

@@ -111,6 +111,8 @@ const BG_COLORS = {
 };
 
 const terrainFallback = {
+  arena_queen_floor: 'pipeline_grid', arena_queen_wall: 'pipeline_manifold', arena_queen_deck: 'pipeline_tread', arena_queen_sky: 'pipeline_gallery',
+  arena_queen_ink: 'pipeline_tread',
   arena_titan_floor: 'laundry_parquet', arena_titan_wall: 'laundry_bottle_tile', arena_titan_deck: 'laundry_ticking', arena_titan_sky: 'laundry_living_room',
   arena_titan_ink: 'laundry_ticking',
   arena_cone_floor: 'factory_plate_floor', arena_cone_wall: 'factory_service_wall', arena_cone_deck: 'factory_tread_deck', arena_cone_sky: 'factory_throne_hall',

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Boss, Beam, pullToward, glowPart } from './common.js';
+import { arenaImpact, paintBossMaterial } from './arenaArt.js';
 import { autoRig } from './autorig.js';
 import { QueenPill, QueenAirdrop } from './queenHelpers.js';
 import { Assets } from '../art/assets.js';
@@ -165,6 +166,7 @@ export class PumpQueen extends Boss {
     for (const geometry of bakeQueenRestPose(model)) supersededGeometry.add(geometry);
     const rig = autoRig(model, { height: 5.5, joints: JOINTS, parents: PARENTS, weigh, yaw: -Math.PI / 2 });
     if (rig) {
+      paintBossMaterial(rig.mesh.material, this.stage);
       for (const material of supersededMaterials) material.dispose();
       for (const skeleton of supersededSkeletons) skeleton.dispose();
       for (const geometry of supersededGeometry) geometry.dispose();
@@ -456,14 +458,20 @@ export class PumpQueen extends Boss {
       const angle = s === 'mint'
         ? sign * 0.9 * Math.sin(Math.min(1, t / this.tell) * Math.PI / 2)
         : 0;
+      const wind = s === 'fomo' ? Math.min(1, t / this.tell) : 0;
+      const release = s === 'dump' ? Math.sin(Math.PI * Math.min(1, t / .4)) : 0;
+      arm.rotation.x = THREE.MathUtils.damp(arm.rotation.x, -0.85 * wind + 0.65 * release, 14, dt);
+      arm.rotation.y = THREE.MathUtils.damp(arm.rotation.y, sign * (0.35 * wind - 0.6 * release), 14, dt);
       arm.rotation.z += (angle - arm.rotation.z) * Math.min(1, dt * 12);
     }
     if (this.tickerTexture) this.tickerTexture.offset.x += dt * 0.15;
     if (s === 'mint') {
       if (t >= this.tell) {
         for (const candle of this.mintTargets)
-          if (this.minions.length < 4)
+          if (this.minions.length < 4) {
             this.minions.push(this.stage.add(new QueenPill(this.stage, candle, this)));
+            arenaImpact(this.stage, candle.pos.x, candle.pos.y + .8, candle.pos.z, 2.4, 0x92ffbc);
+          }
         if (this.pendingPump) {
           this.pendingPump = false;
           this.beginAttack('pump');
@@ -500,6 +508,7 @@ export class PumpQueen extends Boss {
       this.pos.y = this.dumpStart + (restingY - this.dumpStart) * Math.min(1, t / 0.4);
       if (t >= 0.4 && !this.did) {
         this.did = true;
+        arenaImpact(this.stage, this.pos.x, this.pos.y + .7, this.pos.z, 5.0, 0xffbadf);
         this.proj.shockwave(this.pos.x, this.pos.y, this.pos.z, 8 * this.sp, 12);
       }
       if (this.phase === 4 && t >= 0.7 && !this.didSecond) {
