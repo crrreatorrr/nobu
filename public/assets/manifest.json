@@ -925,6 +925,41 @@
       "model": "Original painted Smog Rapids environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "bonus_ride_floor": {
+      "file": "textures/bonus_ride_floor.webp",
+      "usedFor": "Oak herringbone parquet under the vacuum",
+      "model": "Original painted Roomba Rush environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_ride_deck": {
+      "file": "textures/bonus_ride_deck.webp",
+      "usedFor": "Cloth-bound book platforms and shelf ledges",
+      "model": "Original painted Roomba Rush environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_ride_wall": {
+      "file": "textures/bonus_ride_wall.webp",
+      "usedFor": "Ivory and blue striped floral wallpaper",
+      "model": "Original painted Roomba Rush environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_ride_inlay": {
+      "file": "textures/bonus_ride_inlay.webp",
+      "usedFor": "Kitchen tile on the slippery passage",
+      "model": "Original painted Roomba Rush environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_ride_sky": {
+      "file": "backgrounds/bonus_ride_sky.webp",
+      "usedFor": "Sunlit living room, hallway and kitchen at dog height",
+      "model": "Original painted Roomba Rush environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

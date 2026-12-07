@@ -9,6 +9,7 @@ import {updateGauntletLook,clearGauntletLook} from '../player/gauntletLook.js';
 import { sessionModes, remixAvailable, remixGateResult, applyRemixResult } from './remix.js';
 import { masteryTrialMedal, trialMastery, mergeTrialMastery, perfectRun } from './mastery.js';
 import { addBuddy } from '../entities/buddy.js';
+import { BONUS_SCENERY } from '../world/bonusScenery.js';
 import { Stage } from '../world/stage.js';
 import { TicketSystem } from '../entities/tickets.js';
 import { FX } from '../entities/fx.js';
@@ -231,7 +232,7 @@ export class Session {
     const g = this.game;
     this._cancelGoalRain();
     if (this.stage) this.stage.dispose();
-    const stage = new Stage(g, themeKey);
+    const stage = new Stage(g, themeKey, BONUS_SCENERY[this.level]);
     this.stage = stage;
     g.stage = stage;
     g.fx = new FX(stage.scene, g.camera.cam);

@@ -115,11 +115,11 @@ export const THEMES = {
 };
 
 export class Stage {
-  constructor(game, themeKey) {
+  constructor(game, themeKey, scenery) {
     this.game = game;
     // Textures made for this stage alone (sign boards, gate labels, conveyor clones): dispose() frees them.
     this.ownedTextures = new Set();
-    this.theme = THEMES[themeKey];
+    this.theme = scenery ? { ...THEMES[themeKey], ...scenery } : THEMES[themeKey];
     this.remix = !!game.session?.remix && game.session.phase !== 'boss';
     if (this.remix) {
       const original = this.theme;

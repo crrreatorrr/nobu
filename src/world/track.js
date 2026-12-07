@@ -207,7 +207,8 @@ export class Track {
     const colorSections = stage.theme?.terrainColorsBySection ? this.sections.filter(section => !section.detour) : [];
     // A nested section can finish before its parent (Crate Drift inside Barge Yard).
     // Record both boundaries so the parent's color returns on the far side.
-    const colorStops = [];
+    const authoredStarts = stage.theme?.terrainColorStarts;
+    const colorStops = authoredStarts?.map((distance, index) => ({ distance, index })) ?? [];
     const boundaries = new Set(colorSections.flatMap(section => [section.d0, section.d1]));
     for (const distance of [...boundaries].sort((a, b) => a - b)) {
       const index = colorSections.findLastIndex(section => distance >= section.d0 && distance < section.d1);
@@ -235,7 +236,7 @@ export class Track {
         if (ramp) {
           // End-cap UVs run down the face, but its color belongs to one point along the trail.
           const distance = endDistance ?? vv;
-          if (colorStops.length && colorSections.length === ramp.length) {
+          if (colorStops.length && (authoredStarts?.length ?? colorSections.length) === ramp.length) {
             const i = Math.max(0, colorStops.findLastIndex(stop => distance >= stop.distance));
             const stop = colorStops[i], previous = colorStops[Math.max(i - 1, 0)];
             const blend = THREE.MathUtils.smoothstep((distance - stop.distance) / 4, 0.15, 0.85);
