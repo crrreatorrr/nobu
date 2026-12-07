@@ -214,7 +214,7 @@ export class Track {
         const [a, c, vv, ua = 0, ub = 1] = rows[r];
         const base = b.pos.length / 3;
         b.pos.push(a.x, a.y, a.z, c.x, c.y, c.z);
-        // Sedimentary bands follow elevation around bends and across the exposed ends of ledges.
+        // Keep horizontal features level around bends and across the exposed ends of ledges.
         if (key === 'wall' && stage.theme?.wallLayerSize) {
           const size = stage.theme.wallLayerSize;
           const side = a.y !== c.y;

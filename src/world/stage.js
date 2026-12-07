@@ -25,16 +25,17 @@ export const THEMES = {
     tint: { ground: 0x9a9a7a }, dust: 0x9a8aa8, music: 'level6',
   },
   boss4: {
-    name: 'Titan Living Room', ground: 'laundry_parquet', wall: 'laundry_beadboard', platform: 'laundry_ticking',
+    name: 'Titan Living Room', ground: 'laundry_parquet', wall: 'laundry_bottle_tile', platform: 'laundry_ticking',
     sky: 'laundry_living_room', fog: 0xd8b890, fogNear: 45, fogFar: 125, hemiSky: 0xfff0d8, hemiGround: 0x8a5a32, sun: 0xffe0b0, sunI: 1.3, hemiI: 1.1,
     dust: 0xf2e6d0, music: 'boss4',
   },
   4: {
-    name: 'Laundry Day', ground: 'laundry_parquet', wall: 'laundry_beadboard', platform: 'laundry_ticking',
+    name: 'Laundry Day', ground: 'laundry_parquet', wall: 'laundry_bottle_tile', platform: 'laundry_ticking',
+    wallLayerSize: 2.6,
     trackFloors: { ceramic: 'laundry_checker' },
     terrainColors: {
       ground: colorRamp(0xffe6be, 0xe8ede2, 0xffdda8, 0xf5c4b3, 0x9eaec5, 0xb99686),
-      wall:   colorRamp(0xe6edd4, 0xb4e9ed, 0xffe8c5, 0xf1d1bd, 0x9aaac4, 0xd6b8a8),
+      wall:   colorRamp(0xddffff, 0xd2f9ff, 0xf0fff8, 0xd3f8fa, 0xbacfe8, 0xe4eee8),
       bank:   colorRamp(0xeed1ae, 0xd5dfcc, 0xf9ce96, 0xe3c6ad, 0xaab6c9, 0xc9ab91),
     },
     sky: 'laundry_washroom', fog: 0xf0d6ae, fogNear: 45, fogFar: 125, hemiSky: 0xfff0d8, hemiGround: 0x8a5a32, sun: 0xffe0b0, sunI: 1.45, hemiI: 1.25,
