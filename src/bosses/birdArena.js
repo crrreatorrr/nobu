@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Entity } from '../entities/entity.js';
+import { paintSummon } from './arenaArt.js';
 import { ConeDrone } from '../entities/enemies.js';
 import { BlueSphere } from '../entities/breakables.js';
 
@@ -30,6 +31,9 @@ export class BirdWindLanes extends Entity {
 export function buildBirdArena(k,stage) {
   const perches=BIRD_PERCHES.map(([x,y,z])=>{
     k.palm(x,0,-z,6);stage.world.addBox(x,0,z,.8,6,.8);
+    // Plank footings sit flush with the solid arena floor beneath each perch.
+    stage.block?.(x-1.35,0,z-1.5,x+1.35,.018,z+1.5,'platform',{solid:false});
+    stage.block?.(x-.4,y-.35,z-.4,x+.4,6,z+.4,'platform',{solid:false});
     return new THREE.Vector3(x,y,z);
   });
   const windLanes=stage.add(new BirdWindLanes(stage));return{perches,windLanes};
@@ -44,10 +48,14 @@ export function moveBirdCage(drop,x,z) {
 export class BirdEscort extends ConeDrone {
   constructor(boss,side) {
     super(boss.stage,boss.pos.x,boss.pos.y-.5,boss.pos.z,{range:0});this.boss= boss;this.side=side;this.countable=false;this.alwaysActive=true;this.angle=side<0?Math.PI:0;
+    paintSummon(this.glbWrap || this.model, this.stage);
   }
   behave(dt) {
     const b=this.boss;
     if(b.defeated || b.phase!==3){this.dead=true;this.obj.visible=false;return;}
+    const shell = this.glbWrap || this.model;
+    shell.rotation.z = this.side * 0.18 + Math.sin(this.angle * 2) * 0.08;
+    shell.rotation.x = -0.08 + Math.sin(this.angle * 3) * 0.06;
     this.angle+=dt*1.3;this.pos.set(b.pos.x+Math.cos(this.angle)*2.5,b.pos.y-.5,b.pos.z+Math.sin(this.angle)*2.5);
     this.prop.rotation.y+=dt*30;this.facing=Math.atan2(this.player.pos.x-this.pos.x,this.player.pos.z-this.pos.z);this.shadow.position.y=-this.pos.y+.02;
   }

@@ -64,8 +64,9 @@ export const THEMES = {
     dust: 0xf2ecd8, music: 'level1',
   },
   boss1: {
-    name: 'Clifftop Nest', ground: 'tex_l1_ground', wall: 'tex_l1_wall', platform: 'tex_l1_platform',
-    sky: 'bg_boss1', fog: 0xc98a8a, fogNear: 40, fogFar: 110, hemiSky: 0xffd0b0, hemiGround: 0x4a3a5a, sun: 0xffc090, sunI: 1.4, hemiI: 1.1,
+    bossInk: 'arena_bird_ink', skyHorizon: 0.50,
+    name: 'Clifftop Nest', ground: 'arena_bird_floor', wall: 'arena_bird_wall', platform: 'arena_bird_deck',
+    sky: 'arena_bird_sky', fog: 0xc98a8a, fogNear: 40, fogFar: 110, hemiSky: 0xffd0b0, hemiGround: 0x4a3a5a, sun: 0xffc090, sunI: 1.4, hemiI: 1.1,
     dust: 0xf0e0cc, music: 'boss',
   },
   2: {
