@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Boss, makeMarker, setMarkerRim, dirTo, rotY, attachGlb, Beam, flamePart, glowPart, spikePart } from './common.js';
 import { makeFloorPath, setFloorPath } from './readability.js';
 import { BIRD_STAGE_POWERS } from '../story/script.js';
+import { arenaImpact, paintBossMaterial } from './arenaArt.js';
 import { BirdEscort, BirdEggCraters, BIRD_PERCHES, moveBirdCage } from './birdArena.js';
 import { autoRig, sstep, blendPose } from './autorig.js';
 import { toon } from '../player/nobuPrims.js';
@@ -119,6 +120,7 @@ export class MechaBird extends Boss {
 
   buildModel() {
     const purple = toon(0x6a3fb0), silver = toon(0xc8ccd8), yellow = toon(0xffc52c);
+    paintBossMaterial(purple, this.stage);
     const S = (r) => new THREE.SphereGeometry(r, 16, 12);
     this.rig = new THREE.Group();
     this.obj.add(this.rig);
@@ -142,7 +144,10 @@ export class MechaBird extends Boss {
     this.glb = attachGlb(this.rig, 'model_mecha_bird', 4.2, -2.4, [this.rig]);
     if (this.glb) {
       const r = autoRig(this.glb, { height: 4.2, joints: JOINTS, parents: PARENTS, weigh });
-      if (r) this.bones = r.bones;
+      if (r) {
+        this.bones = r.bones;
+        paintBossMaterial(r.mesh.material, this.stage);
+      }
     }
   }
 
@@ -270,6 +275,7 @@ export class MechaBird extends Boss {
   fireEscort() {
     for(const d of this.drones)if(d.alive && !d.dead){
       const target=this.P.clone().add(new THREE.Vector3(0,.65,0));
+      arenaImpact(this.stage, d.pos.x, d.pos.y, d.pos.z, 1.35, 0xffdc90);
       this.proj.feather(d.pos.clone(),target.sub(d.pos).normalize(),9);
     }
   }
@@ -326,7 +332,10 @@ export class MechaBird extends Boss {
         this.faceTo(this.target, dt, 10);
         // rear back, wings high: wind-up before the dive
         const k = Math.min(1, this.stateT / lockAt);
-        this.animate(dt, { pitch: -0.45 * k, tail: [0.5 * k, 0, 0] });
+        const spread = k * k;
+        this.animate(dt, { pitch: -0.45 * k, tail: [0.5 * k, 0, 0],
+          wingL2: [0, -0.55 * spread, -0.75 * spread], wingR2: [0, 0.55 * spread, 0.75 * spread],
+          head: [0.24 * spread, 0, 0] });
         if (this.stateT > lockAt) {
           this.setState('dive');this.fireEscort();
           this.diveFrom = this.pos.clone();
@@ -346,6 +355,7 @@ export class MechaBird extends Boss {
           this.pos.copy(this.target).setY(1.1);
           this.marker.visible = false;
           this.setState('stuck');
+          arenaImpact(this.stage, this.pos.x, 0.9, this.pos.z, 4.4, 0xffcd75);
           audio.play('stomp');
           this.game.camera.shake(0.7, 0.4);
           this.fx.ring(this.pos.x, 0, this.pos.z, { color: 0xe8d8b8, radius: 2.6, count: 14 });
@@ -414,6 +424,7 @@ export class MechaBird extends Boss {
         if (!fired && Math.random() < dt * 12 * k) this.fx.sparkle(this.pos.x, this.pos.y + 0.8, this.pos.z, { count: 1, color: 0xc89aff, size: 0.4, speed: 2 });
         if (this.stateT > charge && this.shots === 0) {
           this.shots = 1;
+          arenaImpact(this.stage, this.pos.x, 1.05, this.pos.z, 2.1, 0xcba2ff);
           const dir = dirTo(this.pos, this.P);
           const n = this.phase === 3 ? 7 : 5;
           for (let i = 0; i < n; i++) {

@@ -1100,6 +1100,48 @@
       "model": "Original painted Hamper Hop environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "arena_bird_floor": {
+      "file": "textures/arena_bird_floor.webp",
+      "usedFor": "Fossil sandstone on the bird's landing ground",
+      "model": "Original painted Clifftop Nest environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_bird_deck": {
+      "file": "textures/arena_bird_deck.webp",
+      "usedFor": "Teal perch planks with brass bindings",
+      "model": "Original painted Clifftop Nest environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_bird_wall": {
+      "file": "textures/arena_bird_wall.webp",
+      "usedFor": "Rooted red cliff strata",
+      "model": "Original painted Clifftop Nest environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_bird_ink": {
+      "file": "textures/arena_bird_ink.webp",
+      "usedFor": "Inked silver feather-plate detail on the Mecha Bird",
+      "model": "Original painted Clifftop Nest environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_bird_sky": {
+      "file": "backgrounds/arena_bird_sky.webp",
+      "usedFor": "Cloud forest spires and the abandoned aviary",
+      "model": "Original painted Clifftop Nest environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_impact_frames": {
+      "file": "textures/arena_impact_frames.webp",
+      "usedFor": "Animated attack impacts in boss arenas",
+      "model": "Original eight-frame impact animation",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

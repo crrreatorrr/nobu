@@ -845,5 +845,59 @@
     "model": "Original painted Hamper Hop environment art",
     "usedFor": "Dog-height laundry with folded linens, wicker hampers and a blue enamel washer",
     "prompt": ""
+  },
+  {
+    "id": "arena_bird_floor",
+    "url": "",
+    "dest": "textures/arena_bird_floor.webp",
+    "ops": [],
+    "model": "Original painted Clifftop Nest environment art",
+    "usedFor": "Fossil sandstone on the bird's landing ground",
+    "prompt": ""
+  },
+  {
+    "id": "arena_bird_deck",
+    "url": "",
+    "dest": "textures/arena_bird_deck.webp",
+    "ops": [],
+    "model": "Original painted Clifftop Nest environment art",
+    "usedFor": "Teal perch planks with brass bindings",
+    "prompt": ""
+  },
+  {
+    "id": "arena_bird_wall",
+    "url": "",
+    "dest": "textures/arena_bird_wall.webp",
+    "ops": [],
+    "model": "Original painted Clifftop Nest environment art",
+    "usedFor": "Rooted red cliff strata",
+    "prompt": ""
+  },
+  {
+    "id": "arena_bird_ink",
+    "url": "",
+    "dest": "textures/arena_bird_ink.webp",
+    "ops": [],
+    "model": "Original painted Clifftop Nest environment art",
+    "usedFor": "Inked silver feather-plate detail on the Mecha Bird",
+    "prompt": ""
+  },
+  {
+    "id": "arena_bird_sky",
+    "url": "",
+    "dest": "backgrounds/arena_bird_sky.webp",
+    "ops": [],
+    "model": "Original painted Clifftop Nest environment art",
+    "usedFor": "Cloud forest spires and the abandoned aviary",
+    "prompt": ""
+  },
+  {
+    "id": "arena_impact_frames",
+    "url": "",
+    "dest": "textures/arena_impact_frames.webp",
+    "ops": [],
+    "model": "Original eight-frame impact animation",
+    "usedFor": "Animated attack impacts in boss arenas",
+    "prompt": ""
   }
 ]
