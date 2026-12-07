@@ -883,6 +883,48 @@
       "model": "Original painted pipeline environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "rapids_quay": {
+      "file": "textures/rapids_quay.webp",
+      "usedFor": "Weathered quarried stone on the Smog Rapids quay",
+      "model": "Original painted Smog Rapids environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "rapids_deck": {
+      "file": "textures/rapids_deck.webp",
+      "usedFor": "Cedar planks and iron nailheads on river docks, barges and landing platforms",
+      "model": "Original painted Smog Rapids environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "rapids_lockstone": {
+      "file": "textures/rapids_lockstone.webp",
+      "usedFor": "Tide-marked mossy masonry retaining walls along the rapids",
+      "model": "Original painted Smog Rapids environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "rapids_grate": {
+      "file": "textures/rapids_grate.webp",
+      "usedFor": "Cast-iron grating on the lock, floodgate and elevated service walks",
+      "model": "Original painted Smog Rapids environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "rapids_wetlands": {
+      "file": "backgrounds/rapids_wetlands.webp",
+      "usedFor": "Upstream wetland, drainage arch and lock keeper\u2019s cottage",
+      "model": "Original painted Smog Rapids environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "rapids_barge_yard": {
+      "file": "backgrounds/rapids_barge_yard.webp",
+      "usedFor": "Downstream barge sheds, cranes, pump house and tidal floodgates",
+      "model": "Original painted Smog Rapids environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

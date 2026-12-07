@@ -111,6 +111,8 @@ const BG_COLORS = {
 };
 
 const terrainFallback = {
+  rapids_quay: 'tex_l1_ground', rapids_deck: 'tex_house_ground', rapids_lockstone: 'tex_l2_wall',
+  rapids_grate: 'tex_l3_platform', rapids_wetlands: 'bg_level1', rapids_barge_yard: 'bg_level3',
   pipeline_plate: 'tex_l3_ground', pipeline_tread: 'tex_l3_platform', pipeline_manifold: 'tex_l3_wall',
   pipeline_grid: 'tex_l3_ground', pipeline_harbor: 'bg_level3', pipeline_gallery: 'bg_boss3',
   laundry_parquet: 'tex_house_ground', laundry_checker: 'tex_house_ground', laundry_ticking: 'tex_house_platform',

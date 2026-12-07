@@ -1489,6 +1489,60 @@
       "model": "Original painted pipeline environment art",
       "usedFor": "Brass control gallery overlooking the refinery in the Candle Chart arena",
       "prompt": ""
+    },
+    {
+      "id": "rapids_quay",
+      "url": "",
+      "dest": "textures/rapids_quay.webp",
+      "ops": [],
+      "model": "Original painted Smog Rapids environment art",
+      "usedFor": "Weathered quarried stone on the Smog Rapids quay",
+      "prompt": ""
+    },
+    {
+      "id": "rapids_deck",
+      "url": "",
+      "dest": "textures/rapids_deck.webp",
+      "ops": [],
+      "model": "Original painted Smog Rapids environment art",
+      "usedFor": "Cedar planks and iron nailheads on river docks, barges and landing platforms",
+      "prompt": ""
+    },
+    {
+      "id": "rapids_lockstone",
+      "url": "",
+      "dest": "textures/rapids_lockstone.webp",
+      "ops": [],
+      "model": "Original painted Smog Rapids environment art",
+      "usedFor": "Tide-marked mossy masonry retaining walls along the rapids",
+      "prompt": ""
+    },
+    {
+      "id": "rapids_grate",
+      "url": "",
+      "dest": "textures/rapids_grate.webp",
+      "ops": [],
+      "model": "Original painted Smog Rapids environment art",
+      "usedFor": "Cast-iron grating on the lock, floodgate and elevated service walks",
+      "prompt": ""
+    },
+    {
+      "id": "rapids_wetlands",
+      "url": "",
+      "dest": "backgrounds/rapids_wetlands.webp",
+      "ops": [],
+      "model": "Original painted Smog Rapids environment art",
+      "usedFor": "Upstream wetland, drainage arch and lock keeper\u2019s cottage",
+      "prompt": ""
+    },
+    {
+      "id": "rapids_barge_yard",
+      "url": "",
+      "dest": "backgrounds/rapids_barge_yard.webp",
+      "ops": [],
+      "model": "Original painted Smog Rapids environment art",
+      "usedFor": "Downstream barge sheds, cranes, pump house and tidal floodgates",
+      "prompt": ""
     }
   ]
 }

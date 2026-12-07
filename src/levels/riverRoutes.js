@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Assets } from '../art/assets.js';
 import { Entity } from '../entities/entity.js';
 import { Solid } from '../world/physics.js';
 import { ownRiverRoot } from '../entities/riverResources.js';
@@ -137,9 +138,17 @@ export function buildRiverLoopCase(stage, track, detour, { end, center = 0, widt
   shell.finish(); return shell;
 }
 
+export function riverGrating(kit, d0, d1, options, tint) {
+  const map = Assets.tiled('rapids_grate');
+  for (const slab of kit.floor(d0, d1, options)) {
+    slab.mesh.material.map = map;
+    slab.mesh.material.color.setHex(tint);
+  }
+}
+
 export function buildRiverDecor(stage, track) {
   const root=stage.add(new Entity(stage,0,0,0));root.interactive=false;root.alwaysActive=true;
-  const wood=new THREE.MeshLambertMaterial({color:0x725341}),metal=new THREE.MeshLambertMaterial({color:0x586663});
+  const wood=new THREE.MeshLambertMaterial({map:Assets.tex(stage.theme.platform),color:0xcaa984}),metal=new THREE.MeshLambertMaterial({color:0x586663});
   const block=(u,y,d,w,h,depth,material)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,depth),material);mesh.position.copy(authoredWorld(track,d,u,y+h/2));mesh.rotation.y=track.yaw(d);root.obj.add(mesh);};
   for(const[u,d]of[[-6.3,254],[6.3,276],[-6.3,293]]){block(u,-1.4,d,3,1.2,7,wood);block(u,0,d,2,.8,2,wood);}
   block(6.3,0,280,.5,10,.5,metal);block(3.8,9.5,280,5.5,.45,.5,metal);block(1.3,7,280,.12,2.5,.12,metal);
