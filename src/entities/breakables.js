@@ -127,12 +127,22 @@ export class BlueSphere extends Breakable {
     super(stage, x, y, z);
     this.kind = 'sphere';
     sphereGeo ||= new THREE.SphereGeometry(0.42, 24, 16);
-    sphereMat ||= new THREE.MeshPhongMaterial({ color: 0x2a8cff, emissive: 0x0a3a9a, shininess: 120, specular: 0xffffff, transparent: true, opacity: 0.92 });
-    glowMat ||= new THREE.SpriteMaterial({ map: Assets.tex('blue_sphere'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 });
+    if (!sphereMat) {
+      const surface = Assets.has('sproto_sphere_surface') ? Assets.tex('sproto_sphere_surface') : null;
+      sphereMat = new THREE.MeshPhongMaterial({
+        map: surface, color: surface ? 0xffffff : 0x2a8cff,
+        emissiveMap: surface, emissive: surface ? 0x7fa9cf : 0x0a3a9a,
+        shininess: 78, specular: 0xc6f7ff,
+      });
+    }
+    glowMat ||= new THREE.SpriteMaterial({
+      map: Assets.tex(Assets.has('sproto_sphere_halo') ? 'sproto_sphere_halo' : 'blue_sphere'),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
     this.ball = new THREE.Mesh(sphereGeo, sphereMat);
     this.ball.position.y = 0.75;
     this.glow = new THREE.Sprite(glowMat);
-    this.glow.scale.setScalar(1.7);
+    this.glow.scale.setScalar(1.5);
     this.glow.position.y = 0.75;
     this.obj.add(this.ball, this.glow);
     this.shadow = makeShadow(0.9);
@@ -145,7 +155,7 @@ export class BlueSphere extends Breakable {
     this.t += dt;
     this.ball.position.y = 0.75 + Math.sin(this.t * 2.2) * 0.12;
     this.glow.position.y = this.ball.position.y;
-    this.glow.material.rotation = this.t * 0.6;
+    this.glow.scale.setScalar(1.5 + Math.sin(this.t * 2.2) * 0.06);
     this.ball.rotation.y += dt;
   }
   pop() {
