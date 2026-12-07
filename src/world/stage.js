@@ -43,8 +43,9 @@ export const THEMES = {
     dust: 0xf0e0cc, music: 'boss',
   },
   2: {
-    name: 'Scratchpost Canyon', ground: 'tex_l2_ground', wall: 'tex_l2_wall', platform: 'tex_l2_platform',
-    sky: 'bg_level2', fog: 0xf5b98a, fogNear: 40, fogFar: 115, hemiSky: 0xffe0c0, hemiGround: 0x8a4a2a, sun: 0xffd8a0, sunI: 1.5, hemiI: 1.2,
+    name: 'Scratchpost Canyon', ground: 'canyon_trail', wall: 'canyon_strata', platform: 'canyon_boards',
+    wallLayerSize: 5,
+    sky: 'canyon_mesas', fog: 0xf5b98a, fogNear: 40, fogFar: 115, hemiSky: 0xffe0c0, hemiGround: 0x8a4a2a, sun: 0xffd8a0, sunI: 1.5, hemiI: 1.2,
     dust: 0xf6d2a8, music: 'level2',
   },
   boss2: {

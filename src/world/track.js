@@ -213,7 +213,14 @@ export class Track {
         const [a, c, vv, ua = 0, ub = 1] = rows[r];
         const base = b.pos.length / 3;
         b.pos.push(a.x, a.y, a.z, c.x, c.y, c.z);
-        b.uv.push(ua / tileU, vv / tileV, ub / tileU, vv / tileV);
+        // Sedimentary bands follow elevation around bends and across the exposed ends of ledges.
+        if (key === 'wall' && stage.theme?.wallLayerSize) {
+          const size = stage.theme.wallLayerSize;
+          const side = a.y !== c.y;
+          b.uv.push((side ? vv : ua) / size, a.y / size, (side ? vv : ub) / size, c.y / size);
+        } else {
+          b.uv.push(ua / tileU, vv / tileV, ub / tileU, vv / tileV);
+        }
         const sa = shadeFn ? shadeFn(a, 0) : 1, sc = shadeFn ? shadeFn(c, 1) : 1;
         b.col.push(sa, sa, sa, sc, sc, sc);
         if (r > 0) b.idx.push(base - 2, base, base - 1, base - 1, base, base + 1);
