@@ -205,10 +205,11 @@ export class Track {
   buildMeshes(stage, mats) {
     const B = {};
     const bucket = (k) => (B[k] ||= { pos: [], uv: [], col: [], idx: [] });
-    const v = new THREE.Vector3(), v2 = new THREE.Vector3();
-    const quadStrip = (key, rows, tileU, tileV, shadeFn) => {
+    const quadStrip = (key, rows, tileU, tileV, shadeFn, endDistance) => {
       // rows: [[p0, p1, vCoord], ...] each row two points; builds quads between consecutive rows
       const b = bucket(key);
+      const ramp = stage.theme?.terrainColors?.[key];
+      const tint = new THREE.Color(0xffffff);
       for (let r = 0; r < rows.length; r++) {
         const [a, c, vv, ua = 0, ub = 1] = rows[r];
         const base = b.pos.length / 3;
@@ -222,7 +223,14 @@ export class Track {
           b.uv.push(ua / tileU, vv / tileV, ub / tileU, vv / tileV);
         }
         const sa = shadeFn ? shadeFn(a, 0) : 1, sc = shadeFn ? shadeFn(c, 1) : 1;
-        b.col.push(sa, sa, sa, sc, sc, sc);
+        if (ramp) {
+          // End-cap UVs run down the face, but its color belongs to one point along the trail.
+          const progress = THREE.MathUtils.clamp((endDistance ?? vv) / this.length, 0, 1);
+          const stop = progress * (ramp.length - 1);
+          const left = Math.min(Math.floor(stop), ramp.length - 2);
+          tint.lerpColors(ramp[left], ramp[left + 1], THREE.MathUtils.smoothstep(stop - left, 0.15, 0.85));
+        }
+        b.col.push(sa * tint.r, sa * tint.g, sa * tint.b, sc * tint.r, sc * tint.g, sc * tint.b);
         if (r > 0) b.idx.push(base - 2, base, base - 1, base - 1, base, base + 1);
       }
     };
@@ -252,7 +260,7 @@ export class Track {
         const R = this.toWorld(s, sp.u + sp.w / 2, dy, new THREE.Vector3());
         const rows = flip ? [[R, L, 0, 0, sp.w], [R.clone().setY(R.y - sp.depth), L.clone().setY(L.y - sp.depth), sp.depth, 0, sp.w]]
           : [[L, R, 0, 0, sp.w], [L.clone().setY(L.y - sp.depth), R.clone().setY(R.y - sp.depth), sp.depth, 0, sp.w]];
-        quadStrip(sideKey, rows, 3, 3, (p) => (p.y < this.heightAt(s) + dy - 1 ? 0.45 : 0.95));
+        quadStrip(sideKey, rows, 3, 3, (p) => (p.y < this.heightAt(s) + dy - 1 ? 0.45 : 0.95), s);
       }
     }
     // walls: inner face, top bank, outer drop for each side
