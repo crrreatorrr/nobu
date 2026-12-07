@@ -7,7 +7,7 @@
       "usedFor": "Style lock concept; credits backdrop",
       "model": "nano_banana_pro",
       "jobId": "2da490ea-713a-4327-ba84-c6a02a0f47de",
-      "prompt": "Key art concept for an original 3D cartoon platformer video game. The hero Nobu, a white Akita Inu dog standing upright on two legs with lanky skinny arms and legs, an oversized head, huge expressive eyes, a goofy confident toothy grin, small triangular ears, a fluffy tail curled over his back, an orange bandana and red sneakers, leaps through the air over a tropical jungle path lined with black backpacks, glowing blue spheres and spinning golden tickets. Sad cartoon dogs wearing plastic vet cones of shame sit in the background. Looming in the stormy sky is the villain: a giant sentient veterinary cone of shame made of glossy lavender plastic, funnel shaped with the wide rim on top, glowing red angry eyes and a sneering mouth, spindly robotic arms. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Wide cinematic composition, no text, no logos, no watermark."
+      "prompt": "Key art concept for an original 3D cartoon platformer video game. The hero Nobu, a white Akita Inu dog standing upright on two legs with lanky skinny arms and legs, an oversized head, huge expressive eyes, a goofy confident toothy grin, small triangular ears, a fluffy tail curled over his back, a blue bandana and red sneakers, leaps through the air over a tropical jungle path lined with black backpacks, glowing blue spheres and spinning golden tickets. Sad cartoon dogs wearing plastic vet cones of shame sit in the background. Looming in the stormy sky is the villain: a giant sentient veterinary cone of shame made of glossy lavender plastic, funnel shaped with the wide rim on top, glowing red angry eyes and a sneering mouth, spindly robotic arms. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Wide cinematic composition, no text, no logos, no watermark."
     },
     "concept_environments": {
       "file": "ui/concept_environments.jpg",
@@ -21,14 +21,14 @@
       "usedFor": "Reference Element 'Nobu' source + 3D GLB input + title screen fallback",
       "model": "nano_banana_pro",
       "jobId": "3b4b558c-8a50-4faf-91ce-baba41bf4613",
-      "prompt": "Full-body character reference of Nobu, an original cartoon video game mascot: a white Akita Inu dog who stands upright on two legs like a cartoon platformer hero. Lanky cartoon proportions with skinny long arms and legs, a big oversized head, huge expressive eyes with black pupils and thick dark eyebrows, a goofy confident toothy grin, a black nose, small triangular upright ears with pale pink insides, thick fluffy cream-white fur, a fluffy tail curled up in a loop over his back, an orange bandana tied around his neck with a small gold coin tag, red sneakers with white soles, four-fingered paw hands. Standing in a neutral front-facing A-pose, arms slightly away from the body, feet apart, full body head to toe visible and centered. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Pure white seamless background, single character only, no text, no props."
+      "prompt": "Full-body character reference of Nobu, an original cartoon video game mascot: a white Akita Inu dog who stands upright on two legs like a cartoon platformer hero. Lanky cartoon proportions with skinny long arms and legs, a big oversized head, huge expressive eyes with black pupils and thick dark eyebrows, a goofy confident toothy grin, a black nose, small triangular upright ears with pale pink insides, thick fluffy cream-white fur, a fluffy tail curled up in a loop over his back, a blue bandana tied around his neck with a small gold coin tag, red sneakers with white soles, four-fingered paw hands. Standing in a neutral front-facing A-pose, arms slightly away from the body, feet apart, full body head to toe visible and centered. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Pure white seamless background, single character only, no text, no props."
     },
     "nobu_sheet": {
       "file": "nobu/nobu_sheet.jpg",
       "usedFor": "Character sheet (front, side, back); shown in the Extras/credits",
       "model": "nano_banana_pro + Nobu element",
       "jobId": "cbf48d27-a738-4423-935b-d059e701d4a3",
-      "prompt": "Character turnaround model sheet of <<<4c1a2f56-870c-4f6e-8be9-4948f984ed1f>>>, three consistent full-body views evenly spaced in a row: front view, side profile view facing right, and back view showing his curled fluffy tail and the knot of his orange bandana. Identical character in every view, neutral standing pose, full body head to toe. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Pure white seamless background, no text, no labels, no extra characters."
+      "prompt": "Character turnaround model sheet of <<<4c1a2f56-870c-4f6e-8be9-4948f984ed1f>>>, three consistent full-body views evenly spaced in a row: front view, side profile view facing right, and back view showing his curled fluffy tail and the knot of his blue bandana. Identical character in every view, neutral standing pose, full body head to toe. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Pure white seamless background, no text, no labels, no extra characters."
     },
     "nobu_title": {
       "file": "nobu/nobu_title.webp",
@@ -49,7 +49,7 @@
       "usedFor": "Death screen: squashed",
       "model": "nano_banana_pro + Nobu element",
       "jobId": "8752af1e-72c1-4cde-b41a-279089f19da9",
-      "prompt": "<<<4c1a2f56-870c-4f6e-8be9-4948f984ed1f>>> comically flattened like a pancake after being squashed, lying paper-thin on the ground seen from slightly above, dizzy spiral eyes, tongue out, little yellow stars circling over his flat head, his red sneakers and orange bandana flattened too, slapstick cartoon death gag. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Pure white seamless background, single character only, no text."
+      "prompt": "<<<4c1a2f56-870c-4f6e-8be9-4948f984ed1f>>> comically flattened like a pancake after being squashed, lying paper-thin on the ground seen from slightly above, dizzy spiral eyes, tongue out, little yellow stars circling over his flat head, his red sneakers and blue bandana flattened too, slapstick cartoon death gag. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Pure white seamless background, single character only, no text."
     },
     "death_angel": {
       "file": "nobu/death_angel.webp",
@@ -77,7 +77,7 @@
       "usedFor": "HUD life icon, 1UP pickup billboard",
       "model": "nano_banana_pro + Nobu element",
       "jobId": "eb958386-08c5-406f-979a-7f2abe1f42e7",
-      "prompt": "Head-only game icon of <<<4c1a2f56-870c-4f6e-8be9-4948f984ed1f>>>: front-facing head with a big goofy confident toothy grin and one eyebrow raised, cropped just below the neck so only his head and the top of his orange bandana show, centered and filling the frame. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Pure white seamless background, no text."
+      "prompt": "Head-only game icon of <<<4c1a2f56-870c-4f6e-8be9-4948f984ed1f>>>: front-facing head with a big goofy confident toothy grin and one eyebrow raised, cropped just below the neck so only his head and the top of his blue bandana show, centered and filling the frame. Chunky colorful late-1990s console 3D platformer mascot style, polished PS1-era cartoon game render, smooth clay-like shapes, simple soft shading, bold saturated colors, thin black cartoon outlines. Pure white seamless background, no text."
     },
     "story_intro_1": {
       "file": "story/intro_1.jpg",
@@ -105,7 +105,7 @@
       "usedFor": "Intro cutscene panel 4: Nobu sets out",
       "model": "nano_banana_pro + Nobu element",
       "jobId": "d2c7f955-ce3a-4196-b448-ba7a4b7eed67",
-      "prompt": "Comic book panel illustration: <<<4c1a2f56-870c-4f6e-8be9-4948f984ed1f>>> standing heroically on a jungle cliff edge at sunrise, seen from behind and slightly to the side, looking toward a distant ominous purple cone-shaped factory on the horizon belching smoke, wind ruffling his fur and orange bandana, cracking his knuckles with a cocky grin. Chunky colorful late-1990s console 3D platformer cartoon style, polished PS1-era game cutscene render, bold saturated colors. Warm golden light. No text, no speech bubbles."
+      "prompt": "Comic book panel illustration: <<<4c1a2f56-870c-4f6e-8be9-4948f984ed1f>>> standing heroically on a jungle cliff edge at sunrise, seen from behind and slightly to the side, looking toward a distant ominous purple cone-shaped factory on the horizon belching smoke, wind ruffling his fur and blue bandana, cracking his knuckles with a cocky grin. Chunky colorful late-1990s console 3D platformer cartoon style, polished PS1-era game cutscene render, bold saturated colors. Warm golden light. No text, no speech bubbles."
     },
     "story_rescue_1": {
       "file": "story/rescue_1.jpg",

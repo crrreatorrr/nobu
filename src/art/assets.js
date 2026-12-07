@@ -12,6 +12,10 @@ import { BOOT_TEXTURES, BOOT_MODELS, LAZY, UNUSED } from './assetTiers.js';
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
 
+function assetUrl(entry) {
+  return BASE + entry.file + (entry.revision ? '?v=' + entry.revision : '');
+}
+
 // The model GLBs are meshopt-compressed with WebP textures (tools/optimize_glbs.mjs).
 function gltfLoader() {
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -64,9 +68,9 @@ export class AssetStore {
     let done = 0;
     const tick = () => onProgress(++done / total);
     await Promise.all([
-      ...tex.map((id) => this._loadTex(id, BASE + this._entry(id).file).then(tick, tick)),
+      ...tex.map((id) => this._loadTex(id, assetUrl(this._entry(id))).then(tick, tick)),
       this._loadGlb().then(tick, tick),
-      ...models.map((id) => this._loadModel(id, BASE + this._entry(id).file).then(tick, tick)),
+      ...models.map((id) => this._loadModel(id, assetUrl(this._entry(id))).then(tick, tick)),
     ]);
   }
 
@@ -86,10 +90,10 @@ export class AssetStore {
       };
       this._rest = Promise.all([
         // A texture already taken on demand (Assets.tex) keeps that load.
-        ...tex.map(([id, a]) => (this.textures.has(id) ? Promise.resolve() : this._loadTex(id, BASE + a.file)).then(tick, tick)),
+        ...tex.map(([id, a]) => (this.textures.has(id) ? Promise.resolve() : this._loadTex(id, assetUrl(a))).then(tick, tick)),
         // A model that fails falls back to a sprite of its picture (src/entities/dogs.js), which
         // then needs its real size: load that lazy picture here, before any level is built.
-        ...models.map(([id, a]) => this._loadModel(id, BASE + a.file).then(tick, () => this._spriteFallback(id).then(tick, tick))),
+        ...models.map(([id, a]) => this._loadModel(id, assetUrl(a)).then(tick, () => this._spriteFallback(id).then(tick, tick))),
       ]).then(() => { this.restReady = true; this._restListeners.clear(); });
     }
     if (this.restReady) onProgress(1);
@@ -100,7 +104,7 @@ export class AssetStore {
   _spriteFallback(modelId) {
     const pic = modelId.replace(/^model_/, '');
     const entry = LAZY.has(pic) && !this.textures.has(pic) && this._entry(pic);
-    return entry ? this._loadTex(pic, BASE + entry.file) : Promise.resolve();
+    return entry ? this._loadTex(pic, assetUrl(entry)) : Promise.resolve();
   }
 
   /** True unless the background load has started and not finished yet. */
@@ -251,7 +255,8 @@ export class AssetStore {
 
   async _loadGlb() {
     try {
-      const gltf = await gltfLoader().loadAsync(BASE + 'models/nobu.glb');
+      const entry = this._entry('nobu_glb') || { file: 'models/nobu.glb' };
+      const gltf = await gltfLoader().loadAsync(assetUrl(entry));
       this.glb = gltf;
     } catch (e) {
       console.warn('[assets] nobu.glb unavailable, using primitive Nobu');
@@ -267,7 +272,7 @@ export class AssetStore {
       const entry = this._failed.has(id) ? null : this._entry(id);
       const fallback = !entry && placeholderFor(id);
       if (entry && !entry.file.endsWith('.glb')) {
-        this._lazyTex(id, BASE + entry.file);
+        this._lazyTex(id, assetUrl(entry));
       } else if (fallback && !id.startsWith('model_') && !this._imageReady(this.tex(fallback.from))) {
         // The source is still loading (lazy tier): build the alias once it arrives.
         const t = new THREE.Texture();
@@ -334,7 +339,7 @@ export class AssetStore {
     // A manifest picture's URL is its file: no texture is decoded for an <img>. One that failed to
     // load falls through to tex(), which draws its procedural fallback.
     const entry = this._failed.has(id) ? null : this._entry(id);
-    if (entry && !entry.file.endsWith('.glb')) return BASE + entry.file;
+    if (entry && !entry.file.endsWith('.glb')) return assetUrl(entry);
     const fallback = placeholderFor(id);
     if (fallback && !id.startsWith('model_') && fallback.tint === undefined && fallback.hue === undefined && fallback.opacity === undefined) return this.url(fallback.from);
     this.tex(id);

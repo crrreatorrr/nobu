@@ -95,7 +95,7 @@ The Big Cat’s illustrated card (`public/assets/characters/big_cat.webp`) is an
 
 These are machines, and a prompt may draw them as machines:
 
-- **Nobu**, only in CS-01. A cream Akita, about 1.5 m in the primitive rig (feet at the origin, faces +Z). Blue bandana, as in the story panels, `concept_keyart.jpg`, and the GLB after pull request 85. Red sneakers, white soles, a small gold coin on the chest. Under the chest fur, one soft hinge. He is not a robot skeleton, not a visor, not a sproto. The primitive orange bandana `#ff7418` is the fallback mesh only. Do not use it.
+- **Nobu**, only in CS-01. A cream Akita, about 1.5 m in the primitive rig (feet at the origin, faces +Z). Blue bandana, as in the story panels, `concept_keyart.jpg`, and both playable models. Red sneakers, white soles, a small gold coin on the chest. Under the chest fur, one soft hinge. He is not a robot skeleton, not a visor, not a sproto.
 - **The Evil Cone.** A giant plastic cone with a face, red eyes, and thin metal arms. Lavender plastic, purple shadow. He is a machine. He is not a person in a hat.
 - **Mecha Bird.** A purple and silver delivery bird, gold beak, red eye, jet wings, a cargo cage of blank cones. A machine.
 - **Roomba Titan.** A charcoal disc the size of a room, red button, cyan ring, grey dust bag, brass brushes. A machine. The portrait is a tinted vacuum (`portrait_titan` aliases `vacuum` at `#3a3d44`). Draw the disc, not a face with a mouth.

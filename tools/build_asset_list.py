@@ -54,7 +54,7 @@ add("concept_keyart", "2da490ea-713a-4327-ba84-c6a02a0f47de", "20261028_081941",
     "Style lock concept; credits backdrop",
     "Key art concept for an original 3D cartoon platformer video game. The hero Nobu, a white Akita Inu dog standing upright "
     "on two legs with lanky skinny arms and legs, an oversized head, huge expressive eyes, a goofy confident toothy grin, small "
-    "triangular ears, a fluffy tail curled over his back, an orange bandana and red sneakers, leaps through the air over a "
+    "triangular ears, a fluffy tail curled over his back, a blue bandana and red sneakers, leaps through the air over a "
     "tropical jungle path lined with black backpacks, glowing blue spheres and spinning golden tickets. Sad cartoon dogs wearing "
     "plastic vet cones of shame sit in the background. Looming in the stormy sky is the villain: a giant sentient veterinary cone "
     "of shame made of glossy lavender plastic, funnel shaped with the wide rim on top, glowing red angry eyes and a sneering mouth, "
@@ -71,7 +71,7 @@ NOBU_MASTER = ("Full-body character reference of Nobu, an original cartoon video
                "upright on two legs like a cartoon platformer hero. Lanky cartoon proportions with skinny long arms and legs, a big "
                "oversized head, huge expressive eyes with black pupils and thick dark eyebrows, a goofy confident toothy grin, a "
                "black nose, small triangular upright ears with pale pink insides, thick fluffy cream-white fur, a fluffy tail curled "
-               "up in a loop over his back, an orange bandana tied around his neck with a small gold coin tag, red sneakers with "
+               "up in a loop over his back, a blue bandana tied around his neck with a small gold coin tag, red sneakers with "
                "white soles, four-fingered paw hands. Standing in a neutral front-facing A-pose, arms slightly away from the body, "
                "feet apart, full body head to toe visible and centered. " + STYLE_3D + " Pure white seamless background, single "
                "character only, no text, no props.")
@@ -80,7 +80,7 @@ add("nobu_master", "3b4b558c-8a50-4faf-91ce-baba41bf4613", "20261028_081941", "n
 add("nobu_sheet", "cbf48d27-a738-4423-935b-d059e701d4a3", "20261028_082140", "nobu/nobu_sheet.jpg", PANEL_OPS, NBP + " + Nobu element",
     "Character sheet (front, side, back); shown in the Extras/credits",
     f"Character turnaround model sheet of {NOBU}, three consistent full-body views evenly spaced in a row: front view, side "
-    "profile view facing right, and back view showing his curled fluffy tail and the knot of his orange bandana. Identical "
+    "profile view facing right, and back view showing his curled fluffy tail and the knot of his blue bandana. Identical "
     "character in every view, neutral standing pose, full body head to toe. " + STYLE_3D + " Pure white seamless background, "
     "no text, no labels, no extra characters.")
 add("nobu_title", "f06e2219-f92c-4291-9bd1-c6b006d6d174", "20261028_082140", "nobu/nobu_title.png", CUT_OPS, NBP + " + Nobu element",
@@ -95,7 +95,7 @@ add("nobu_complete", "39a6b5a7-f9a5-4435-8ea0-ac561258f420", "20261028_082140", 
 add("death_flat", "8752af1e-72c1-4cde-b41a-279089f19da9", "20261028_082140", "nobu/death_flat.png", CUT_OPS, NBP + " + Nobu element",
     "Death screen: squashed",
     f"{NOBU} comically flattened like a pancake after being squashed, lying paper-thin on the ground seen from slightly above, "
-    "dizzy spiral eyes, tongue out, little yellow stars circling over his flat head, his red sneakers and orange bandana "
+    "dizzy spiral eyes, tongue out, little yellow stars circling over his flat head, his red sneakers and blue bandana "
     "flattened too, slapstick cartoon death gag. " + STYLE_3D + " " + WHITE_BG)
 add("death_angel", "06567544-0988-4cc1-ac6f-3c13fe5cd16f", "20261028_082141", "nobu/death_angel.png", CUT_OPS, NBP + " + Nobu element",
     "Death screen: fell / angel",
@@ -115,7 +115,7 @@ add("death_rug", "d829ca8f-2e03-4f74-8186-70b2cedf67f2", "20261028_082533", "nob
 add("nobu_head", "eb958386-08c5-406f-979a-7f2abe1f42e7", "20261028_082141", "nobu/nobu_head.png", CUT_OPS, NBP + " + Nobu element",
     "HUD life icon, 1UP pickup billboard",
     f"Head-only game icon of {NOBU}: front-facing head with a big goofy confident toothy grin and one eyebrow raised, cropped "
-    "just below the neck so only his head and the top of his orange bandana show, centered and filling the frame. "
+    "just below the neck so only his head and the top of his blue bandana show, centered and filling the frame. "
     + STYLE_3D + " Pure white seamless background, no text.")
 
 # ---- Story -------------------------------------------------------------------------------------
@@ -142,7 +142,7 @@ add("story_intro_4", "d2c7f955-ce3a-4196-b448-ba7a4b7eed67", "20261028_082140", 
     "Intro cutscene panel 4: Nobu sets out",
     f"Comic book panel illustration: {NOBU} standing heroically on a jungle cliff edge at sunrise, seen from behind and slightly "
     "to the side, looking toward a distant ominous purple cone-shaped factory on the horizon belching smoke, wind ruffling his fur "
-    "and orange bandana, cracking his knuckles with a cocky grin. " + STYLE_PANEL + " Warm golden light. No text, no speech bubbles.")
+    "and blue bandana, cracking his knuckles with a cocky grin. " + STYLE_PANEL + " Warm golden light. No text, no speech bubbles.")
 add("story_rescue_1", "de5cbce0-a0a6-4e61-a2fd-fbcd5bc7853b", "20261028_082258", "story/rescue_1.jpg", PANEL_OPS, NBP + " + Nobu element",
     "Post-boss scene after the Mecha Bird",
     f"Comic book panel illustration: {NOBU} cheering with both fists up in a jungle clearing next to a crashed, smoking purple "

@@ -1,5 +1,6 @@
 // Procedural, presentation-only mastery rewards. No loadout ownership or movement changes.
 import * as THREE from 'three';
+import { BANDANA_BLUE } from './nobuPrims.js';
 import {gauntletCosmetics} from '../game/gauntletRewards.js';
 const disposeGroup=g=>g?.traverse(o=>{o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();});
 export function clearGauntletLook(player){
@@ -31,7 +32,7 @@ export function updateGauntletLook(player,data,session={},dt=0){
    }
    if(rewards.includes('crate-bandana')){
     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute([-.13,0,.14,.13,0,.14,0,-.20,.18],3));geometry.computeVertexNormals();
-    neck.add(new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({color:0xb87d38,side:THREE.DoubleSide})));
+    neck.add(new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({color:BANDANA_BLUE,side:THREE.DoubleSide})));
    }
   }
   if(rewards.includes('rainbow-trail')||rewards.includes('laundry-trail')){
