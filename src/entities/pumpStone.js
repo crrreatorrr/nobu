@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Assets } from '../art/assets.js';
 import { Entity } from './entity.js';
 import { Solid } from '../world/physics.js';
 import { audio } from '../audio/audio.js';
@@ -15,7 +16,7 @@ export class PumpStone extends Entity {
     this.material = new THREE.MeshPhongMaterial({color:0x5aff8a, emissive:0x1a9a40, shininess:65});
     const pill = new THREE.Mesh(new THREE.CapsuleGeometry(.58,.65,4,12),this.material);
     pill.rotation.z=Math.PI/2; pill.position.y=-.35; this.mesh.add(pill);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.12,16),new THREE.MeshLambertMaterial({color:0xbdebc7}));
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.12,16),new THREE.MeshLambertMaterial({color:0xbdebc7,map:Assets.tex(stage.theme.platform)}));
     top.position.y=-.06; this.mesh.add(top);
     this.solid=stage.world.add(new Solid({x:x-1.05,y:y-.7,z:z-1.05},{x:x+1.05,y,z:z+1.05},{kind:'moving',ref:this}));
     this.onRespawn(); ownRiverRoot(stage,this.obj);

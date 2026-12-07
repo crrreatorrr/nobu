@@ -111,6 +111,8 @@ const BG_COLORS = {
 };
 
 const terrainFallback = {
+  pipeline_plate: 'tex_l3_ground', pipeline_tread: 'tex_l3_platform', pipeline_manifold: 'tex_l3_wall',
+  pipeline_grid: 'tex_l3_ground', pipeline_harbor: 'bg_level3', pipeline_gallery: 'bg_boss3',
   laundry_parquet: 'tex_house_ground', laundry_checker: 'tex_house_ground', laundry_ticking: 'tex_house_platform',
   laundry_bottle_tile: 'tex_house_wall', laundry_washroom: 'bg_house', laundry_living_room: 'bg_house',
   factory_plate_floor: 'tex_l3_ground', factory_service_wall: 'tex_l3_wall',

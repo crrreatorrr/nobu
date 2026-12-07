@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Assets } from '../art/assets.js';
 import { Entity } from '../entities/entity.js';
 import { CandlePillar } from './arena.js';
 import { audio } from '../audio/audio.js';
@@ -60,8 +61,9 @@ export class QueenRing extends Entity {
     this.alwaysActive = true;
     this.interactive = false;
     this.tiles = [];
+    const deckMap = stage.theme?.ground ? Assets.tex(stage.theme.ground) : null;
     const tile = (x, z, w, d) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w - 0.025, 0.3, d - 0.025), toon(0x74526f));
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w - 0.025, 0.3, d - 0.025), toon(0xdac4d3, { map: deckMap }));
       mesh.position.set(x, -0.15, z);
       this.obj.add(mesh);
       const solid = stage.world.addBox(x, -0.3, z, w, 0.3, d, { kind: 'moving', ref: this });

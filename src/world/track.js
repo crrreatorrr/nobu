@@ -204,6 +204,7 @@ export class Track {
   // ---------- meshes ----------
   buildMeshes(stage, mats) {
     const B = {};
+    const colorSections = stage.theme?.terrainColorsBySection ? this.sections.filter(section => !section.detour) : [];
     const bucket = (k) => (B[k] ||= { pos: [], uv: [], col: [], idx: [] });
     const quadStrip = (key, rows, tileU, tileV, shadeFn, endDistance) => {
       // rows: [[p0, p1, vCoord], ...] each row two points; builds quads between consecutive rows
@@ -225,8 +226,13 @@ export class Track {
         const sa = shadeFn ? shadeFn(a, 0) : 1, sc = shadeFn ? shadeFn(c, 1) : 1;
         if (ramp) {
           // End-cap UVs run down the face, but its color belongs to one point along the trail.
-          const progress = THREE.MathUtils.clamp((endDistance ?? vv) / this.length, 0, 1);
-          const stop = progress * (ramp.length - 1);
+          const distance = endDistance ?? vv;
+          let stop = THREE.MathUtils.clamp(distance / this.length, 0, 1) * (ramp.length - 1);
+          if (colorSections.length === ramp.length) {
+            // Blend across the first four metres of each new main-route section.
+            const index = colorSections.findLastIndex(section => distance >= section.d0);
+            stop = index < 1 ? 0 : index - 1 + THREE.MathUtils.clamp((distance - colorSections[index].d0) / 4, 0, 1);
+          }
           const left = Math.min(Math.floor(stop), ramp.length - 2);
           tint.lerpColors(ramp[left], ramp[left + 1], THREE.MathUtils.smoothstep(stop - left, 0.15, 0.85));
         }
