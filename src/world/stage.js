@@ -184,7 +184,7 @@ export class Stage {
     this.rim = rim;
     this.scene.add(rim);
 
-    // Panoramic sky: cylinder with the generated backdrop mirrored twice around.
+    // Mirror the painted panorama around a closed sky, including overhead and below pits.
     const panorama = (id) => {
       const tex = this.ownTexture(Assets.tex(id).clone());
       tex.wrapS = THREE.MirroredRepeatWrapping;
@@ -193,7 +193,18 @@ export class Stage {
       return tex;
     };
     const skyTex = panorama(t.sky);
-    const skyGeo = new THREE.CylinderGeometry(260, 260, 260, 48, 1, true);
+    const skyGeo = new THREE.SphereGeometry(1, 64, 48);
+    // The paintings put the horizon low in the frame. Allocate the lower portion
+    // to the downward hemisphere while preserving detail around eye level.
+    const uv = skyGeo.getAttribute('uv');
+    const horizon = 0.28;
+    for (let i = 0; i < uv.count; i++) {
+      const v = uv.getY(i);
+      const span = v < 0.5 ? horizon : 1 - horizon;
+      const fromPole = Math.min(v, 1 - v) * 2;
+      const height = span * Math.pow(fromPole, 1 / span);
+      uv.setY(i, v < 0.5 ? height : 1 - height);
+    }
     const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false });
     if (t.skyTransition) {
       const downstream = panorama(t.skyTransition.sky);
@@ -209,16 +220,14 @@ export class Stage {
     }
     this.sky = new THREE.Mesh(skyGeo, skyMat);
     this.sky.renderOrder = -10;
-    this.sky.position.y = 60;
-    // Rotate so the cameras (looking along -Z or +Z) see the middle of the backdrop, not the mirror seam.
-    this.sky.rotation.y = Math.PI / 2;
+    this.sky.rotation.y = Math.PI;
+    this.sky.frustumCulled = false;
+    this.sky.onBeforeRender = (_renderer, _scene, camera) => {
+      this.sky.position.setFromMatrixPosition(camera.matrixWorld);
+      this.sky.scale.setScalar(camera.far * 0.5);
+      this.sky.updateMatrixWorld();
+    };
     this.scene.add(this.sky);
-    // floor of the sky (below the horizon) so pits read as deep
-    const under = new THREE.Mesh(new THREE.CircleGeometry(260, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(t.fog).multiplyScalar(0.55), fog: false, depthWrite: false }));
-    under.rotation.x = -Math.PI / 2;
-    under.position.y = -128; // sky sits at y=60, so the floor disc is at y=-68 in world space
-    under.renderOrder = -9;
-    this.sky.add(under);
   }
 
   // ---------- geometry authoring ----------
@@ -433,13 +442,11 @@ export class Stage {
     }
   }
 
-  followSky(camera) {
+  followSky() {
     if (this.skyBlend) {
       const { start, end } = this.theme.skyTransition;
       this.skyBlend.value = THREE.MathUtils.smoothstep(this.game.player?.body?.s ?? 0, start, end);
     }
-    this.sky.position.x = camera.position.x;
-    this.sky.position.z = camera.position.z;
   }
 
   /** Registers a texture only this stage uses, so dispose() frees it with the stage. Returns it. */
