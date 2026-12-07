@@ -317,7 +317,7 @@ export class Track {
       g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
       g.setIndex(b.idx);
       g.computeVertexNormals();
-      const m = new THREE.Mesh(g, mats[key === 'bank' ? 'ground' : key]);
+      const m = new THREE.Mesh(g, mats[key] ?? mats.ground);
       m.receiveShadow = true;
       m.castShadow = key === 'wall' || key === 'platform';
       stage.scene.add(m);

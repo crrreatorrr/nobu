@@ -710,5 +710,50 @@
     "model": "Original painted Glowworm Grotto environment art",
     "usedFor": "Subterranean stream and glowworms in a dark limestone vault",
     "prompt": ""
+  },
+  {
+    "id": "bonus_g1_floor",
+    "url": "",
+    "dest": "textures/bonus_g1_floor.webp",
+    "ops": [],
+    "model": "Original painted Jungle Crates environment art",
+    "usedFor": "Packed clay trail with flat pavers and leaf impressions",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_g1_deck",
+    "url": "",
+    "dest": "textures/bonus_g1_deck.webp",
+    "ops": [],
+    "model": "Original painted Jungle Crates environment art",
+    "usedFor": "Lashed bamboo landing decks",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_g1_wall",
+    "url": "",
+    "dest": "textures/bonus_g1_wall.webp",
+    "ops": [],
+    "model": "Original painted Jungle Crates environment art",
+    "usedFor": "Root-bound sandstone retaining walls",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_g1_inlay",
+    "url": "",
+    "dest": "textures/bonus_g1_inlay.webp",
+    "ops": [],
+    "model": "Original painted Jungle Crates environment art",
+    "usedFor": "Terracotta and turquoise mosaic landing",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_g1_sky",
+    "url": "",
+    "dest": "backgrounds/bonus_g1_sky.webp",
+    "ops": [],
+    "model": "Original painted Jungle Crates environment art",
+    "usedFor": "Tropical inlet, forest terraces and a waterfall",
+    "prompt": ""
   }
 ]
