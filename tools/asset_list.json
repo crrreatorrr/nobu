@@ -1401,12 +1401,12 @@
       "prompt": ""
     },
     {
-      "id": "laundry_beadboard",
+      "id": "laundry_bottle_tile",
       "url": "",
-      "dest": "textures/laundry_beadboard.webp",
+      "dest": "textures/laundry_bottle_tile.webp",
       "ops": [],
       "model": "Original painted Laundry Day environment art",
-      "usedFor": "Painted sage beadboard for Laundry Day walls and shelf fascias",
+      "usedFor": "Bottle-green glazed subway tile for Laundry Day walls and shelf fascias",
       "prompt": ""
     },
     {
