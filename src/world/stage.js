@@ -197,7 +197,7 @@ export class Stage {
     // The paintings put the horizon low in the frame. Allocate the lower portion
     // to the downward hemisphere while preserving detail around eye level.
     const uv = skyGeo.getAttribute('uv');
-    const horizon = 0.28;
+    const horizon = t.skyHorizon ?? 0.28;
     for (let i = 0; i < uv.count; i++) {
       const v = uv.getY(i);
       const span = v < 0.5 ? horizon : 1 - horizon;
@@ -220,7 +220,7 @@ export class Stage {
     }
     this.sky = new THREE.Mesh(skyGeo, skyMat);
     this.sky.renderOrder = -10;
-    this.sky.rotation.y = Math.PI;
+    this.sky.rotation.y = Math.PI + (t.skyYaw ?? 0);
     this.sky.frustumCulled = false;
     this.sky.onBeforeRender = (_renderer, _scene, camera) => {
       this.sky.position.setFromMatrixPosition(camera.matrixWorld);

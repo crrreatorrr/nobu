@@ -800,5 +800,50 @@
     "model": "Original painted Assembly Rush environment art",
     "usedFor": "Assembly hall with clerestory windows, gantries and an annealing bay",
     "prompt": ""
+  },
+  {
+    "id": "bonus_g3_floor",
+    "url": "",
+    "dest": "textures/bonus_g3_floor.webp",
+    "ops": [],
+    "model": "Original painted Hamper Hop environment art",
+    "usedFor": "Woven cotton runner with faded ticking stripes",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_g3_deck",
+    "url": "",
+    "dest": "textures/bonus_g3_deck.webp",
+    "ops": [],
+    "model": "Original painted Hamper Hop environment art",
+    "usedFor": "Folded blue terry towel platforms",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_g3_wall",
+    "url": "",
+    "dest": "textures/bonus_g3_wall.webp",
+    "ops": [],
+    "model": "Original painted Hamper Hop environment art",
+    "usedFor": "Honey-colored wicker hamper walls",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_g3_inlay",
+    "url": "",
+    "dest": "textures/bonus_g3_inlay.webp",
+    "ops": [],
+    "model": "Original painted Hamper Hop environment art",
+    "usedFor": "Octagonal mint and cream utility-room tile",
+    "prompt": ""
+  },
+  {
+    "id": "bonus_g3_sky",
+    "url": "",
+    "dest": "backgrounds/bonus_g3_sky.webp",
+    "ops": [],
+    "model": "Original painted Hamper Hop environment art",
+    "usedFor": "Dog-height laundry with folded linens, wicker hampers and a blue enamel washer",
+    "prompt": ""
   }
 ]

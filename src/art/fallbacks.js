@@ -111,6 +111,8 @@ const BG_COLORS = {
 };
 
 const terrainFallback = {
+  bonus_g3_floor: 'tex_house_ground', bonus_g3_deck: 'tex_house_platform', bonus_g3_wall: 'tex_house_wall',
+  bonus_g3_inlay: 'tex_house_ground', bonus_g3_sky: 'bg_house',
   bonus_g2_floor: 'tex_l3_ground', bonus_g2_deck: 'tex_l3_platform', bonus_g2_wall: 'tex_l3_wall',
   bonus_g2_inlay: 'tex_l3_ground', bonus_g2_sky: 'bg_level3',
   bonus_g1_floor: 'tex_l1_ground', bonus_g1_deck: 'tex_l1_platform', bonus_g1_wall: 'tex_l1_wall',

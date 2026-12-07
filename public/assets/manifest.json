@@ -1065,6 +1065,41 @@
       "model": "Original painted Assembly Rush environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "bonus_g3_floor": {
+      "file": "textures/bonus_g3_floor.webp",
+      "usedFor": "Woven cotton runner with faded ticking stripes",
+      "model": "Original painted Hamper Hop environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g3_deck": {
+      "file": "textures/bonus_g3_deck.webp",
+      "usedFor": "Folded blue terry towel platforms",
+      "model": "Original painted Hamper Hop environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g3_wall": {
+      "file": "textures/bonus_g3_wall.webp",
+      "usedFor": "Honey-colored wicker hamper walls",
+      "model": "Original painted Hamper Hop environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g3_inlay": {
+      "file": "textures/bonus_g3_inlay.webp",
+      "usedFor": "Octagonal mint and cream utility-room tile",
+      "model": "Original painted Hamper Hop environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g3_sky": {
+      "file": "backgrounds/bonus_g3_sky.webp",
+      "usedFor": "Dog-height laundry with folded linens, wicker hampers and a blue enamel washer",
+      "model": "Original painted Hamper Hop environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }
