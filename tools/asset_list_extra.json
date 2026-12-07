@@ -989,5 +989,50 @@
     "model": "Original painted Throne of Shame environment art",
     "usedFor": "Amber furnace galleries and deep teal machinery",
     "prompt": ""
+  },
+  {
+    "id": "arena_titan_floor",
+    "url": "",
+    "dest": "textures/arena_titan_floor.webp",
+    "ops": [],
+    "model": "Original painted Titan Living Room environment art",
+    "usedFor": "Warm oak marquetry fighting floor",
+    "prompt": ""
+  },
+  {
+    "id": "arena_titan_deck",
+    "url": "",
+    "dest": "textures/arena_titan_deck.webp",
+    "ops": [],
+    "model": "Original painted Titan Living Room environment art",
+    "usedFor": "Teal woven upholstery on the moving rug platform",
+    "prompt": ""
+  },
+  {
+    "id": "arena_titan_wall",
+    "url": "",
+    "dest": "textures/arena_titan_wall.webp",
+    "ops": [],
+    "model": "Original painted Titan Living Room environment art",
+    "usedFor": "Carved walnut furniture and brass trim",
+    "prompt": ""
+  },
+  {
+    "id": "arena_titan_ink",
+    "url": "",
+    "dest": "textures/arena_titan_ink.webp",
+    "ops": [],
+    "model": "Original painted Titan Living Room environment art",
+    "usedFor": "Inked chrome panel lines for Titan and its vacuum swarm",
+    "prompt": ""
+  },
+  {
+    "id": "arena_titan_sky",
+    "url": "",
+    "dest": "backgrounds/arena_titan_sky.webp",
+    "ops": [],
+    "model": "Original painted Titan Living Room environment art",
+    "usedFor": "Rain-blue window, peacock velvet sofa and pools of lamplight",
+    "prompt": ""
   }
 ]

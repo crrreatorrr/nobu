@@ -42,8 +42,9 @@ export const THEMES = {
     tint: { ground: 0x9a9a7a }, dust: 0x9a8aa8, music: 'level6',
   },
   boss4: {
-    name: 'Titan Living Room', ground: 'laundry_parquet', wall: 'laundry_bottle_tile', platform: 'laundry_ticking',
-    sky: 'laundry_living_room', fog: 0xd8b890, fogNear: 45, fogFar: 125, hemiSky: 0xfff0d8, hemiGround: 0x8a5a32, sun: 0xffe0b0, sunI: 1.3, hemiI: 1.1,
+    bossInk: 'arena_titan_ink', skyHorizon: 0.50,
+    name: 'Titan Living Room', ground: 'arena_titan_floor', wall: 'arena_titan_wall', platform: 'arena_titan_deck',
+    sky: 'arena_titan_sky', fog: 0xd8b890, fogNear: 45, fogFar: 125, hemiSky: 0xfff0d8, hemiGround: 0x8a5a32, sun: 0xffe0b0, sunI: 1.3, hemiI: 1.1,
     dust: 0xf2e6d0, music: 'boss4',
   },
   4: {
