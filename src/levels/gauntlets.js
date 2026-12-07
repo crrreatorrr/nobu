@@ -81,9 +81,9 @@ export function buildGauntlet(id,game,stage,tickets,{corrections=true,decor=true
     k.floor(169.5,180,{y:2});k.pack(-2,2,173,0);k.pack(2,2,173,0);
   }else{
     k.floor(-8,6);k.floor(29.5,36);k.pack(0,0,33,0);
-    k.floor(57.6,66);checkpoint(k,0,0,62);stack(k,-2.5,0,64,2);k.pack(0,7,77,0);
-    k.floor(80,88,{y:7});k.pitySnacks(0,7,84);k.floor(110,118);checkpoint(k,0,0,114);
-    k.floor(144.5,150,{y:1});k.pitySnacks(0,1,147);
+    k.floor(57.6,66,{style:'inlay'});checkpoint(k,0,0,62);stack(k,-2.5,0,64,2);k.pack(0,7,77,0);
+    k.floor(80,88,{y:7,style:'platform'});k.pitySnacks(0,7,84);k.floor(110,118);checkpoint(k,0,0,114);
+    k.floor(144.5,150,{y:1,style:'platform'});k.pitySnacks(0,1,147);
     if(corrections){
       ceiling(k,stage,12,163.5,8.6,7,3);
       ceiling(k,stage,12,169,8.6,4,6.5);
