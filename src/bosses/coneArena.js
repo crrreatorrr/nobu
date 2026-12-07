@@ -61,6 +61,7 @@ export class ConePedestal extends Pedestal {
   constructor(stage, x, z) {
     super(stage, x, z, { r: 1.6, h: 1.2 });
     this.mesh.geometry.dispose(); this.mesh.geometry = new THREE.CylinderGeometry(1.6,1.6,1.2,24);
+    if (stage.theme?.bossInk) this.mesh.material.map = Assets.tex(stage.theme.platform);
     this.enabled = false; this.safe = true; this.top = 0; this.destination = 0;
     this.glow = new THREE.Mesh(new THREE.RingGeometry(1.05,1.5,32).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({ color: 0xb8ffdd, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
     this.glow.renderOrder = 3; // The safe-floor tell must remain visible behind the central Cone.

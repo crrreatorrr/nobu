@@ -1177,6 +1177,41 @@
       "model": "Original painted Moonlit Litterbox environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "arena_cone_floor": {
+      "file": "textures/arena_cone_floor.webp",
+      "usedFor": "Recessed gunmetal floor panels beneath the rug warning overlays",
+      "model": "Original painted Throne of Shame environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_cone_deck": {
+      "file": "textures/arena_cone_deck.webp",
+      "usedFor": "Silver machined piston caps for the safe pedestals",
+      "model": "Original painted Throne of Shame environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_cone_wall": {
+      "file": "textures/arena_cone_wall.webp",
+      "usedFor": "Copper-strapped petrol-blue columns",
+      "model": "Original painted Throne of Shame environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_cone_ink": {
+      "file": "textures/arena_cone_ink.webp",
+      "usedFor": "Inked enamel markings on Evil Cone and its summons",
+      "model": "Original painted Throne of Shame environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_cone_sky": {
+      "file": "backgrounds/arena_cone_sky.webp",
+      "usedFor": "Amber furnace galleries and deep teal machinery",
+      "model": "Original painted Throne of Shame environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

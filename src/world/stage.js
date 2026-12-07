@@ -110,8 +110,9 @@ export const THEMES = {
     dust: 0x8a8098, music: 'level3',
   },
   boss3: {
-    name: 'Throne of Shame', ground: 'factory_plate_floor', wall: 'factory_service_wall', platform: 'factory_tread_deck',
-    sky: 'factory_throne_hall', fog: 0x2a0a30, fogNear: 40, fogFar: 120, hemiSky: 0xffa0d0, hemiGround: 0x200820, sun: 0xffd0e0, sunI: 1.3, hemiI: 1.2,
+    bossInk: 'arena_cone_ink', skyHorizon: 0.50,
+    name: 'Throne of Shame', ground: 'arena_cone_floor', wall: 'arena_cone_wall', platform: 'arena_cone_deck',
+    sky: 'arena_cone_sky', fog: 0x2a0a30, fogNear: 40, fogFar: 120, hemiSky: 0xffa0d0, hemiGround: 0x200820, sun: 0xffd0e0, sunI: 1.3, hemiI: 1.2,
     dust: 0xe8d0e4, music: 'finalBoss',
   },
 };
