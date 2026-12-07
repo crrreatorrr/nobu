@@ -205,6 +205,14 @@ export class Track {
   buildMeshes(stage, mats) {
     const B = {};
     const colorSections = stage.theme?.terrainColorsBySection ? this.sections.filter(section => !section.detour) : [];
+    // A nested section can finish before its parent (Crate Drift inside Barge Yard).
+    // Record both boundaries so the parent's color returns on the far side.
+    const colorStops = [];
+    const boundaries = new Set(colorSections.flatMap(section => [section.d0, section.d1]));
+    for (const distance of [...boundaries].sort((a, b) => a - b)) {
+      const index = colorSections.findLastIndex(section => distance >= section.d0 && distance < section.d1);
+      if (index >= 0 && index !== colorStops.at(-1)?.index) colorStops.push({ distance, index });
+    }
     const bucket = (k) => (B[k] ||= { pos: [], uv: [], col: [], idx: [] });
     const quadStrip = (key, rows, tileU, tileV, shadeFn, endDistance) => {
       // rows: [[p0, p1, vCoord], ...] each row two points; builds quads between consecutive rows
@@ -227,14 +235,16 @@ export class Track {
         if (ramp) {
           // End-cap UVs run down the face, but its color belongs to one point along the trail.
           const distance = endDistance ?? vv;
-          let stop = THREE.MathUtils.clamp(distance / this.length, 0, 1) * (ramp.length - 1);
-          if (colorSections.length === ramp.length) {
-            // Blend across the first four metres of each new main-route section.
-            const index = colorSections.findLastIndex(section => distance >= section.d0);
-            stop = index < 1 ? 0 : index - 1 + THREE.MathUtils.clamp((distance - colorSections[index].d0) / 4, 0, 1);
+          if (colorStops.length && colorSections.length === ramp.length) {
+            const i = Math.max(0, colorStops.findLastIndex(stop => distance >= stop.distance));
+            const stop = colorStops[i], previous = colorStops[Math.max(i - 1, 0)];
+            const blend = THREE.MathUtils.smoothstep((distance - stop.distance) / 4, 0.15, 0.85);
+            tint.lerpColors(ramp[previous.index], ramp[stop.index], blend);
+          } else {
+            const stop = THREE.MathUtils.clamp(distance / this.length, 0, 1) * (ramp.length - 1);
+            const left = Math.min(Math.floor(stop), ramp.length - 2);
+            tint.lerpColors(ramp[left], ramp[left + 1], THREE.MathUtils.smoothstep(stop - left, 0.15, 0.85));
           }
-          const left = Math.min(Math.floor(stop), ramp.length - 2);
-          tint.lerpColors(ramp[left], ramp[left + 1], THREE.MathUtils.smoothstep(stop - left, 0.15, 0.85));
         }
         b.col.push(sa * tint.r, sa * tint.g, sa * tint.b, sc * tint.r, sc * tint.g, sc * tint.b);
         if (r > 0) b.idx.push(base - 2, base, base - 1, base - 1, base, base + 1);

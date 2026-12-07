@@ -13,6 +13,12 @@ const pipelineDeckColors = colorRamp(
   0x94c9ff, 0x68e9cc, 0xffb88f, 0xcba0ff, 0x9be594, 0xb7e5f8, 0xf39592,
 );
 
+// In route order: Drain Mouth, Gutter Run, The Lock, Whirlpool Bend, Barge Yard,
+// Crate Drift, Slick Rapids, Floodgate Crates and Intake Channel.
+const riverColors = colorRamp(
+  0xffe6bd, 0x99d9ba, 0x9ec7df, 0xb6acdf, 0xffbf91, 0xe8cc83, 0x85d7d5, 0xd8977f, 0xa9b7dc,
+);
+
 export const THEMES = {
   5: {
     name: 'Pump & Dump Pipeline', ground: 'pipeline_plate', wall: 'pipeline_manifold', platform: 'pipeline_tread',
@@ -27,9 +33,12 @@ export const THEMES = {
     dust: 0xc8ffd8, music: 'boss5',
   },
   river: {
-    name: 'Smog Rapids', sky: 'bg_level6', fog: 0x8fa89a, fogNear: 38, fogFar: 110,
+    name: 'Smog Rapids', sky: 'rapids_wetlands',
+    skyTransition: { sky: 'rapids_barge_yard', start: 205, end: 246 }, fog: 0x8fa89a, fogNear: 38, fogFar: 110,
     hemiSky: 0xd0e4d8, hemiGround: 0x4a5a3a, sun: 0xf0e8c8, sunI: 1.35, hemiI: 1.15,
-    ground: 'tex_l1_ground', wall: 'tex_l1_wall', platform: 'tex_l3_platform',
+    ground: 'rapids_quay', wall: 'rapids_lockstone', platform: 'rapids_deck',
+    trackFloors: { grating: 'rapids_grate' }, wallLayerSize: 4, terrainColorsBySection: true,
+    terrainColors: { ground: riverColors, platform: riverColors, grating: riverColors, wall: riverColors, bank: riverColors },
     tint: { ground: 0x9a9a7a }, dust: 0x9a8aa8, music: 'level6',
   },
   boss4: {
@@ -176,12 +185,28 @@ export class Stage {
     this.scene.add(rim);
 
     // Panoramic sky: cylinder with the generated backdrop mirrored twice around.
-    const skyTex = Assets.tex(t.sky).clone();
-    skyTex.wrapS = THREE.MirroredRepeatWrapping;
-    skyTex.repeat.set(2, 1);
-    skyTex.needsUpdate = true;
+    const panorama = (id) => {
+      const tex = this.ownTexture(Assets.tex(id).clone());
+      tex.wrapS = THREE.MirroredRepeatWrapping;
+      tex.repeat.set(2, 1);
+      tex.needsUpdate = true;
+      return tex;
+    };
+    const skyTex = panorama(t.sky);
     const skyGeo = new THREE.CylinderGeometry(260, 260, 260, 48, 1, true);
     const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false });
+    if (t.skyTransition) {
+      const downstream = panorama(t.skyTransition.sky);
+      this.skyBlend = { value: 0 };
+      skyMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uDownstream = { value: downstream };
+        shader.uniforms.uSkyBlend = this.skyBlend;
+        shader.fragmentShader = 'uniform sampler2D uDownstream;\nuniform float uSkyBlend;\n' + shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uDownstream, vMapUv).rgb, uSkyBlend);'
+        );
+      };
+    }
     this.sky = new THREE.Mesh(skyGeo, skyMat);
     this.sky.renderOrder = -10;
     this.sky.position.y = 60;
@@ -409,6 +434,10 @@ export class Stage {
   }
 
   followSky(camera) {
+    if (this.skyBlend) {
+      const { start, end } = this.theme.skyTransition;
+      this.skyBlend.value = THREE.MathUtils.smoothstep(this.game.player?.body?.s ?? 0, start, end);
+    }
     this.sky.position.x = camera.position.x;
     this.sky.position.z = camera.position.z;
   }
@@ -422,6 +451,7 @@ export class Stage {
   dispose() {
     for (const texture of this.ownedTextures) texture.dispose();
     this.ownedTextures.clear();
+    this.sky.material.dispose();
     this.scene.traverse((o) => {
       if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
       // Each stage's sun owns a 2048 x 2048 shadow map: left alone it stays on the GPU for good.
