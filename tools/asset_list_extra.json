@@ -314,5 +314,59 @@
     "model": "Tripo H3.1 image-to-3D (textured PBR, 6k faces) from the approved Champion's Crown concept",
     "usedFor": "Champion's Crown head item (Tidebreaker Belt relic). Loaded via Assets.model('model_nobu_champions_crown', CROWN_GLB.height = 0.28): base at y = 0, wave emblem facing +z (the raw Tripo mesh faces +x, so ops rotate it -90 deg about y). src/player/accessories.js buildChampionsCrown() is the procedural fallback when this file is missing.",
     "prompt": "Show only the crown ... Champion's Crown, chunky gold, teal sea-glass gems, wave emblem"
+  },
+  {
+    "id": "bark_jungle_grass",
+    "url": "",
+    "dest": "textures/bark_jungle_grass.webp",
+    "ops": [],
+    "model": "Original painted game texture",
+    "usedFor": "Bark Jungle grass and embankments",
+    "prompt": ""
+  },
+  {
+    "id": "bark_jungle_planks",
+    "url": "",
+    "dest": "textures/bark_jungle_planks.webp",
+    "ops": [],
+    "model": "Original painted game texture",
+    "usedFor": "Bark Jungle wood platforms and bridge decks",
+    "prompt": ""
+  },
+  {
+    "id": "bark_jungle_cliff",
+    "url": "",
+    "dest": "textures/bark_jungle_cliff.webp",
+    "ops": [],
+    "model": "Original painted game texture",
+    "usedFor": "Bark Jungle cliff faces and gorge walls",
+    "prompt": ""
+  },
+  {
+    "id": "sproto_sphere_surface",
+    "url": "",
+    "dest": "items/sproto_sphere_surface.webp",
+    "ops": [],
+    "model": "Original painted game texture",
+    "usedFor": "Color map wrapped around the Sproto Mask pickup",
+    "prompt": ""
+  },
+  {
+    "id": "bark_jungle_valley",
+    "url": "",
+    "dest": "backgrounds/bark_jungle_valley.webp",
+    "ops": [],
+    "model": "Original painted game texture",
+    "usedFor": "Bark Jungle panoramic sky and waterfall valley",
+    "prompt": ""
+  },
+  {
+    "id": "sproto_sphere_halo",
+    "url": "",
+    "dest": "items/sproto_sphere_halo.webp",
+    "ops": [],
+    "model": "Painted radial glow",
+    "usedFor": "Soft cyan halo around the Sproto Mask pickup",
+    "prompt": ""
   }
 ]

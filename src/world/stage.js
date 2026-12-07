@@ -33,8 +33,8 @@ export const THEMES = {
     dust: 0xf2e6d0, music: 'level4', bpm: 112,
   },
   1: {
-    name: 'Bark Jungle', ground: 'tex_l1_ground', wall: 'tex_l1_wall', platform: 'tex_l1_platform',
-    sky: 'bg_level1', fog: 0xa8dcff, fogNear: 45, fogFar: 120, hemiSky: 0xd8f0ff, hemiGround: 0x5a7a3a, sun: 0xfff1d0, sunI: 1.5, hemiI: 1.25,
+    name: 'Bark Jungle', ground: 'bark_jungle_grass', wall: 'bark_jungle_cliff', platform: 'bark_jungle_planks',
+    sky: 'bark_jungle_valley', fog: 0xa8dcff, fogNear: 45, fogFar: 120, hemiSky: 0xd8f0ff, hemiGround: 0x5a7a3a, sun: 0xfff1d0, sunI: 1.5, hemiI: 1.25,
     dust: 0xf2ecd8, music: 'level1',
   },
   boss1: {

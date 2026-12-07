@@ -687,6 +687,48 @@
       "model": "Tripo H3.1 image-to-3D (textured PBR, 6k faces) from the approved Champion's Crown concept",
       "jobId": "1fe5159c-b1a3-4b41-b0c8-17653ee22b1a",
       "prompt": "Show only the crown ... Champion's Crown, chunky gold, teal sea-glass gems, wave emblem"
+    },
+    "bark_jungle_grass": {
+      "file": "textures/bark_jungle_grass.webp",
+      "usedFor": "Bark Jungle grass and embankments",
+      "model": "Original painted game texture",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bark_jungle_planks": {
+      "file": "textures/bark_jungle_planks.webp",
+      "usedFor": "Bark Jungle wood platforms and bridge decks",
+      "model": "Original painted game texture",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bark_jungle_cliff": {
+      "file": "textures/bark_jungle_cliff.webp",
+      "usedFor": "Bark Jungle cliff faces and gorge walls",
+      "model": "Original painted game texture",
+      "jobId": "",
+      "prompt": ""
+    },
+    "sproto_sphere_surface": {
+      "file": "items/sproto_sphere_surface.webp",
+      "usedFor": "Color map wrapped around the Sproto Mask pickup",
+      "model": "Original painted game texture",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bark_jungle_valley": {
+      "file": "backgrounds/bark_jungle_valley.webp",
+      "usedFor": "Bark Jungle panoramic sky and waterfall valley",
+      "model": "Original painted game texture",
+      "jobId": "",
+      "prompt": ""
+    },
+    "sproto_sphere_halo": {
+      "file": "items/sproto_sphere_halo.webp",
+      "usedFor": "Soft cyan halo around the Sproto Mask pickup",
+      "model": "Painted radial glow",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }
