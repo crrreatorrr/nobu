@@ -237,7 +237,8 @@ export class Track {
     // ground spans
     for (const sp of this.spans) {
       if (!sp.visible) continue;
-      const topKey = sp.style === 'platform' ? 'platform' : sp.style === 'metal' ? 'platform' : 'ground';
+      const floorKey = stage.theme?.trackFloors?.[sp.style] ? sp.style : 'ground';
+      const topKey = sp.style === 'platform' || sp.style === 'metal' ? 'platform' : floorKey;
       const sideKey = sp.style === 'platform' ? 'platform' : 'wall';
       const top = [], sideL = [], sideR = [];
       const segs = Math.max(1, Math.ceil((sp.d1 - sp.d0) / 0.75));

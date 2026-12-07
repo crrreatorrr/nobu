@@ -25,13 +25,19 @@ export const THEMES = {
     tint: { ground: 0x9a9a7a }, dust: 0x9a8aa8, music: 'level6',
   },
   boss4: {
-    name: 'Titan Living Room', ground: 'tex_house_ground', wall: 'tex_house_wall', platform: 'tex_house_platform',
-    sky: 'bg_boss4', fog: 0xd8b890, fogNear: 45, fogFar: 125, hemiSky: 0xfff0d8, hemiGround: 0x8a5a32, sun: 0xffe0b0, sunI: 1.3, hemiI: 1.1,
+    name: 'Titan Living Room', ground: 'laundry_parquet', wall: 'laundry_beadboard', platform: 'laundry_ticking',
+    sky: 'laundry_living_room', fog: 0xd8b890, fogNear: 45, fogFar: 125, hemiSky: 0xfff0d8, hemiGround: 0x8a5a32, sun: 0xffe0b0, sunI: 1.3, hemiI: 1.1,
     dust: 0xf2e6d0, music: 'boss4',
   },
   4: {
-    name: 'Laundry Day', ground: 'tex_house_ground', wall: 'tex_house_wall', platform: 'tex_house_platform',
-    sky: 'bg_level4', fog: 0xf0d6ae, fogNear: 45, fogFar: 125, hemiSky: 0xfff0d8, hemiGround: 0x8a5a32, sun: 0xffe0b0, sunI: 1.45, hemiI: 1.25,
+    name: 'Laundry Day', ground: 'laundry_parquet', wall: 'laundry_beadboard', platform: 'laundry_ticking',
+    trackFloors: { ceramic: 'laundry_checker' },
+    terrainColors: {
+      ground: colorRamp(0xffe6be, 0xe8ede2, 0xffdda8, 0xf5c4b3, 0x9eaec5, 0xb99686),
+      wall:   colorRamp(0xe6edd4, 0xb4e9ed, 0xffe8c5, 0xf1d1bd, 0x9aaac4, 0xd6b8a8),
+      bank:   colorRamp(0xeed1ae, 0xd5dfcc, 0xf9ce96, 0xe3c6ad, 0xaab6c9, 0xc9ab91),
+    },
+    sky: 'laundry_washroom', fog: 0xf0d6ae, fogNear: 45, fogFar: 125, hemiSky: 0xfff0d8, hemiGround: 0x8a5a32, sun: 0xffe0b0, sunI: 1.45, hemiI: 1.25,
     dust: 0xf2e6d0, music: 'level4', bpm: 112,
   },
   1: {
@@ -295,7 +301,9 @@ export class Stage {
     const texFor = { ground: t.ground, wall: t.wall, platform: t.platform };
     if (this.track) {
       const mk = (id, key) => new THREE.MeshLambertMaterial({ map: Assets.tiled(id), color: t.tint?.[key] ?? 0xffffff, vertexColors: true, side: THREE.DoubleSide });
-      this.track.buildMeshes(this, { ground: mk(t.ground, 'ground'), wall: mk(t.wall, 'wall'), platform: mk(t.platform, 'platform') });
+      const materials = { ground: mk(t.ground, 'ground'), wall: mk(t.wall, 'wall'), platform: mk(t.platform, 'platform') };
+      for (const [style, id] of Object.entries(t.trackFloors ?? {})) materials[style] = mk(id, 'ground');
+      this.track.buildMeshes(this, materials);
     }
     for (const [key, B] of Object.entries(buckets)) {
       const g = new THREE.BufferGeometry();
