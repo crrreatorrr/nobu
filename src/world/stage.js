@@ -82,8 +82,9 @@ export const THEMES = {
     dust: 0xf6d2a8, music: 'level2',
   },
   boss2: {
-    name: 'Moonlit Litterbox', ground: 'tex_l2_ground', wall: 'tex_l2_wall', platform: 'tex_l2_platform',
-    sky: 'bg_boss2', fog: 0x3a2a6a, fogNear: 40, fogFar: 120, hemiSky: 0xa0a0ff, hemiGround: 0x3a2040, sun: 0xd8d8ff, sunI: 1.3, hemiI: 1.15,
+    bossInk: 'arena_cat_ink', skyHorizon: 0.50,
+    name: 'Moonlit Litterbox', ground: 'arena_cat_floor', wall: 'arena_cat_wall', platform: 'arena_cat_deck',
+    sky: 'arena_cat_sky', fog: 0x3a2a6a, fogNear: 40, fogFar: 120, hemiSky: 0xa0a0ff, hemiGround: 0x3a2040, sun: 0xd8d8ff, sunI: 1.3, hemiI: 1.15,
     dust: 0xd8d2f0, music: 'boss',
   },
   3: {

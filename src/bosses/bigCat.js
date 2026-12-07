@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Boss, makeMarker, setMarkerRim, dirTo, rotY, attachGlb, flamePart, spikePart } from './common.js';
 import { styleLane } from './readability.js';
+import { arenaImpact, paintBossMaterial } from './arenaArt.js';
 import { autoRig, sstep, chain, segDist, blendPose } from './autorig.js';
 import { Entity } from '../entities/entity.js';
 import { Chaser } from '../entities/chaser.js';
@@ -59,8 +60,9 @@ function weighCat(x, y, z) {
 }
 
 export class CatRig {
-  constructor(scale = 1) {
+  constructor(scale = 1, arenaStage = null) {
     const orange = toon(0xf08a2a), cream = toon(0xffe2b8);
+    if (arenaStage) paintBossMaterial(orange, arenaStage);
     const S = (r, w = 18, h = 14) => new THREE.SphereGeometry(r, w, h);
     this.root = new THREE.Group();
     this.root.scale.setScalar(scale);
@@ -88,7 +90,10 @@ export class CatRig {
     this.glb = attachGlb(this.body, 'model_big_cat', 3.3, -1.45, [this.body]);
     if (this.glb) {
       const r = autoRig(this.glb, { height: 3.3, joints: J, parents: PARENTS, weigh: weighCat });
-      if (r) this.bones = r.bones;
+      if (r) {
+        this.bones = r.bones;
+        if (arenaStage) paintBossMaterial(r.mesh.material, arenaStage);
+      }
     }
   }
 
@@ -148,7 +153,7 @@ export class CatRig {
       P.head = [-0.15 - k * 0.08, look[1], 0];
       P.tail0 = [-0.25, Math.sin(t * w) * (0.2 + k * 0.2), 0]; P.tail1 = [0, Math.sin(t * w - 1) * 0.2, 0];
       rate = 20;
-    } else if (mode === 'leap') {
+    } else if (mode === 'leap' || mode === 'pounceArc') {
       // stretched flying pounce: front paws reach, back legs trail, tail streams behind
       pitch = -0.3 + k * 0.6;
       P.flU = [-0.7, 0, -0.15]; P.frU = [-0.7, 0, 0.15]; P.flL = [-0.3, 0, 0]; P.frL = [-0.3, 0, 0];
@@ -156,6 +161,13 @@ export class CatRig {
       P.chest = [-0.12, 0, 0]; P.hips = [0.08, 0, 0]; P.head = [-0.25, 0, 0];
       P.tail0 = [-0.55, 0, 0]; P.tail1 = [-0.15, 0, 0];
       rate = 25;
+      if (mode === 'pounceArc') {
+        const hang = Math.sin(Math.PI * k), reach = k * k;
+        P.flL = [-0.55 * hang + 0.28 * reach, 0, 0];
+        P.frL = [-0.42 * hang + 0.32 * reach, 0, 0];
+        P.blL = [0.45 * hang, 0, 0]; P.brL = [0.55 * hang, 0, 0];
+        tailSwish(0.22 * hang, 6, -0.55 + 0.48 * reach);
+      }
     } else if (mode === 'land') {
       // squash on impact
       bodyY = 1.45 - k * 0.25; pitch = 0.12 * k;
@@ -249,7 +261,7 @@ export class ChaseCat extends Chaser {
 export class BigCatBoss extends Boss {
   constructor(stage, x, y, z) {
     super(stage, x, y, z, { name: 'THE BIG CAT', portrait: 'portrait_cat', key: 'cat' }); // Old hp 6, phaseHp 2.
-    this.rig = new CatRig(0.95);
+    this.rig = new CatRig(0.95, stage);
     this.obj.add(this.rig.root);
     this.home = new THREE.Vector3(x, y, z);
     this.setBox(3.6, 3.0, 3.6);
@@ -355,6 +367,7 @@ export class BigCatBoss extends Boss {
         if (k > 0.5 && !this.swiped) {
           this.swiped = true;
           const fwd = this.fwd;
+          arenaImpact(this.stage, this.pos.x + fwd.x * 2.6, this.pos.y + 1.1, this.pos.z + fwd.z * 2.6, 2.2, 0xffedb4);
           const to = dirTo(this.pos, p.pos);
           if (toP < 4.4 && fwd.dot(to) > 0.25 && p.pos.y < this.pos.y + 2.2) p.hurt('angel', this.pos.x, this.pos.z);
           this.fx.puff(this.pos.x + fwd.x * 3, this.pos.y + 0.5, this.pos.z + fwd.z * 3, { count: 6, size: 0.5, color: 0xffffff, speed: 4 });
@@ -402,12 +415,13 @@ export class BigCatBoss extends Boss {
         const k = Math.min(1, this.stateT / dur);
         this.pos.lerpVectors(this.leapFrom, this.target, k);
         this.pos.y = this.home.y + Math.sin(k * Math.PI) * 5;
-        this.rig.pose('leap', dt, k);
+        this.rig.pose('pounceArc', dt, k);
         this.powers.sampleLeap(this.stateT, this.pos, k >= 1);
         if (k >= 1) {
           this.marker.visible = false;
           audio.play('stomp');
           this.game.camera.shake(0.8, 0.45);
+          arenaImpact(this.stage, this.pos.x, this.pos.y + 0.8, this.pos.z, 4.8, 0xffcf99);
           this.fx.ring(this.pos.x, this.pos.y, this.pos.z, { color: 0xf0d0a0, radius: 2.4 });
           this.fx.puff(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 8, size: 0.8, color: 0xf0d0a0, speed: 5 });
           // only a pounce that actually hurts counts (god mode / mask blink = a miss, so it still goes dizzy)
