@@ -15,9 +15,11 @@ export function toon(color, extra = {}) {
   return new THREE.MeshToonMaterial({ color, gradientMap: toonGradient(), ...extra });
 }
 
+export const BANDANA_BLUE = 0x114aef;
+
 const C = {
   fur: 0xf7efe0, belly: 0xfffaf2, pink: 0xf2a0ae, nose: 0x161616, brow: 0x4a3a2c, eye: 0xffffff, pupil: 0x101010,
-  bandana: 0x114aef, coin: 0xffc52c, shoe: 0xe02c28, sole: 0xffffff, mouth: 0x5a1222, tongue: 0xff7f92, teeth: 0xffffff,
+  bandana: BANDANA_BLUE, coin: 0xffc52c, shoe: 0xe02c28, sole: 0xffffff, mouth: 0x5a1222, tongue: 0xff7f92, teeth: 0xffffff,
 };
 
 export class NobuPrims {

@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { UNUSED } from './src/art/assetTiers.js';
@@ -44,6 +45,12 @@ const shipAssets = {
     for (const [id, a] of Object.entries(src.assets || {})) {
       if (UNUSED.has(id)) { fs.rmSync(path.join(out, a.file), { force: true }); continue; }
       assets[id] = { file: a.file };
+      // Public character art keeps stable filenames. Refresh cached copies when the art changes.
+      if (id === 'nobu_glb' || id === 'model_nobu_head' || id === 'concept_keyart' ||
+          a.file.startsWith('nobu/') || a.file.startsWith('story/')) {
+        const bytes = fs.readFileSync(path.join(out, a.file));
+        assets[id].revision = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+      }
     }
     fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ assets }));
   },
