@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Assets } from '../art/assets.js';
 import { Entity } from '../entities/entity.js';
 import { toon } from '../player/nobuPrims.js';
 import { onCatStageDispose, disposeProcedural } from './catResources.js';
@@ -18,14 +19,15 @@ export function catRingRects() {
 export class CatArena extends Entity {
   constructor(stage) {
     super(stage, 0, 0, 0); this.alwaysActive = true; this.interactive = false;
+    const deck = stage.theme?.bossInk ? Assets.tex(stage.theme.platform) : null;
     this.tiles = catRingRects().map((r) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(r.w - .025, .3, r.d - .025), toon(0xad835d));
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(r.w - .025, .3, r.d - .025), toon(deck ? 0xffedcf : 0xad835d, { map: deck }));
       mesh.position.set(r.x, -.15, r.z); this.obj.add(mesh);
       const solid = stage.world.addBox(r.x, -.3, r.z, r.w, .3, r.d, { kind: 'moving', ref: this });
       return { ...r, mesh, solid, timer: null };
     });
     this.ledges = [-9.5, 9.5].map((x) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(4, .5, 2.6), toon(0xb05a30)); this.obj.add(mesh);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(4, .5, 2.6), toon(deck ? 0xffdbad : 0xb05a30, { map: deck })); this.obj.add(mesh);
       const solid = stage.world.addBox(x, -1, -10, 4, .5, 2.6, { kind: 'moving', ref: this });
       return { x, z: -10, y: -.5, mesh, solid };
     });

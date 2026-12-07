@@ -1142,6 +1142,41 @@
       "model": "Original eight-frame impact animation",
       "jobId": "",
       "prompt": ""
+    },
+    "arena_cat_floor": {
+      "file": "textures/arena_cat_floor.webp",
+      "usedFor": "Claw-worn sandy courtyard paving",
+      "model": "Original painted Moonlit Litterbox environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_cat_deck": {
+      "file": "textures/arena_cat_deck.webp",
+      "usedFor": "Turquoise and brass terrace tile on the breakaway rim and rising ledges",
+      "model": "Original painted Moonlit Litterbox environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_cat_wall": {
+      "file": "textures/arena_cat_wall.webp",
+      "usedFor": "Ochre canyon retaining stone",
+      "model": "Original painted Moonlit Litterbox environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_cat_ink": {
+      "file": "textures/arena_cat_ink.webp",
+      "usedFor": "Hand-inked tufts layered over Big Cat's fur",
+      "model": "Original painted Moonlit Litterbox environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_cat_sky": {
+      "file": "backgrounds/arena_cat_sky.webp",
+      "usedFor": "Moonlit sapphire canyon with lantern-lit terraces and a silver river",
+      "model": "Original painted Moonlit Litterbox environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

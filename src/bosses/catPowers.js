@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { arenaImpact } from './arenaArt.js';
 import { Entity } from '../entities/entity.js';
 import { Backpack, Cat, explode } from '../entities/breakables.js';
 import { Assets } from '../art/assets.js';
@@ -23,6 +24,7 @@ class TableCat extends Cat {
   pounce() {
     if (this.dead) return;
     this.markBroken(); this.hide(); this.count.visible = false; audio.play('pounce');
+    arenaImpact(this.stage, this.pos.x, this.pos.y + .7, this.pos.z, 4.6, 0xffa566);
     explode(this.stage, this.pos.x, this.pos.y + .4, this.pos.z, 2.3, { kind: 'flat', source: this, color: 0xffb070 });
     this.retire();
   }

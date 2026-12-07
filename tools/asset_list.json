@@ -1822,6 +1822,51 @@
       "model": "Original eight-frame impact animation",
       "usedFor": "Animated attack impacts in boss arenas",
       "prompt": ""
+    },
+    {
+      "id": "arena_cat_floor",
+      "url": "",
+      "dest": "textures/arena_cat_floor.webp",
+      "ops": [],
+      "model": "Original painted Moonlit Litterbox environment art",
+      "usedFor": "Claw-worn sandy courtyard paving",
+      "prompt": ""
+    },
+    {
+      "id": "arena_cat_deck",
+      "url": "",
+      "dest": "textures/arena_cat_deck.webp",
+      "ops": [],
+      "model": "Original painted Moonlit Litterbox environment art",
+      "usedFor": "Turquoise and brass terrace tile on the breakaway rim and rising ledges",
+      "prompt": ""
+    },
+    {
+      "id": "arena_cat_wall",
+      "url": "",
+      "dest": "textures/arena_cat_wall.webp",
+      "ops": [],
+      "model": "Original painted Moonlit Litterbox environment art",
+      "usedFor": "Ochre canyon retaining stone",
+      "prompt": ""
+    },
+    {
+      "id": "arena_cat_ink",
+      "url": "",
+      "dest": "textures/arena_cat_ink.webp",
+      "ops": [],
+      "model": "Original painted Moonlit Litterbox environment art",
+      "usedFor": "Hand-inked tufts layered over Big Cat's fur",
+      "prompt": ""
+    },
+    {
+      "id": "arena_cat_sky",
+      "url": "",
+      "dest": "backgrounds/arena_cat_sky.webp",
+      "ops": [],
+      "model": "Original painted Moonlit Litterbox environment art",
+      "usedFor": "Moonlit sapphire canyon with lantern-lit terraces and a silver river",
+      "prompt": ""
     }
   ]
 }
