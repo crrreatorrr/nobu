@@ -12,6 +12,7 @@ export const RUG_PATTERNS = Object.freeze(['rows', 'checker', 'ring', 'cross']);
 export class ConeTiles extends ArenaTiles {
   constructor(stage) {
     super(stage, { cols: 6, rows: 6, size: 4.2, y: 0 });
+    this.floorTexture = stage.theme?.ground ? Assets.tex(stage.theme.ground) : null;
     this.rugTexture = Assets.tex('rug');
     this.reset();
   }
@@ -43,7 +44,7 @@ export class ConeTiles extends ArenaTiles {
         material.map = this.rugTexture; material.emissive.setHex(Math.floor(this.elapsed*12)%2 ? 0x771144 : 0x25103a);
         if (!tile.rugShown) { material.needsUpdate = true; tile.rugShown = true; }
       } else {
-        tile.solid.enabled = false; material.map = null; material.emissive.setHex(0);
+        tile.solid.enabled = false; material.map = this.floorTexture; material.emissive.setHex(0);
         if (tile.rugShown) { material.needsUpdate = true; tile.rugShown = false; }
         tile.mesh.position.y = -.15 - (t < 2 ? Math.min(6,t*24) : 6*Math.max(0,1-(t-2)/.4));
       }
@@ -52,7 +53,7 @@ export class ConeTiles extends ArenaTiles {
   }
   reset() {
     super.reset(); this.busy = false; this.selected = []; this.elapsed = 0;
-    for (const tile of this.tiles) { tile.mesh.material.map = null; tile.mesh.material.needsUpdate = true; tile.rugShown = false; }
+    for (const tile of this.tiles) { tile.mesh.material.map = this.floorTexture; tile.mesh.material.needsUpdate = true; tile.rugShown = false; }
   }
 }
 

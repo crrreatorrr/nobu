@@ -111,6 +111,8 @@ const BG_COLORS = {
 };
 
 const terrainFallback = {
+  factory_plate_floor: 'tex_l3_ground', factory_service_wall: 'tex_l3_wall',
+  factory_tread_deck: 'tex_l3_platform', factory_skyline: 'bg_level3', factory_throne_hall: 'bg_boss3',
   canyon_trail: 'tex_l2_ground', canyon_strata: 'tex_l2_wall',
   canyon_boards: 'tex_l2_platform', canyon_mesas: 'bg_level2',
   bark_jungle_grass: 'tex_l1_ground', bark_jungle_cliff: 'tex_l1_wall',

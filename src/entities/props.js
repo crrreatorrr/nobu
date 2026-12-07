@@ -722,7 +722,8 @@ export function conveyorStrip(stage, track, span) {
     for (let i = 0; i < 2; i++) { g.beginPath(); g.moveTo(8, 8 + i * 32); g.lineTo(32, 20 + i * 32); g.lineTo(56, 8 + i * 32); g.lineTo(56, 16 + i * 32); g.lineTo(32, 28 + i * 32); g.lineTo(8, 16 + i * 32); g.fill(); }
   }, { repeat: true });
   // A clone is its own GPU texture (it scrolls on its own): it goes with the stage.
-  const tex = conveyorTex.clone();
+  const belt = stage.theme?.conveyor;
+  const tex = (belt && Assets.has(belt) ? Assets.tex(belt) : conveyorTex).clone();
   stage.ownTexture?.(tex);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.needsUpdate = true;
