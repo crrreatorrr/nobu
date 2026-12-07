@@ -368,5 +368,41 @@
     "model": "Painted radial glow",
     "usedFor": "Soft cyan halo around the Sproto Mask pickup",
     "prompt": ""
+  },
+  {
+    "id": "canyon_trail",
+    "url": "",
+    "dest": "textures/canyon_trail.webp",
+    "ops": [],
+    "model": "Original painted canyon environment art",
+    "usedFor": "Wind-worn sandstone floor in Scratchpost Canyon",
+    "prompt": ""
+  },
+  {
+    "id": "canyon_boards",
+    "url": "",
+    "dest": "textures/canyon_boards.webp",
+    "ops": [],
+    "model": "Original painted canyon environment art",
+    "usedFor": "Weathered timber for Scratchpost Canyon bridges and platforms",
+    "prompt": ""
+  },
+  {
+    "id": "canyon_strata",
+    "url": "",
+    "dest": "textures/canyon_strata.webp",
+    "ops": [],
+    "model": "Original painted canyon environment art",
+    "usedFor": "Layered sandstone cliff faces in Scratchpost Canyon",
+    "prompt": ""
+  },
+  {
+    "id": "canyon_mesas",
+    "url": "",
+    "dest": "backgrounds/canyon_mesas.webp",
+    "ops": [],
+    "model": "Original painted canyon environment art",
+    "usedFor": "Scratchpost Canyon skyline with sandstone spires and a natural arch",
+    "prompt": ""
   }
 ]

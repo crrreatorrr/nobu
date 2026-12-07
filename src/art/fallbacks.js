@@ -110,13 +110,15 @@ const BG_COLORS = {
   bg_title: ['#ff8a4a', '#ffd38a', '#2a7aa0'], level_map: ['#2aa0d0', '#5ad0f0', '#3aa04a'],
 };
 
-const jungleFallback = {
+const terrainFallback = {
+  canyon_trail: 'tex_l2_ground', canyon_strata: 'tex_l2_wall',
+  canyon_boards: 'tex_l2_platform', canyon_mesas: 'bg_level2',
   bark_jungle_grass: 'tex_l1_ground', bark_jungle_cliff: 'tex_l1_wall',
   bark_jungle_planks: 'tex_l1_platform', bark_jungle_valley: 'bg_level1',
 };
 
 export function drawFallback(id) {
-  id = jungleFallback[id] ?? id;
+  id = terrainFallback[id] ?? id;
   if (id === 'sproto_mask' || id === 'portrait_mask') return drawSprotoMask(512);
   if (PROCEDURAL[id]) return PROCEDURAL[id]();
 

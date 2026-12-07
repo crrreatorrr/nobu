@@ -729,6 +729,34 @@
       "model": "Painted radial glow",
       "jobId": "",
       "prompt": ""
+    },
+    "canyon_trail": {
+      "file": "textures/canyon_trail.webp",
+      "usedFor": "Wind-worn sandstone floor in Scratchpost Canyon",
+      "model": "Original painted canyon environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "canyon_boards": {
+      "file": "textures/canyon_boards.webp",
+      "usedFor": "Weathered timber for Scratchpost Canyon bridges and platforms",
+      "model": "Original painted canyon environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "canyon_strata": {
+      "file": "textures/canyon_strata.webp",
+      "usedFor": "Layered sandstone cliff faces in Scratchpost Canyon",
+      "model": "Original painted canyon environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "canyon_mesas": {
+      "file": "backgrounds/canyon_mesas.webp",
+      "usedFor": "Scratchpost Canyon skyline with sandstone spires and a natural arch",
+      "model": "Original painted canyon environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }
