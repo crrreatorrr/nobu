@@ -25,6 +25,7 @@ export const QUEEN_INNER = Object.freeze(
 export class QueenCandle extends CandlePillar {
   constructor(stage, x, z, index, inner = false) {
     super(stage, x, z, { y: 1, size: inner ? 2.2 : 2.6, depth: 12 });
+    if (stage.theme?.bossInk) this.mesh.material.map = Assets.tex(stage.theme.platform);
     this.index = index;
     this.inner = inner;
     this.angle = Math.atan2(z, x);
@@ -142,7 +143,10 @@ export class QueenArena extends Entity {
     for (let i = 0; i < 8; i++) {
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(3, 1.2, 0.15),
-        new THREE.MeshBasicMaterial({ color: 0x160d22, fog: false })
+        new THREE.MeshBasicMaterial({
+          color: stage.theme?.bossInk ? 0xcab4a9 : 0x160d22, fog: false,
+          map: stage.theme?.bossInk ? Assets.tex(stage.theme.wall) : null
+        })
       );
       const panel = new THREE.Mesh(
         new THREE.PlaneGeometry(2.9, 1.1),

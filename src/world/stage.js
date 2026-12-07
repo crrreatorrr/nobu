@@ -28,8 +28,9 @@ export const THEMES = {
     sun: 0xffd0f0, sunI: 1.3, hemiI: 1.2, rimI: .5, dust: 0xc8ffd8, music: 'level5', bpm: 128,
   },
   boss5: {
-    name: 'The Candle Chart', ground: 'pipeline_grid', wall: 'pipeline_manifold', platform: 'pipeline_tread',
-    sky: 'pipeline_gallery', fog: 0x1a0828, fogNear: 40, fogFar: 120, hemiSky: 0xffa0d0, hemiGround: 0x062014, sun: 0xc8ffd8, sunI: 1.3, hemiI: 1.2,
+    bossInk: 'arena_queen_ink', skyHorizon: 0.50,
+    name: 'The Candle Chart', ground: 'arena_queen_floor', wall: 'arena_queen_wall', platform: 'arena_queen_deck',
+    sky: 'arena_queen_sky', fog: 0x1a0828, fogNear: 40, fogFar: 120, hemiSky: 0xffa0d0, hemiGround: 0x062014, sun: 0xc8ffd8, sunI: 1.3, hemiI: 1.2,
     dust: 0xc8ffd8, music: 'boss5',
   },
   river: {

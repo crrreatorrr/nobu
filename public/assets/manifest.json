@@ -1247,6 +1247,41 @@
       "model": "Original painted Titan Living Room environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "arena_queen_floor": {
+      "file": "textures/arena_queen_floor.webp",
+      "usedFor": "Brass-inlaid slate terrazzo on the outer trading ring",
+      "model": "Original painted The Candle Chart environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_queen_deck": {
+      "file": "textures/arena_queen_deck.webp",
+      "usedFor": "Neutral silver platform caps beneath red and green trading signals",
+      "model": "Original painted The Candle Chart environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_queen_wall": {
+      "file": "textures/arena_queen_wall.webp",
+      "usedFor": "Fluted bronze ticker housings",
+      "model": "Original painted The Candle Chart environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_queen_ink": {
+      "file": "textures/arena_queen_ink.webp",
+      "usedFor": "Royal guilloche detail for the Queen and minted helpers",
+      "model": "Original painted The Candle Chart environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "arena_queen_sky": {
+      "file": "backgrounds/arena_queen_sky.webp",
+      "usedFor": "Rose-gold moon and city lights above the exchange gallery",
+      "model": "Original painted The Candle Chart environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

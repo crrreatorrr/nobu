@@ -1034,5 +1034,50 @@
     "model": "Original painted Titan Living Room environment art",
     "usedFor": "Rain-blue window, peacock velvet sofa and pools of lamplight",
     "prompt": ""
+  },
+  {
+    "id": "arena_queen_floor",
+    "url": "",
+    "dest": "textures/arena_queen_floor.webp",
+    "ops": [],
+    "model": "Original painted The Candle Chart environment art",
+    "usedFor": "Brass-inlaid slate terrazzo on the outer trading ring",
+    "prompt": ""
+  },
+  {
+    "id": "arena_queen_deck",
+    "url": "",
+    "dest": "textures/arena_queen_deck.webp",
+    "ops": [],
+    "model": "Original painted The Candle Chart environment art",
+    "usedFor": "Neutral silver platform caps beneath red and green trading signals",
+    "prompt": ""
+  },
+  {
+    "id": "arena_queen_wall",
+    "url": "",
+    "dest": "textures/arena_queen_wall.webp",
+    "ops": [],
+    "model": "Original painted The Candle Chart environment art",
+    "usedFor": "Fluted bronze ticker housings",
+    "prompt": ""
+  },
+  {
+    "id": "arena_queen_ink",
+    "url": "",
+    "dest": "textures/arena_queen_ink.webp",
+    "ops": [],
+    "model": "Original painted The Candle Chart environment art",
+    "usedFor": "Royal guilloche detail for the Queen and minted helpers",
+    "prompt": ""
+  },
+  {
+    "id": "arena_queen_sky",
+    "url": "",
+    "dest": "backgrounds/arena_queen_sky.webp",
+    "ops": [],
+    "model": "Original painted The Candle Chart environment art",
+    "usedFor": "Rose-gold moon and city lights above the exchange gallery",
+    "prompt": ""
   }
 ]
