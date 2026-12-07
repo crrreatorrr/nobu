@@ -757,6 +757,48 @@
       "model": "Original painted canyon environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "factory_plate_floor": {
+      "file": "textures/factory_plate_floor.webp",
+      "usedFor": "Riveted steel deck plates along the Cone Factory route",
+      "model": "Original painted factory environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "factory_tread_deck": {
+      "file": "textures/factory_tread_deck.webp",
+      "usedFor": "Teal and brass tread panels on Cone Factory platforms",
+      "model": "Original painted factory environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "factory_service_wall": {
+      "file": "textures/factory_service_wall.webp",
+      "usedFor": "Enamel cladding and copper pipework on Cone Factory walls",
+      "model": "Original painted factory environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "factory_belt": {
+      "file": "textures/factory_belt.webp",
+      "usedFor": "Moving conveyor treads with amber directional arrows in the Cone Factory",
+      "model": "Original painted factory environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "factory_skyline": {
+      "file": "backgrounds/factory_skyline.webp",
+      "usedFor": "Cone Factory exterior with teal storage tanks and glowing cone furnaces at dusk",
+      "model": "Original painted factory environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "factory_throne_hall": {
+      "file": "backgrounds/factory_throne_hall.webp",
+      "usedFor": "Furnace windows, overhead cranes and vaulted trusses in the Throne of Shame",
+      "model": "Original painted factory environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

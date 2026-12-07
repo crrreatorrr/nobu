@@ -62,8 +62,14 @@ export const THEMES = {
     dust: 0xd8d2f0, music: 'boss',
   },
   3: {
-    name: 'Cone Factory', ground: 'tex_l3_ground', wall: 'tex_l3_wall', platform: 'tex_l3_platform',
-    sky: 'bg_level3', fog: 0x2a1440, fogNear: 30, fogFar: 95, hemiSky: 0xc8a0ff, hemiGround: 0x2a1030, sun: 0xffe0f0, sunI: 1.35, hemiI: 1.25,
+    name: 'Cone Factory', ground: 'factory_plate_floor', wall: 'factory_service_wall', platform: 'factory_tread_deck',
+    conveyor: 'factory_belt',
+    terrainColors: {
+      ground: colorRamp(0xbcece0, 0xaac9fa, 0xffdaa0, 0xe8bbdf, 0x9ad7dd, 0xffbd99),
+      bank:   colorRamp(0xb8d9ce, 0x94afd0, 0xe2bc8d, 0xc3a4ca, 0x9bc8c8, 0xe2b09d),
+      wall:   colorRamp(0xc1dbed, 0xb8ace0, 0xfbd9ba, 0xdebad9, 0xabdfdc, 0xf8c1a0),
+    },
+    sky: 'factory_skyline', fog: 0x2a1440, fogNear: 30, fogFar: 95, hemiSky: 0xc8a0ff, hemiGround: 0x2a1030, sun: 0xffe0f0, sunI: 1.35, hemiI: 1.25,
     dust: 0xd4cce8, music: 'level3',
   },
   // bonus stages (procedural textures, see art/procedural.js)
@@ -78,8 +84,8 @@ export const THEMES = {
     dust: 0x8a8098, music: 'level3',
   },
   boss3: {
-    name: 'Throne of Shame', ground: 'tex_l3_ground', wall: 'tex_l3_wall', platform: 'tex_l3_platform',
-    sky: 'bg_boss3', fog: 0x2a0a30, fogNear: 40, fogFar: 120, hemiSky: 0xffa0d0, hemiGround: 0x200820, sun: 0xffd0e0, sunI: 1.3, hemiI: 1.2,
+    name: 'Throne of Shame', ground: 'factory_plate_floor', wall: 'factory_service_wall', platform: 'factory_tread_deck',
+    sky: 'factory_throne_hall', fog: 0x2a0a30, fogNear: 40, fogFar: 120, hemiSky: 0xffa0d0, hemiGround: 0x200820, sun: 0xffd0e0, sunI: 1.3, hemiI: 1.2,
     dust: 0xe8d0e4, music: 'finalBoss',
   },
 };
