@@ -111,6 +111,8 @@ const BG_COLORS = {
 };
 
 const terrainFallback = {
+  bonus_cave_floor: 'tex_cave_ground', bonus_cave_deck: 'tex_cave_platform', bonus_cave_wall: 'tex_cave_wall',
+  bonus_cave_inlay: 'tex_cave_ground', bonus_cave_sky: 'bg_cave',
   bonus_ride_floor: 'tex_house_ground', bonus_ride_deck: 'tex_house_platform', bonus_ride_wall: 'tex_house_wall',
   bonus_ride_inlay: 'tex_house_ground', bonus_ride_sky: 'bg_house',
   rapids_quay: 'tex_l1_ground', rapids_deck: 'tex_house_ground', rapids_lockstone: 'tex_l2_wall',

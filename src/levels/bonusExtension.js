@@ -104,7 +104,7 @@ export function buildCaveExtension(k,game,stage,{ wideHollow = true } = {}) {
   k.mover(0,0,141,{axis:'z',range:3.5,speed:1.4,w:2.6,d:2.6});
   k.mover(-1.4,0,149,{axis:'z',range:3,speed:1.6,w:2.4,d:2.4});
   k.mover(1.4,0,155,{axis:'z',range:3,speed:1.6,w:2.4,d:2.4,phase:Math.PI});
-  F(158,161,{w:4});k.dog(1.2,0,159.5,'corgi').dogId='cave:corgi-a';
+  F(158,161,{w:4,style:'inlay'});k.dog(1.2,0,159.5,'corgi').dogId='cave:corgi-a';
   k.lily(-1,0,164);k.lily(1,0,167.5);
   k.mover(0,0,171,{axis:'z',range:2.5,speed:1.8,w:2.4,d:2.4});
   F(175,180);k.snacks(-2.4,0,177);k.tix(0,.5,139,0,.5,155,4);k.tix(0,.5,163,0,.5,173,3);
@@ -118,7 +118,7 @@ export function buildCaveExtension(k,game,stage,{ wideHollow = true } = {}) {
   F(257,267);F(267,270,{x:1.6,w:5.4});k.shellback(0,0,261,{range:1.4});
   k.platform(2.6,3.8,265,2.6,2.6);k.pack(2.6,3.8,265.5);k.cracked(-2.4,0,267,{w:3,d:3});
   k.tixArc(-1.6,1,242,1.6,248,3,3);k.tix(0,0,258,0,0,264,3);
-  F(316,321);k.tut(318,'crystals');
+  F(316,321,{style:'inlay'});k.tut(318,'crystals');
   const stones=[[-1.2,0,324],[1.2,.4,328],[-.6,.8,332]].map(([x,y,d])=>k.platform(x,y,d,2.2,2.2));
   stage.add(new EchoCrystal(stage,k.W(0,0,321),stones,5));
   k.platform(.6,1.2,336,3,3);k.snacks(.6,1.2,336.5);k.pitySnacks(.6,1.2,336);
@@ -128,7 +128,7 @@ export function buildCaveExtension(k,game,stage,{ wideHollow = true } = {}) {
   const drone=k.drone(0,2.4,348,{range:2.4,hover:1.2});
   const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.25),new THREE.MeshBasicMaterial({color:0x8affdf,fog:false}));
   shard.position.y=1.2;drone.obj.add(shard);
-  k.platform(0,2,350,2.2,2.2);k.platform(-1.2,1.4,354,2.2,2.2);F(356,359);
+  k.platform(0,2,350,2.2,2.2);k.platform(-1.2,1.4,354,2.2,2.2);F(356,359,{style:'inlay'});
   k.tix(0,.6,324,0,1.2,336,4);k.tix(0,2.2,345,0,2.2,349,2);
   // The source places the exit beneath the return floor. Its launch clears the
   // main surface, and the Hidden can be bitten from the uncovered Hollow.

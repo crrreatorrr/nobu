@@ -1588,6 +1588,51 @@
       "model": "Original painted Roomba Rush environment art",
       "usedFor": "Sunlit living room, hallway and kitchen at dog height",
       "prompt": ""
+    },
+    {
+      "id": "bonus_cave_floor",
+      "url": "",
+      "dest": "textures/bonus_cave_floor.webp",
+      "ops": [],
+      "model": "Original painted Glowworm Grotto environment art",
+      "usedFor": "Wet limestone path with slate chips",
+      "prompt": ""
+    },
+    {
+      "id": "bonus_cave_deck",
+      "url": "",
+      "dest": "textures/bonus_cave_deck.webp",
+      "ops": [],
+      "model": "Original painted Glowworm Grotto environment art",
+      "usedFor": "Banded agate stepping stones",
+      "prompt": ""
+    },
+    {
+      "id": "bonus_cave_wall",
+      "url": "",
+      "dest": "textures/bonus_cave_wall.webp",
+      "ops": [],
+      "model": "Original painted Glowworm Grotto environment art",
+      "usedFor": "Layered indigo cave rock with quartz seams",
+      "prompt": ""
+    },
+    {
+      "id": "bonus_cave_inlay",
+      "url": "",
+      "dest": "textures/bonus_cave_inlay.webp",
+      "ops": [],
+      "model": "Original painted Glowworm Grotto environment art",
+      "usedFor": "Amethyst breccia river and echo-chamber landings",
+      "prompt": ""
+    },
+    {
+      "id": "bonus_cave_sky",
+      "url": "",
+      "dest": "backgrounds/bonus_cave_sky.webp",
+      "ops": [],
+      "model": "Original painted Glowworm Grotto environment art",
+      "usedFor": "Subterranean stream and glowworms in a dark limestone vault",
+      "prompt": ""
     }
   ]
 }
