@@ -458,5 +458,59 @@
     "model": "Original painted factory environment art",
     "usedFor": "Furnace windows, overhead cranes and vaulted trusses in the Throne of Shame",
     "prompt": ""
+  },
+  {
+    "id": "laundry_parquet",
+    "url": "",
+    "dest": "textures/laundry_parquet.webp",
+    "ops": [],
+    "model": "Original painted Laundry Day environment art",
+    "usedFor": "Honey oak basketweave parquet for Laundry Day and the Titan Living Room",
+    "prompt": ""
+  },
+  {
+    "id": "laundry_ticking",
+    "url": "",
+    "dest": "textures/laundry_ticking.webp",
+    "ops": [],
+    "model": "Original painted Laundry Day environment art",
+    "usedFor": "Striped cotton ticking on the ironing board, drum steps and laundry shelves",
+    "prompt": ""
+  },
+  {
+    "id": "laundry_beadboard",
+    "url": "",
+    "dest": "textures/laundry_beadboard.webp",
+    "ops": [],
+    "model": "Original painted Laundry Day environment art",
+    "usedFor": "Painted sage beadboard for Laundry Day walls and shelf fascias",
+    "prompt": ""
+  },
+  {
+    "id": "laundry_checker",
+    "url": "",
+    "dest": "textures/laundry_checker.webp",
+    "ops": [],
+    "model": "Original painted Laundry Day environment art",
+    "usedFor": "Mint and cream ceramic floor tiles in the washroom and kitchen",
+    "prompt": ""
+  },
+  {
+    "id": "laundry_washroom",
+    "url": "",
+    "dest": "backgrounds/laundry_washroom.webp",
+    "ops": [],
+    "model": "Original painted Laundry Day environment art",
+    "usedFor": "Sunlit washroom and pantry panorama for Laundry Day",
+    "prompt": ""
+  },
+  {
+    "id": "laundry_living_room",
+    "url": "",
+    "dest": "backgrounds/laundry_living_room.webp",
+    "ops": [],
+    "model": "Original painted Laundry Day environment art",
+    "usedFor": "Lamplit living room panorama for the Roomba Titan arena",
+    "prompt": ""
   }
 ]

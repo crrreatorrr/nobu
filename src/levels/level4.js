@@ -43,7 +43,7 @@ export function buildLevel4(game,stage,tickets,{corrections=true,sealedCereal=tr
   k.snacks(0, 0, 48.5);                                            // checkpoint 1
 
   k.section(50, 125, L4_TEXT.sections.laundry);
-  F(50, 60);
+  F(50, 60, { style: 'ceramic' });
   k.tut(52, 'spindrum');
   // Clear rotating foreground rims without changing the camera-relative controls.
   k.camZone(58,105,'track',{height:6.5,dist:6,ahead:4.2});
@@ -70,7 +70,7 @@ export function buildLevel4(game,stage,tickets,{corrections=true,sealedCereal=tr
   // ...and a long optional high line over Drum 2, grabbed from its top platform (top at y 6.6, line at 8.6)
   k.zipline(2.6, 8.6, 80, 0.8, 4.4, 102.4);
   k.tix(2.6, 6.85, 82, 0.9, 2.9, 100.5, 8);                        // tickets at the hang height
-  F(104.5, 127);
+  F(104.5, 127, { style: 'ceramic' });
   k.dustBunny(0, 0, 110, { range: 2.6 });
   k.shellback(1.6, 0, 116, { range: 1.2 });
   k.tix(0, 0, 106, 0, 0, 113, 4);
@@ -94,7 +94,7 @@ export function buildLevel4(game,stage,tickets,{corrections=true,sealedCereal=tr
   // Good Boy Route: no deaths by d 128, and golden paws rise beside the board on the left
   k.goodBoy(128, [[-3.0, 0.4, 133, 1.4, 1.8], [-3.2, 1.4, 136.5, 1.4, 1.8], [-3.2, 2.4, 140, 1.8, 3.0]], { jackpot: 15 });
   k.pitySnacks(-2.4, 0, 179);
-  F(177, 250);
+  F(177, 250, { style: 'ceramic' });
 
   k.section(180, 250, L4_TEXT.sections.kitchen);
   k.snacks(0, 0, 181);                                             // checkpoint 2 (132.5 m after checkpoint 1)
