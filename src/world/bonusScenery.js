@@ -1,12 +1,12 @@
 import { Color } from 'three';
 
 // Each color starts at an authored room or landing along the route.
-function scenery(id, bands) {
+function scenery(id, bands, extraFloors = {}) {
   const prefix = 'bonus_' + id + '_';
   const ramp = bands.map(([, color]) => new Color(color));
   return {
     ground: prefix + 'floor', platform: prefix + 'deck', wall: prefix + 'wall', sky: prefix + 'sky',
-    trackFloors: { inlay: prefix + 'inlay' }, wallLayerSize: 3,
+    trackFloors: { inlay: prefix + 'inlay', ...extraFloors }, wallLayerSize: 3,
     terrainColorStarts: bands.map(([distance]) => distance),
     terrainColors: { ground: ramp, platform: ramp, wall: ramp, bank: ramp, inlay: ramp },
   };
@@ -21,4 +21,8 @@ export const BONUS_SCENERY = {
     [0, 0xc1cbe9], [34, 0x91d9c9], [120, 0xbeabf9], [135, 0x9bcffb],
     [180, 0xd7b2bf], [227, 0xb6e8a3], [270, 0x97cac6], [283, 0xdcc5b0], [319, 0xdca6f4], [359, 0xb1c6de],
   ]),
+  g1: scenery('g1', [
+    [0, 0xf8dec0], [36.5, 0xacdfab], [61, 0xe9b288], [86.5, 0xa5d6d1],
+    [113, 0xeaca84], [147, 0xd6ae9f],
+  ], { bank: 'bark_jungle_grass' }),
 };

@@ -995,6 +995,41 @@
       "model": "Original painted Glowworm Grotto environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "bonus_g1_floor": {
+      "file": "textures/bonus_g1_floor.webp",
+      "usedFor": "Packed clay trail with flat pavers and leaf impressions",
+      "model": "Original painted Jungle Crates environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g1_deck": {
+      "file": "textures/bonus_g1_deck.webp",
+      "usedFor": "Lashed bamboo landing decks",
+      "model": "Original painted Jungle Crates environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g1_wall": {
+      "file": "textures/bonus_g1_wall.webp",
+      "usedFor": "Root-bound sandstone retaining walls",
+      "model": "Original painted Jungle Crates environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g1_inlay": {
+      "file": "textures/bonus_g1_inlay.webp",
+      "usedFor": "Terracotta and turquoise mosaic landing",
+      "model": "Original painted Jungle Crates environment art",
+      "jobId": "",
+      "prompt": ""
+    },
+    "bonus_g1_sky": {
+      "file": "backgrounds/bonus_g1_sky.webp",
+      "usedFor": "Tropical inlet, forest terraces and a waterfall",
+      "model": "Original painted Jungle Crates environment art",
+      "jobId": "",
+      "prompt": ""
     }
   }
 }

@@ -70,9 +70,9 @@ export function buildGauntlet(id,game,stage,tickets,{corrections=true,decor=true
     for(const[d,h]of[[8.5,1],[12,2],[15.5,3]])for(let i=0;i<h;i++)k.lunch(0,i,d);
     k.pack(0,3,15.5,0);k.guideArc(0,1,8.5,0,15.5,2.5);
     k.floor(36.5,50);checkpoint(k,0,0,44);k.pack(-2,0,47,0);k.pack(2,0,47,0);k.pitySnacks(0,0,39);
-    k.floor(61,70);k.pack(0,0,66,0);k.floor(86.5,96);checkpoint(k,0,0,92);k.pitySnacks(0,0,88);
+    k.floor(61,70,{style:'inlay'});k.pack(0,0,66,0);k.floor(86.5,96);checkpoint(k,0,0,92);k.pitySnacks(0,0,88);
     k.floor(113,124,{y:2});stack(k,0,2,118,2);k.floor(124,130,{y:[2,0]});k.pitySnacks(0,corrections?2/3:0,128);
-    k.floor(147,158,{y:4});k.pack(-2,4,151,0);k.pack(2,4,151,0);
+    k.floor(147,158,{y:4,style:'platform'});k.pack(-2,4,151,0);k.pack(2,4,151,0);
   }else if(id==='g2'){
     k.floor(-8,8);k.pack(-2.5,0,4,0);k.pack(2.5,0,4,0);k.floor(28.5,36);k.pack(0,0,31,0);
     k.floor(53,64,{y:5});checkpoint(k,0,5,58);stack(k,2.5,5,61,2);
