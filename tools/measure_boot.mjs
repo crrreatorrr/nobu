@@ -100,7 +100,7 @@ const snapshot = async (label, before = Infinity) => {
 
 const t0 = Date.now();
 await page.goto(URL_, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.title-logo', { timeout: 120000 });
+await page.waitForSelector('.trail-junction [data-menu="title"]', { timeout: 120000 });
 const titleAt = Date.now();
 const titleMs = titleAt - t0;
 const out = [{ ...(await snapshot('loaded before the title', titleAt)), titleMs }];

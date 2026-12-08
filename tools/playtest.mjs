@@ -405,7 +405,8 @@ const SUITE = {
     return out;
   },
 
-  // Bounding boxes at 960x540: title logo against menu, banner against tutorial card (plan A5).
+  // Bounding boxes: the title signpost's heading against its menu planks, and the planks inside the
+  // window (src/game/trailMenus.js); banner against tutorial card at 960x540 (plan A5).
   async layout(ctx) {
     const out = {};
     const hit = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
@@ -415,9 +416,13 @@ const SUITE = {
       await sleep(300);
       const boxes = await ctx.eval(() => {
         const r = (el) => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
-        return { logo: r(document.querySelector('.title-logo')), menu: r(document.querySelector('.title-menu .menu')) };
+        const menu = document.querySelector('.trail-junction [data-menu="title"]');
+        return { heading: r(document.querySelector('.trail-junction > header')), menu: r(menu),
+          hidden: menu.scrollHeight - menu.clientHeight };
       });
-      out[`title${vw}x${vh}`] = { logoBottom: Math.round(boxes.logo.bottom), menuTop: Math.round(boxes.menu.top), overlap: hit(boxes.logo, boxes.menu) };
+      out[`title${vw}x${vh}`] = { headingBottom: Math.round(boxes.heading.bottom), menuTop: Math.round(boxes.menu.top),
+        menuBottom: Math.round(boxes.menu.bottom), overlap: hit(boxes.heading, boxes.menu),
+        inWindow: boxes.menu.top >= 0 && boxes.menu.bottom <= vh, scrollsPx: Math.max(0, Math.round(boxes.hidden)) };
       await ctx.shot(`layout-title-${vw}x${vh}`);
     }
     await ctx.page.setViewportSize({ width: 960, height: 540 });
