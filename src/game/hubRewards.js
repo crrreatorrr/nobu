@@ -1,4 +1,5 @@
-// Hub payouts (Hub Tickets through hub.bank, the cross-game cones_tip Relic through hub.reportCone)
+// Hub payouts (Hub Tickets through hub.bank, boss defeats through hub.reportBoss: the cross-game
+// cones_tip Relic and the Bird and Cat pets)
 // are only sent for runs God Mode never touched. A run is God-assisted when God Mode was on at its
 // start, was switched on at any point during it (session.godUsed, see Session.markGodUsed), or is on
 // now. Local progress (the save's Tickets, medals, unlocks) is unchanged; only the hub sends stop.
@@ -17,9 +18,13 @@ export function bankAttempt(session, { amount = session?.levelTickets, durable =
     .then(() => true, (err) => { console.warn('[hub] bank failed', err); return false; });
 }
 
-// hub.reportCone (the cones_tip Relic), unless the run is God-assisted.
-export function reportConeRelic(session) {
+// Story bosses the hub has a nobu.boss_defeated rule for (metaverse-hub item_grant.ts RULES and
+// game.event_rule): bird -> pet_mecha_sproto, cat -> pet_conehead_sproto, cone -> cones_tip.
+export const HUB_BOSSES = ['bird', 'cat', 'cone'];
+
+// hub.reportBoss for this session's boss, unless the run is God-assisted.
+export function reportBossDefeat(session) {
   if (!session || hubRewardsBlocked(session)) return Promise.resolve(false);
-  return hub.reportCone(session.attemptId, session.attemptDurable)
+  return hub.reportBoss(session.attemptId, session.def.bossKey, session.attemptDurable)
     .then(() => true, (err) => { console.warn('[hub] relic failed', err); return false; });
 }

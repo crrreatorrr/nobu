@@ -1,4 +1,4 @@
-// God Mode never earns hub payouts: no hub.bank (Hub Tickets), hub.reportCone (cones_tip Relic)
+// God Mode never earns hub payouts: no hub.bank (Hub Tickets), hub.reportBoss (cones_tip Relic, Bird and Cat pets)
 // or hub.submitScore (trial board) for a run God Mode was on for at any point.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
@@ -7,7 +7,7 @@ import { Session } from '../src/game/session.js';
 import { Game } from '../src/game/game.js';
 import { hub } from '../src/hub/hubBridge.js';
 import { audio } from '../src/audio/audio.js';
-import { bankAttempt, hubRewardsBlocked, reportConeRelic } from '../src/game/hubRewards.js';
+import { bankAttempt, hubRewardsBlocked, reportBossDefeat } from '../src/game/hubRewards.js';
 import { UI, GOD_HUB_NOTE } from '../src/ui/ui.js';
 import { resetWorld } from './helpers.js';
 
@@ -16,7 +16,7 @@ beforeEach(() => {
   resetWorld();
   save.data.godMode = false;
   bank = vi.spyOn(hub, 'bank').mockResolvedValue();
-  cone = vi.spyOn(hub, 'reportCone').mockResolvedValue();
+  cone = vi.spyOn(hub, 'reportBoss').mockResolvedValue();
   score = vi.spyOn(hub, 'submitScore').mockResolvedValue();
   vi.spyOn(hub, 'playerId').mockReturnValue('known-player');
   vi.spyOn(hub, 'flushScores').mockResolvedValue();
@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 afterEach(() => { save.data.godMode = false; vi.restoreAllMocks(); });
 
-const run = (extra = {}) => ({ attemptId: 'a-1', attemptDurable: true, levelTickets: 30, godUsed: false, game: { player: {} }, ...extra });
+const run = (extra = {}) => ({ attemptId: 'a-1', def: { bossKey: 'cone' }, attemptDurable: true, levelTickets: 30, godUsed: false, game: { player: {} }, ...extra });
 const GOD_STATES = [
   ['God Mode on now', () => { save.data.godMode = true; return run(); }],
   ['God Mode used earlier in the run', () => run({ godUsed: true })],
@@ -39,17 +39,17 @@ describe('hubRewardsBlocked', () => {
   });
 });
 
-describe('bankAttempt / reportConeRelic', () => {
+describe('bankAttempt / reportBossDefeat', () => {
   it('a clean run banks its Tickets and reports the Cone', async () => {
     expect(await bankAttempt(run())).toBe(true);
-    expect(await reportConeRelic(run())).toBe(true);
+    expect(await reportBossDefeat(run())).toBe(true);
     expect(bank).toHaveBeenCalledExactlyOnceWith('a-1', 30, true);
-    expect(cone).toHaveBeenCalledExactlyOnceWith('a-1', true);
+    expect(cone).toHaveBeenCalledExactlyOnceWith('a-1', 'cone', true);
   });
 
   it.each(GOD_STATES)('%s: nothing is sent', async (_, make) => {
     expect(await bankAttempt(make())).toBe(false);
-    expect(await reportConeRelic(make())).toBe(false);
+    expect(await reportBossDefeat(make())).toBe(false);
     expect(bank).not.toHaveBeenCalled();
     expect(cone).not.toHaveBeenCalled();
   });

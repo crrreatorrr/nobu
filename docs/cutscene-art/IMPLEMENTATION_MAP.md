@@ -49,7 +49,7 @@ Panel size for every row: 1600×893. Presentation for a comic row: `.cut-panel` 
 | CS-18 | Extend EX-07 | Rapids intro | Before `ui.say(LEVEL_INTRO[6])` | `public/assets/story/cs-18-01-basket.jpg` | `LEVEL_INTRO[6]` |
 | CS-19 | New | First return to a moon ledge after `beatenOf(5)` | A new once-only plate at the ledge. No hook today | `public/assets/story/cs-19-01-ledge.jpg` | `BETWEEN[5]` is the tip, not this picture |
 | CS-20 | New | All five `colorBones` set | No painting today. Banner is `Game.collectBone` | `public/assets/story/cs-20-01-bones.jpg` | `COLOR_BONE_NOBU` |
-| CS-21 | New | First Cone defeat, `reportConeRelic` | `onBossDefeated` when `bossKey === 'cone'`, no card today | `public/assets/story/cs-21-01-tip.jpg` | Cone’s Tip has no flavor card. Optional caption is his existing rescue line about the tip |
+| CS-21 | New | First Cone defeat, `reportBossDefeat` | `onBossDefeated` when `bossKey === 'cone'`, no card today | `public/assets/story/cs-21-01-tip.jpg` | Cone’s Tip has no flavor card. Optional caption is his existing rescue line about the tip |
 | CS-22 | Extend EX-07 | Ride intro | Before `ui.say(LEVEL_INTRO.ride)` | `public/assets/story/cs-22-01-vacuum.jpg` | `LEVEL_INTRO.ride` |
 | CS-23 | New | A later visit to the factory | No hook. Proposed once, on entering level 3 after `finished` | `public/assets/story/cs-23-01-casts.jpg` | No new spoken line required |
 | CS-24 | New | After the queen, the missing piece | No cell flag exists. Proposed once, after `QUEEN_ENDING`, before credits | `public/assets/story/cs-24-01-gap.jpg` | Shipped line “I can smell the last piece.” No rematch boss |
@@ -59,7 +59,7 @@ Panel size for every row: 1600×893. Presentation for a comic row: `.cut-panel` 
 
 Neighboring systems that stay put:
 
-- Cone’s Tip grant: `reportConeRelic` → `hub.reportCone` on the first Cone defeat. CS-21 does not change the grant.
+- Cone’s Tip grant: `reportBossDefeat` → `hub.reportBoss` on the first Cone defeat. CS-21 does not change the grant.
 - 54 dogs: ids in the level data, barks in `src/story/rescues.js`. CS-05 does not add a bark.
 - Kennel milestones: banners from `BONE_TEXT.kennel`. No still per milestone.
 - Gallery: `GALLERY` in `src/game/kennelData.js`. Adding a story id there is a later choice, not this map’s requirement.

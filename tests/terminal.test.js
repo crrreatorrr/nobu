@@ -92,7 +92,7 @@ describe('case 7: terminal errors stop, transport errors stay queued', () => {
   it('a terminal relic error is not retried', async () => {
     const attempt = await hub.beginAttempt(3);
     sdk.eventError = hubError('amount_over_rule');
-    await hub.reportCone(attempt.id, true);
+    await hub.reportBoss(attempt.id, 'cone', true);
     const key = readHubStore().relics[attempt.id].key;
     expect(readHubStore().relics[attempt.id]).toMatchObject({ key, acked: true, dropped: true });
     expect(sdk.relicGrants).toBe(0);
@@ -100,7 +100,7 @@ describe('case 7: terminal errors stop, transport errors stay queued', () => {
 
     sdk.eventError = null;
     await hub.flush();
-    await hub.reportCone(attempt.id, true);
+    await hub.reportBoss(attempt.id, 'cone', true);
     expect(sdk.calls.event).toHaveLength(sends);
     expect(sdk.relicGrants).toBe(0);
   });
