@@ -1,5 +1,5 @@
-// Hub bridge for NOBU. Wraps @metaverse/hub-sdk and a localStorage key store.
-// Keys are written before any RPC. If the hub is unreachable, play continues
+// Hub bridge for NOBU. Wraps @metaverse/hub-sdk and a localStorage key store (kept in memory for
+// the page when storage refuses it, NOBU-ON-007). Keys are written before any RPC. If the hub is unreachable, play continues
 // and unacked writes stay queued for the next init. Only clears played inside a
 // hub session are queued: standalone play keeps its Tickets locally and pays none.
 import { createHubSdk, HubEvent, HUB_OUTBOX_DB, HUB_OUTBOX_DB_SCOPED, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
@@ -325,19 +325,49 @@ function discardLegacyStore() {
   }
 }
 
+// NOBU-ON-007: a key store that localStorage refused to save (full, or blocked) is kept here, per
+// storage key, for the rest of this page, and read over whatever storage still holds. Sends then
+// go out under the same keys they would have had on disk: each key is still made once per attempt
+// and kept until the page closes, so the hub's idempotency holds, and the SDK outbox (IndexedDB)
+// keeps a queued write under its key across a reload. What a reload loses is only nobu's own record
+// of the attempt, so that write is not retried by nobu: a lost retry, never a second key for one
+// clear. The first write storage accepts again carries the kept rows to disk and ends this.
+const memoryStores = new Map();
+let memoryWarned = false;
+
+/** Test hook: forget the in-memory key stores (a new page). */
+export function forgetMemoryKeyStores() {
+  memoryStores.clear();
+  memoryWarned = false;
+}
+
+/** True while this page keeps its hub keys in memory because storage refused them. */
+export function keyStoreInMemory() {
+  return memoryStores.size > 0;
+}
+
+function keepInMemory(key, store, err) {
+  memoryStores.set(key, store);
+  if (memoryWarned) return;
+  memoryWarned = true;
+  console.warn('[hub] key store could not be saved in this browser; keys are kept in memory for this page and still sent', err);
+}
+
+function bareOwner() {
+  let owner = null;
+  try { owner = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')?.owner; } catch { /* unreadable */ }
+  if (!(typeof owner === 'string' && owner)) owner = memoryStores.get(STORAGE_KEY)?.owner;
+  return typeof owner === 'string' && owner ? owner : null;
+}
+
 // This tab's store: the bare key unless it is owned by a different account than this tab's.
 function activeKey() {
   if (!tabOwner) return STORAGE_KEY;
-  try {
-    const owner = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')?.owner;
-    return typeof owner === 'string' && owner && owner !== tabOwner ? `${STORAGE_KEY}@${tabOwner}` : STORAGE_KEY;
-  } catch {
-    return STORAGE_KEY;
-  }
+  const owner = bareOwner();
+  return owner && owner !== tabOwner ? `${STORAGE_KEY}@${tabOwner}` : STORAGE_KEY;
 }
 
-function readStore(key = activeKey()) {
-  discardLegacyStore();
+function readDisk(key) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return emptyStore();
@@ -345,6 +375,13 @@ function readStore(key = activeKey()) {
   } catch {
     return emptyStore();
   }
+}
+
+function readStore(key = activeKey()) {
+  discardLegacyStore();
+  const disk = readDisk(key);
+  const kept = memoryStores.get(key);
+  return kept ? mergeStore(disk, kept) : disk;
 }
 
 function mergeAttempts(disk = {}, ours = {}) {
@@ -474,22 +511,30 @@ function mergeStore(disk, ours) {
   };
 }
 
+// True once the change is in the key store: on disk, or (storage refused it) in this page's memory.
 function writeMerged(produce) {
   const run = () => {
+    let key, finalStore;
     try {
       // Chosen inside the lock, so two accounts cannot both claim an unowned bare key.
-      const key = activeKey();
+      key = activeKey();
       const disk = readStore(key);
       const draft = produce(structuredClone(disk)) || disk;
       const latest = readStore(key);
-      const finalStore = mergeStore(latest, draft);
+      finalStore = mergeStore(latest, draft);
       if (tabOwner && !finalStore.owner) finalStore.owner = tabOwner;
-      localStorage.setItem(key, JSON.stringify(finalStore));
-      return true;
     } catch (err) {
       console.warn('[hub] key store was not saved', err);
       return false;
     }
+    try {
+      localStorage.setItem(key, JSON.stringify(finalStore));
+      // Everything kept in memory is in finalStore, so the disk copy now has it.
+      memoryStores.delete(key);
+    } catch (err) {
+      keepInMemory(key, finalStore, err);
+    }
+    return true;
   };
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
     return navigator.locks.request(LOCK_NAME, run);
@@ -993,6 +1038,8 @@ class HubBridge {
       s.attempts[id] = { level: levelId };
       return s;
     });
+    // `ok`: the id is in the key store, so its earn and relic can be sent under it. When storage
+    // is full that store is this page's memory (keyStoreInMemory), and they are still sent.
     const saved = wrote && readStore().attempts[id]?.level === levelId;
     if (!saved) console.warn('[hub] level attempt id was not saved; earnTickets will not be sent');
     return { id, ok: !!saved };

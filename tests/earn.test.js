@@ -179,22 +179,23 @@ describe('case 1: one attempt produces one earn key', () => {
     expect(creditedEarnTotal()).toBe(18);
   });
 
-  it('a persist failure sends nothing', async () => {
+  // NOBU-ON-007: a key store storage refuses is kept in memory for the page and still sent.
+  it('a persist failure still sends under the attempt id, kept in memory', async () => {
     const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
     });
     try {
       const attempt = await hub.beginAttempt(1);
-      expect(attempt.ok).toBe(false);
+      expect(attempt.ok).toBe(true);
       await hub.bank(attempt.id, 15, attempt.ok);
-      expect(sdk.calls.earn).toHaveLength(0);
-      expect(creditedEarnTotal()).toBe(0);
+      expect(sdk.calls.earn).toEqual(levelEndCalls(attempt.id, 15));
+      expect(creditedEarnTotal()).toBe(15);
     } finally {
       spy.mockRestore();
     }
   });
 
-  it('a persist failure while saving the earn key sends nothing', async () => {
+  it('a persist failure while saving the earn key still sends it once', async () => {
     const attempt = await hub.beginAttempt(1);
     expect(attempt.ok).toBe(true);
     const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
@@ -202,9 +203,10 @@ describe('case 1: one attempt produces one earn key', () => {
     });
     try {
       await hub.bank(attempt.id, 15, true);
-      expect(sdk.calls.earn).toHaveLength(0);
+      await hub.bank(attempt.id, 15, true);
+      expect(sdk.calls.earn).toEqual(levelEndCalls(attempt.id, 15));
       expect(readHubStore().earns?.[attempt.id]).toBeUndefined();
-      expect(creditedEarnTotal()).toBe(0);
+      expect(creditedEarnTotal()).toBe(15);
     } finally {
       spy.mockRestore();
     }

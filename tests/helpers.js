@@ -1,6 +1,6 @@
 import { LEVEL_END_MAX_AMOUNT } from '../src/config/tickets.js';
 import { save, START_LIVES } from '../src/core/save.js';
-import { hub } from '../src/hub/hubBridge.js';
+import { forgetMemoryKeyStores, hub } from '../src/hub/hubBridge.js';
 import { resetLocks } from './locks.js';
 import { resetSdk, sdk } from './sdkState.js';
 
@@ -41,6 +41,7 @@ export function resetHub(h = hub) {
 export function resetWorld() {
   localStorage.clear();
   sessionStorage.clear();
+  forgetMemoryKeyStores();
   resetSdk();
   resetLocks();
   // Opens this browser's save afresh: the progress store, settings and wallet all start empty.
