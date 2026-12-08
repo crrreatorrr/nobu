@@ -1,7 +1,6 @@
 // New track-authored gameplay props. Elevated geometry is made of Solids, never spans.
 import * as THREE from 'three';
 import { Entity } from './entity.js';
-import { Solid } from '../world/physics.js';
 import { platformMesh } from './props.js';
 import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';

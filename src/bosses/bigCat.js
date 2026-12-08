@@ -7,7 +7,6 @@ import { Boss, makeMarker, setMarkerRim, dirTo, rotY, attachGlb, flamePart, spik
 import { styleLane } from './readability.js';
 import { arenaImpact, paintBossMaterial } from './arenaArt.js';
 import { autoRig, sstep, chain, segDist, blendPose } from './autorig.js';
-import { Entity } from '../entities/entity.js';
 import { Chaser } from '../entities/chaser.js';
 import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';

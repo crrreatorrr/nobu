@@ -27,7 +27,7 @@ test('trials omit both high detour loops while preserving the four ordinary raft
 });
 
 function actualPlayer(f){
- const{game,stage}=f;game.loadout={effects:{},cosmeticSlots:()=>({})};game.onPlayerDeath=()=>{};game.onFlop=()=>{};game.maskPickup=()=>{};game.ui.setConed=()=>{};
+ const{game}=f;game.loadout={effects:{},cosmeticSlots:()=>({})};game.onPlayerDeath=()=>{};game.onFlop=()=>{};game.maskPickup=()=>{};game.ui.setConed=()=>{};
  const p=Object.create(Player.prototype);Object.assign(p,{game,pos:new THREE.Vector3(),vel:new THREE.Vector3(),root:new THREE.Group(),model:{},wings:new THREE.Group(),halo:new THREE.Group(),stars:new THREE.Group(),deathCone:new THREE.Group(),_animate(){},_updateShadow(){},_paintGear(){}});
  p.body={pos:p.pos,vel:p.vel,h:1.3,hw:.3,hd:.3,onLand:(...args)=>p._onLand(...args)};game.player=p;p.reset();return p;
 }
@@ -63,7 +63,7 @@ test('physical timing cases reject owned Double/Glide/Crown/dash bypasses when a
 
 function playLane(f,index,{live=false,delay=0,hz=120}={}){
  const dt=1/hz;
- const{stage,game}=f,lane=stage.rapids.timingCases[index],p=actualPlayer(f),start=lane.start-.4;
+ const{stage}=f,lane=stage.rapids.timingCases[index],p=actualPlayer(f),start=lane.start-.4;
  for(const e of stage.entities)if(e instanceof Enemy)e.dead=true;
  const rest=index===1?stage.entities.find(e=>e.rapidsRest):null;
  const targets=[...lane.boxes.map(b=>b.entity),...(rest?[rest]:[])].sort((a,b)=>stage.track.project(a.pos.x,a.pos.z).s-stage.track.project(b.pos.x,b.pos.z).s);

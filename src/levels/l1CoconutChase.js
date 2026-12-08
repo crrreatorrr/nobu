@@ -33,7 +33,7 @@ export class L1CoconutChase extends Chaser {
     const p=this.track.toWorld(C.start,0,5);
     this.fx.puff(p.x,p.y,p.z,{count:12,color:0x6b8a35,size:.25,speed:1.2,life:1});
   }
-  activate(s){
+  activate(){
     this.warn();
     const cp=this.session?.cp?.pos;
     const checkpoint=cp?this.track.project(cp.x,cp.z).s:C.checkpoint;

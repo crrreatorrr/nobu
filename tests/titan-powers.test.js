@@ -10,7 +10,7 @@ vi.mock('../src/art/assets.js', () => ({
   }
 }));
 vi.mock('../src/audio/audio.js', () => ({ audio: { play: vi.fn() } }));
-import { TitanArena, TITAN_PILLARS, TITAN_TNT, buildTitanArena } from '../src/bosses/titanArena.js';
+import { TITAN_PILLARS, TITAN_TNT, buildTitanArena } from '../src/bosses/titanArena.js';
 import { RoombaTitan, TITAN_PLANS, TITAN_CHAINS, normalizeTitanModel } from '../src/bosses/roombaTitan.js';
 import { Projectiles } from '../src/bosses/common.js';
 import { World, moveBody } from '../src/world/physics.js';

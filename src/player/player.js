@@ -40,7 +40,6 @@ export const BARK_BASE = {
 };
 
 const _fwd = new THREE.Vector3();
-const _tmp = new THREE.Vector3();
 
 export function createNobuModel(kind) {
   if (kind !== 'classic' && Assets.glb) {
@@ -204,7 +203,7 @@ export class Player {
     this._advanceDustFov(dt);
     this.dustDashCool = Math.max(0, (this.dustDashCool || 0) - dt);
     if (this.frozen) { if (this.moonHold) cancelMoonCharge(this); this.dustDashT = 0; this._clearDustFov(); this._animate(dt); return; }
-    if (this.mode === 'dead') { this._updateDeath(dt, stage); this._animate(dt); return; }
+    if (this.mode === 'dead') { this._updateDeath(dt); this._animate(dt); return; }
     if (this.mode === 'victory') { this._animate(dt); this._updateShadow(stage); return; }
 
     const T = TUNING;
@@ -906,7 +905,7 @@ export class Player {
     this.game.onPlayerDeath(type);
   }
 
-  _updateDeath(dt, stage) {
+  _updateDeath(dt) {
     this.deathT += dt;
     const t = this.deathT;
     if (this.deathType === 'fall') {

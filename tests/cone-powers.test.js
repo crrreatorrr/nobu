@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../src/art/assets.js',()=>({Assets:{model:()=>null,tex:()=>new THREE.Texture(),tiled:()=>new THREE.Texture(),has:()=>false,aspect:()=>1}}));
 vi.mock('../src/audio/audio.js',()=>({audio:{play:vi.fn()}}));
-import { ConeArena, ConeTiles, CONE_PEDESTALS, RUG_PATTERNS, buildConeArena, PEDESTAL_RADIUS, PEDESTAL_MINION_GAP } from '../src/bosses/coneArena.js';
+import { CONE_PEDESTALS, RUG_PATTERNS, buildConeArena, PEDESTAL_RADIUS, PEDESTAL_MINION_GAP } from '../src/bosses/coneArena.js';
 import { EvilCone, CONE_PLANS, CONE_CHAINS, CONE_HIT_RING_GRACE, CONE_CLONE_LOCK } from '../src/bosses/evilCone.js';
 import { Projectiles, pullToward } from '../src/bosses/common.js';
 import { World, moveBody } from '../src/world/physics.js';

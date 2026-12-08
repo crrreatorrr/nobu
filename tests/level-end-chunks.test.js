@@ -4,7 +4,6 @@ import { hub } from '../src/hub/hubBridge.js';
 import {
   HUB_STORAGE_KEY_V1,
   creditedForBase,
-  levelEndCalls,
   readHubStore,
   readyHub,
   resetHub,

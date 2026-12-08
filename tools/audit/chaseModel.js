@@ -3,7 +3,7 @@ import { chaseSpeed } from '../../src/config/chase.js';
 // touching Snacks does not teleport/reset ChaseCat on a deathless run. This is a feasibility
 // model (stationary break estimates, 8 m/s running), not an input recording or a playtest.
 const damp = (x, target, k, dt) => x + (target - x) * (1 - Math.exp(-k * dt));
-export function run({ start, catStart, delay, stops = [], until, blocked = [], pits = [], speed: speed0 = 6.7, catchUp = 1, catchUpSpeed = Infinity, catchAt = 2.4, dda = 1, model, scale = 1 }) {
+export function run({ start, catStart, delay, stops = [], until, blocked = [], pits = [], speed: speed0 = 6.7, catchUp = 1, catchUpSpeed = Infinity, catchAt = 2.4, dda = 1, model }) {
   let ps = start, cs = catStart, speed = 2.5, wait = delay, leap = 0, pitWait = 0, pitEnd = 0, minGap = Infinity;
   const pending = stops.map((stop) => ({ ...stop, left: stop.dur }));
   const dt = 1 / 240;

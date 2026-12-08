@@ -9,7 +9,7 @@ import { Solid } from '../world/physics.js';
 import { toon } from '../player/nobuPrims.js';
 import { Assets } from '../art/assets.js';
 import { audio } from '../audio/audio.js';
-import { textSprite, textTexture, makeShadow, placeShadow } from './fx.js';
+import { textSprite, textTexture, makeShadow } from './fx.js';
 import { randInt, rand, canvasTex } from '../core/util.js';
 import { TUNING } from '../player/player.js';
 
@@ -96,7 +96,7 @@ export class Backpack extends Breakable {
       this.model.position.y = 0;
     }
   }
-  break(player, how) {
+  break() {
     if (!this.markBroken()) return;
     this.hide();
     const y = this.pos.y + 0.5;
@@ -110,7 +110,7 @@ export class Backpack extends Breakable {
   onFlop(p) { this.break(p, 'flop'); }
   onExplosion() { this.break(null, 'boom'); }
   onHeadHit(p) { this.break(p, 'head'); }
-  onLand(p, impact) {
+  onLand(p) {
     if (this.broken) return false;
     const flopping = p.mode === 'flop';
     this.break(p, 'stomp');

@@ -35,7 +35,7 @@ it('keeps the late-move paths free of countables and closes sky detours in trial
  expect(stage.entities.filter(e=>e instanceof PumpStone)).toHaveLength(10);
 });
 it('pumps once per real landing, carries its rider on both rises and resets after the original timer',()=>{
- const{p,stage,k,tick}=build(),stone=k.pumpStone(0,.4,12,{float:2.4});
+ const{p,k,tick}=build(),stone=k.pumpStone(0,.4,12,{float:2.4});
  vi.spyOn(input,'held').mockReturnValue(false);vi.spyOn(input,'pressed').mockReturnValue(false);
  p.spawnAt(k.W(0,2.5,12),0);for(let i=0;i<120&&!p.body.grounded;i++)tick(1/120,[stone]);
  expect(p.body.ground).toBe(stone.solid);expect(stone.pumps).toBe(1);

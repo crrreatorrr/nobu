@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('../src/art/assets.js', () => ({
   Assets: {
     model: () => null,
@@ -299,7 +299,7 @@ it('crumples on a live Dust hit while supported by an existing inner candle and 
   expect(boss.crumpled).toBe(false);
 });
 function realPlayer(f) {
-  const { game, stage } = f;
+  const { game } = f;
   save.reset();
   save.data.godMode = false;
   save.data.beaten[4] = true;

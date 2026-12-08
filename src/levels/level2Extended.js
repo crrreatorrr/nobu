@@ -21,7 +21,7 @@ import { rand, pick } from '../core/util.js';
 export function buildLevel2Extended(game, stage, tickets, {corrections = true} = {}) {
   const track = makeTrack(stage, turtle([0, 0, 30], EXTENDED_MOVES));
   const k = makeKit(game, stage, tickets, track);
-  installCanyonKit(k,game,stage);
+  installCanyonKit(k,game);
   const items=corrections?CORRECTED_CHASE_ITEMS:EXTENDED_CHASE_ITEMS;
   const dogs=corrections?CORRECTED_DOGS:EXTENDED_DOGS;
 

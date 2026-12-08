@@ -5,7 +5,6 @@
 import * as THREE from 'three';
 
 const STEP = 0.5;
-const UP = new THREE.Vector3(0, 1, 0);
 
 // Build control points from turtle moves: [length, turnDegrees, climb]. Heading 0 = toward -Z.
 export function turtle(start, moves, heading = 0) {

@@ -71,7 +71,7 @@ export class YarnAvalanche extends CoconutRoller {
     const p=this.player,ps=p.body.s??0,session=this.session,active=ps>this.until-6&&ps<this.d;
     this.timer-=dt;
     const free=this.skip==='shadow'?this.freeLane():-1;
-    for(let i=0;i<this.shadows.length;i++){const {m,lane}=this.shadows[i];m.material.opacity=active&&this.timer<=1.5&&i===free?.55:0;}
+    for(let i=0;i<this.shadows.length;i++){const {m}=this.shadows[i];m.material.opacity=active&&this.timer<=1.5&&i===free?.55:0;}
     if(active&&this.timer<=0){
       this.timer=this.every;
       for(let i=0;i<this.lanes.length;i++){

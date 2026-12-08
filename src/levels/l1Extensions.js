@@ -22,7 +22,7 @@ export function buildL1Extensions(k,game,stage,{labels,corrections=false}={}) {
   k.platform(-.6,2.2,CW+49.5,3,3);k.pitySnacks(-.6,2.2,CW+49.5);
   k.mystery(-2.4,2.2,CW+50.5,{slot:0});
   k.zoomieGate(2.6,0,CW+(corrections?72:62),{plateD:CW+59,open:corrections?1.2:2.2});
-  const moon=k.moonLedge(2.6,9,CW+52,{w:2.4,dd:2.4,gatedBox:k.gatedArea(1.3,3.9,8.8,11,CW+50.5,CW+53.5)});
+  k.moonLedge(2.6,9,CW+52,{w:2.4,dd:2.4,gatedBox:k.gatedArea(1.3,3.9,8.8,11,CW+50.5,CW+53.5)});
   const extra=k.oneUp(2.6,9,CW+52);extra.countable=false;gatedTickets(()=>k.tixRing(2.6,9.4,CW+52,.7,10));
   k.zipline(-.6,4.4,CW+50,0,1.6,CW+58,{speed:9});k.floor(CW+58,CW+75);
   armCanopySquirrel(k.squirrel(.6,0,CW+63),CW+59);k.snacks(-2.6,0,CW+60);k.tix(-2.4,0,CW+64,-2.4,0,CW+73,5);
@@ -88,7 +88,7 @@ function buildWaterfallHollow(k,game,stage,labels) {
     floorY=Math.min(...floors.map(e=>e.solid.max.y));start=kd.start(-1,.05,ST+30).clone();
     kd.flip(-1,0,ST+38,{w:3,d:2.2,period:3.4});kd.flip(-1,0,ST+41,{w:3,d:2.2,period:3.4,phase:1.7});
     kd.dog(-1.6,0,ST+47,'shiba').dogId='1:shiba-c';kd.mystery(-.2,0,ST+50,{slot:1});kd.oneUp(-1,0,ST+56);kd.tix(-1,0,ST+31,-1,0,ST+63,8);
-    const vent=kd.smogVent(-1,0,ST+60,{lift:6,gatedBox:k.gatedArea(-2.2,.2,14.5,17,ST+58.5,ST+61.5)});
+    kd.smogVent(-1,0,ST+60,{lift:6,gatedBox:k.gatedArea(-2.2,.2,14.5,17,ST+58.5,ST+61.5)});
     kd.platform(-1,6,ST+60,2.4,2.4);const from=game.tickets.list.length;kd.tixRing(-1,6.4,ST+60,.7,15);for(const tk of game.tickets.list.slice(from))tk.source='jackpot';
   }});
   const lost=k.W(-3,.05,ST+28.5),kept=k.W(-1,.05,ST+66);

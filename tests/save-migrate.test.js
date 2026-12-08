@@ -3,7 +3,7 @@ vi.mock('../src/config/trialLayouts.js',()=>({LAYOUT:{1:1,2:1,3:1},HUB_LAYOUT:{1
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CORRUPT_KEY, SAVE_KEY, SETTINGS_KEY, migrateSave, save } from '../src/core/save.js';
 import { LEVEL_DOGS } from '../src/levels/metadata.js';
-import { MAP_ORDER, isOpen, levelDef } from '../src/levels/registry.js';
+import { MAP_ORDER, isOpen } from '../src/levels/registry.js';
 import { Game } from '../src/game/game.js';
 import { Player } from '../src/player/player.js';
 import { hub } from '../src/hub/hubBridge.js';

@@ -26,7 +26,6 @@ export { turtle };
 export function makeKit(game, stage, tickets, track = null) {
   const add = (e) => stage.add(e);
   const popup = (id) => () => game.ui.tutorial(id);
-  const v = new THREE.Vector3();
   // world position for (x, y, d); y is relative to the path height
   const W = (x, y, d) => (track ? (track.authorToWorld || track.toWorld).call(track, d, x, y, new THREE.Vector3()) : new THREE.Vector3(x, y, -d));
   const yawAt = (d) => (track ? track.yaw(d) : Math.PI);

@@ -16,7 +16,7 @@ function panel(exAmount = 10, exBusy = false) {
 
 function rememberExchange(response, serverDebit) {
   const server = { tickets: save.data.tickets };
-  sdk.exchangeResponder = (tickets, key) => {
+  sdk.exchangeResponder = (tickets) => {
     server.tickets -= serverDebit ?? tickets;
     return response;
   };

@@ -12,7 +12,6 @@ import { BirdEscort, BirdEggCraters, BIRD_PERCHES, moveBirdCage } from './birdAr
 import { autoRig, sstep, blendPose } from './autorig.js';
 import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';
-import { Assets } from '../art/assets.js';
 import { damp, rand, clamp } from '../core/util.js';
 
 const ARENA = 11;

@@ -5,7 +5,7 @@ vi.mock('../src/entities/fx.js',()=>({makeShadow:()=>new THREE.Group(),placeShad
 vi.mock('../src/audio/audio.js',()=>({audio:{play:vi.fn()}}));
 import { MechaBird } from '../src/bosses/mechaBird.js';
 import { Projectiles } from '../src/bosses/common.js';
-import { BirdWindLanes, BirdEggCraters,buildBirdArena } from '../src/bosses/birdArena.js';
+import { BirdWindLanes,buildBirdArena } from '../src/bosses/birdArena.js';
 import { Stage } from '../src/world/stage.js';
 import { World,moveBody } from '../src/world/physics.js';
 import { audio } from '../src/audio/audio.js';
