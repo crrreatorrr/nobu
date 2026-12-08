@@ -2,7 +2,7 @@
 // Keys are written before any RPC. If the hub is unreachable, play continues
 // and unacked writes stay queued for the next init. Only clears played inside a
 // hub session are queued: standalone play keeps its Tickets locally and pays none.
-import { createHubSdk, HubEvent, HUB_OUTBOX_DB, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
+import { createHubSdk, HubEvent, HUB_OUTBOX_DB, HUB_OUTBOX_DB_SCOPED, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
 import { save } from '../core/save.js';
 import { CARRY_MAX, LEVEL_END_MAX_AMOUNT } from '../config/tickets.js';
 import { TRIAL_BOARD, trialLayout, trialVariant, canUploadTrial } from '../config/trials.js';
@@ -647,12 +647,17 @@ function isTerminal(code) {
   return code === 'idempotency_mismatch' || code === 'amount_over_rule' || code === 'zero_value' || code === 'unknown_reason' || code.endsWith('_cap');
 }
 
-async function openWrites(mode) {
+// SDK 0.13.0 keeps unacked writes in `hub-outbox-scoped`, one row per (player, game, key) under an
+// `id` key path, and only drains the 0.12.0 `hub-outbox` (key path `key`) into it at init. A row the
+// drain could not move stays in the old database, so nobu reads both, the scoped one first.
+const OUTBOX_DBS = [HUB_OUTBOX_DB_SCOPED, HUB_OUTBOX_DB].filter(Boolean);
+
+async function openWrites(name, mode) {
   if (typeof indexedDB === 'undefined' || !indexedDB.databases) throw new Error('no idb');
   const dbs = await indexedDB.databases();
-  if (!dbs.some((db) => db.name === HUB_OUTBOX_DB)) throw new Error('no outbox');
+  if (!dbs.some((db) => db.name === name)) throw new Error('no outbox');
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(HUB_OUTBOX_DB);
+    const req = indexedDB.open(name);
     req.onerror = () => reject(req.error || new Error('idb'));
     req.onupgradeneeded = () => {
       try { req.transaction.abort(); } catch { /* leave the SDK schema alone */ }
@@ -679,43 +684,53 @@ function txDone(tx, db) {
   });
 }
 
-// The SDK's `hub-outbox` database is shared by every game on the origin. Each row
-// carries the `gameId` of the session that queued it (SDK `sendOnce`), and the keys
-// are bare UUIDs with no game prefix, so `gameId` is the only owner mark. nobu picks
-// and deletes only its own rows. A row without `gameId` is never treated as nobu's.
+// Every game on the origin shares the SDK's outbox databases. Each row carries the `gameId` of
+// the session that queued it (SDK `sendOnce`), and the idempotency keys are bare UUIDs with no
+// game prefix, so `gameId` is the only owner mark. nobu picks and deletes only its own rows. A row
+// without `gameId` is never treated as nobu's.
 function isOwnOutboxRow(row) {
   return !!row && row.gameId === GAME_ID;
 }
 
 async function firstOutboxKey() {
-  try {
-    const { db, store, tx } = await openWrites('readonly');
-    const key = await new Promise((resolve) => {
-      const req = store.getAll();
-      req.onsuccess = () => {
-        const rows = req.result || [];
-        resolve(rows.find(isOwnOutboxRow)?.key || null);
-      };
-      req.onerror = () => resolve(null);
-    });
-    await txDone(tx, db);
-    return key;
-  } catch {
-    return null;
+  for (const name of OUTBOX_DBS) {
+    try {
+      const { db, store, tx } = await openWrites(name, 'readonly');
+      const key = await new Promise((resolve) => {
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const rows = req.result || [];
+          resolve(rows.find(isOwnOutboxRow)?.key || null);
+        };
+        req.onerror = () => resolve(null);
+      });
+      await txDone(tx, db);
+      if (key) return key;
+    } catch {
+      /* no such outbox here; try the next */
+    }
   }
+  return null;
 }
 
+// Deletes nobu's rows for idempotency key `key`. In the scoped outbox the row's primary key is its
+// `id` (player, game and key), so rows are matched on their `key` field, never deleted by `key`.
 async function forgetOutbox(key) {
   if (!key) return;
-  try {
-    const { db, store, tx } = await openWrites('readwrite');
-    const req = store.get(key);
-    req.onsuccess = () => {
-      if (isOwnOutboxRow(req.result)) store.delete(key);
-    };
-    await txDone(tx, db);
-  } catch {
-    /* the row stays queued and the next init tries again */
+  for (const name of OUTBOX_DBS) {
+    try {
+      const { db, store, tx } = await openWrites(name, 'readwrite');
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const path = typeof store.keyPath === 'string' ? store.keyPath : 'key';
+        for (const row of req.result || []) {
+          if (isOwnOutboxRow(row) && row.key === key && row[path] != null) store.delete(row[path]);
+        }
+      };
+      await txDone(tx, db);
+    } catch {
+      /* the row stays queued and the next init tries again */
+    }
   }
 }
 

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // Deliberately bypass Vitest's @metaverse/hub-sdk mock alias: exercise generated upstream code.
 import {
   createHubSdk, createNakamaClient, memoryKeyValue, mintMockTicket,
-  NOBU_TRIAL_FLOOR_MS, NOBU_TRIAL_CEIL_MS, HUB_OUTBOX_DB, HubEvent,
+  NOBU_TRIAL_FLOOR_MS, NOBU_TRIAL_CEIL_MS, HUB_OUTBOX_DB_SCOPED, HubEvent,
 } from '../vendor/hub-sdk/dist/index.js';
 // 0.9.0 keeps one outbox handle per page; each case gets a fresh fake IndexedDB, so drop it.
 import { resetOutboxHandle } from '../vendor/hub-sdk/dist/live.js';
@@ -75,9 +75,10 @@ function wire() {
   };
   return { open, sent, answers, closed, tokens };
 }
+// 0.13.0 queues writes in the scoped outbox (one row per player, game and key).
 async function rows() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(HUB_OUTBOX_DB, 1);
+    const request = indexedDB.open(HUB_OUTBOX_DB_SCOPED, 1);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result, read = db.transaction('writes').objectStore('writes').getAll();
