@@ -1,13 +1,16 @@
 // Each stage used to leave its own canvas textures (sign boards, boss gate labels, conveyor belt
 // clones) on the GPU: Stage.dispose freed geometry and the sun's shadow map only. Every texture a
 // stage creates for itself must be freed with it. Asset textures (mocked here) are shared and stay.
+// They are marked by identity, not userData: Texture.clone() copies userData, and a clone of an
+// asset (the sky panorama) is the stage's own and must be freed.
 import { test, vi, expect } from 'vitest';
 import * as THREE from 'three';
 
+const ASSETS = vi.hoisted(() => new WeakSet());
 vi.mock('../src/art/assets.js', () => ({ Assets: {
   has: () => false, model: () => null, animate: () => null, aspect: () => 1,
-  tex: () => { const t = new THREE.Texture({ width: 256, height: 256 }); t.userData.mockAsset = true; return t; },
-  tiled: () => { const t = new THREE.Texture({ width: 256, height: 256 }); t.userData.mockAsset = true; return t; },
+  tex: () => { const t = new THREE.Texture({ width: 256, height: 256 }); ASSETS.add(t); return t; },
+  tiled: () => { const t = new THREE.Texture({ width: 256, height: 256 }); ASSETS.add(t); return t; },
   url: () => '',
 } }));
 
@@ -50,7 +53,7 @@ function build(id, arena) {
 function textures(stage) {
   const out = new Set();
   stage.scene.traverse((o) => {
-    for (const m of [o.material].flat()) if (m) for (const v of Object.values(m)) if (v && v.isTexture && !v.userData.mockAsset) out.add(v);
+    for (const m of [o.material].flat()) if (m) for (const v of Object.values(m)) if (v && v.isTexture && !ASSETS.has(v)) out.add(v);
   });
   return out;
 }
@@ -67,4 +70,18 @@ test.each(CASES)('level %s (arena %s): textures made for the stage are freed wit
   for (const t of made) t.addEventListener('dispose', () => freed.add(t));
   second.dispose();
   expect(made.filter((t) => !freed.has(t)).length).toBe(0);
+});
+
+// The sky panorama is a clone of the shared asset (MirroredRepeat, repeat 2 x 1), and a stage with a
+// skyTransition clones a second one for the shader. Both belong to the stage.
+test.each(CASES)('level %s (arena %s): the sky panoramas are freed with the stage', (id, arena) => {
+  const stage = build(id, arena);
+  const shader = { uniforms: {}, fragmentShader: '#include <map_fragment>' };
+  stage.sky.material.onBeforeCompile?.(shader);
+  const skies = [stage.sky.material.map, shader.uniforms.uDownstream?.value].filter(Boolean);
+  expect(skies.length).toBeGreaterThan(0);
+  const freed = new Set();
+  for (const t of skies) { expect(ASSETS.has(t)).toBe(false); t.addEventListener('dispose', () => freed.add(t)); }
+  stage.dispose();
+  expect(skies.filter((t) => !freed.has(t)).length).toBe(0);
 });
