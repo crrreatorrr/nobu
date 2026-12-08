@@ -478,7 +478,21 @@ let unsubscribe = null;
 let currentOwner = 'device';
 let committing = false;
 let localDurable = true;
+// NOBU-009: whether this browser kept the last write of the save (settings, local part, progress).
+// The game shows a one-time banner and a title note while it does not.
+let storageOk = true;
 const listeners = new Set();
+const storageListeners = new Set();
+
+function noteStorage() {
+  const ok = localDurable && store.persistent();
+  if (ok === storageOk) return;
+  storageOk = ok;
+  if (!ok) console.warn('[save] this browser is not keeping the save (storage full or blocked)');
+  for (const listener of [...storageListeners]) {
+    try { listener(ok); } catch (err) { console.warn('[save] storage listener failed', err); }
+  }
+}
 
 /** Copies stored progress into the working copy, keeping the Kennel look (it is local). */
 function adoptProgress(p) {
@@ -537,6 +551,7 @@ function commit() {
   } finally {
     committing = false;
   }
+  noteStorage();
 }
 
 openStore();
@@ -550,6 +565,7 @@ export const save = {
     Object.assign(data, readSettings());
     adoptProgress(store.get());
     adoptLocal(readLocal(store.owner()));
+    noteStorage();
     return data;
   },
   /** Stores the working copy. Progress can only keep or improve; `progressOnly` keeps another tab's newer wallet. */
@@ -629,6 +645,14 @@ export const save = {
   storageChanged(key) { if (store.watches(key)) store.refresh(); },
   /** Called when progress changes from elsewhere: another owner, another tab, or the cloud. */
   subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+  /**
+   * False while this browser refuses to keep the save (storage full or blocked, NOBU-009): the
+   * last write of settings, the local part or progress failed. Progress of a hub account still
+   * reaches its cloud save.
+   */
+  storageOk() { return storageOk; },
+  /** listener(ok) whenever storageOk() changes. Returns an unsubscribe. */
+  onStorage(listener) { storageListeners.add(listener); return () => storageListeners.delete(listener); },
 
   /** Sum of current public-level trial bests in ms, or null until all exist. */
   totalTrialMs() {
