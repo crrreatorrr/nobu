@@ -54,8 +54,9 @@ export function buildLevel2Extended(game, stage, tickets, {corrections = true} =
   k.tix(2.5, 0, D(90), 2.5, 0, D(94), 3);
   k.barkRock(-3.3, 0, D(100), { prize: 'tickets', tickets: 3 });
   k.tix(-2.6, 0, D(103), -2.6, 0, D(112), 5);
-  // Patrols 148.8-153.2 m, under the Ticket arc and clear of the two Snacks at 146 and 147.5 m.
-  k.pill(0, 0, D(121), { range: 2.2 });
+  // Stands at 149 m, 1 m before the pit at 150 m, and patrols across the track (u -2.2 to 2.2), not along it.
+  // Under the start of the Ticket arc and 1.5 m past the two Snacks at 146 and 147.5 m.
+  k.pill(0, 0, D(119), { range: 2.2 });
   k.tixArc(0, 0, D(119), 0, D(127), 3.6, 7);
   F(126, 160);
   // blue bone path (the blue bone is up on the fan catwalk in the Cone Factory)
