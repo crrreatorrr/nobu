@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Game } from '../src/game/game.js';
 import { CRASH_HALT_FRAMES, CRASH_LOG_LIMIT, CrashGuard, isBenignError, isBenignRejection } from '../src/core/crashGuard.js';
-import { CRASH_PANEL_ID, CrashPanel } from '../src/ui/crashPanel.js';
+import { CRASH_PANEL_ID, CrashPanel, isNetworkError } from '../src/ui/crashPanel.js';
 
 let queued = [];
 let now = 1000;
@@ -300,5 +300,44 @@ describe('CrashPanel', () => {
   it('says RETRY for a boot failure', () => {
     new CrashPanel(document, () => {}).show('retry');
     expect(document.querySelector(`#${CRASH_PANEL_ID} button`).textContent).toBe('RETRY');
+  });
+
+  // NOBU-ON-006: blocked storage (a SecurityError) or a script error is not a connection problem.
+  const detail = () => document.querySelector(`#${CRASH_PANEL_ID} .crash-detail`).textContent;
+  it('a boot failure that is not a network error does not blame the connection', () => {
+    const blocked = new Error('The operation is insecure.');
+    blocked.name = 'SecurityError';
+    new CrashPanel(document, () => {}).show('retry', blocked);
+    expect(detail()).toBe('Nobu could not start in this browser. Try again.');
+    expect(detail()).not.toMatch(/connection/i);
+  });
+
+  it('a boot failure with no error also stays neutral', () => {
+    new CrashPanel(document, () => {}).show('retry');
+    expect(detail()).not.toMatch(/connection/i);
+  });
+
+  it.each([
+    ['Chrome fetch', new TypeError('Failed to fetch')],
+    ['Firefox fetch', new TypeError('NetworkError when attempting to fetch resource.')],
+    ['Safari fetch', new TypeError('Load failed')],
+    ['module load', new TypeError('Failed to fetch dynamically imported module: https://example.test/a.js')],
+    ['hub timeout', Object.assign(new Error('timed out'), { name: 'HubSdkError', code: 'timeout' })],
+  ])('a boot failure from a network error (%s) asks to check the connection', (_, error) => {
+    new CrashPanel(document, () => {}).show('retry', error);
+    expect(detail()).toBe('Nobu could not start. Check your connection and try again.');
+  });
+
+  it('isNetworkError: offline, causes, and the ordinary errors that are not', () => {
+    expect(isNetworkError(new Error('x'), false)).toBe(true);
+    expect(isNetworkError(new Error('boot', { cause: new TypeError('Failed to fetch') }), true)).toBe(true);
+    expect(isNetworkError(new TypeError("Cannot read properties of undefined (reading 'x')"), true)).toBe(false);
+    expect(isNetworkError(Object.assign(new Error('full'), { name: 'QuotaExceededError' }), true)).toBe(false);
+    expect(isNetworkError(null, true)).toBe(false);
+  });
+
+  it('a halted game keeps the reload copy', () => {
+    new CrashPanel(document, () => {}).show('reload', new TypeError('Failed to fetch'));
+    expect(detail()).toBe('The game hit an error and paused. Reloading usually fixes it.');
   });
 });

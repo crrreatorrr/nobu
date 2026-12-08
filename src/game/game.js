@@ -19,7 +19,7 @@ import { rushAvailable } from './rushArenas.js';
 import { Session, LEVEL_NAMES, TRIAL_TARGETS, fmtTime, ownsAsyncLifecycle, isPipelineSession } from './session.js';
 import { trialLayout, trialVariant } from '../config/trials.js';
 import { remixAvailable, sessionModes } from './remix.js';
-import { REMIX_TEXT, MOVES, MOVES_TEXT, TUTORIALS, KENNEL_NOBU, COLOR_BONE_NOBU, BONE_PICKUP_NOBU, BONUS_CLEAR_NOBU } from '../story/script.js';
+import { REMIX_TEXT, MOVES, MOVES_TEXT, TUTORIALS, KENNEL_NOBU, COLOR_BONE_NOBU, BONE_PICKUP_NOBU, BONUS_CLEAR_NOBU, SAVE_TEXT } from '../story/script.js';
 import { nextMainLevel, isFinalStoryLevel, unlockFollowingMain } from './mainProgression.js';
 import { chapterMapPaths, chapterMapMarkup } from './chapterMapPaths.js';
 import { LEVELS, MAP_ORDER, levelDef, isOpen } from '../levels/registry.js';
@@ -244,6 +244,7 @@ export class Game {
     // A hub balance (an earn settling, a sync, an exchange) changes the wallet the map shows.
     hub.onBalance?.(() => this._redrawProgress());
     if (unavailable.length) this.ui.banner('Gear unavailable', unavailable.join(', '), 2.4);
+    this._watchStorage();
     this.mask = new SprotoMask(this);
     this.resize();
     this._buildTitleScene();
@@ -492,10 +493,38 @@ export class Game {
     return items;
   }
 
+  /** True when progress goes to a hub account's cloud save, so a browser that cannot save loses none. */
+  _savesToHub() {
+    return save.owner().kind === 'account';
+  }
+
+  /** A save this browser cannot keep (full or blocked storage): one banner, and a note on the title. */
+  _watchStorage() {
+    this._unwatchStorage?.();
+    this._unwatchStorage = save.onStorage(() => { this._warnStorage(); this._redrawProgress(); });
+    this._warnStorage();
+  }
+
+  /**
+   * NOBU-009: the first time this page finds the browser not keeping the save, a banner says so,
+   * once. A banner already up (gear unavailable, a level's RUN!) finishes first.
+   */
+  _warnStorage() {
+    if (this._storageWarned || save.storageOk() || !this.ui) return;
+    if (this.ui.bannerT > 0) {
+      clearTimeout(this._storageWarnTimer);
+      this._storageWarnTimer = setTimeout(() => this._warnStorage(), Math.ceil(this.ui.bannerT * 1000) + 100);
+      return;
+    }
+    this._storageWarned = true;
+    this.ui.banner(SAVE_TEXT.banner, this._savesToHub() ? SAVE_TEXT.bannerHub : SAVE_TEXT.bannerLocal, 4);
+  }
+
   _drawTitleMenu() {
     const items = this._titleItems();
     this.titleSel = Math.min(this.titleSel, items.length - 1);
-    const status = save.hasProgress() ? BONE_TEXT.goodBoyPercent(goodBoyPercent(save.data, LEVELS).total) : 'Bark Jungle · Trailhead';
+    let status = save.hasProgress() ? BONE_TEXT.goodBoyPercent(goodBoyPercent(save.data, LEVELS).total) : 'Bark Jungle · Trailhead';
+    if (!save.storageOk()) status += ` · ${this._savesToHub() ? SAVE_TEXT.noteHub : SAVE_TEXT.noteLocal}`;
     this.ui.setScreen(signpost('Nobu: Saviour Dog', trailList('title', items, this.titleSel), status), 'trail-scenic');
     bindTrailList(this, 'title', this.titleSel);
   }

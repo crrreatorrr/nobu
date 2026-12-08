@@ -20,7 +20,8 @@ document.addEventListener('visibilitychange', () => {
 });
 crashGuard.onHalt((info) => {
   try { audio.stopMusic(); } catch { /* audio may be what broke; the panel matters more */ }
-  crashPanel.show(info.source === 'boot' ? 'retry' : 'reload');
+  // A boot failure names the connection only for a network error (src/ui/crashPanel.js).
+  crashPanel.show(info.source === 'boot' ? 'retry' : 'reload', info.error);
 });
 
 const game = new Game(document.getElementById('game'), document.getElementById('ui'));

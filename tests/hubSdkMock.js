@@ -16,6 +16,7 @@ export const BoardId = {
 };
 
 export const HUB_OUTBOX_DB = 'hub-outbox';
+export const HUB_OUTBOX_DB_SCOPED = 'hub-outbox-scoped';
 export const TICKETS_PER_VERSE = 10;
 export const VERSE_DAILY_CAP = 50;
 

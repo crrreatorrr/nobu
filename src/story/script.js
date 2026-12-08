@@ -358,6 +358,15 @@ export const PROP_TEXT = { rugPull: 'RUG PULL!', arrows: ['▼', '■', '▲'] }
 export const MYSTERY_SURPRISE = { title: 'SURPRISE!', sub: 'RUN!' };
 export const TRIAL_TEXT = { classicBest: 'Classic best', classicWorld: 'Classic WR', platinumTag: 'PLATINUM TAG!' };
 export const ENVIRONMENT_TEXT = { rising: "IT'S RISING!" };
+// NOBU-009: this browser refuses to keep the save (storage full or blocked). A hub account's
+// progress still reaches its cloud save, so its wording says so.
+export const SAVE_TEXT = {
+  banner: 'PROGRESS NOT SAVED',
+  bannerLocal: 'This browser cannot save. Progress lasts until you close the tab.',
+  bannerHub: 'This browser cannot save. Progress still saves to your hub account.',
+  noteLocal: 'Progress cannot be saved in this browser',
+  noteHub: 'This browser cannot save; progress saves to your hub account',
+};
 export const BONE_TEXT = {
   destinations: { red: 'Bark Jungle', blue: 'Scratchpost Canyon', green: 'Pump & Dump Pipeline and Bark Jungle', purple: 'The Cone Factory', yellow: 'Scratchpost Canyon' },
   golden: 'GOLDEN BONE', goodBoy: 'GOOD BOY BONE', hidden: 'HIDDEN BONE',

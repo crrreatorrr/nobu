@@ -62,9 +62,15 @@ const REFERENCE_TARBALL_SHA256 = '634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a6
 // 0.12.0 / hub branch claude/fix-all-1201 at 7df55b3 (request timeouts, no-session earn result,
 // godMode option, HubSdkError.details, send result and reconnect caps), vendored with the hub's
 // scripts/vendor-sdk.mjs. The hub branch must merge before this one.
+//   3c89d0f5f8c1465beef8a038a076a3cd419a79f685abad20756533923a4c5bd5
+//   iife 019543fa747ab0ee238cb38a414e06d94fff396782fe2217733cd4f82d28fc3c
+// 0.13.0 / hub main acb0ffb5c375e61ba3c95b91ffcf8f2764bb6cf7 (metaverse-hub#229: save.put
+// compare-and-set via ifVersion, save_conflict merge-and-retry in the progress store, flushKeepalive
+// with ifVersion, session renew, per-player-and-game outbox `hub-outbox-scoped`), vendored with the
+// hub's scripts/vendor-sdk.mjs from a detached worktree at that commit.
 // File sha256 of dist/hub-sdk.iife.js:
-const CONTENT_MANIFEST_SHA256 = '3c89d0f5f8c1465beef8a038a076a3cd419a79f685abad20756533923a4c5bd5';
-const IIFE_SHA256 = '019543fa747ab0ee238cb38a414e06d94fff396782fe2217733cd4f82d28fc3c';
+const CONTENT_MANIFEST_SHA256 = '4090acd59fcfdfad0ef9b51383243ca9b4a11a43f98beb46d21a94608a919804';
+const IIFE_SHA256 = '919c33b65db72d0dced04b9217b33acea80825593f5f09634ee3889741ef0e5d';
 
 function listFiles(dir) {
   const out = [];
@@ -111,9 +117,9 @@ function contentManifestSha256(sourceRoot) {
 }
 
 describe('vendored hub SDK', () => {
-  it('package.json is SDK 0.12.0', () => {
+  it('package.json is SDK 0.13.0', () => {
     const pkg = JSON.parse(fs.readFileSync(path.resolve('vendor/hub-sdk/package.json'), 'utf8'));
-    expect(pkg.version).toBe('0.12.0');
+    expect(pkg.version).toBe('0.13.0');
     const types = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/types.d.ts'), 'utf8');
     const index = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/index.d.ts'), 'utf8');
     expect(types).toContain('getTicketBalance()');
@@ -136,14 +142,14 @@ describe('vendored hub SDK', () => {
 
   it('pins generated provenance and has no source maps or mapping URLs', () => {
     const note = fs.readFileSync(path.resolve('vendor/hub-sdk/VENDOR.md'), 'utf8');
-    expect(note).toContain('- branch: claude/fix-all-1201\n- sha: 7df55b3\n- package: packages/hub-sdk @ 0.12.0');
+    expect(note).toContain('- branch: main\n- sha: acb0ffb\n- package: packages/hub-sdk @ 0.13.0');
     expect(note).toContain(`- iife sha256: ${IIFE_SHA256}`);
     const iifePath = path.resolve('vendor/hub-sdk/dist/hub-sdk.iife.js');
     const iife = fs.readFileSync(iifePath);
     expect(createHash('sha256').update(iife).digest('hex')).toBe(IIFE_SHA256);
     expect(iife.toString('utf8')).toContain('global HubSDK');
     const pin = JSON.parse(fs.readFileSync(path.resolve('vendor/hub-sdk/SOURCE.pin.json'), 'utf8'));
-    expect(pin).toMatchObject({ version: '0.12.0', format: 'iife', global: 'HubSDK', iifeSha256: IIFE_SHA256 });
+    expect(pin).toMatchObject({ version: '0.13.0', format: 'iife', global: 'HubSDK', iifeSha256: IIFE_SHA256 });
     const files = listFiles(path.resolve('vendor/hub-sdk'));
     expect(files.some(file => file.endsWith('.map'))).toBe(false);
     for (const file of files) expect(fs.readFileSync(file, 'utf8')).not.toContain('sourceMappingURL=');
@@ -156,7 +162,7 @@ describe('vendored hub SDK', () => {
     const live = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/live.js'), 'utf8');
     const types = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/types.d.ts'), 'utf8');
     expect(live).not.toContain('active.ranked');
-    expect(live).toContain("return client.rpc('score.submit'");
+    expect(live).toContain("client.rpc('score.submit'");
     expect(live).toContain("'leaderboard.top'");
     expect(types).toContain('submitScore(boardId: string, value: number, meta?: object): Promise<ScoreResult | void>;');
     expect(types).toContain('getLeaderboard?(');
@@ -252,7 +258,23 @@ describe('vendored hub SDK', () => {
     expect(live).toContain("reason: 'no_session'");
   });
 
-  it('content manifest matches SDK 0.12.0 after maps and sourceMappingURL are removed', () => {
+  // 0.13.0: the cloud save is compare-and-set (NOBU-ON-005). NOBU's progress store (src/core/save.js)
+  // gets it through createProgressStore; src/hub/hubBridge.js reads the scoped outbox.
+  it('has save compare-and-set, the conflict reader and the scoped outbox', async () => {
+    const types = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/types.d.ts'), 'utf8');
+    expect(types).toContain('ifVersion?: string;');
+    expect(types).toContain('version?: string;');
+    const progress = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/progress.d.ts'), 'utf8');
+    expect(progress).toContain('onRemote?(value: T): void;');
+    const sdk = await import('../vendor/hub-sdk/dist/index.js');
+    expect(typeof sdk.conflictSave).toBe('function');
+    expect(sdk.HUB_OUTBOX_DB).toBe('hub-outbox');
+    expect(sdk.HUB_OUTBOX_DB_SCOPED).toBe('hub-outbox-scoped');
+    const progressJs = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/progress.js'), 'utf8');
+    expect(progressJs).toContain('ifVersion');
+  });
+
+  it('content manifest matches SDK 0.13.0 after maps and sourceMappingURL are removed', () => {
     expect(REFERENCE_TARBALL_SHA256).toBe('634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a66328bd8d3371909681');
     const hash = contentManifestSha256(path.resolve('vendor/hub-sdk'));
     expect(hash).toBe(CONTENT_MANIFEST_SHA256);
