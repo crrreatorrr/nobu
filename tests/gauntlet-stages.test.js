@@ -11,7 +11,7 @@ const {buildGauntlet}=await import('../src/levels/gauntlets.js');
 const {GAUNTLET_INFO,GAUNTLET_SOURCE_PATTERNS}=await import('../src/levels/data/gauntlets.js');
 const {validatePattern}=await import('../src/levels/gauntletMath.js');
 const {Breakable}=await import('../src/entities/entity.js');
-const {Snacks,Backpack}=await import('../src/entities/breakables.js');
+const {Backpack}=await import('../src/entities/breakables.js');
 const {measureTicketBudget}=await import('../src/game/measureTicketBudget.js');
 const {checkTicketBudget,budgetDifferences,ticketBudget}=await import('../src/game/ticketBudget.js');
 const {LEVEL_BUDGETS}=await import('../src/levels/data/budgets.js');
@@ -201,7 +201,7 @@ test('G3 source roof permits a late double skip, while the extended roof blocks 
  save.data.beaten['1']=true;
  const f=fixture('g3',corrections),p=actor(f),tr=f.s.track,launch=f.s.entities.find(e=>e.constructor.name==='Lunchbox'&&Math.abs(tr.project(e.pos.x,e.pos.z).s-159.5)<.05),pack=f.s.entities.find(e=>e instanceof Backpack&&Math.abs(tr.project(e.pos.x,e.pos.z).s-171.5)<.05),target=pack.pos.clone().add(new THREE.Vector3(0,1,0));
  let frame=0;const held=vi.spyOn(input,'held').mockImplementation(k=>k==='jump'),pressed=vi.spyOn(input,'pressed').mockImplementation(k=>k==='jump'&&(frame===16||frame===18));f.g.onPlayerDeath=vi.fn();
- p.spawnAt(launch.pos.clone().add(new THREE.Vector3(0,.98,0)),tr.yaw(159.5));launch.onLand(p,-1);let head=false,sliderContact=false;p.body.onHead=()=>{head=true;};const land=p.body.onLand;p.body.onLand=(solid,...args)=>{sliderContact ||= solid===f.s.timedBoxes.find(q=>q.kind==='slide'&&q.d===167).entity.solid;land(solid,...args);};
+ p.spawnAt(launch.pos.clone().add(new THREE.Vector3(0,.98,0)),tr.yaw(159.5));launch.onLand(p,-1);let sliderContact=false;p.body.onHead=()=>{};const land=p.body.onLand;p.body.onLand=(solid,...args)=>{sliderContact ||= solid===f.s.timedBoxes.find(q=>q.kind==='slide'&&q.d===167).entity.solid;land(solid,...args);};
  for(frame=0;frame<220&&!pack.broken&&!p.dead;frame++){
   const delta=target.clone().sub(p.pos).setY(0),speed=Math.min(8,delta.length()*30);delta.normalize().multiplyScalar(speed);input.state.x=delta.x/8;input.state.y=delta.z/8;
   p.update(1/60,f.s,{right:new THREE.Vector3(1,0,0),forward:new THREE.Vector3(0,0,1)});

@@ -974,7 +974,7 @@ export class Shellback extends Enemy {
       if (this.flipT > 4.2) { this.mode = 'walk'; audio.play('flipOver'); this.fx.puff(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 4, size: 0.35, color: 0xeeeeee, speed: 2 }); }
     }
   }
-  flip(p) {
+  flip() {
     this.mode = 'flipped';
     this.flipT = 0;
     audio.play('flipOver');

@@ -19,7 +19,7 @@ const {Player}=await import('../src/player/player.js');
 const {moveBody}=await import('../src/world/physics.js');
 const {validatePattern}=await import('../src/levels/gauntletMath.js');
 const {gatedCountables,gateReachable}=await import('../src/game/gateRules.js');
-const {L1_START,L1_MOVES_CLASSIC,L1_MOVES_EXTENDED,L1_SPLICES,shiftL1,L1_TEMPLE_RAW_PATTERN,L1_TEMPLE_CANDIDATE_PATTERN}=await import('../src/levels/data/l1-layout2.js');
+const {L1_START,L1_MOVES_CLASSIC,L1_SPLICES,shiftL1,L1_TEMPLE_RAW_PATTERN,L1_TEMPLE_CANDIDATE_PATTERN}=await import('../src/levels/data/l1-layout2.js');
 const labels={...SECTION_TEXT,coconutRun:'Coconut Run',sunkenTemple:'Sunken Temple',burrow:'The Burrow',waterfallHollow:'Waterfall Hollow',gateApproach:'Gate Approach'};
 vi.spyOn(Stage.prototype,'decor').mockImplementation(()=>{});
 function build(layout=2,corrections=true){
@@ -53,7 +53,7 @@ test('authors all9 stable dogs without move-gated countables or post338 Rugs',()
  for(const rug of candidate.s.entities.filter(e=>e instanceof Rug))expect(candidate.s.track.project(rug.pos.x,rug.pos.z).s).toBeLessThan(338);
 });
 test('keeps the Burrow open to the sky and dark only below the unchanged main path',()=>{
- const {s,g}=candidate,tr=s.track;
+ const {s}=candidate,tr=s.track;
  for(let d=228.5;d<258;d+=.5){const floor=tr.groundAt(d,-2.5);expect(floor).not.toBeNull();expect(floor.y-tr.heightAt(d)).toBeCloseTo(-4.5,4);}
  const zone=s.entities.find(e=>e.constructor.name==='DarkZone');expect(zone.contains(240,tr.heightAt(240))).toBe(false);expect(zone.contains(240,tr.heightAt(240)-4.5)).toBe(true);
  expect(s.killYAt(tr.toWorld(234,-2.5,-4.5),{s:234})).toBeLessThan(tr.heightAt(234)-4.5);
@@ -251,7 +251,7 @@ test('Burrow return can recover skipped main-road Golden targets across the old 
 
 test('activated L1 metadata, approved cap and public version2 trial match the real builder',async()=>{
  const {LEVELS}=await import('../src/levels/registry.js'),{trialLayout,trialVariant,canUploadTrial,HUB_LAYOUT,TRIAL_TARGETS}=await import('../src/config/trials.js');
- const{sectionName}=await import('../src/game/hints.js');const{g,s}=candidate,def=LEVELS[1];
+ const{sectionName}=await import('../src/game/hints.js');const{s}=candidate,def=LEVELS[1];
  expect(trialLayout(1)).toBe(2);expect(trialVariant(1)).toBe('1v2');expect(HUB_LAYOUT[1]).toBe(2);expect(canUploadTrial('1v2')).toBe(true);expect(TRIAL_TARGETS['1v2']).toEqual([94,120,158,86]);
  expect(def.build).toBe(buildLevel1);expect(def.hidden).toEqual({section:SECTION_TEXT.burrow,move:'dust'});
  for(const dog of s.entities.filter(e=>e instanceof ConedDog)){const d=s.track.project(dog.pos.x,dog.pos.z).s;expect(sectionName(def.sections,d,dog)).toBe(def.dogs[dog.dogId.slice(2)]);}

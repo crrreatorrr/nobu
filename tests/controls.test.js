@@ -122,6 +122,22 @@ describe('storage', () => {
     expect(loadControls(bad)).toEqual(defaultControls());
     expect(saveControls(defaultControls(), bad)).toBe(false);
   });
+
+  it('a localStorage getter that throws (site data blocked) gives the defaults and does not throw', () => {
+    const desc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); },
+    });
+    try {
+      expect(() => loadControls()).not.toThrow();
+      expect(loadControls()).toEqual(defaultControls());
+      expect(() => saveControls(defaultControls())).not.toThrow();
+      expect(saveControls(defaultControls())).toBe(false);
+    } finally {
+      if (desc) Object.defineProperty(globalThis, 'localStorage', desc);
+      else delete globalThis.localStorage;
+    }
+  });
 });
 
 describe('Input applies bindings live', () => {

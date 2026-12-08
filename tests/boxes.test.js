@@ -98,7 +98,7 @@ describe('track-space helper installation', () => {
     expect(e.obj.children.at(-1).getWorldPosition(new THREE.Vector3()).distanceTo(k.W(0,.9,206))).toBeLessThan(1e-8);
   });
   it('points arrow decals at the next curved-track target in world space',()=>{
-    const{s,k}=kitFixture();
+    const{k}=kitFixture();
     for(const yaw of [Math.PI/6,Math.PI/2]) {
       k.yawAt=()=>yaw;
       const [e]=k.arrowChain([[0,0,3],[1,0,6]],{tier:3});e.obj.updateMatrixWorld(true);

@@ -1,5 +1,5 @@
 import {test,expect} from 'vitest';
-import {canyonAudit,canyonStops,canyonSegments,simulateCanyon,canyonBudget}from'../src/levels/canyonChaseModel.js';
+import {canyonAudit,canyonStops,simulateCanyon,canyonBudget}from'../src/levels/canyonChaseModel.js';
 import {CORRECTED_CHASE_ITEMS,CORRECTED_DOGS,EXTENDED_CUTS,SB}from'../src/levels/data/l2-extended.js';
 import {CHASE_TUNING}from'../src/config/chase.js';
 

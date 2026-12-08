@@ -100,7 +100,8 @@ describe('shared hub outbox: nobu touches only its own rows', () => {
   });
 
   it('a row with no gameId is never treated as nobu', async () => {
-    const { gameId: _drop, ...legacy } = OTHER_ROW;
+    const legacy = { ...OTHER_ROW };
+    delete legacy.gameId;
     await seed([legacy, NOBU_ROW]);
     sdk.initError = hubError('daily_ticket_cap', 'daily cap');
     sdk.initErrorOnce = true;

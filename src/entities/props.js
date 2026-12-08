@@ -11,7 +11,7 @@ export { updraft } from './updraft.js';
 import { Solid } from '../world/physics.js';
 import { Assets } from '../art/assets.js';
 import { toon } from '../player/nobuPrims.js';
-import { canvasTex, rand, pick, damp } from '../core/util.js';
+import { canvasTex, rand, pick } from '../core/util.js';
 import { audio } from '../audio/audio.js';
 import { makeShadow, textSprite } from './fx.js';
 import { TUNING } from '../player/player.js';
@@ -19,7 +19,6 @@ import { COCONUT_CAP_PER_CLEAR, rawTicketsForWhole } from '../config/tickets.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { switchCrate, pulseSwitches } from './switchCrate.js';
 
-const UPV = new THREE.Vector3(0, 1, 0);
 
 // Box mesh with the theme's platform texture and non-stretched UVs.
 export function platformMesh(stage, w, h, d, tint = null) {
@@ -375,7 +374,7 @@ export class BoneSwitch extends Entity {
     this.ghostMats[0].opacity = 0.1 + (Math.sin(this.t * 4) * 0.5 + 0.5) * 0.1;
     this.ghostMats[1].opacity = 0.45 + (Math.sin(this.t * 4) * 0.5 + 0.5) * 0.4;
   }
-  press(p) {
+  press() {
     if (this.used) return;
     this.used = true;
     this.visible = false;

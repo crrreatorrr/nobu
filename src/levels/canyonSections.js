@@ -4,7 +4,7 @@ import { TopplingPost, YarnAvalanche } from '../entities/canyonHazards.js';
 import { placeHiddenBone } from '../entities/hiddenBone.js';
 import { SB, CF, SF, YA, extendedD as D, EXTENDED_DETOUR_ITEMS, CANYON_BOUNCE_ITEM } from './data/l2-extended.js';
 
-export function installCanyonKit(k,game,stage) {
+export function installCanyonKit(k,game) {
   const snacks=k.snacks;
   k.snacks=(x,y,d,{resetChase=false}={})=>{
     const e=snacks(x,y,d),hit=e.hit.bind(e);

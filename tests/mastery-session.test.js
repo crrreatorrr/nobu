@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { Session } from '../src/game/session.js';
 import { Game } from '../src/game/game.js';

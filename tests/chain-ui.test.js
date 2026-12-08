@@ -43,7 +43,7 @@ it.each([false,true])('keeps trialDone continuation separate from tally state (p
  if(prior)Game.prototype._showComplete.call(g,1,{broken:1,breakables:2,dogs:0,dogsTotal:5,tickets:1,bestChain:5},[]);
  Game.prototype.trialDone.call(g,{level:1},60,'silver',true);
  expect(g.completeMode).toBe('trial');expect(g.tally).toBeNull();
- const pressed=vi.spyOn(input,'anyPressed').mockReturnValue(true);
+ vi.spyOn(input,'anyPressed').mockReturnValue(true);
  await Game.prototype.updateComplete.call(g,1);expect(g.toMap).not.toHaveBeenCalled();
  await Game.prototype.updateComplete.call(g,1.31);expect(g.toMap).toHaveBeenCalledWith(1);
  expect(save.data.tutorials.tallySeen).not.toBe(true);expect(save.data.chainBadges).toEqual({});

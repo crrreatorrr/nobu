@@ -23,7 +23,6 @@ import {Track,turtle} from '../src/world/track.js';
 import {makeKit} from '../src/levels/kit.js';
 import {moveBody} from '../src/world/physics.js';
 import {save} from '../src/core/save.js';
-import {hub} from '../src/hub/hubBridge.js';
 import {UI} from '../src/ui/ui.js';
 import {resetWorld} from './helpers.js';
 const noop=()=>{};const sessions=[];

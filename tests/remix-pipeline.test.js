@@ -10,7 +10,7 @@ import {RugPull} from '../src/entities/props2.js';
 import {CamZone} from '../src/entities/environment.js';
 import {GameCamera} from '../src/camera/camera.js';
 import * as decorHelpers from '../src/world/decor.js';
-import {moveBody,rideGround} from '../src/world/physics.js';
+import {moveBody} from '../src/world/physics.js';
 import {input} from '../src/core/input.js';
 import {save} from '../src/core/save.js';
 import {resetWorld} from './helpers.js';

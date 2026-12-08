@@ -97,11 +97,11 @@ export function addFactoryExtension(k, game, stage, tickets, track) {
 
   // The existing fan can bypass a disabled launcher: time trials omit
   // the raised detour geometry itself, leaving the original main route intact.
-  if (!game.session.trial) addFactoryDetours(k,game,stage,track);
+  if (!game.session.trial) addFactoryDetours(k,game,stage);
   k.colorPath('purple',[[-3.4,1.6,315.5,1.6,1.8],[-3.4,3.2,319,1.6,1.8],[-3,4.8,323,2.4,3.2]],{jackpot:15});
 }
 
-function addFactoryDetours(k,game,stage,track) {
+function addFactoryDetours(k,game,stage) {
   let roller, rugs;
   const ductFrom=stage.entities.length;
   const ducts=k.detour(188,201,{y:8,entry:'duct',x:3,build(kd) {

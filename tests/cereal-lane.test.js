@@ -22,12 +22,7 @@ HTMLCanvasElement.prototype.toDataURL = () => '';
 const { Stage } = await import('../src/world/stage.js');
 const { TicketSystem } = await import('../src/entities/tickets.js');
 const { buildLevel4 } = await import('../src/levels/level4.js');
-const { measureTicketBudget } = await import('../src/game/measureTicketBudget.js');
 
-const { checkTicketBudget } = await import('../src/game/ticketBudget.js');
-const { Backpack } = await import('../src/entities/breakables.js');
-const { DustBunny, Iron, SteamFan, ironMotion } = await import('../src/entities/laundry.js');
-const { validatePattern } = await import('../src/levels/gauntletMath.js');
 const { writeFileSync } = await import('node:fs');
 function build(roll=.01,corrections=true,sealedCereal=true){
  const random=vi.spyOn(Math,'random').mockReturnValue(roll);
@@ -37,7 +32,7 @@ function build(roll=.01,corrections=true,sealedCereal=true){
  const result=buildLevel4(game,stage,tickets,{corrections,sealedCereal});tickets.finalize();return {game,stage,tickets,result};
  }finally{random.mockRestore();}
 }
-const { moveBody,rideGround }=await import('../src/world/physics.js');
+const { moveBody }=await import('../src/world/physics.js');
 const { TUNING }=await import('../src/config/movement.js');
 function fly(stage,{u=3,from=345.8,y=0,speed=12.4,jumps=[24],dash=-1,roof=false,velocity=12.6}={}){
  const b={pos:stage.track.toWorld(from,u,y),vel:new THREE.Vector3(0,velocity,0),hw:.3,hd:.3,h:1.3,grounded:false},jumpsAt=new Set(jumps);let doubled=false,dashT=0,landings=[];

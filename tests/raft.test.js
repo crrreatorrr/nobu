@@ -1,7 +1,6 @@
 import {test,expect,vi} from 'vitest';
 import * as THREE from 'three';
 vi.mock('../src/audio/audio.js',()=>({audio:{play:vi.fn()}}));
-import {audio} from '../src/audio/audio.js';
 import {Track,turtle} from '../src/world/track.js';
 import {World} from '../src/world/physics.js';
 import {makeKit} from '../src/levels/kit.js';
@@ -48,7 +47,7 @@ test('river-created surface/depth geometry and materials dispose once without di
  const{stage}=setup();let surface;stage.scene.traverse(o=>{if(!surface&&o.material?.uniforms?.uTime)surface=o;});expect(surface).toBeTruthy();const geo=vi.spyOn(surface.geometry,'dispose'),mat=vi.spyOn(surface.material,'dispose'),textures=Object.values(surface.material.uniforms).map(u=>u.value).filter(v=>v?.isTexture).map(t=>vi.spyOn(t,'dispose'));stage.dispose();stage.dispose();expect(geo).toHaveBeenCalledTimes(1);expect(mat).toHaveBeenCalledTimes(1);for(const t of textures)expect(t).not.toHaveBeenCalled();
 });
 test('actual GameCamera holds its pre-fall height for .3 seconds then resumes ordinary tracking',async()=>{
- const {GameCamera}=await import('../src/camera/camera.js');const{game,p,player,c,span,track,stage}=setup();
+ const {GameCamera}=await import('../src/camera/camera.js');const{game,player,c,span,track,stage}=setup();
  const camera=game.camera=new GameCamera(1);camera.setMode('track',{track,height:4.9,dist:9.6,ahead:7.5});player.pos.copy(track.toWorld(80,0,-.98));player.body.s=80;player.body.grounded=false;player.vel.y=-1;c.current=span;player.setRide({...span.cfg,mesh:'raft'});player.ride.raftSpan=span;camera.snap(player);const heldY=camera.trackY;
  for(let i=0;i<18;i++){player.pos.y-=.05;c.update(1/60);camera.update(1/60,player);expect(camera.trackY).toBe(heldY);}
  for(let i=0;i<3;i++){player.pos.y-=.05;c.update(1/60);camera.update(1/60,player);}expect(camera.opts.holdY).toBeUndefined();expect(camera.trackY).toBe(player.pos.y);stage.dispose();

@@ -24,7 +24,6 @@ HTMLCanvasElement.prototype.toDataURL = () => '';
 const {Stage}=await import('../src/world/stage.js');
 const {Session}=await import('../src/game/session.js');
 const {TicketSystem}=await import('../src/entities/tickets.js');
-const {PitySnacks}=await import('../src/entities/gatedObjects.js');
 const {makeKit,makeTrack,turtle}=await import('../src/levels/kit.js');
 const {save}=await import('../src/core/save.js');
 const {ddaFor}=await import('../src/game/dda.js');

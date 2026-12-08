@@ -13,8 +13,7 @@ import { Broccoli, PumpPill } from '../entities/enemies.js';
 import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';
 import { Assets } from '../art/assets.js';
-import { damp, rand, pick, clamp } from '../core/util.js';
-import { TUNING } from '../player/player.js';
+import { damp, rand, clamp } from '../core/util.js';
 import { RUG_PATTERNS } from './coneArena.js';
 import { CONE_STAGE_POWERS } from '../story/script.js';
 
@@ -146,7 +145,7 @@ export class EvilCone extends Boss {
   buildModel() {
     const plastic = new THREE.MeshPhongMaterial({ color: 0xc8b4ff, emissive: 0x000000, shininess: 90, specular: 0xffffff, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
     paintBossMaterial(plastic, this.stage);
-    const purple = toon(0x5a1f9a), steel = toon(0x9a8ab8);
+    const purple = toon(0x5a1f9a);
     const red = new THREE.MeshBasicMaterial({ color: 0xff2030 });
     this.rig = new THREE.Group();
     this.obj.add(this.rig);
