@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
   vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('');
   for (const d of RUSH_ARENAS) if (d.Boss.prototype.intro) vi.spyOn(d.Boss.prototype, 'intro').mockResolvedValue(undefined);
-  for (const method of ['beginAttempt', 'startCarry', 'bank', 'reportCone', 'submitScore']) vi.spyOn(hub, method);
+  for (const method of ['beginAttempt', 'startCarry', 'bank', 'reportBoss', 'submitScore']) vi.spyOn(hub, method);
   save.data.beaten = { 1: true, 2: true, 3: true, 4: true, 5: true };
   Object.assign(save.data, { tickets: 77, lives: 5 }); save.write();
 });
@@ -67,7 +67,7 @@ async function defeat(session) {
   await vi.advanceTimersByTimeAsync(2601); await session.transition;
 }
 function noExternalWrites() {
-  for (const method of ['beginAttempt', 'startCarry', 'bank', 'reportCone', 'submitScore']) expect(hub[method]).not.toHaveBeenCalled();
+  for (const method of ['beginAttempt', 'startCarry', 'bank', 'reportBoss', 'submitScore']) expect(hub[method]).not.toHaveBeenCalled();
 }
 it('runs all five actual arenas, carries mask and depleted collar, and writes only Rush results', async () => {
   const { game, session: s } = fixture({ damage_guard: { guard_charges: 2, invuln_s: 1, knockback: 2 } });

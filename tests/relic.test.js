@@ -45,7 +45,7 @@ function bossSession(attempt, bossKey) {
 describe('case 2: relic key is separate from the earn key', () => {
   it('nobu.boss_defeated {boss:cone} uses its own uuid v7 key', async () => {
     const attempt = await hub.beginAttempt(3);
-    await hub.reportCone(attempt.id, true);
+    await hub.reportBoss(attempt.id, 'cone', true);
 
     const relic = readHubStore().relics[attempt.id];
     expect(relic.key).toMatch(UUID_V7);
@@ -61,7 +61,7 @@ describe('case 2: relic key is separate from the earn key', () => {
   it('a retry and a reload reuse the relic key', async () => {
     const attempt = await hub.beginAttempt(3);
     sdk.eventError = hubError('rpc_failed', 'socket hang up');
-    await hub.reportCone(attempt.id, true);
+    await hub.reportBoss(attempt.id, 'cone', true);
     const key = readHubStore().relics[attempt.id].key;
     expect(readHubStore().relics[attempt.id].acked).toBe(false);
     expect(sdk.relicGrants).toBe(0);
@@ -75,18 +75,18 @@ describe('case 2: relic key is separate from the earn key', () => {
     expect(readHubStore().relics[attempt.id]).toMatchObject({ key, acked: true });
     expect(sdk.relicGrants).toBe(1);
 
-    await hub.reportCone(attempt.id, true);
+    await hub.reportBoss(attempt.id, 'cone', true);
     expect(sdk.calls.event.filter((call) => call.key !== key)).toHaveLength(0);
     expect(sdk.relicGrants).toBe(1);
   });
 
   it('a second defeat does not grant cones_tip again', async () => {
     const first = await hub.beginAttempt(3);
-    await hub.reportCone(first.id, true);
+    await hub.reportBoss(first.id, 'cone', true);
     const firstKey = readHubStore().relics[first.id].key;
 
     const second = await hub.beginAttempt(3);
-    await hub.reportCone(second.id, true);
+    await hub.reportBoss(second.id, 'cone', true);
     const secondKey = readHubStore().relics[second.id].key;
 
     // Same attempt is stable (covered above). A later attempt mints its own
@@ -97,12 +97,12 @@ describe('case 2: relic key is separate from the earn key', () => {
     expect([...sdk.relics]).toEqual(['cones_tip']);
   });
 
-  it('only the cone boss reports the relic', async () => {
+  it('the Bird reports itself, never the relic', async () => {
     vi.useFakeTimers();
     const attempt = await hub.beginAttempt(1);
     const pending = [];
-    const orig = hub.reportCone.bind(hub);
-    vi.spyOn(hub, 'reportCone').mockImplementation((...args) => {
+    const orig = hub.reportBoss.bind(hub);
+    vi.spyOn(hub, 'reportBoss').mockImplementation((...args) => {
       const promise = orig(...args);
       pending.push(promise);
       return promise;
@@ -110,16 +110,12 @@ describe('case 2: relic key is separate from the earn key', () => {
 
     const bird = bossSession(attempt, 'bird');
     bird.onBossDefeated({});
-    expect(hub.reportCone).not.toHaveBeenCalled();
-    vi.clearAllTimers();
-
-    const cone = bossSession(attempt, 'cone');
-    cone.onBossDefeated({});
-    expect(hub.reportCone).toHaveBeenCalledWith(attempt.id, true);
+    expect(hub.reportBoss).toHaveBeenCalledWith(attempt.id, 'bird', true);
     vi.clearAllTimers();
     await Promise.all(pending);
     expect(sdk.calls.event).toHaveLength(1);
-    expect(sdk.calls.event[0].data).toEqual({ boss: 'cone' });
+    expect(sdk.calls.event[0].data).toEqual({ boss: 'bird' });
+    expect(sdk.relicGrants).toBe(0);
   });
 });
 

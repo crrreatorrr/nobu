@@ -37,7 +37,7 @@ import { DEATH_FLOW, DEATH_CLOCK_SEC, RESPAWN_INVULN_SEC } from '../config/diffi
 import { rand } from '../core/util.js';
 import { hub } from '../hub/hubBridge.js';
 import { Assets } from '../art/assets.js';
-import { bankAttempt, reportConeRelic } from './hubRewards.js';
+import { bankAttempt, HUB_BOSSES, reportBossDefeat } from './hubRewards.js';
 import { COCONUT_CAP_PER_CLEAR, rawTicketsForWhole, wholeTicketsFromRaw } from '../config/tickets.js';
 import { TRIAL_TARGETS, trialMedal, fmtTime, trialLayout, trialVariant } from '../config/trials.js';
 
@@ -861,7 +861,7 @@ export class Session {
     g.feedback?.breadcrumb('boss_defeated', { level: String(this.level), deaths: this.deaths });
     if (this.remix) this._remixClearReached = { stage, epoch };
     this._awardBossMedals(boss);
-    if (!this.remix && this.def.bossKey === 'cone') reportConeRelic(this);
+    if (!this.remix && HUB_BOSSES.includes(this.def.bossKey)) reportBossDefeat(this);
     this.busy = true;
     this.projectiles.clear();
     g.player.frozen = true;

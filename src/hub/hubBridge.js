@@ -171,7 +171,9 @@ function sanitize(parsed) {
   store.carryApplied = sanitizeApplied(parsed.carryApplied);
   for (const [id, rec] of Object.entries(asRecord(parsed.relics))) {
     if (!rec || typeof rec.key !== 'string' || !rec.key) continue;
-    store.relics[id] = { key: rec.key, acked: !!rec.acked, dropped: !!rec.dropped };
+    // Rows written before Bird and Cat were reported carry no boss: they are all the Cone.
+    const boss = typeof rec.boss === 'string' && rec.boss ? rec.boss : 'cone';
+    store.relics[id] = { key: rec.key, boss, acked: !!rec.acked, dropped: !!rec.dropped };
   }
   const ex = parsed.exchange;
   if (ex && typeof ex === 'object' && typeof ex.id === 'string' && ex.id && Number.isFinite(Number(ex.tickets))) {
@@ -292,7 +294,7 @@ function legacyRelics(raw) {
     const parsed = JSON.parse(raw);
     return Object.entries(asRecord(parsed?.relics))
       .filter(([, rec]) => rec && typeof rec.key === 'string' && rec.key && !rec.acked && !rec.dropped)
-      .map(([id, rec]) => [id, { key: rec.key, acked: false, dropped: false }]);
+      .map(([id, rec]) => [id, { key: rec.key, boss: 'cone', acked: false, dropped: false }]);
   } catch {
     return [];
   }
@@ -404,7 +406,8 @@ function mergeRelics(disk = {}, ours = {}) {
     const key = left?.key || right?.key;
     if (!key) continue;
     const dropped = !!(left?.dropped || right?.dropped);
-    out[id] = { key, acked: dropped || !!(left?.acked || right?.acked), dropped };
+    const boss = left?.boss || right?.boss || 'cone';
+    out[id] = { key, boss, acked: dropped || !!(left?.acked || right?.acked), dropped };
   }
   return out;
 }
@@ -1099,12 +1102,14 @@ class HubBridge {
     if (this.serverDay && readStore().earns[fromKey]?.acked) await this._clearCarry(fromKey);
   }
 
-  async reportCone(attemptId, durable) {
+  // nobu.boss_defeated {boss} for one attempt (one level, so one boss). The hub matches the boss:
+  // bird -> pet_mecha_sproto, cat -> pet_conehead_sproto, cone -> cones_tip.
+  async reportBoss(attemptId, boss, durable) {
     if (!durable || !attemptId || !readStore().attempts[attemptId]) {
       console.warn('[hub] relic not sent; attempt id was not saved');
       return;
     }
-    const rec = await this._commitRelic(attemptId);
+    const rec = await this._commitRelic(attemptId, boss);
     if (!rec) {
       console.warn('[hub] relic not sent; key was not saved');
       return;
@@ -1482,11 +1487,11 @@ class HubBridge {
     return rec;
   }
 
-  async _commitRelic(attemptId) {
+  async _commitRelic(attemptId, boss) {
     const wrote = await writeMerged((s) => {
       const existing = s.relics[attemptId];
       if (existing?.key) return s;
-      s.relics[attemptId] = { key: uuidv7(), acked: false, dropped: false };
+      s.relics[attemptId] = { key: uuidv7(), boss, acked: false, dropped: false };
       return s;
     });
     if (!wrote) return null;
@@ -1617,7 +1622,7 @@ class HubBridge {
     if (!rec || rec.acked || rec.dropped || !rec.key) return;
     if (this.reach !== 'ready' || !this.inSession) return;
     try {
-      await this.sdk.reportEvent(HubEvent.NobuBossDefeated, { boss: 'cone' }, rec.key);
+      await this.sdk.reportEvent(HubEvent.NobuBossDefeated, { boss: rec.boss || 'cone' }, rec.key);
       if (!hasSession()) return;
       await writeMerged((s) => {
         const cur = s.relics[attemptId];

@@ -9,7 +9,7 @@ import { hub } from '../src/hub/hubBridge.js';
 import { resetWorld } from './helpers.js';
 import { UI } from '../src/ui/ui.js';
 import { Assets } from '../src/art/assets.js';
-beforeEach(()=>{resetWorld();save.data.beaten[5]=true;vi.spyOn(hub,'bank').mockResolvedValue();vi.spyOn(hub,'reportCone').mockResolvedValue();vi.spyOn(hub,'submitScore');});
+beforeEach(()=>{resetWorld();save.data.beaten[5]=true;vi.spyOn(hub,'bank').mockResolvedValue();vi.spyOn(hub,'reportBoss').mockResolvedValue();vi.spyOn(hub,'submitScore');});
 afterEach(()=>{expect(hub.submitScore).not.toHaveBeenCalled();vi.useRealTimers();vi.restoreAllMocks();});
 function fixture({broken=true,god=false,level=1}={}){
  const game={ui:{fade:async()=>{},banner:vi.fn(),bossHp(){},bossHide(){},say:vi.fn()},
@@ -40,7 +40,7 @@ it('awards only its own bone after retained boss defeat, banks once, and ignores
  const before=structuredClone(save.data);s.deaths=20;s.phase='boss';s.def={...s.def,bossKey:'cone'};
  s.onBossDefeated(s.boss);await vi.runAllTimersAsync();
  expect(save.data).toEqual({...before,remix:{1:{golden:true}}});
- expect(hub.bank).toHaveBeenCalledExactlyOnceWith('remix-attempt',11,true);expect(hub.reportCone).not.toHaveBeenCalled();
+ expect(hub.bank).toHaveBeenCalledExactlyOnceWith('remix-attempt',11,true);expect(hub.reportBoss).not.toHaveBeenCalled();
  expect(s.game.remixCleared).toHaveBeenCalledExactlyOnceWith(s,{id:1,fresh:true,golden:true});
  expect(s.game.levelCleared).not.toHaveBeenCalled();expect(s.game.ui.say).not.toHaveBeenCalled();
  expect(s._finishRemix()).toBe(false);

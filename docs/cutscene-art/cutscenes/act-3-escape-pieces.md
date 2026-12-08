@@ -228,7 +228,7 @@ NEGATIVE: no text, no letters, no numbers, no captions, no subtitles, no speech 
 
 **Lead: Cone’s Tip.** The relic. A broken point of the first cone. It unlocks other games and has no card in this one.
 
-**Story beat.** Proof the network can crack, and a memory of a cage that other worlds can read. Plan: `games/nobu.md` §4 Cone’s Tip. Live grant: `reportConeRelic` in `src/game/hubRewards.js`, called from `onBossDefeated` when `bossKey === 'cone'` (`src/game/session.js`). No flavor card. Nobu’s rescue line about the tip stays on CS-12’s captions. This picture is the object, so the relic is not only a hub ping.
+**Story beat.** Proof the network can crack, and a memory of a cage that other worlds can read. Plan: `games/nobu.md` §4 Cone’s Tip. Live grant: `reportBossDefeat` in `src/game/hubRewards.js`, called from `onBossDefeated` for the Bird, the Cat and the Cone (`src/game/session.js`). No flavor card. Nobu’s rescue line about the tip stays on CS-12’s captions. This picture is the object, so the relic is not only a hub ping.
 
 **Where it is implemented.** New plate, once, on the first Cone defeat, after CS-12 or in place of a missing card, before the results. `heardVoice` is a different flag. There is no `seenTip` flag. Proposed once, guarded by the same “first defeat” the hub grant already uses. Not on remix.
 
