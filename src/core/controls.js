@@ -102,8 +102,10 @@ export function normalizeControls(raw) {
   return out;
 }
 
-export function loadControls(storage = globalThis.localStorage) {
+// Storage is read inside the try: a browser that blocks site data throws on the localStorage getter itself.
+export function loadControls(storage) {
   try {
+    storage ??= globalThis.localStorage;
     const text = storage?.getItem(CONTROLS_KEY);
     return normalizeControls(text ? JSON.parse(text) : null);
   } catch {
@@ -111,8 +113,9 @@ export function loadControls(storage = globalThis.localStorage) {
   }
 }
 
-export function saveControls(controls, storage = globalThis.localStorage) {
+export function saveControls(controls, storage) {
   try {
+    storage ??= globalThis.localStorage;
     storage?.setItem(CONTROLS_KEY, JSON.stringify(controls));
     return true;
   } catch {
