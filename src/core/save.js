@@ -89,6 +89,8 @@ function fresh() {
     v: 3,
     musicVol: 0.6,
     sfxVol: 0.8,
+    ambVol: 0.7,             // ambience beds and spots
+    muted: false,            // Mute all
     rumble: true,            // gamepad rumble (pause menu)
   };
 }
@@ -261,6 +263,8 @@ function sanitize(d) {
   // A gain: anything outside 0..1 (a damaged save) would blast or invert the mix.
   d.musicVol = Math.min(1, Math.max(0, finite(d.musicVol, f.musicVol)));
   d.sfxVol = Math.min(1, Math.max(0, finite(d.sfxVol, f.sfxVol)));
+  d.ambVol = Math.min(1, Math.max(0, finite(d.ambVol, f.ambVol)));
+  d.muted = d.muted === true;
   d.rumble = d.rumble !== false;
   d.nobuModel = d.nobuModel === 'classic' ? 'classic' : 'glb';
   d.pixelated = d.pixelated === true;
@@ -289,7 +293,7 @@ const STORY_FIELDS = ['unlocked', 'open', 'beaten', 'bones', 'bestDogs', 'boneBo
   'chainBadges', 'remix', 'kennel', 'bonus', 'colorBones', 'secretSeen', 'seenIntro', 'finished', 'seenCh2', 'heardVoice', 'tutorials'];
 // Trial and mastery records are permanent: NEW GAME keeps them.
 const MASTERY_FIELDS = ['trials', 'trialsClassic', 'bossMedals', 'perfect', 'rush', 'gauntlets'];
-const SETTINGS_FIELDS = ['musicVol', 'sfxVol', 'rumble', 'nobuModel', 'pixelated', 'godMode', 'reduceMenuMotion'];
+const SETTINGS_FIELDS = ['musicVol', 'sfxVol', 'ambVol', 'muted', 'rumble', 'nobuModel', 'pixelated', 'godMode', 'reduceMenuMotion'];
 
 /** The progress part of a sanitized save. The Kennel's buddy and fur are a look, kept locally. */
 function pickProgress(d) {

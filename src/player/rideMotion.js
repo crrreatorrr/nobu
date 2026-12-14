@@ -38,7 +38,9 @@ export function stepRide(player,stage,steer,dt){
  if(raft)R.mesh.rotation.z=-player.bank;
  for(const brush of R.mesh.userData.brushes||[])brush.rotation.y+=dt*30;
  R.whirrT=(R.whirrT??0)-dt;
- if(grounded&&R.whirrT<=0){R.whirrT=raft?.7:.55;audio.play(raft?'paddle':'whirr');}
+ // Raft paddles stay periodic. The vacuum motor is a keyed 2D loop; the old .55 s whirr is its fallback.
+ const motor=!raft&&!!audio.loop?.('sfx_nobu_vacuum_ride_loop',{key:'nobu_ride'});
+ if(grounded&&R.whirrT<=0){R.whirrT=raft?.7:.55;if(raft)audio.play('sfx_nobu_raft_paddle');else if(!motor)audio.play('whirr');}
  if(grounded&&Math.random()<.18)player.game.fx?.dust(player.pos.x-forward.x*.75,player.pos.y,player.pos.z-forward.z*.75,{count:1,size:raft?.22:.18,color:raft?0xe8f4ee:player._dustColor(),speed:.8,life:.3,dirX:-forward.x*2,dirZ:-forward.z*2});
  return forward;
 }

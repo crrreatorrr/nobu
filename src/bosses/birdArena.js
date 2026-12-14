@@ -3,6 +3,7 @@ import { Entity } from '../entities/entity.js';
 import { paintSummon } from './arenaArt.js';
 import { ConeDrone } from '../entities/enemies.js';
 import { BlueSphere } from '../entities/breakables.js';
+import { audio } from '../audio/audio.js';
 
 export const BIRD_PERCHES = [[-10.4,6.2,-6],[10.4,6.2,-6]];
 // An off interval includes its opening leaf tell; active intervals stay exactly three seconds.
@@ -15,11 +16,14 @@ export class BirdWindLanes extends Entity {
     });
     this.obj.visible=false;
   }
-  setPhase(phase,boss) {this.boss=boss;this.enabled=phase>=2;this.time=0;this.visible=this.enabled;this.obj.visible=this.enabled;}
+  setPhase(phase,boss) {this.boss=boss;this.enabled=phase>=2;this.time=0;this.blowing=false;this.visible=this.enabled;this.obj.visible=this.enabled;}
   update(dt) {
     if(!this.enabled || !this.boss?.active || this.boss.evolving || this.boss.defeated || this.game.session?.busy || this.player.dead)return;
     this.time+=dt;const tell=this.boss.tele(.6),t=this.time%6,on=t>=tell && t<tell+3;
     for(const mesh of this.strips)mesh.material.opacity=on?.26:t<tell?.12+.1*Math.sin(t*30):.04;
+    // the lanes blow: one gust at each lane as the wind starts
+    if(on && !this.blowing)for(const mesh of this.strips)audio.play('sfx_boss_bird_gust',1,{pos:mesh.position});
+    this.blowing=on;
     if(t<tell && Math.random()<dt*25){const x=Math.random()<.5?-5:5;this.fx.smokeCard?.(x,.3,-11+Math.random()*19,{vx:x<0?3:-3,size:.16,life:.5,colors:[0xc3ff8d],g:0,grow:1.5,alpha:.5});}
     const p=this.player;if(!on || !p.body.grounded || Math.abs(p.pos.y)>.2 || p.pos.z < -11 || p.pos.z >8)return;
     if(Math.abs(p.pos.x+5)<=1.5)p.pushX=(p.pushX||0)+3;

@@ -23,7 +23,7 @@ class TableCat extends Cat {
   }
   pounce() {
     if (this.dead) return;
-    this.markBroken(); this.hide(); this.count.visible = false; audio.play('pounce');
+    this.markBroken(); this.hide(); this.count.visible = false; audio.play('sfx_enemy_tntcat_pounce', 1, { pos: this.pos });
     arenaImpact(this.stage, this.pos.x, this.pos.y + .7, this.pos.z, 4.6, 0xffa566);
     explode(this.stage, this.pos.x, this.pos.y + .4, this.pos.z, 2.3, { kind: 'flat', source: this, color: 0xffb070 });
     this.retire();
@@ -108,9 +108,10 @@ export class CatPowers {
   }
   growCatnip() {
     const p = this.freeSpot(); if (!p) return;
+    const at = { x: p[0], y: this.b.pos.y, z: p[1] };
     this.catnip = this.b.stage.add(new Catnip(this.b.stage, ...p, () => {
-      this.catnip = null; this.catnipT = 8; this.catnipWait = 20; audio.play('catnip');
-    })); audio.play('chime');
+      this.catnip = null; this.catnipT = 8; this.catnipWait = 20; audio.play('sfx_boss_cat_catnip', 1, { pos: at });
+    })); audio.play('sfx_boss_cat_catnip', 1.25, { pos: at });
   }
   recordLeap(from, target, duration, apex = 5) { this.lastLeap = { from: from.clone(), target: target.clone(), duration, apex }; }
   startLeap(from, target, duration, apex = 5) {
@@ -124,7 +125,7 @@ export class CatPowers {
   ghost() {
     if (!this.lastLeap || this.ghosts.length >= 2) return false;
     const leap = this.lastLeap, model = ghostModel(), mesh = model.root; mesh.position.copy(leap.from); this.b.stage.scene.add(mesh);
-    this.ghosts.push({ ...leap, mesh, materials: model.materials, geometries: model.geometries, skeletons: model.skeletons, wait: 1.5, t: 0 }); audio.play('meow', 1.4); return true;
+    this.ghosts.push({ ...leap, mesh, materials: model.materials, geometries: model.geometries, skeletons: model.skeletons, wait: 1.5, t: 0 }); audio.play('vo_boss_cat_meow', 1.4, { pos: leap.from }); return true;
   }
   scratchStar() {
     const b = this.b;
@@ -166,7 +167,7 @@ export class CatPowers {
   begin(kind) {
     const b = this.b; b.setState(kind); this.mode = kind; this.t = 0;
     if (kind === 'dot') {
-      this.waypoint = 0; this.step = 'move'; this.dot.position.copy(b.pos).addScaledVector(b.fwd, 2); this.dot.position.y = .06; this.dot.visible = true; this.nextWaypoint(); audio.play('beep');
+      this.waypoint = 0; this.step = 'move'; this.dot.position.copy(b.pos).addScaledVector(b.fwd, 2); this.dot.position.y = .06; this.dot.visible = true; this.nextWaypoint(); audio.play('sfx_boss_cat_laser_dot', 1, { pos: this.dot.position });
     } else {
       this.step = 'up'; this.from = b.pos.clone(); this.ledge = b.stage.catArena?.ledges[b.pos.x < 0 ? 0 : 1] || { x: -9.5, y: 2.4, z: -10 }; this.dropCount = 0;
     }
@@ -179,7 +180,7 @@ export class CatPowers {
     this.t = 0;
   }
   land() {
-    const b = this.b; b.pos.y = b.home.y; b.marker.visible = false; audio.play('stomp');
+    const b = this.b; b.pos.y = b.home.y; b.marker.visible = false; audio.play('sfx_boss_cat_land', 1, { pos: b.pos });
     const hit = !b.player.dead && Math.hypot(b.player.pos.x - b.pos.x, b.player.pos.z - b.pos.z) < 2.4 && b.player.pos.y - b.pos.y < 1.6 && b.player.hurt('flat', b.pos.x, b.pos.z);
     if (b.phase >= 2) b.proj.shockwave(b.pos.x, b.pos.y, b.pos.z, 7 + b.phase, 8);
     return hit;
@@ -193,14 +194,14 @@ export class CatPowers {
       const tell = b.tele(.55);
       if (this.waypoint === 4 && this.t < tell - .3) this.target.copy(b.player.pos).setY(b.home.y);
       this.dot.position.set(this.target.x, .06, this.target.z); b.marker.visible = true; b.marker.position.copy(this.dot.position); b.rig.pose('crouch', dt); b.faceTo(this.target, dt);
-      if (this.t >= tell) { this.from = b.pos.clone(); this.step = 'leap'; this.t = 0; this.startLeap(this.from, this.target, .75 / b.sp); audio.play('pounce'); }
+      if (this.t >= tell) { this.from = b.pos.clone(); this.step = 'leap'; this.t = 0; this.startLeap(this.from, this.target, .75 / b.sp); audio.play('sfx_boss_cat_pounce', 1, { pos: b.pos }); }
     } else {
       const k = Math.min(1, this.t / (.75 / b.sp)); b.pos.lerpVectors(this.from, this.target, k); b.pos.y = b.home.y + Math.sin(k * Math.PI) * 5; b.rig.pose('leap', dt, k);
       this.sampleLeap(this.t, b.pos, k >= 1);
       if (k >= 1) {
         const hit = this.land();
         if (this.waypoint < 4) { this.step = 'move'; this.nextWaypoint(); }
-        else { this.dot.visible = false; b.wallBonus = Math.abs(b.pos.x) > 10.5 || Math.abs(b.pos.z) > 10.5; b.landT = .25; if (!hit || b.wallBonus) { b.setState('dizzy'); audio.play('dizzy'); } else b.finishAttack(); }
+        else { this.dot.visible = false; b.wallBonus = Math.abs(b.pos.x) > 10.5 || Math.abs(b.pos.z) > 10.5; b.landT = .25; if (!hit || b.wallBonus) { b.setState('dizzy'); audio.play('sfx_dizzy', 1, { pos: b.pos }); } else b.finishAttack(); }
       }
     }
   }
@@ -229,7 +230,7 @@ export class CatPowers {
       if (k >= 1) { this.step = this.step === 'up' ? 'bat' : 'lag'; this.t = 0; }
     } else if (this.step === 'bat') {
       b.rig.pose('bat', dt, Math.min(1, this.t / b.tele(.5))); b.faceTo(b.player.pos, dt);
-      if (this.t >= b.tele(.5)) { this.dropObject(); this.dropCount++; this.step = 'wait'; this.t = 0; }
+      if (this.t >= b.tele(.5)) { audio.play('sfx_boss_cat_table_drop', 1, { pos: b.pos }); this.dropObject(); this.dropCount++; this.step = 'wait'; this.t = 0; }
     } else if (this.step === 'wait') {
       b.rig.pose('sit', dt);
       if (this.t >= (this.dropCount >= (b.phase === 3 ? 4 : 3) ? b.tele(.9) : .7 - b.tele(.5))) {

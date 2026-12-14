@@ -6,6 +6,7 @@ import { Glowworm } from '../entities/glowworm.js';
 import { toon } from '../player/nobuPrims.js';
 import { arenaImpact } from './arenaArt.js';
 import { Assets } from '../art/assets.js';
+import { audio } from '../audio/audio.js';
 
 export const TITAN_PILLARS = Object.freeze(
   [
@@ -202,6 +203,7 @@ export class TitanArena extends Entity {
   darken() {
     if (!this.darkT) {
       this.lightBefore = { sun: this.stage.sun?.intensity, hemi: this.stage.hemi?.intensity };
+      audio.play('sfx_boss_titan_lights_out');
     }
     this.darkT = 8;
     if (this.stage.sun) this.stage.sun.intensity = 0.12;

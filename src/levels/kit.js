@@ -38,6 +38,13 @@ export function makeKit(game, stage, tickets, track = null) {
   const dirOpts = (d, o = {}) => ({ ...o, dirV: o.axis === 'z' ? fwdAt(d) : rightAt(d) });
   const at = (Cls, x, y, d, o) => { const p = W(x, y, d); const e = new Cls(stage, p.x, p.y, p.z, o); return add(e); };
   const faced = (e, d) => { if (e.obj) e.obj.rotation.y = yawAt(d) + Math.PI; return e; };
+  // A looping sound along the path from d0 to d1 (SOUND_ARCHITECTURE.md §5.4 line emitters): the
+  // engine hears it from the point nearest Nobu. Points every <= 8 m follow the track's curves.
+  const soundLine = (id, x, y, d0, d1, o = {}) => {
+    if (!id || !stage.soundEmitter) return null;
+    const n = Math.max(1, Math.ceil(Math.abs(d1 - d0) / 8));
+    return stage.soundEmitter(id, Array.from({ length: n + 1 }, (_, i) => W(x, y, d0 + ((d1 - d0) * i) / n)), o);
+  };
 
   const k = {
     W, yawAt, rightAt, fwdAt, track,
@@ -137,6 +144,7 @@ export function makeKit(game, stage, tickets, track = null) {
     belt(d0, d1, push, { w = 8.6, x = 0 } = {}) {
       const sp = track.ground(d0, d1, { u: authorU(x), w, conveyor: authorConveyor(push), style: 'platform' });
       conveyorStrip(stage, track, sp);
+      soundLine('sfx_world_conveyor_loop', x, 0.2, d0, d1);
       return sp;
     },
     // Bone Switch at (x,y,d) that builds platforms [[x, y, d, w, dd], ...]
@@ -192,12 +200,20 @@ export function makeKit(game, stage, tickets, track = null) {
       add(new WarpSparkle(stage, p.x, p.y, p.z));
     },
     trigger(d, fn) { track.trigger(d, fn); },
+    soundLine,
+    // A looping sound at one spot, e.g. a waterfall.
+    sound(id, x, y, d, o = {}) { return stage.soundEmitter?.(id, W(x, y, d), o) ?? null; },
+    // A stretch of the path with its own ambience bed, read by the music director (§7).
+    bedZone(s0, s1, bed, o = {}) { (stage.bedZones ||= []).push({ s0: Math.min(s0, s1), s1: Math.max(s0, s1), bed, ...o }); },
     // `tut` names the tutorial, so a card that was queued but lost to a death can re-arm its trigger.
     tut(d, id) { track.trigger(d, popup(id)); track.triggers[track.triggers.length - 1].tut = id; },
     sign(x, y, d, lines, o = {}) { const p = W(x, y, d); return sign(stage, p.x, p.y, p.z, lines, { ...o, yaw: yawAt(d) + Math.PI + offsetYaw(o.rot || 0) }); },
     gate(d, label, color) { const p = W(0, 0, d); return bossGate(stage, p.x, p.y, p.z, label, color, yawAt(d) + Math.PI); },
-    water(d0, d1, { w = 8.6, y = -1.2, color = 0x3aa8d8 } = {}) {
+    // `sound`: the water's loop. Rivers flow (river and cave themes); everything else is a still pond.
+    water(d0, d1, { w = 8.6, y = -1.2, color = 0x3aa8d8, sound } = {}) {
       track.waterZone(d0, d1, y);
+      const flowing = ['river', 'cave'].includes(String(stage.themeKey));
+      soundLine(sound === undefined ? (flowing ? 'sfx_world_river_loop' : 'sfx_world_pond_loop') : sound, 0, y, d0, d1);
       const pos = [], uv = [], idx = [];
       const segs = Math.ceil((d1 - d0) / 0.5), cols = 12;
       for (let i = 0; i <= segs; i++) {

@@ -45,7 +45,7 @@ export class MarketClock extends Entity {
     }
     if (nearest) {
       const direction = nearest.sign * (this.next(nearest.group) - this.level(nearest.group));
-      if (direction) audio.play(direction > 0 ? 'chime' : 'beep');
+      if (direction) audio.play(direction > 0 ? 'sfx_world_market_rise' : 'sfx_world_market_fall', 1, { pos: nearest.pos });
     }
   }
   onRespawn() { /* One global clock keeps its beat through rollback. */ }

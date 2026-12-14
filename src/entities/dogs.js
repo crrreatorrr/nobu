@@ -8,6 +8,7 @@ import { makeShadow } from './fx.js';
 import { rand, pick } from '../core/util.js';
 import { TUNING } from '../player/player.js';
 import { rescueSpeech } from '../story/rescues.js';
+import { dogVoice } from './dogVoice.js';
 
 export const BREEDS = ['shiba', 'corgi', 'pug', 'dalmatian'];
 const coneGeo = new THREE.CylinderGeometry(0.45, 0.15, 0.45, 16, 1, true);
@@ -67,7 +68,7 @@ export class ConedDog extends Entity {
       b.rotation.z = Math.sin(this.t * 0.9) * 0.05;
       b.rotation.x = 0.06 + Math.sin(this.t * 0.7) * 0.03;
       this.whimper -= dt;
-      if (this.whimper <= 0) { this.whimper = rand(3, 6); this.paw = 1; if (this.distToPlayer() < 9) audio.play('blip'); }
+      if (this.whimper <= 0) { this.whimper = rand(3, 6); this.paw = 1; audio.play(this.voice.whimper, this.voice.pitch, { pos: this.pos }); }
       if (this.paw > 0) {
         this.paw = Math.max(0, this.paw - dt * 1.4);
         b.rotation.z += Math.sin(this.paw * 40) * 0.06 * this.paw;
@@ -85,6 +86,7 @@ export class ConedDog extends Entity {
     if (this.runT >= 0) {
       this.runT += dt;
       const t = this.runT;
+      this._rescueSounds(t);
       if (t < 0.55) {
         // celebratory hop + full spin
         const k = t / 0.55;
@@ -127,9 +129,10 @@ export class ConedDog extends Entity {
     this.coneT = 0;
     this.cone.position.set(this.pos.x, this.pos.y + this.h * 0.8, this.pos.z);
     this.coneV.set(rand(-2, 2), 9, rand(-2, 2));
-    audio.play('conePop');
-    setTimeout(() => audio.play('bark', 1 + Math.random() * 0.2), 180);
-    setTimeout(() => audio.play('bark', 1.2), 700);
+    audio.play('conePop', 1, { pos: this.pos });
+    // The barks and the celebration run on the update timeline (_rescueSounds), so they pause with the game.
+    this.cues = 0;
+    audio.play('sfx_dog_celebrate', this.voice.pitch, { entity: this, variant: this.voice.celebrate });
     this.fx.confettiBurst(this.pos.x, this.pos.y + 1.0, this.pos.z, 50);
     this.fx.sparkle(this.pos.x, this.pos.y + 1.0, this.pos.z, { count: 12, color: 0xffffff, size: 0.7 });
     this.runT = 0;
@@ -137,6 +140,23 @@ export class ConedDog extends Entity {
     this.runDir.set(this.pos.x - p.x, 0, this.pos.z - p.z);
     if (this.runDir.lengthSq() < 0.01) this.runDir.set(1, 0, 0);
     this.runDir.normalize();
+  }
+
+  // This dog's voice: its breed's bark family, plus variants and pitch from a hash of its id.
+  // The id is only final once the session has numbered the dogs, so it is read on use.
+  get voice() {
+    const id = this.dogId ?? `${this.session?.level ?? ''}:${this.breed}@${this.home?.x ?? this.pos.x},${this.home?.z ?? this.pos.z}`;
+    if (this._voiceId !== id) { this._voiceId = id; this._voice = dogVoice(id, this.breed); }
+    return this._voice;
+  }
+
+  // Rescue timeline sounds (SOUND_ARCHITECTURE.md §8.4), each once, at sim time.
+  _rescueSounds(t) {
+    const v = this.voice, cue = (bit, at) => t >= at && !(this.cues & bit) && (this.cues |= bit);
+    if (cue(1, 0.18)) audio.play(v.bark, v.pitch, { entity: this, variant: v.barks[0] });
+    if (cue(2, 0.7)) audio.play(v.bark, v.pitch * 1.1, { entity: this, variant: v.barks[1] });
+    if (cue(4, 1.4)) audio.play('sfx_dog_zoomies_runoff', v.pitch, { entity: this });
+    if (cue(8, 2.4)) audio.play('sfx_dog_vanish', 1, { pos: this.pos });
   }
 
   onBite() { this.free(); }

@@ -28,13 +28,13 @@ export class PumpStone extends Entity {
     if(this.pumps===1)this.elapsed=0;
     this.riseFrom=this.height; this.riseT=0; this.target=this.pumps;
     this.state='pumped'; this.alwaysActive=true;
-    audio.play('boing',1+this.pumps*.12);
+    audio.play('sfx_prop_pump_stone',1+this.pumps*.12,{pos:this.pos});
     return false;
   }
   dump() {
     if(this.state==='dumped')return;
     this.state='dumped';this.recover=0;this.solid.enabled=false;this.mesh.visible=false;this.supported=false;
-    this.fx?.burst?.(this.pos.x,this.pos.y,this.pos.z,{count:12,colors:[0x5aff8a,0xffffff],speed:3});audio.play('conePop');
+    this.fx?.burst?.(this.pos.x,this.pos.y,this.pos.z,{count:12,colors:[0x5aff8a,0xffffff],speed:3});audio.play('conePop',1,{pos:this.pos});
   }
   place() {
     this.pos.copy(this.home);this.pos.y+=this.height;

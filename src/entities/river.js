@@ -19,7 +19,9 @@ export class Whirlpool extends Entity {
  }
  update(dt){
   this.foam.rotation.z-=dt*.6*(this.track.mirror?-1:1);const p=this.player,dx=this.pos.x-p.pos.x,dz=this.pos.z-p.pos.z,dist=Math.hypot(dx,dz),near=dist<this.r+2;
-  if(near&&!this.entered)audio.play('suck',.45);this.entered=near;
+  // the vortex loops while in earshot; the synth suck on entering is its fallback
+  const looping=this.distToPlayer()<30&&!!audio.loop?.('sfx_world_whirlpool_loop',{key:this,entity:this});
+  if(near&&!this.entered&&!looping)audio.play('suck',.45);this.entered=near;
   const water=surfaceY(this.track,p.body.s??this.d);if(dist<this.r&&p.pos.y<water+2&&!p.dead&&!p.frozen){const force=this.pull*raftHelp(this.session).force*clamp(1.4-dist/this.r,.3,1.2);if(dist>.001)addPush(p,dx/dist*force,dz/dist*force);if(dist<this.kill&&p.body.grounded&&Math.abs(p.pos.y-water)<.3)p.hurt('whirl');}
   this.emit-=dt;if(near&&this.emit<=0){this.emit=.5;this.fx?.dust?.(this.pos.x,this.pos.y,this.pos.z,{count:1,size:.3,color:0x9a8aa8,speed:.5,life:.5});}
  }
@@ -48,7 +50,8 @@ export class Slick extends Entity {
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();this.surface=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x4a3a5a,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));this.obj.add(this.surface);this.dispose=ownRiverRoot(stage,this.obj);
  }
  update(dt){const p=this.player,s=p.body.s??0,u=p.body.u??0;this.surface.material.opacity=.68+Math.sin((this.stage.time||0)*1.2)*.07;if(p.ride?.meshKind==='raft'&&s>=this.d0&&s<=this.d1&&Math.abs(u-this.x)<=this.w/2&&p.pos.y<surfaceY(this.track,s)+.65){p.ride.slick=.25;p.ride.slickFresh=true;}
-  this.loop-=dt;if(this.loop<=0&&this.distToPlayer()<8){this.loop=1.4;audio.play('sizzle',.2);}
+  const near=this.distToPlayer()<14,looping=near&&!!audio.loop?.('sfx_world_slick_sizzle_loop',{key:this,entity:this});
+  this.loop-=dt;if(!looping&&this.loop<=0&&this.distToPlayer()<8){this.loop=1.4;audio.play('sizzle',.2);}
  }
 }
 export class DriftLog extends Hazard {

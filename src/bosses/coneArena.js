@@ -152,11 +152,11 @@ export class ConeArena extends Entity {
       if (!s.ultimate) {
         const shot = t < 2 ? 0 : 1, local = t-shot*2-.2;
         if (shot !== s.shot && local >= 0) {
-          s.shot = shot; const target = this.nearest(player.pos); this.aim.set(target.pos.x,1.2,target.pos.z); audio.play('charge');
+          s.shot = shot; const target = this.nearest(player.pos); this.aim.set(target.pos.x,1.2,target.pos.z); audio.play('sfx_boss_cone_ult_charge',1,{pos:this.eye});
         }
         if (local >= 0 && local < s.aimTime+.6) {
           const fire = local >= s.aimTime;
-          if (fire && s.firedShot !== shot) { s.firedShot = shot; audio.play('laser'); }
+          if (fire && s.firedShot !== shot) { s.firedShot = shot; audio.play('sfx_boss_cone_ult_release',1,{pos:this.eye}); }
           this.beam.set(this.eye,this.aim,fire,s.t);
           if (fire && !player.dead && this.beam.hits(player,.8)) player.hurt('angel',this.aim.x,this.aim.z);
         } else this.beam.hide();

@@ -85,6 +85,8 @@ export class MovingPlatform extends Entity {
     this.obj.position.copy(this.pos);
     const { hx, hz } = this.half;
     this.solid.setCenter(this.pos.x, this.pos.y - this.dim.h, this.pos.z, hx * 2, this.dim.h, hz * 2);
+    // alwaysActive: skip the keep-alive for far platforms (the engine keeps only the nearest few)
+    if (this.range && this.distToPlayer() < 24) audio.loop?.('sfx_prop_moving_platform_loop', { key: this, entity: this });
   }
 }
 
@@ -106,12 +108,12 @@ export class CrumblePlatform extends Entity {
   }
   update(dt) {
     const p = this.player;
-    if (this.state === 'idle' && p.body.grounded && p.body.ground === this.solid) { this.state = 'shake'; this.t = 0; audio.play('roll'); }
+    if (this.state === 'idle' && p.body.grounded && p.body.ground === this.solid) { this.state = 'shake'; this.t = 0; audio.play('roll', 1, { pos: this.pos }); }
     if (this.state === 'shake') {
       this.t += dt;
       this.mesh.position.x = Math.sin(this.t * 60) * 0.06;
       this.mesh.rotation.z = Math.sin(this.t * 45) * 0.03;
-      if (this.t > 0.55) { this.state = 'fall'; this.t = 0; this.vy = 0; }
+      if (this.t > 0.55) { this.state = 'fall'; this.t = 0; this.vy = 0; audio.play('sfx_prop_crumble_fall', 1, { pos: this.pos }); }
     } else if (this.state === 'fall') {
       this.t += dt;
       this.vy -= 25 * dt;
@@ -214,7 +216,7 @@ export class LilyPad extends Entity {
     this.solid.enabled = this.sink < 1.3;
     // rings on the water: a big one when Nobu lands, small lazy ones otherwise (faster while sinking)
     const wy = this.home.y - 0.08;
-    if (on && !this.wasOn) { this.fx.ripple(this.pos.x, wy, this.pos.z, { radius: this.r * 2.2, life: 1, k: 0.4 }); this.fx.ripple(this.pos.x, wy, this.pos.z, { radius: this.r * 1.5, life: 0.7, k: 0.3 }); }
+    if (on && !this.wasOn) { audio.play('sfx_prop_lily_sink', 1, { pos: this.pos }); this.fx.ripple(this.pos.x, wy, this.pos.z, { radius: this.r * 2.2, life: 1, k: 0.4 }); this.fx.ripple(this.pos.x, wy, this.pos.z, { radius: this.r * 1.5, life: 0.7, k: 0.3 }); }
     this.wasOn = on;
     this.rippleT -= dt * (on ? 2.5 : 1);
     if (this.rippleT <= 0) { this.rippleT = rand(1.4, 2.4); this.fx.ripple(this.pos.x, wy, this.pos.z, { radius: this.r * 1.8, life: 1.2, k: on ? 0.3 : 0.16 }); }
@@ -242,6 +244,9 @@ export class FlipPlank extends Entity {
   update(dt) {
     this.t += dt;
     const c = (this.t % this.period) / this.period;
+    // the plank flips over once per period
+    if (c >= 0.75 && !(this.lastC >= 0.75) && this.distToPlayer() < 30) audio.play('sfx_prop_flip_plank', 1, { pos: this.pos });
+    this.lastC = c;
     let rot = 0, shake = 0;
     if (c > 0.62 && c < 0.75) shake = Math.sin(this.t * 60) * 0.04;
     if (c >= 0.75) rot = Math.min(1, (c - 0.75) / 0.12) * Math.PI;
@@ -276,7 +281,7 @@ export class CrackedFloor extends Entity {
       this.solid.enabled = false;
       this.visible = false; // (the stage re-shows anything near Nobu unless it's flagged hidden)
       this.obj.visible = false;
-      audio.play('break');
+      audio.play('sfx_break_rock', 1, { pos: this.pos });
       this.fx.burst(this.pos.x, this.pos.y, this.pos.z, { count: 26, colors: [0x8a6a4a, 0xb98a5a, 0x5a3a20], speed: 5, size: 0.3 });
       this.game.ui.banner('SECRET!', 'nice belly flop', 1.4);
       p.vel.y = -TUNING.FLOP_SPEED; p.body.grounded = false; p.body.ground = null;
@@ -323,7 +328,7 @@ export class BouncePad extends Entity {
     const f = p.forward;
     p.vel.x += f.x * 1.5; p.vel.z += f.z * 1.5;
     this.squash = 1;
-    audio.play('boing');
+    audio.play('boing', 1, { pos: this.pos });
     this.fx.sparkle(this.pos.x, this.pos.y + 0.9, this.pos.z, { count: 6, color: 0xffffff, size: 0.5 });
     return true;
   }
@@ -381,7 +386,7 @@ export class BoneSwitch extends Entity {
     this.obj.visible = false;
     this.solid.enabled = false;
     this.interactive = false;
-    audio.play('switch');
+    audio.play('switch', 1, { pos: this.pos });
     this.fx.burst(this.pos.x, this.pos.y + 0.5, this.pos.z, { count: 14, colors: [0x2a8cff, 0xffffff], speed: 4 });
     this.platforms.forEach((pl, i) => {
       setTimeout(() => {
@@ -391,7 +396,7 @@ export class BoneSwitch extends Entity {
         plat.update = (dt) => { const s = plat.obj.scale.x; if (s < 1) plat.obj.scale.setScalar(Math.min(1, s + dt * 6)); };
         this.ghosts[i].visible = false;
         this.built.push(plat);
-        audio.play('ticket');
+        audio.play('sfx_prop_platform_appear', 1, { pos: pl });
         this.fx.sparkle(pl.x, pl.y, pl.z, { count: 8, color: 0x7fd4ff });
       }, 120 * i);
     });
@@ -452,7 +457,7 @@ export class RopeBridge extends Entity {
       if (this.hinge.rotation.x <= 0) {
         this.lowering = false;
         this.span.disabled = false;
-        audio.play('stomp');
+        audio.play('sfx_prop_rope_bridge', 1, { pos: this.pos });
         this.game.camera.shake(0.3, 0.25);
       }
     }
@@ -464,8 +469,8 @@ export class RopeBridge extends Entity {
     this.lowered = true;
     this.lowering = true;
     this.rope.visible = false;
-    audio.play('chompHit');
-    audio.play('whoosh');
+    audio.play('chompHit', 1, { pos: this.pos });
+    audio.play('sfx_prop_rope_bridge', 1.15, { pos: this.pos, volume: 0.6 });
     this.fx.burst(this.pos.x, this.pos.y + 1.6, this.pos.z, { count: 8, colors: [0xe8d8a8], size: 0.1 });
   }
   onBite() { this.cut(); }
@@ -496,6 +501,7 @@ export class UpdraftFan extends Entity {
   update(dt) {
     this.t += dt;
     this.blades.rotation.y += dt * 18;
+    audio.loop?.('sfx_world_fan_loop', { key: this, entity: this });
     const p = this.player;
     updraft(p, dt, this.pos, this.height, this.power);
     if (Math.random() < dt * 16) {
@@ -542,7 +548,7 @@ export class SwingHammer extends Entity {
     this.box.min.y = this.headPos.y - 0.6; this.box.max.y = this.headPos.y + 0.6;
     this.box.min.z = this.headPos.z - 0.8; this.box.max.z = this.headPos.z + 0.8;
     const sw = Math.cos((this.t / this.period) * Math.PI * 2);
-    if (Math.abs(sw) > 0.98 && this.distToPlayer() < 12 && !this.swished) { audio.play('whoosh'); this.swished = true; }
+    if (Math.abs(sw) > 0.98 && !this.swished) { audio.play('sfx_world_hammer_swing', 1, { pos: this.headPos }); this.swished = true; }
     if (Math.abs(sw) < 0.5) this.swished = false;
   }
   onTouch(p) { p.hurt('flat', this.headPos.x, this.headPos.z); }
@@ -605,8 +611,9 @@ export class Crusher extends Entity {
     else if (c < 0.72) y = this.top;
     else if (c < 0.8) y = this.top * (1 - (c - 0.72) / 0.08);
     else y = 0;
+    if (y > 0.01 && this.lastY <= 0.01) audio.play('sfx_world_crusher_rise', 1, { pos: this.pos });
     if (y === 0 && this.lastY > 0.01) {
-      if (this.distToPlayer() < 14) { audio.play('stomp'); this.game.camera.shake(0.25, 0.2); }
+      audio.play('sfx_world_crusher_slam', 1, { pos: this.pos }); if (this.distToPlayer() < 14) this.game.camera.shake(0.25, 0.2);
       this.fx.ring(this.pos.x, this.pos.y, this.pos.z, { color: 0xd8d0f0, radius: Math.max(this.w, this.d) * 0.75, count: 12, size: 0.42 });
       this.fx.sparkle(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 8, color: 0xffd080, size: 0.35, speed: 5, up: 3 });
     }
@@ -678,13 +685,14 @@ export class CoconutRoller extends Entity {
       this.track.toWorld(b.s, b.u, 0, b.m.position);
       b.m.position.y = y + 0.45;
       b.m.rotation.x -= (this.speed * dt) / 0.45;
+      if (b.alive) audio.loop?.('sfx_enemy_coconut_roll_loop', { key: b, pos: b.m.position });
       const d = b.m.position.distanceTo(pl.pos.clone().setY(pl.pos.y + 0.5));
       if (b.alive && !pl.dead && d < 0.9) {
         if (!this.reward) {
           pl.hurt(pl.ride ? 'splash' : 'flat', b.m.position.x, b.m.position.z);
         } else if (pl.biteT >= 0.1 && pl.biteT <= 0.75) {
           b.alive = false;
-          audio.play('chompHit');
+          audio.play('chompHit', 1, { pos: b.m.position });
           this.fx.burst(b.m.position.x, b.m.position.y, b.m.position.z, { count: 10, colors: [0x6a4020, 0xffffff], size: 0.15 });
           // A collected coconut stays collected for the attempt. It is not spawned again.
           if (session && !session.collectedCoconuts.has(b.id)) {
@@ -694,7 +702,7 @@ export class CoconutRoller extends Entity {
         } else if (pl.vel.y < 0 && pl.pos.y > b.m.position.y + 0.1) {
           b.alive = false;
           pl.bounce(TUNING.STOMP_BOUNCE);
-          audio.play('squash');
+          audio.play('squash', 1, { pos: b.m.position });
         } else pl.hurt('flat', b.m.position.x, b.m.position.z);
       }
       if (!b.alive || b.s < this.until || !g) {

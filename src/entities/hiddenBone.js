@@ -21,7 +21,7 @@ export class HiddenBone extends Entity {
   collect() {
     if (this.owned || this.dead || !this.session.collectHiddenBone()) return;
     this.dead = true; this.obj.visible = false;
-    audio.play('oneUp'); audio.play('chime');
+    audio.play('sfx_pickup_bone');
     const nobu = HIDDEN_BONE_NOBU[String(this.session.level)];
     this.game.ui.banner(BONE_TEXT.hiddenTitle, nobu ? `${BONE_TEXT.hiddenSub} NOBU: ${nobu}` : BONE_TEXT.hiddenSub, 2.4);
     this.fx.sparkle(this.pos.x, this.pos.y + 1, this.pos.z, { count: 26, color: 0x74ffff, size: 0.8, speed: 5 });

@@ -36,7 +36,7 @@ export class Iron extends Entity {
   }
   update(dt) {
     const leg=this.motion.leg;this.t+=dt*chaseDda(this.session);this.place();
-    if((leg===1&&this.motion.leg===2)||(leg===3&&this.motion.leg===0))audio.play('whoosh');
+    if((leg===1&&this.motion.leg===2)||(leg===3&&this.motion.leg===0))audio.play('sfx_world_iron_hiss',1,{pos:this.pos});
     this.puffT-=dt;
     if(dt>0&&this.puffT<=0&&this.distToPlayer()<22){
       this.puffT=.2;(this.track.authorToWorld||this.track.toWorld).call(this.track,this.motion.d+this.motion.dir*1.6,this.x,this.y+.2,_point);
@@ -94,7 +94,7 @@ export function armAmbush(enemy,track,{at,drop=5}){
     if(state.mode==='active'){behave(dt);return;}
     if(state.mode==='armed'){
       if((enemy.player.body.s??0)<at)return;
-      state.mode='fall';enemy.visible=true;enemy.obj.visible=true;audio.play('whoosh');
+      state.mode='fall';enemy.visible=true;enemy.obj.visible=true;audio.play('sfx_enemy_dustbunny_drop',1,{pos:enemy.pos});
     }
     state.vy-=25*dt;enemy.pos.y+=state.vy*dt;
     if(enemy.pos.y<=enemy.home.y){enemy.pos.y=enemy.home.y;state.mode='active';enemy.interactive=true;enemy.fx?.dust?.(enemy.pos.x,enemy.pos.y,enemy.pos.z,{count:6,size:.2,color:0xd8d0c0});}

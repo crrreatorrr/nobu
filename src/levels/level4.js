@@ -151,6 +151,7 @@ export function buildLevel4(game,stage,tickets,{corrections=true,sealedCereal=tr
   k.drone(0, 1.4, 270, { range: 2.4 }); k.drone(0, 1.4, 308, { range: 2.4 });   // harder pass: drones over both gaps
 
   k.section(330, 400, L4_TEXT.sections.basement);
+  k.bedZone(330, 457.5, 'amb_laundry_basement');                  // the boiler basement through the flood (§7)
   k.snacks(0, 0, 333);                                             // checkpoint 4 (85 m; the chase sits between 3 and 4)
   F(330, 346, { w: 7.2 });
   k.dark(336, 398, { radius: 4 });                                 // Lumi nests at 336, 367, 392
@@ -225,7 +226,7 @@ export function buildLevel4(game,stage,tickets,{corrections=true,sealedCereal=tr
   k.banks(-6,L4_END,(x,y,d)=>houseProp(stage,pick(d>=330?['pipe','vat','crate']:d>=50&&d<125?['washer','basket','shelf']:['shelf','lamp','pot','books','chair']),...k.W(x,y,d).toArray(),rand(.9,1.3)),{every:5});
   k.edges(-4,330,(x,y,d)=>houseProp(stage,pick(['sock','block','crumb']),...k.W(x,y,d).toArray()),{every:3});
   for(let d=14;d<330;d+=30)k.bgDog(pick([-1,1])*rand(5.4,6.4),2.8,d,{height:1.1});
-  for(let d=60;d<=104;d+=5)stage.emitter(...k.W(0,-.8,d).toArray(),'bubble',{r:4.5,color:0xd8ecff});
+  for(let d=60;d<=104;d+=5)stage.emitter(...k.W(0,-.8,d).toArray(),'bubble',{r:4.5,color:0xd8ecff,sound:false}); // the pit's own water loop (k.water) is its sound
   for(const d of [412,430,448]){const lamp=new THREE.PointLight(0xff8a3a,3,14);lamp.position.copy(k.W(0,6,d));stage.scene.add(lamp);}
   stage.timedPatterns.push(laundryCerealPattern(stage),laundryBoilerPattern(stage));
   addMoonReturnExtras(k,stage,4);

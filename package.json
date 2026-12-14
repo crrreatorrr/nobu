@@ -12,7 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "audio:check": "node scripts/check-audio.mjs"
   },
   "dependencies": {
     "@metaverse/hub-sdk": "file:vendor/hub-sdk",

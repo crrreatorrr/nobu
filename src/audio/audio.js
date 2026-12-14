@@ -1,5 +1,13 @@
-// All sound is synthesized with the Web Audio API: sound effects + a step sequencer for music.
+// Sound for the whole game. Two layers under one API (docs/audio/SOUND_ARCHITECTURE.md):
+// - the synth: 70 Web Audio recipes and a step sequencer for music. It owns the music transport
+//   (playMusic / musicTime / setRate) that gameplay is locked to, and it is the fallback for any
+//   sound whose file is missing or not decoded yet;
+// - the sample engine (engine.js, `audio.x`): manifest files, buses, ducking, spatial voices,
+//   loops, beds and the music deck. It exists only after unlock() inside a user gesture.
+// Importing this module fetches nothing, creates no AudioContext and does not touch the DOM.
 import { SONGS } from './songs.js';
+import { MANIFEST, fallbackRecipe, resolve } from './manifest.js';
+import { SampleEngine } from './engine.js';
 
 const DEFAULT_SOUND = Object.freeze({ volume: 1 });
 const NOTE_INDEX = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
@@ -24,34 +32,84 @@ function parsePattern(str) {
   return steps;
 }
 
+/** The 70 synth recipe names (test-only export; manifest `fallback: "synth:<recipe>"` names one). */
+export const SYNTH_RECIPES = Object.freeze(['splash', 'gurgle', 'paddle', 'sizzle', 'jump', 'doubleJump', 'land', 'bite', 'chompHit',
+  'break', 'ticket', 'hiss', 'beep', 'pounce', 'explosion', 'rugDeath', 'sphereBreak', 'mask', 'maskLost', 'conePop', 'bark', 'bossHit',
+  'bossRoar', 'squash', 'knock', 'hurt', 'death', 'oneUp', 'stamp', 'checkpoint', 'boing', 'slide', 'flopStart', 'flop', 'invincible',
+  'dizzy', 'shoot', 'whoosh', 'cageRattle', 'peck', 'crashSiren', 'charge', 'catnip', 'laser', 'gust', 'missile', 'tick', 'yowl', 'slash',
+  'suck', 'stomp', 'paw', 'clang', 'zip', 'bonk', 'whirr', 'chime', 'flipOver', 'fade', 'menu', 'select', 'sniff', 'kennel', 'chainUp',
+  'blip', 'blipLow', 'switch', 'roll', 'meow', 'laugh']);
+const RECIPES = new Set(SYNTH_RECIPES);
+// Recipes that already scale by `volume` themselves: the engine's per-call gain adds only distance.
+const VOLUME_AWARE = new Set(['splash', 'gurgle', 'paddle', 'sizzle', 'explosion', 'cageRattle', 'peck', 'crashSiren', 'catnip',
+  'whirr', 'roll', 'tick', 'fade', 'paw']);
+/** The SONGS key that plays for a music request: the name itself, or a manifest id's synth song. */
+function synthSong(name) {
+  if (name in SONGS) return name;
+  const e = MANIFEST.get(name);
+  if (!e || e.bus !== 'music') return null;
+  const f = e.fallback?.startsWith('synth:') ? e.fallback.slice(6) : null;
+  if (f && f in SONGS) return f;
+  return (e.legacySong || []).find((k) => k in SONGS) || null;
+}
+const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend', 'click'];
+const warned = new Set();
+const warnOnce = (msg) => {
+  if (warned.has(msg)) return;
+  warned.add(msg);
+  try { if (import.meta.env?.DEV) console.warn('[audio] ' + msg); } catch { /* no env */ }
+};
+
 class AudioEngine {
   constructor() {
     this.ctx = null;
     this.musicVol = 0.6;
     this.sfxVol = 0.8;
+    this.ambVol = 0.7;
     this.song = null;
     this.songName = null;
     this.rate = 1;
     this.muted = false;
+    /** Director-owned: while true the sequencer keeps time but plays no notes (a sample track is audible). */
+    this.songMuted = false;
+    /** The SampleEngine, or null until unlock() with a real AudioContext. */
+    this.x = null;
+    this._director = null;
+    this._game = null;
   }
 
-  // Must be called from a user gesture.
+  /** The registered music director (dev log access). */
+  get director() { return this._director; }
+  set director(d) { this.setDirector(d); }
+
+  // Must be called from a user gesture: the context is created only while the page has transient
+  // user activation (installUnlock calls this inside the gesture). Otherwise it only resumes.
   unlock() {
     if (!this.ctx) {
+      if (typeof window === 'undefined') return;
+      if (typeof navigator !== 'undefined' && navigator.userActivation && navigator.userActivation.isActive === false) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
       const c = this.ctx;
-      this.master = c.createDynamicsCompressor();
-      this.master.threshold.value = -14;
-      this.master.ratio.value = 4;
-      this.master.connect(c.destination);
-      this.musicGain = c.createGain();
-      this.musicGain.gain.value = this.musicVol * 0.5;
-      this.musicGain.connect(this.master);
-      this.sfxGain = c.createGain();
-      this.sfxGain.gain.value = this.sfxVol;
-      this.sfxGain.connect(this.master);
+      try {
+        // Builds the bus graph and sets this.master (the limiter), this.musicGain and this.sfxGain
+        // (the synth trims, 0.5 and 1.0, feeding the music and sfx buses).
+        this.x = new SampleEngine(c, this);
+      } catch (err) {
+        console.warn('[audio] sample engine unavailable, synth only', err);
+        this.x = null;
+        this.master = c.createDynamicsCompressor();
+        this.master.threshold.value = -6;
+        this.master.ratio.value = 8;
+        this.master.connect(c.destination);
+        this.musicGain = c.createGain();
+        this.musicGain.gain.value = this.musicVol * 0.5;
+        this.musicGain.connect(this.master);
+        this.sfxGain = c.createGain();
+        this.sfxGain.gain.value = this.sfxVol;
+        this.sfxGain.connect(this.master);
+      }
       // white noise buffer
       const len = c.sampleRate;
       this.noise = c.createBuffer(1, len, c.sampleRate);
@@ -63,8 +121,25 @@ class AudioEngine {
         s.transportTime = 0; s.step = 0;
       }
       this._schedTimer = setInterval(() => this._schedule(), 25);
+      this.setVolumes(this.musicVol, this.sfxVol, this.ambVol);
+      this.setMuted(this.muted);
+      if (this.x && this._director) this._bindDirector();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state === 'suspended') this.ctx.resume?.()?.catch?.(() => {});
+  }
+
+  /** Capture listeners that unlock inside the gesture itself; they remove themselves once audio runs. */
+  installUnlock(target = typeof window !== 'undefined' ? window : null) {
+    if (!target?.addEventListener || this._unlockTarget) return;
+    const handler = () => {
+      this.unlock();
+      if (this.ctx?.state === 'running') {
+        for (const type of UNLOCK_EVENTS) target.removeEventListener(type, handler, true);
+        this._unlockTarget = null;
+      }
+    };
+    this._unlockTarget = target;
+    for (const type of UNLOCK_EVENTS) target.addEventListener(type, handler, true);
   }
 
   // A hidden tab stops making sound: the context is suspended (music and its clock freeze) and
@@ -80,14 +155,25 @@ class AudioEngine {
       this._hiddenSuspend = false;
       if (c.state === 'suspended') c.resume?.()?.catch?.(() => {});
     }
+    try { this.x?.setHidden(hidden); } catch (err) { warnOnce('setHidden: ' + err); }
   }
 
-  setVolumes(music, sfx) {
-    this.musicVol = music; this.sfxVol = sfx;
-    if (this.ctx) {
-      this.musicGain.gain.value = music * 0.5;
-      this.sfxGain.gain.value = sfx;
-    }
+  /** Slider values, linear 0..1. UI and voice follow the sound-effects slider. Ramps, no click. */
+  setVolumes(music, sfx, ambience = this.ambVol) {
+    const unit = (v, d) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d);
+    this.musicVol = unit(music, this.musicVol); this.sfxVol = unit(sfx, this.sfxVol); this.ambVol = unit(ambience, this.ambVol);
+    if (this.x) { this.x.setVolumes(this.musicVol, this.sfxVol, this.ambVol); return; }
+    const c = this.ctx;
+    if (!c || !this.musicGain?.gain) return;
+    const ramp = (param, v) => (param.setTargetAtTime ? param.setTargetAtTime(v, c.currentTime, 0.03) : (param.value = v));
+    ramp(this.musicGain.gain, this.musicVol * 0.5);
+    ramp(this.sfxGain.gain, this.sfxVol);
+  }
+
+  /** Mute all: master to 0 and no new one-shots. */
+  setMuted(muted) {
+    this.muted = !!muted;
+    this.x?.setMuted(this.muted);
   }
 
   get now() { return this.ctx ? this.ctx.currentTime : 0; }
@@ -139,9 +225,47 @@ class AudioEngine {
   }
 
   // ---------- sound effects ----------
-  // The prop effects explosion/whirr/roll accept local volume without touching shared gain.
-  play(name, p = 1, { volume = 1 } = DEFAULT_SOUND) {
+  /**
+   * play(name, p = 1, {volume, pos, entity, variant, key, delay}). `name` is a legacy recipe name
+   * or a manifest id. With a decoded sample the engine plays it; otherwise the synth recipe (the
+   * legacy name itself, or the entry's `fallback`) plays, or nothing. Never throws, never awaits.
+   */
+  play(name, p = 1, opts = DEFAULT_SOUND) {
     if (!this.ctx || this.muted) return;
+    const x = this.x;
+    if (!x) {
+      // No sample engine (tests, or a browser without one): the synth, exactly as before.
+      if (RECIPES.has(name)) { this._synth(name, p, opts); return; }
+      const recipe = fallbackRecipe(MANIFEST.get(name));
+      if (recipe) this._synth(recipe, p, opts);
+      else if (!MANIFEST.has(name)) warnOnce('unknown sound ' + name);
+      return;
+    }
+    try {
+      const r = resolve(name, { bossKey: x.context.bossKey, variant: typeof opts?.variant === 'string' ? opts.variant : undefined });
+      if (!r) { warnOnce('unknown sound ' + name); return; }
+      if (r.entry && x.ready(r.id)) { x.play(r, p, opts); return; }
+      if (r.entry) x.want(r.id); // lazy decode: the next call gets the sample
+      const recipe = RECIPES.has(name) ? name : r.synth;
+      if (!recipe || !RECIPES.has(recipe)) return;
+      x.synthVoice(r, opts, VOLUME_AWARE.has(recipe), () => this._synth(recipe, p, opts));
+    } catch (err) {
+      warnOnce('play ' + name + ': ' + err);
+    }
+  }
+
+  /** Keep-alive for a looping emitter (call every frame). True while a sample loop is playing. */
+  loop(id, opts = {}) {
+    if (!this.x || this.muted) return false;
+    try { return this.x.loop(id, opts); } catch (err) { warnOnce('loop ' + id + ': ' + err); return false; }
+  }
+
+  stopLoop(key, fade = 0.2) {
+    try { this.x?.stopLoop(key, fade); } catch (err) { warnOnce('stopLoop: ' + err); }
+  }
+
+  // The 70 recipes. The prop effects explosion/whirr/roll accept local volume without touching shared gain.
+  _synth(name, p = 1, { volume = 1 } = DEFAULT_SOUND) {
     const r = (a, b) => a + Math.random() * (b - a);
     switch (name) {
       case 'splash': this._noise(.45, .22 * volume, 0, 'lowpass', 1600, 180); this._osc('sine', 140 * p, 45 * p, .25, .1 * volume); break;
@@ -270,19 +394,19 @@ class AudioEngine {
         break;
       case 'gust': this._noise(1.1, 0.45, 0, 'bandpass', 300, 900, 0.7); this._noise(0.9, 0.25, 0.2, 'bandpass', 900, 400, 1.2); break;
       case 'missile': this._noise(0.5, 0.35, 0, 'bandpass', 1200, 300, 1); this._osc('square', 200, 520, 0.25, 0.08); break;
-      case 'tick': this._osc('square', 1300, 1300, 0.04, 0.12); break;
+      case 'tick': this._osc('square', 1300, 1300, 0.04, 0.12 * volume); break;
       case 'yowl': this._osc('sawtooth', 520, 260, 0.6, 0.18, 0, this.sfxGain, { vibrato: 9, vibDepth: 60, filter: 'lowpass', freq: 2200 }); this._osc('sawtooth', 780, 330, 0.5, 0.1, 0.05); break;
       case 'slash': this._noise(0.18, 0.4, 0, 'highpass', 2500, 6000, 1); this._osc('sawtooth', 900, 300, 0.15, 0.08); break;
       case 'suck': this._noise(1.4, 0.35, 0, 'bandpass', 1800 * p, 250 * p, 2); this._osc('sine', 300 * p, 90 * p, 1.4, 0.1); break;
       case 'stomp': this._osc('sine', 80, 30, 0.5, 0.8); this._noise(0.4, 0.5, 0, 'lowpass', 900, 60); break;
-      case 'paw': this._osc('sine', 72, 36, 0.14, 0.3 * p); this._noise(0.1, 0.16 * p, 0, 'lowpass', 520, 110); break;
+      case 'paw': this._osc('sine', 72, 36, 0.14, 0.3 * p * volume); this._noise(0.1, 0.16 * p * volume, 0, 'lowpass', 520, 110); break;
       case 'clang': this._osc('square', 1240, 1190, 0.22, 0.1); this._osc('triangle', 1860, 1820, 0.32, 0.09, 0.004); this._noise(0.05, 0.22, 0, 'highpass', 3200); break;
       case 'zip': this._noise(0.17, 0.3, 0, 'bandpass', 2200, 5600, 3); this._osc('square', 900, 1500, 0.12, 0.03); break;
       case 'bonk': this._osc('sine', 560, 170, 0.13, 0.32); this._noise(0.06, 0.22, 0, 'lowpass', 1500, 300); break;
       case 'whirr': this._noise(0.55, 0.2 * volume, 0, 'bandpass', 260, 1900, 2); this._osc('sawtooth', 85, 170, 0.55, 0.05 * volume); break;
       case 'chime': this._osc('sine', 1318, 1318, 0.5, 0.13); this._osc('sine', 1760, 1760, 0.6, 0.09, 0.08); this._osc('sine', 2637, 2637, 0.7, 0.05, 0.16); break;
       case 'flipOver': this._osc('triangle', 280, 720, 0.18, 0.18); this._noise(0.08, 0.2, 0, 'lowpass', 900); break;
-      case 'fade': this._osc('sine', 880, 330, 0.6, 0.1); this._osc('sine', 660, 250, 0.7, 0.07, 0.1); break;
+      case 'fade': this._osc('sine', 880, 330, 0.6, 0.1 * volume); this._osc('sine', 660, 250, 0.7, 0.07 * volume, 0.1); break;
       case 'menu': this._osc('square', 660, 660, 0.05, 0.08); break;
       case 'select': this._osc('square', 880, 1320, 0.12, 0.12); this._osc('triangle', 1320, 1760, 0.1, 0.1, 0.06); break;
       case 'sniff': this._noise(0.12, 0.2, 0, 'bandpass', 1800, 3200, 4); this._noise(0.12, 0.2, 0.15, 'bandpass', 1800, 3200, 4); break;
@@ -301,10 +425,24 @@ class AudioEngine {
   }
 
   // ---------- music ----------
+  // The transport contract is unchanged (§6.1); the director hears every request afterwards.
   playMusic(name) {
+    const start = this._playMusic(name);
+    this._notifyDirector(name);
+    return start;
+  }
+
+  _playMusic(name) {
     if (this.songName === name) return this.song?.startTime ?? null;
     this.songName = name;
-    const def = SONGS[name];
+    if (this.songMuted) {
+      // A new song: the sequencer is audible again until the director hands over to a sample track.
+      this.songMuted = false;
+      try { this.x?.music.synthFade(1, 0.05); } catch { /* the synth still plays */ }
+    }
+    // A manifest music id (e.g. 'mus_kennel') runs the transport on its synth song: its
+    // `fallback: "synth:<song>"` or its first `legacySong`. songName stays the requested name.
+    const def = SONGS[synthSong(name)];
     if (!def) { this.song = null; return null; }
     const startTime = this.now + (this.ctx ? 0.05 : 0);
     this.song = {
@@ -319,7 +457,14 @@ class AudioEngine {
     return startTime;
   }
 
-  stopMusic() { this.song = null; this.songName = null; }
+  stopMusic() {
+    this.song = null; this.songName = null;
+    this._notifyDirector(null);
+  }
+
+  _notifyDirector(name) {
+    try { this._director?.request(name); } catch (err) { warnOnce('director.request: ' + err); }
+  }
 
   // Musical seconds from the first bar, independent of the game's pause/update loop.
   musicTime(name = this.songName) {
@@ -339,6 +484,7 @@ class AudioEngine {
     }
     this.rate = r;
     if (time !== null) this._alignMusicStep(scheduledThrough + 1e-6);
+    try { this.x?.music.setRate(r); } catch (err) { warnOnce('deck.setRate: ' + err); }
   }
 
   _alignMusicStep(notBefore = this.now) {
@@ -364,7 +510,7 @@ class AudioEngine {
     if (!this.song) return;
     const stepDur = 60 / (s.def.bpm * this.rate) / 4;
     while (s.nextTime < c.currentTime + 0.12) {
-      this._playStep(s, s.step, s.nextTime, stepDur);
+      if (!this.songMuted) this._playStep(s, s.step, s.nextTime, stepDur);
       s.step++;
       const len = s.tracks[0].steps.length;
       if (s.step >= len) {
@@ -401,6 +547,62 @@ class AudioEngine {
       if (at(d.clank)) { this._osc('square', 1800, 1700, 0.05, 0.05, w, this.musicGain); this._noise(0.05, 0.12, w, 'bandpass', 3500, null, 6, this.musicGain); }
       if (at(d.shaker)) this._noise(0.05, 0.05, w, 'bandpass', 9000, null, 2, this.musicGain);
     }
+  }
+
+  // ---------- engine wiring ----------
+  /**
+   * Starts the engine tick (listener, loop culling, ducks, director.update) on its own rAF, and
+   * applies the save's volumes and mute now and whenever the save changes.
+   */
+  attach(game, save) {
+    this._game = game;
+    this.x?.attach(game);
+    if (save) {
+      const apply = () => {
+        const d = save.data || {};
+        this.setVolumes(d.musicVol, d.sfxVol, d.ambVol ?? this.ambVol);
+        this.setMuted(d.muted === true);
+      };
+      apply();
+      this._saveUnsub?.();
+      this._saveUnsub = save.subscribe?.(apply) || null;
+    }
+    if (this._raf || typeof requestAnimationFrame !== 'function') return;
+    let last = null;
+    const tick = (now) => {
+      this._raf = requestAnimationFrame(tick);
+      const dt = last === null ? 0 : Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      this._tick(dt);
+    };
+    this._raf = requestAnimationFrame(tick);
+  }
+
+  /** One engine frame. Audio never throws into gameplay: errors are logged once. */
+  _tick(dt) {
+    const game = this._game;
+    if (!this.x) return;
+    try { this.x.frame(dt, game); } catch (err) { warnOnce('engine frame: ' + (err?.stack || err)); }
+    try { if (this._directorBound) this._director?.update?.(dt, game); } catch (err) { warnOnce('director.update: ' + (err?.stack || err)); }
+  }
+
+  /** Registers the music director. It is bound to the engine once the engine exists. */
+  setDirector(director) {
+    this._director = director || null;
+    this._directorBound = false;
+    if (this.x && this._director) this._bindDirector();
+  }
+
+  _bindDirector() {
+    try {
+      this._director.bind?.(this.x, this);
+      this._directorBound = true;
+    } catch (err) { warnOnce('director.bind: ' + err); }
+  }
+
+  stats() {
+    if (this.x) return this.x.stats();
+    return { voices: { sfx: 0, ui: 0, voice: 0, loops: 0, spots: 0 }, decodedBytes: 0, fetchedBytes: 0, scopes: [], deck: null };
   }
 }
 

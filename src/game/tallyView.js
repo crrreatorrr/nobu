@@ -29,13 +29,14 @@ export function drawTally(screen, plan, time, stats) {
 export function soundTally(screen, plan, before, after) {
   for(const e of tallyEvents(plan,before,after)) {
     if(e.event === 'tick') {
-      for(let n=e.from+1;n<=e.to;n++) audio.play(e.key === 'dogs' ? 'ticket' : 'blip',e.key === 'dogs' ? 1 : 1+n/Math.max(1,e.n));
+      for(let n=e.from+1;n<=e.to;n++) audio.play(e.key === 'dogs' ? 'ticket' : 'ui_tally_tick',e.key === 'dogs' ? 1 : 1+n/Math.max(1,e.n));
     } else if(e.event === 'type') {
-      for(let n=Math.floor(e.from/3)+1;n<=Math.floor(e.to/3);n++) audio.play('blip');
+      for(let n=Math.floor(e.from/3)+1;n<=Math.floor(e.to/3);n++) audio.play('ui_tally_tick');
     }
     else if(e.event === 'show') {
-      if(e.key === 'bestChain') audio.play('chainUp');
-      if(e.key === 'kennel') audio.play('chime');
+      // a new best chain gets the record stinger (the board shows its "best" line only then)
+      if(e.key === 'bestChain') audio.play(screen.querySelector('[data-tally="bestRecord"]') ? 'stg_new_record' : 'chainUp');
+      if(e.key === 'kennel') audio.play('ui_unlock');
       if(e.key === 'perfect') audio.play('invincible');
       if(e.key === 'stamp') {
         audio.play('stamp');

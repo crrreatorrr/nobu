@@ -73,7 +73,7 @@ export class ControlsScreen {
     const res = bind(next, device, action, slot, value);
     if (!res.ok) {
       const why = res.reason === 'reserved' ? `${label} is reserved` : res.reason === 'conflict' ? `${label} is the last ${device === 'keys' ? 'key' : 'button'} of ${actionLabel(res.with).toUpperCase()}` : 'Not bound';
-      this.audio?.play?.('hurt');
+      this.audio?.play?.('ui_error');
       this.stopListening(why);
       return res;
     }
@@ -149,7 +149,7 @@ export class ControlsScreen {
     this.closed = true;
     this.input.captureKey = null;
     this.ui.clearModal();
-    this.audio?.play?.('menu');
+    this.audio?.play?.('ui_back');
     this.onClose?.();
   }
 

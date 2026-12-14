@@ -236,7 +236,7 @@ export class MechaBird extends Boss {
   afterAttack() { this.nextAction(); }
   beginAttack(state) {
     this.fbHead.rotation.x=0;this.setState(state);this.beam.hide();this.laserPath.visible=false;this.marker.visible=false;this.shots=0;this.did=false;
-    if(state==='aim') {this.target.set(this.P.x,0,this.P.z);this.marker.visible=true;audio.play('bossRoar');}
+    if(state==='aim') {this.target.set(this.P.x,0,this.P.z);this.marker.visible=true;this.roar();}
     if(state==='perch') {
       const perches=this.game.session.info?.perches || BIRD_PERCHES.map(p=>new THREE.Vector3(...p));
       this.perchPoint=perches.reduce((a,b)=>this.pos.distanceToSquared(a)<this.pos.distanceToSquared(b)?a:b).clone();
@@ -245,11 +245,11 @@ export class MechaBird extends Boss {
     if(state==='cage') {
       this.cageDrop=this.proj.cage(this.P.x,this.P.z,{delay:this.tele(.9)+.35,trap:1.2,duration:4});
       this.cageDrop.onLand=()=>audio.play('cageRattle');
-      audio.play('whirr');
+      this.cue('sfx_boss_bird_cage_rattle');
     }
     if(state==='escort') {
       this.killMinions();
-      this.drones=[-1,1].map(side=>this.stage.add(new BirdEscort(this,side)));audio.play('bossRoar');
+      this.drones=[-1,1].map(side=>this.stage.add(new BirdEscort(this,side)));this.roar();
     }
   }
   nextAction() {
@@ -285,6 +285,8 @@ export class MechaBird extends Boss {
     const p = this.player;
     this.stars.visible = false;
     this.vulnerable = false;
+    // wing flaps follow the bird while it is in the air (keep-alive; silent until the sample loads)
+    if (this.pos.y > 2.2 && this.state !== 'stuck' && this.state !== 'tired') this.hum('sfx_boss_bird_wings_loop');
     switch (this.state) {
       case 'circle': {
         this.setFlap(9, 0.55);
@@ -307,7 +309,7 @@ export class MechaBird extends Boss {
         this.animate(dt, { roll: shake, pitch: -0.35, head: [-0.6, 0, 0], tail: [0.5, 0, 0] });
         if (this.stateT > 0.35 && !this.did) {
           this.did = true;
-          audio.play('bossRoar');
+          this.roar();
           this.fx.shock(this.pos.x, 0, this.pos.z, { radius: 9, color: 0xffb070, life: 0.6 });
           this.fx.flash(this.pos.x, this.pos.y + 0.6, this.pos.z, { size: 4, color: 0xffd0a0, life: 0.3 });
           this.game.camera.shake(0.6, 0.5);
@@ -338,7 +340,7 @@ export class MechaBird extends Boss {
         if (this.stateT > lockAt) {
           this.setState('dive');this.fireEscort();
           this.diveFrom = this.pos.clone();
-          audio.play('whoosh');
+          this.cue('sfx_boss_bird_dive');
         }
         break;
       }
@@ -355,13 +357,13 @@ export class MechaBird extends Boss {
           this.marker.visible = false;
           this.setState('stuck');
           arenaImpact(this.stage, this.pos.x, 0.9, this.pos.z, 4.4, 0xffcd75);
-          audio.play('stomp');
+          this.cue('sfx_boss_bird_dive_slam');
           this.game.camera.shake(0.7, 0.4);
           this.fx.ring(this.pos.x, 0, this.pos.z, { color: 0xe8d8b8, radius: 2.6, count: 14 });
           this.fx.puff(this.pos.x, 0.2, this.pos.z, { count: 10, size: 0.7, color: 0xd8c8a8, speed: 5 });
           this.fx.burst(this.pos.x, 0.3, this.pos.z, { count: 14, colors: [0x6a4a2a, 0x3a8a2a], speed: 6, floor: 0 });
           this.proj.shockwave(this.pos.x, 0, this.pos.z, 7, 5);
-          audio.play('dizzy');
+          this.cue('sfx_dizzy');
         } else {
           this.pos.addScaledVector(d.normalize(), step);
           // body slam hurts on the way down
@@ -385,6 +387,7 @@ export class MechaBird extends Boss {
       }
       case 'tired': {
         // crash-lands to reload feathers (cage tipped over behind it), engines sputtering: VULNERABLE
+        if (this.stateT >= 0.45 && this.stateT - dt < 0.45) this.cue('sfx_boss_bird_crash_land');
         if (this.stateT < 0.6) {
           this.pos.y = damp(this.pos.y, 1.0, 6, dt);
           this.setFlap(14, 0.5);
@@ -431,7 +434,7 @@ export class MechaBird extends Boss {
             const from = this.pos.clone(); from.y = 1.05;
             this.proj.feather(from, rotY(dir, a), 10.5 * sp);
           }
-          audio.play('shoot');
+          this.cue('sfx_boss_shoot');
         }
         if (this.stateT > charge + (this.chainQ?.length ? 0 : .8)) this.endAttack();
         break;
@@ -449,11 +452,11 @@ export class MechaBird extends Boss {
           // rear up, wings raised to the sky
           this.setFlap(2, 0.1, 0.9);
           this.animate(dt, { pitch: -0.4, head: [-0.4, 0, 0] });
-          if (this.shots === 0) { this.shots = 1; audio.play('charge'); }
+          if (this.shots === 0) { this.shots = 1; this.cue('sfx_boss_charge'); }
         } else if (this.stateT < wind + dur) {
           this.setFlap(7.5, 1.0, 0.15);
           this.animate(dt, { pitch: -0.1 });
-          if (this.shots === 1) { this.shots = 2; audio.play('gust'); }
+          if (this.shots === 1) { this.shots = 2; this.cue('sfx_boss_bird_gust'); }
           // push away from the bird, strongest on each downstroke
           const beat = Math.max(0, -Math.cos(this.flapPh));
           const dir = dirTo(this.pos, p.pos);
@@ -461,7 +464,7 @@ export class MechaBird extends Boss {
           const edge = clamp((11.2 - Math.max(Math.abs(p.pos.x), Math.abs(p.pos.z))) / 3, 0, 1);
           const f = (2.2 + beat * 3.4) * (this.phase === 3 ? 1.15 : 1) * edge;
           if (p.body.grounded || p.pos.y < 3) { p.pushX = (p.pushX || 0) + dir.x * f; p.pushZ = (p.pushZ || 0) + dir.z * f; }
-          if (this.stateT > wind + 1.4 && this.shots === 2) { this.shots = 3; audio.play('gust'); }
+          if (this.stateT > wind + 1.4 && this.shots === 2) { this.shots = 3; this.cue('sfx_boss_bird_gust'); }
           // wind streaks across the arena
           if (Math.random() < dt * 40) {
             const side = rand(-9, 9);
@@ -485,7 +488,7 @@ export class MechaBird extends Boss {
           this.perch = new THREE.Vector3(Math.sin(edgeA) * 10, 4.2, Math.cos(edgeA) * 10);
           this.sweeps = this.phase === 3 ? 2 : 1;this.firingSnd=-1;
           this._aimLaser();
-          audio.play('charge');
+          this.cue('sfx_boss_charge');
         }
         this.pos.x = damp(this.pos.x, this.perch.x, 3, dt); this.pos.z = damp(this.pos.z, this.perch.z, 3, dt);
         this.pos.y = damp(this.pos.y, this.perch.y + Math.sin(this.stateT * 3) * 0.15, 3, dt);
@@ -500,7 +503,7 @@ export class MechaBird extends Boss {
           if (tt > this.sweeps * cyc + (this.chainQ?.length ? 0 : .4)) this.endAttack();
           break;
         }
-        if (n !== this.sweepIdx) { this.sweepIdx = n; if (n > 0) { this._aimLaser(true); audio.play('charge'); } }
+        if (n !== this.sweepIdx) { this.sweepIdx = n; if (n > 0) { this._aimLaser(true); this.cue('sfx_boss_charge'); } }
         const firing = local >= aimT;
         const k = firing ? (local - aimT) / sweepT : 0;
         const spot = _spot.lerpVectors(this.laserA, this.laserB, k);
@@ -509,7 +512,7 @@ export class MechaBird extends Boss {
         this.beam.set(from, spot, firing, tt);
         setFloorPath(this.laserPath, firing ? spot : this.laserA, this.laserB, 1.5, firing ? 0.55 : 0.6 + Math.sin(tt * 30) * 0.25);
         if (firing) {
-          if (this.firingSnd !== n) { this.firingSnd = n; audio.play('laser'); }
+          if (this.firingSnd !== n) { this.firingSnd = n; this.cue('sfx_boss_laser'); }
           if (Math.random() < dt * 50) this.fx.sparkle(spot.x, 0.15, spot.z, { count: 1, color: 0xffa060, size: 0.5, speed: 3, up: 3 });
           if (Math.random() < dt * 25) this.fx.smokeCard(spot.x, 0.1, spot.z, { vy: 1.2, size: 0.25, life: 0.8, colors: [0x5a4a50, 0x8a8090], grow: 1.5, g: -0.5, alpha: 0.7 });
           if (!p.dead && this.beam.hits(p)) p.hurt('angel', spot.x, spot.z);
@@ -549,7 +552,7 @@ export class MechaBird extends Boss {
           this.shots++;
           const v = new THREE.Vector3(rand(-2, 2), 2, rand(-2, 2));
           this.eggCraters.watch(this.proj.eggBomb(this.pos.clone().add(new THREE.Vector3(0, -1.2, 0)), v, { groundY: 0, fuse: 2.3 / Math.sqrt(sp), radius: 2.2 }));
-          audio.play('boing');
+          this.cue('sfx_prop_boing');
         }
         if (this.stateT > this.tele(.5) + n * every + .5) this.endAttack();
         break;
@@ -575,7 +578,7 @@ export class MechaBird extends Boss {
         const tell=this.tele(.9),drop=this.cageDrop;
         this.setFlap(11,.4);this.pos.y=damp(this.pos.y,6,5,dt);
         if(this.stateT<tell)moveBirdCage(drop,this.P.x,this.P.z);
-        else if(!this.did){this.did=true;audio.play('beep');}
+        else if(!this.did){this.did=true;this.cue('sfx_boss_bird_cage_rattle');}
         this.pos.x=damp(this.pos.x,drop.mesh.position.x,4,dt);this.pos.z=damp(this.pos.z,drop.mesh.position.z,4,dt);
         this.faceTo(this.P,dt);this.animate(dt,{cage:[Math.sin(this.stateT*20)*.7,0,Math.sin(this.stateT*16)*.6]});
         // Full maximum trap lifetime precedes the next attack's complete tell.
@@ -590,20 +593,20 @@ export class MechaBird extends Boss {
       }
       case 'ultimate': {
         const charge=this.tele(1.5),waves=this.phase===3?4:3,every=1.15/sp;
-        if(!this.ultStarted){this.ultStarted=true;this.ultNext=0;this.ultLaserStart=null;this.ultLaserDone=false;this.ultRockets=0;this.ultLastWave=null;this.beginUlt();audio.play('bossRoar');this.game.camera.shake(.4,.6);}
+        if(!this.ultStarted){this.ultStarted=true;this.ultNext=0;this.ultLaserStart=null;this.ultLaserDone=false;this.ultRockets=0;this.ultLastWave=null;this.beginUlt();this.roar();this.cue('sfx_boss_bird_ult_charge');this.game.camera.shake(.4,.6);}
         this.pos.x=damp(this.pos.x,0,3,dt);this.pos.z=damp(this.pos.z,0,3,dt);this.pos.y=damp(this.pos.y,8.5+Math.sin(this.stateT*2)*.3,3,dt);
         this.faceTo(this.P,dt,4);
         if(this.stateT<charge){this.setFlap(18,.25,.75);this.animate(dt,{pitch:-.3,head:[-.55,0,0],tail:[.6,0,0]});this.powerUp(dt,this.stateT/charge,0xffa040,.6,0);break;}
-        if(!this.glowCleared){this.glowCleared=true;this.clearGlow();this.fx.flash(this.pos.x,this.pos.y+.5,this.pos.z,{size:6,color:0xffc070,life:.35});audio.play('explosion');}
+        if(!this.glowCleared){this.glowCleared=true;this.clearGlow();this.fx.flash(this.pos.x,this.pos.y+.5,this.pos.z,{size:6,color:0xffc070,life:.35});this.cue('sfx_boss_bird_ult_release');}
         this.setFlap(12,.6,.2);this.animate(dt);const local=this.stateT-charge;
         // Stage two inserts a full warned sweep before the second wave.
         if(this.phase===2 && this.shots===1 && !this.ultLaserDone){
-          if(this.ultLaserStart===null){this.ultLaserStart=local;this._aimLaser();audio.play('charge');}
+          if(this.ultLaserStart===null){this.ultLaserStart=local;this._aimLaser();this.cue('sfx_boss_charge');}
           const elapsed=local-this.ultLaserStart,aim=this.tele(.75/sp),sweep=1.7/sp;
           const firing=elapsed>=aim,k=Math.max(0,Math.min(1,(elapsed-aim)/sweep));
           const spot=_spot.lerpVectors(this.laserA,this.laserB,k);this.beam.set(this.headPos(_from),spot,firing,elapsed);
           setFloorPath(this.laserPath,firing?spot:this.laserA,this.laserB,1.5,firing?.55:.6+Math.sin(elapsed*30)*.25);
-          if(firing && !this.ultLaserSound){this.ultLaserSound=true;audio.play('laser');}
+          if(firing && !this.ultLaserSound){this.ultLaserSound=true;this.cue('sfx_boss_laser');}
           if(firing && !p.dead && this.beam.hits(p))p.hurt('angel',spot.x,spot.z);
           if(elapsed<aim+sweep)break;
           this.ultLaserDone=true;this.beam.hide();this.laserPath.visible=false;this.ultNext=local+every;
@@ -613,13 +616,13 @@ export class MechaBird extends Boss {
           for(let i=0;i<16;i++){const a=i/16*Math.PI*2+this.shots*.2;const from=this.pos.clone();from.y=1.05;this.proj.feather(from,new THREE.Vector3(Math.sin(a),0,Math.cos(a)),8*sp);}
           const c=this.P,off=rand(0,Math.PI);
           for(let i=0;i<6;i++){const a=off+i/6*Math.PI*2;this.proj.dropCone(clamp(c.x+Math.cos(a)*3.6,-ARENA,ARENA),0,clamp(c.z+Math.sin(a)*3.6,-ARENA,ARENA),this.tele(1.1/sp),1.3);}
-          this.proj.dropCone(clamp(c.x,-ARENA,ARENA),0,clamp(c.z,-ARENA,ARENA),this.tele(1.1/sp),1.3);audio.play('shoot');
+          this.proj.dropCone(clamp(c.x,-ARENA,ARENA),0,clamp(c.z,-ARENA,ARENA),this.tele(1.1/sp),1.3);this.cue('sfx_boss_shoot');
         }
         if(this.shots===waves){
           const since=local-this.ultLastWave;
           if(this.phase===3){
             if(this.ultRockets<2 && since>=this.tele(.6)+this.ultRockets*.45/sp){
-              const side=this.ultRockets++?1:-1;this.proj.missile(this.pos.clone().add(new THREE.Vector3(side*1.5,.6,0)),new THREE.Vector3(side*.6,.8,0),{speed:6.2*sp,turn:2.15});audio.play('shoot');
+              const side=this.ultRockets++?1:-1;this.proj.missile(this.pos.clone().add(new THREE.Vector3(side*1.5,.6,0)),new THREE.Vector3(side*.6,.8,0),{speed:6.2*sp,turn:2.15});this.cue('sfx_boss_shoot');
             }
             if(this.ultRockets<2 || since<this.tele(.6)+2*.45/sp+.6)break;
           } else if(since<every+.6)break;
@@ -642,7 +645,7 @@ export class MechaBird extends Boss {
           this.shots++;
           const tx = clamp(p.pos.x + lead.x, -ARENA, ARENA), tz = clamp(p.pos.z + lead.z, -ARENA, ARENA);
           this.proj.dropCone(tx, 0, tz, this.tele(.95 / sp), 1.4);
-          audio.play('shoot');
+          this.cue('sfx_boss_shoot');
         }
         if (this.stateT > this.tele(.6) + n * every + .6) this.endAttack();
         break;
@@ -664,7 +667,7 @@ export class MechaBird extends Boss {
   recover() { this.setState('recover'); this.vulnerable = false; this.stars.visible = false; }
 
   onHit() {
-    audio.play('bossRoar');
+    this.cue('vo_boss_bird_hurt');
     this.marker.visible=false;if(this.cageDrop)this.cageDrop.marker.visible=false;
     this.beam.hide();
     this.plan = [];
@@ -702,6 +705,7 @@ export class MechaBird extends Boss {
     this.marker.visible = false;
     this.beam.hide();
     this.stars.visible = false;
+    if (t >= 0.26 && t - dt < 0.26) { this.defeatCued = true; this.cue('sfx_boss_bird_defeat'); }
     if (t < 1.8) {
       // engines sputter, it spirals down flapping wildly
       this.rig.rotation.y += dt * (3 + t * 5);
@@ -709,13 +713,13 @@ export class MechaBird extends Boss {
       this.setFlap(20, 0.9, Math.sin(t * 7) * 0.4);
       this.animate(dt, { roll: Math.sin(t * 20) * 0.35, pitch: 0.4, head: [Math.sin(t * 17) * 0.5, Math.sin(t * 11) * 0.6, 0], keepTilt: false });
       if (Math.random() < dt * 18) this.fx.smokeCard(this.pos.x + rand(-1.5, 1.5), this.pos.y + rand(0, 1), this.pos.z + rand(-1, 1), { vy: 2, size: 0.5, life: 1.2, colors: [0xff9040, 0x3a3038], grow: 1.3, g: -1 });
-      if (Math.random() < dt * 6) { audio.play('explosion'); this.fx.flash(this.pos.x + rand(-1.5, 1.5), this.pos.y + rand(0, 1.5), this.pos.z + rand(-1, 1), { size: 1.6, color: 0xffa040 }); }
+      if (Math.random() < dt * 6) { this.cue('sfx_boss_death_explosion'); this.fx.flash(this.pos.x + rand(-1.5, 1.5), this.pos.y + rand(0, 1.5), this.pos.z + rand(-1, 1), { size: 1.6, color: 0xffa040 }); }
     } else if (!this.blown) {
       this.blown = true;
       this.fx.explosion(this.pos.x, this.pos.y - 0.6, this.pos.z, { radius: 4 });
       this.fx.burst(this.pos.x, this.pos.y, this.pos.z, { count: 40, colors: [0x6a3fb0, 0xc8ccd8, 0xffc52c, 0x2a1a44], speed: 10, size: 0.3, up: 10, floor: 0 });
       this.fx.confettiBurst(this.pos.x, this.pos.y + 1, this.pos.z, 80);
-      audio.play('explosion');
+      this.cue('sfx_boss_death_explosion');
       this.game.camera.shake(1, 0.6);
       this.rig.visible = false;
     }

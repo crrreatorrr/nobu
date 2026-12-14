@@ -62,6 +62,8 @@ export class NobuAnimator {
     if (st.mode === 'normal' && st.grounded && speed < 0.3 && st.idleTime > this.nextIdleAt && !this.idleVariant) {
       this.idleVariant = pick(IDLE_VARIANTS);
       this.idleVariantT = 0;
+      this.idleStarted = this.idleVariant; // the player consumes this to play the idle's sound
+
     }
     if (this.idleVariant) {
       if (st.mode !== 'normal' || !st.grounded || speed > 0.3 || st.biteT >= 0) {
@@ -81,6 +83,10 @@ export class NobuAnimator {
     const r = this.runBlend;
     if (r > 0.01) {
       this.phase += dt * (speed * 1.45 + 2);
+      // A paw lands each time the leg swing (sin(phase)) crosses zero: two footfalls per stride,
+      // alternating left and right. The player consumes `footfall` for footstep sounds.
+      const stepK = Math.floor(this.phase / Math.PI);
+      if (stepK !== this._stepK) { this._stepK = stepK; if (r > 0.35) this.footfall = (this.footfall || 0) + 1; }
       const ph = this.phase;
       const s = Math.sin(ph), c = Math.cos(ph);
       P.legL.swing = lerp(P.legL.swing, s * 0.95, r);

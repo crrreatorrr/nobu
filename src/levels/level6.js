@@ -25,7 +25,7 @@ export function buildLevel6(game,stage,tickets,{corrections=true,decor=true}={})
  const raft=index=>{const r=(corrections?L6_RAFT_SPANS:L6_RAFT_SPANS_LITERAL)[index];return k.raft(r.d0,r.d1,{...r.cfg,color:currentColors[index],boost:r.boost,falls:r.falls});};
  k.walls([[-8,4.6,4.6,3],[216,4.6,4.6,3],[219,3.2,3.2,3],[230,3.2,3.2,3],[234,4.6,4.6,3],[248,5.2,5.2,3],[300,5.2,5.2,3],[304,4.6,4.6,3],[426,4.6,4.6,3],[430,3.2,3.2,3],[455,3.2,3.2,3],[L6_END+2,3.2,3.2,3]]);k.backstop(-8);k.backstop(L6_END);
  // S0: safe dock teaches. A miss lands on permanent ground.
- k.section(-8,26,text.drain);if(corrections){F(-8,22,{style:'ground'});F(22,26,{x:1.1,w:6.4,style:'ground'});}else F(-8,26,{style:'ground'});
+ k.section(-8,26,text.drain);k.soundLine('sfx_world_drain_hum_loop',0,1,-8,26);if(corrections){F(-8,22,{style:'ground'});F(22,26,{x:1.1,w:6.4,style:'ground'});}else F(-8,26,{style:'ground'});
  k.sign(-3,0,3,L6_TEXT.signs.raft,{rot:-.3});k.sign(3,0,3,L6_TEXT.signs.hop,{rot:.3});
  k.tix(0,0,2,0,0,8,4);k.pack(-2.6,0,6);k.pack(2.6,0,6);k.stack(0,0,10,2);
  k.dog(-3.3,0,14,'shiba',{id:'6:shiba-a'});k.broc(0,0,17,{range:2});

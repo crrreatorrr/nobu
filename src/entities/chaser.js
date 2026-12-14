@@ -83,7 +83,13 @@ export class Chaser extends Entity {
     this.game.camera.chaseOwner = this;
     this.game.camera.setMode('trackFront', this.cameraOpts);
     if (!this.bannerShown) { this.bannerShown = true; this.game.ui.banner('RUN!', 'Hold ↓ / S toward the camera', 2.6); }
-    audio.play(this.model === 'smog_wall' ? 'suck' : 'whirr');
+    if (!this._chaseLoop()) audio.play(this.model === 'smog_wall' ? 'suck' : 'whirr', 1, { pos: this.pos }); // synth fallback
+  }
+  // The pursuer's own rumble while it is out (§7): smog wall, rolling coconut or vacuum stampede.
+  // Returns false when no sample loop is playing, so callers keep their synth one-shots.
+  _chaseLoop() {
+    const id = this.model === 'smog_wall' ? 'sfx_chaser_smog_wall_loop' : this.model === 'giant_coconut' ? 'sfx_enemy_coconut_roll_loop' : 'sfx_enemy_vacuum_loop';
+    return !!audio.loop?.(id, { key: this, entity: this });
   }
   restoreCamera() {
     if (this.game.camera.chaseOwner !== this) return;
@@ -150,7 +156,7 @@ export class Chaser extends Entity {
       this.fx.dust(v.x, this.y, v.z, { count: 2, size: 0.55, color: 0xf0c890, speed: 1.4, life: 0.5 });
     }
     if (loud) {
-      audio.play('paw', 0.4 + c * 0.6);
+      audio.play('sfx_chaser_cat_paw', 1, { entity: this });
       if (c > 0.3) this.game.camera.shake(0.05 + c * 0.07, 0.12);
     }
   }
@@ -161,7 +167,7 @@ export class Chaser extends Entity {
       if (this.state === 'idle' && ps >= this.d0 && ps < this.d1) this.activate(ps, 1.2);
       if (ps >= this.d1 && this.state !== 'done') {
         this.state = 'done'; this.alwaysActive = false;
-        this.rig.finish?.(); audio.play('bonk'); this.restoreCamera();
+        this.rig.finish?.(); audio.play('bonk', 1, { pos: this.pos }); this.restoreCamera();
       }
       if (this.state === 'idle' || this.state === 'done') return;
       if (this.model === 'giant_coconut' && this.pitT > 0) {
@@ -173,7 +179,7 @@ export class Chaser extends Entity {
     if (this.state === 'wait') {
       this.waitT -= dt;
       this.rig.pose(this.waitT < 0.8 ? 'yowl' : 'crouch', dt, 1);
-      if (this.waitT < 0.8 && !this.roared) { this.roared = true; audio.play(this.legacy ? 'yowl' : 'whirr'); this.game.camera.shake(0.4, 0.5); }
+      if (this.waitT < 0.8 && !this.roared) { this.roared = true; audio.play(this.legacy ? 'vo_boss_cat_yowl' : 'whirr', 1, { entity: this }); this.game.camera.shake(0.4, 0.5); }
       if (this.waitT <= 0) this.state = 'run';
     } else if (this.state === 'run' || this.state === 'gloat') {
       const gap = ps - this.s;
@@ -217,7 +223,7 @@ export class Chaser extends Entity {
         if (q >= 1) {
           this.leap = null; this.landT = 0.32; this.y = ground;
           this._footfall(ALL_PAWS, true);
-          audio.play('stomp');
+          audio.play('stomp', 1, { pos: this.pos });
           this.game.camera.shake(0.2, 0.25);
         }
       } else {
@@ -244,7 +250,7 @@ export class Chaser extends Entity {
           else {
             p.die(this.model === 'smog_wall' ? 'cone' : 'flat');
             this.state = 'gloat';
-            audio.play(this.legacy ? 'meow' : 'laugh');
+            audio.play(this.legacy ? 'vo_boss_cat_meow' : 'laugh', 1, this.legacy ? { entity: this } : { entity: this, variant: 'cone' });
           }
         }
         if (p.dead && this.state === 'run') this.state = 'gloat';
@@ -254,10 +260,11 @@ export class Chaser extends Entity {
     }
     if (!this.legacy) {
       this.alwaysActive = this.state === 'wait' || this.state === 'run';
+      this.loopOn = this.alwaysActive && this._chaseLoop();
       this.effectT = (this.effectT ?? 0) - dt;
       if (this.effectT <= 0 && this.state === 'run') {
         this.effectT = this.model === 'smog_wall' ? 1.2 : .08;
-        if (this.model === 'smog_wall') { if (Math.abs(ps - this.s) < 12) audio.play('suck', .4); }
+        if (this.model === 'smog_wall') { if (!this.loopOn && Math.abs(ps - this.s) < 12) audio.play('suck', .4); }
         else this.fx.dust(this.pos.x, this.pos.y, this.pos.z, { count: 2, size: .4, color: 0xb0a090 });
       }
     }

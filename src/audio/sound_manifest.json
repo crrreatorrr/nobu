@@ -1210,7 +1210,10 @@
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "kennel"
+      ],
       "spatial": false,
       "triggers": [
         "player.step.grass"
@@ -1241,7 +1244,16 @@
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:4",
+        "level:house",
+        "level:river",
+        "boss:bird",
+        "boss:cat",
+        "boss:titan"
+      ],
       "spatial": false,
       "triggers": [
         "player.step.wood"
@@ -1272,7 +1284,10 @@
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:2",
+        "boss:cat"
+      ],
       "spatial": false,
       "triggers": [
         "player.step.sand"
@@ -1303,7 +1318,12 @@
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:3",
+        "level:5",
+        "boss:cone",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.step.metal"
@@ -1334,7 +1354,10 @@
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:4",
+        "boss:cone"
+      ],
       "spatial": false,
       "triggers": [
         "player.step.tile"
@@ -1365,7 +1388,11 @@
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:cave",
+        "level:river",
+        "boss:bird"
+      ],
       "spatial": false,
       "triggers": [
         "player.step.rock"
@@ -1396,7 +1423,10 @@
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:3",
+        "level:5"
+      ],
       "spatial": false,
       "triggers": [
         "player.step.grating"
@@ -1427,7 +1457,10 @@
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:house",
+        "boss:titan"
+      ],
       "spatial": false,
       "triggers": [
         "player.step.carpet"
@@ -1485,7 +1518,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.jump.double",
@@ -1514,7 +1561,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.jump.long"
@@ -1542,7 +1603,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.moon.charge"
@@ -1567,7 +1642,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.moon.launch"
@@ -1596,7 +1685,21 @@
       "maxInstances": 1,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.glide.loop"
@@ -1624,7 +1727,21 @@
       "maxInstances": 4,
       "gainDb": -4,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.land.soft"
@@ -1682,7 +1799,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.land.hard"
@@ -1710,7 +1841,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.splash",
@@ -1773,7 +1918,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.bite.hit",
@@ -1802,7 +1961,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.bite.miss"
@@ -1827,7 +2000,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.slide.start",
@@ -1857,7 +2044,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.slide.end"
@@ -1882,7 +2083,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.dustdash"
@@ -1911,7 +2126,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.zoomies.arm"
@@ -1939,7 +2168,21 @@
       "maxInstances": 1,
       "gainDb": -5,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.zoomies.loop"
@@ -1964,7 +2207,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.flop.windup",
@@ -1993,7 +2250,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.flop.fall"
@@ -2018,7 +2289,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.flop.impact",
@@ -2083,7 +2368,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.bark.spell"
@@ -2111,7 +2410,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.airdash"
@@ -2197,7 +2510,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.death.angel"
@@ -2205,7 +2532,8 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/nobuAnim.js:298-343; src/player/player.js:908-930",
-      "source": {}
+      "source": {},
+      "fallback": "synth:death"
     },
     {
       "id": "sfx_nobu_death_cone",
@@ -2222,7 +2550,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.death.cone"
@@ -2230,7 +2572,8 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/nobuAnim.js:298-343",
-      "source": {}
+      "source": {},
+      "fallback": "synth:death"
     },
     {
       "id": "sfx_nobu_death_flat",
@@ -2247,7 +2590,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.death.flat"
@@ -2255,7 +2612,8 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/nobuAnim.js:298-343",
-      "source": {}
+      "source": {},
+      "fallback": "synth:death"
     },
     {
       "id": "sfx_nobu_death_fall",
@@ -2272,7 +2630,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.death.fall"
@@ -2280,7 +2652,8 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/player.js:862-906",
-      "source": {}
+      "source": {},
+      "fallback": "synth:death"
     },
     {
       "id": "sfx_nobu_death_rug",
@@ -2297,7 +2670,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.death.rug",
@@ -2326,7 +2713,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.respawn"
@@ -2358,7 +2759,21 @@
       "maxInstances": 1,
       "gainDb": -10,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.pant"
@@ -2383,7 +2798,21 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.idle.scratch"
@@ -2408,7 +2837,21 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.idle.yawn"
@@ -2433,7 +2876,21 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.idle.tailchase"
@@ -2458,7 +2915,21 @@
       "maxInstances": 4,
       "gainDb": -4,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.idle.sniff",
@@ -2487,7 +2958,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.victory"
@@ -2577,7 +3062,17 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.rescue.shiba",
@@ -2614,7 +3109,17 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.rescue.corgi",
@@ -2651,7 +3156,17 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.rescue.pug",
@@ -2688,7 +3203,17 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.rescue.dalmatian",
@@ -2717,7 +3242,17 @@
       "maxInstances": 2,
       "gainDb": -6,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.whimper.shiba"
@@ -2745,7 +3280,17 @@
       "maxInstances": 2,
       "gainDb": -6,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.whimper.corgi"
@@ -2773,7 +3318,17 @@
       "maxInstances": 2,
       "gainDb": -6,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.whimper.pug"
@@ -2801,7 +3356,17 @@
       "maxInstances": 2,
       "gainDb": -6,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.whimper.dalmatian"
@@ -2839,7 +3404,17 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.celebrate"
@@ -2847,7 +3422,8 @@
       "legacy": [],
       "status": "new",
       "hook": "src/entities/dogs.js:86-111",
-      "source": {}
+      "source": {},
+      "fallback": "synth:bark"
     },
     {
       "id": "sfx_dog_zoomies_runoff",
@@ -2864,7 +3440,17 @@
       "maxInstances": 3,
       "gainDb": -3,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.runoff"
@@ -2889,7 +3475,17 @@
       "maxInstances": 3,
       "gainDb": -3,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "kennel",
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "dog.vanish"
@@ -2928,7 +3524,8 @@
       "legacy": [],
       "status": "new",
       "hook": "src/game/kennelScene.js:35-53 (dog positions; kennelData.js:37-42)",
-      "source": {}
+      "source": {},
+      "fallback": "synth:bark"
     },
     {
       "id": "sfx_kennel_jukebox",
@@ -3032,7 +3629,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "pickup.ticket.burst"
@@ -3057,7 +3668,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "pickup.bone"
@@ -3201,7 +3826,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.invincible.end"
@@ -3255,7 +3894,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "checkpoint.lost",
@@ -3284,7 +3937,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "pickup.polaroid"
@@ -3312,7 +3979,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "secret.found"
@@ -3340,7 +4021,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "pickup.freeze"
@@ -3400,7 +4095,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.break",
@@ -3429,7 +4133,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.break.rock"
@@ -3457,7 +4170,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.sphere",
@@ -3486,7 +4208,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.05,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "dog.cone.pop",
@@ -3517,7 +4253,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.05,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "prop.bounce",
@@ -3546,7 +4296,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.switch",
@@ -3575,7 +4334,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.05,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.clang",
@@ -3604,7 +4372,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.gate.open"
@@ -3632,7 +4409,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.bonk",
@@ -3661,7 +4447,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.zip",
@@ -3690,7 +4485,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.crumble.shake",
@@ -3719,7 +4523,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.crumble.fall"
@@ -3744,7 +4557,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.platform.appear"
@@ -3772,7 +4594,16 @@
       "maxInstances": 3,
       "gainDb": -12,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.platform.move"
@@ -3822,7 +4653,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.plank.flip"
@@ -3876,7 +4716,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.rugpull"
@@ -3933,7 +4782,16 @@
       "maxInstances": 4,
       "gainDb": -4,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "prop.timer.tick",
@@ -3967,7 +4825,21 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "explosion",
@@ -4028,7 +4900,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "legacy:whoosh",
@@ -4062,7 +4948,21 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.knock",
@@ -4095,7 +4995,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.squash",
@@ -4128,7 +5037,21 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "impact.heavy",
@@ -4159,7 +5082,16 @@
       "maxInstances": 3,
       "gainDb": -12,
       "pitchJitter": 0.08,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.step"
@@ -4184,7 +5116,16 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.broccoli.idle"
@@ -4209,7 +5150,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.trooper.tell"
@@ -4234,7 +5184,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.squirrel.hop"
@@ -4259,7 +5218,16 @@
       "maxInstances": 3,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.drone.loop"
@@ -4284,7 +5252,16 @@
       "maxInstances": 3,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.vacuum.loop"
@@ -4312,7 +5289,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.mouse.scurry"
@@ -4337,7 +5323,16 @@
       "maxInstances": 3,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.yarn.loop"
@@ -4362,7 +5357,16 @@
       "maxInstances": 3,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.coconut.loop"
@@ -4390,7 +5394,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.pillbot.tell"
@@ -4415,7 +5428,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.pillbot.tumble"
@@ -4443,7 +5465,21 @@
       "maxInstances": 2,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.dizzy",
@@ -4473,7 +5509,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.pillbot.split"
@@ -4614,7 +5659,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.05,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.lidknight.clang"
@@ -4642,7 +5696,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.shell.flip",
@@ -4671,7 +5734,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.shell.wobble"
@@ -4724,7 +5796,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.tntcat.fuse"
@@ -4753,7 +5834,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "enemy.tntcat.pounce"
@@ -4840,7 +5930,16 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "emitter.steam"
@@ -4865,7 +5964,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "emitter.steam.burst"
@@ -4893,7 +6001,16 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "emitter.bubble"
@@ -4918,7 +6035,16 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "emitter.fan"
@@ -4943,7 +6069,11 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:3",
+        "level:5",
+        "boss:titan"
+      ],
       "spatial": true,
       "triggers": [
         "emitter.conveyor"
@@ -4968,7 +6098,11 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:3",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "world.alarm",
@@ -4998,7 +6132,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "crusher.rise"
@@ -5025,7 +6168,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.05,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "crusher.slam"
@@ -5053,7 +6205,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "hammer.swing"
@@ -5165,7 +6326,16 @@
       "maxInstances": 1,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "zipline.ride"
@@ -5193,7 +6363,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "water.rise.start",
@@ -5222,7 +6401,16 @@
       "maxInstances": 1,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "water.rise.loop"
@@ -5334,7 +6522,16 @@
       "maxInstances": 3,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "emitter.river"
@@ -5359,7 +6556,16 @@
       "maxInstances": 2,
       "gainDb": -6,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "emitter.waterfall"
@@ -5547,7 +6753,16 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": false,
       "triggers": [
         "gauntlet.tick"
@@ -5575,7 +6790,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "glowworm.light"
@@ -5603,7 +6827,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "glowworm.fade"
@@ -5631,7 +6864,16 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": true,
       "triggers": [
         "motor.start",
@@ -5689,7 +6931,13 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.05,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.hit",
@@ -5718,7 +6966,13 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "boss.phase"
@@ -5743,7 +6997,13 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.evolve.charge"
@@ -5771,7 +7031,13 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.evolve.burst"
@@ -5799,7 +7065,13 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "boss.ult.ready"
@@ -5827,7 +7099,13 @@
       "maxInstances": 1,
       "gainDb": -4,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "player.lowhealth"
@@ -5852,7 +7130,13 @@
       "maxInstances": 2,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.defeat.blast"
@@ -5880,7 +7164,13 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "boss.intro.impact"
@@ -5910,7 +7200,13 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.05,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.shockwave"
@@ -5938,7 +7234,13 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.missile",
@@ -5967,7 +7269,13 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.clawwave",
@@ -5996,7 +7304,13 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.charge",
@@ -6025,7 +7339,13 @@
       "maxInstances": 3,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.laser",
@@ -6058,7 +7378,13 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.05,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": true,
       "triggers": [
         "boss.shoot",
@@ -7104,6 +8430,32 @@
       "status": "new",
       "hook": "src/bosses/evilCone.js:593",
       "source": {}
+    },
+    {
+      "id": "sfx_boss_cone_summon",
+      "description": "Evil Cone summons pill minions (P4 request; to be generated)",
+      "bus": "sfx",
+      "group": "boss",
+      "files": [
+        "audio/sfx/sfx_boss_cone_summon.ogg",
+        "audio/sfx/sfx_boss_cone_summon.m4a"
+      ],
+      "variants": 1,
+      "loop": false,
+      "priority": 90,
+      "maxInstances": 2,
+      "gainDb": -3,
+      "pitchJitter": 0.03,
+      "scope": "boss:cone",
+      "spatial": true,
+      "triggers": [
+        "boss.cone.summon"
+      ],
+      "legacy": [],
+      "status": "synth",
+      "hook": "src/bosses/evilCone.js (summon)",
+      "source": {},
+      "fallback": "synth:doubleJump"
     },
     {
       "id": "sfx_boss_cone_ult_charge",
@@ -8770,10 +10122,25 @@
       ],
       "status": "new",
       "hook": "src/game/game.js:482",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Heroic, heartwarming main theme for a 3D platformer about a brave white dog, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Bright brass melody with a memorable hook, strummed acoustic guitar, orchestra hits, funky breakbeat drums, round slap bass, 118 BPM, optimistic and adventurous, steady energy throughout, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 68,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "GlkrhdBUzWX57KvmUWf7",
+        "generation_id": "pdMtO1zCFED67vuEwuxc",
+        "credits": 510,
+        "take": "A"
+      },
       "bpm": 118,
-      "bars": 32,
-      "beatsPerBar": 4
+      "bars": 31,
+      "beatsPerBar": 4,
+      "loopSeconds": 63.050847,
+      "clockLocked": false
     },
     {
       "id": "mus_map",
@@ -8801,10 +10168,25 @@
       ],
       "status": "new",
       "hook": "src/game/game.js:657",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Relaxed island overworld map theme, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Whistle-like flute melody, nylon acoustic guitar, soft hand percussion, warm electric piano chords, 100 BPM, cheerful and inviting, steady energy, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 61,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "WLhBAiS6eawgByFnVlNh",
+        "generation_id": "wz6A2NAvTBW8Ve2ODshD",
+        "credits": 457,
+        "take": "A"
+      },
       "bpm": 100,
       "bars": 24,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 57.6,
+      "clockLocked": false
     },
     {
       "id": "mus_kennel",
@@ -8830,10 +10212,26 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/game.js:451-459 (kennel enter; none today)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Cozy backyard home-base theme for a kennel full of rescued dogs, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Warm Rhodes piano, ukulele, gentle glockenspiel, soft brushed drums, round upright bass, 92 BPM, homely, content and safe, steady energy, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 56,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "13TZ8V80U1MiRjhAW9nT",
+        "generation_id": "XdHlrlAjFlQttszUcU4K",
+        "credits": 420,
+        "take": "A"
+      },
       "bpm": 92,
       "bars": 20,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 52.173913,
+      "clockLocked": false,
+      "fallback": "synth:map"
     },
     {
       "id": "mus_cutscene",
@@ -8850,7 +10248,7 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "menu",
       "spatial": false,
       "triggers": [
         "music.cutscene"
@@ -8861,10 +10259,25 @@
       ],
       "status": "new",
       "hook": "src/game/game.js:567,572; src/game/session.js:764; src/game/rushSession.js:115",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Storybook comic-panel cutscene underscore, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Soft string section, felt piano, light pizzicato and clarinet, 96 BPM, warm with a hint of mischief, low and gentle so dialogue sits on top, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 44,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "AL7wJbOG9DIE257TtbiD",
+        "generation_id": "4JxGVZG1gnTuJGGymQir",
+        "credits": 330,
+        "take": "A"
+      },
       "bpm": 96,
       "bars": 16,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 40,
+      "clockLocked": false
     },
     {
       "id": "mus_victory",
@@ -8881,7 +10294,7 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "menu",
       "spatial": false,
       "triggers": [
         "music.victory"
@@ -8892,10 +10305,25 @@
       ],
       "status": "new",
       "hook": "src/game/game.js:1320,1464,1468,1525",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Triumphant celebration and credits theme, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Full brass fanfare melody, rolling snare, bright strings, choir pads, funky bass, 124 BPM, joyful and proud, steady energy, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 49,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "FnozJbRGQN455FI0Ff3D",
+        "generation_id": "viQzE311VIu2KYFtJNO0",
+        "credits": 367,
+        "take": "A"
+      },
       "bpm": 124,
-      "bars": 24,
-      "beatsPerBar": 4
+      "bars": 23,
+      "beatsPerBar": 4,
+      "loopSeconds": 44.516129,
+      "clockLocked": false
     },
     {
       "id": "mus_level1",
@@ -8923,10 +10351,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:334 via THEMES src/world/stage.js:22-120",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Playful tropical jungle level theme, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Marimba and steel-drum melody, bright pan flute hook, bongos and shakers, slap bass, 132 BPM, sunny, curious and adventurous, steady energy throughout, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 61,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "opnIS8NGRBIGnYPhIciR",
+        "generation_id": "8zhMwjwQ7Kfqzq86QKQW",
+        "credits": 457,
+        "take": "A"
+      },
       "bpm": 132,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 58.181818,
+      "clockLocked": false
     },
     {
       "id": "mus_level2",
@@ -8954,10 +10397,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:334 via THEMES src/world/stage.js:22-120",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Fast desert canyon chase theme with a giant cat in pursuit, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Twangy reverb surf guitar, galloping tom drums, harmonica stabs, pizzicato strings, whip-crack percussion, 154 BPM, urgent and comic, constant forward drive, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 52,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "137QXheSM2yXmqinD8IE",
+        "generation_id": "U90O6RrfjTktU3j4E25s",
+        "credits": 390,
+        "take": "A"
+      },
       "bpm": 154,
-      "bars": 32,
-      "beatsPerBar": 4
+      "bars": 31,
+      "beatsPerBar": 4,
+      "loopSeconds": 48.311688,
+      "clockLocked": false
     },
     {
       "id": "mus_level3",
@@ -8985,10 +10443,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:334 via THEMES src/world/stage.js:22-120",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Mischievous industrial factory level theme, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Clanking metal percussion and sampled anvil hits, wah clavinet riff, slap bass, punchy brass stabs, 126 BPM, busy and sneaky, steady groove, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 64,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "gvr1nNPZKN7QhSWlnB9Q",
+        "generation_id": "V5zDRNXUMjfwemWaV5eh",
+        "credits": 480,
+        "take": "A"
+      },
       "bpm": 126,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 60.952381,
+      "clockLocked": false
     },
     {
       "id": "mus_level4",
@@ -9016,10 +10489,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:334 via THEMES src/world/stage.js:22-120",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Bouncy laundry-room and kitchen level theme, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Walking upright bass, brushed swing drums, vibraphone melody, muted trumpet, bubbly plucked synth, 112 BPM, cheeky and cozy jazz-funk, steady energy, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 72,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "VgGQqp2VGug4ripD6ExJ",
+        "generation_id": "j0q17xT5SWJi3dcyPlGK",
+        "credits": 540,
+        "take": "A"
+      },
       "bpm": 112,
-      "bars": 32,
-      "beatsPerBar": 4
+      "bars": 31,
+      "beatsPerBar": 4,
+      "loopSeconds": 66.428571,
+      "clockLocked": false
     },
     {
       "id": "mus_level5",
@@ -9047,11 +10535,26 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:334 via THEMES src/world/stage.js:22-120; MarketClock src/entities/market.js:35 (128 BPM lock)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Driving trance-house level theme set in a crypto stock-market pipeline, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. E minor, strict 128 BPM four-on-the-floor kick, offbeat open hi-hats, clap backbeat, pulsing arpeggiated synth, ticker-like bleeps, deep sub bass, tense and hypnotic, rock-steady tempo, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 63,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "QWxPcM0vvKHw2TVYqY3D",
+        "generation_id": "SDuW0IJkxWABsp4Jg7c0",
+        "credits": 472,
+        "take": "A",
+        "note": "Re-cut to 31 bars (raw trimmed at 61.5 s); the 32-bar cut had a 10.9 dB seam click."
+      },
       "bpm": 128,
-      "bars": 32,
+      "bars": 31,
       "beatsPerBar": 4,
-      "clockLocked": true
+      "clockLocked": true,
+      "loopSeconds": 58.125
     },
     {
       "id": "mus_level6",
@@ -9079,10 +10582,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:334 via THEMES src/world/stage.js:22-120",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Swashbuckling river-rapids level theme, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. D minor surf-rock shanty, reverb surf guitar, accordion, tin whistle melody, stomping toms, 136 BPM, splashy and adventurous, steady drive, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 59,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "48EJ5ASNutAWDrixXmnx",
+        "generation_id": "eyhaOEO8UgLsOjiDYQwU",
+        "credits": 442,
+        "take": "A"
+      },
       "bpm": 136,
-      "bars": 32,
-      "beatsPerBar": 4
+      "bars": 31,
+      "beatsPerBar": 4,
+      "loopSeconds": 54.705882,
+      "clockLocked": false
     },
     {
       "id": "mus_ride",
@@ -9108,10 +10626,26 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:334 via THEMES src/world/stage.js:22-120",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Zany high-speed indoor ride theme, riding a runaway robot vacuum through a house, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Toy piano, xylophone, ragtime piano, kazoo-like synth lead, snappy drums, 140 BPM, giddy and frantic, steady energy, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 58,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "jD83J5n8Ex4IAg50p33q",
+        "generation_id": "bnOqQebHkg7sbV6a7sbf",
+        "credits": 435,
+        "take": "A"
+      },
       "bpm": 140,
-      "bars": 32,
-      "beatsPerBar": 4
+      "bars": 31,
+      "beatsPerBar": 4,
+      "loopSeconds": 53.142857,
+      "clockLocked": false,
+      "fallback": "synth:level1"
     },
     {
       "id": "mus_cave",
@@ -9137,10 +10671,26 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:334 via THEMES src/world/stage.js:22-120",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Mysterious glowing crystal cave theme, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Music box and kalimba melody, glass-harmonica pads, soft sub bass, gentle dripping percussion, 96 BPM, wondrous, calm and a little eerie, steady energy, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 64,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "xqbNzB6inns0QFrEtDGT",
+        "generation_id": "NZ1ZiSve1UesELR3PG9g",
+        "credits": 480,
+        "take": "A"
+      },
       "bpm": 96,
       "bars": 24,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 60,
+      "clockLocked": false,
+      "fallback": "synth:level3"
     },
     {
       "id": "mus_boss_bird_p1",
@@ -9168,10 +10718,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Boss battle theme against a giant mechanical courier bird on a sunset clifftop, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Distorted guitar riffs, staccato brass, tropical percussion, chirping synth arpeggios, driving rock drums, 146 BPM, tense and heroic, steady intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 55,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "ZWrzt35V0TfQF9BPwJ8J",
+        "generation_id": "qxawggMbVhNSDB04ekjF",
+        "credits": 412,
+        "take": "A"
+      },
       "bpm": 146,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 52.60274,
+      "clockLocked": false
     },
     {
       "id": "mus_boss_cat_p1",
@@ -9199,10 +10764,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Boss battle theme against a giant sneaky cat in a moonlit litter box, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Noir jazz turned heavy: walking bass riff doubled by distorted guitar, saxophone stabs, crashing ride cymbal, sly pizzicato, 150 BPM, menacing and playful, steady intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 54,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "vRryQTsQhop4q4t2Icms",
+        "generation_id": "EVX08Rw9UROEAy8MjdnS",
+        "credits": 405,
+        "take": "B"
+      },
       "bpm": 150,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 51.2,
+      "clockLocked": false
     },
     {
       "id": "mus_boss_cone_p1",
@@ -9230,10 +10810,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Villain boss battle theme against an evil traffic cone on a throne, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Pipe organ riff, sampled choir ahh stabs, distorted industrial drums, heavy synth bass, 158 BPM, dark, theatrical and menacing, steady intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 51,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "WdRwDWZurYxUdaAkvNY0",
+        "generation_id": "vEFeLI1PoXy4kuk8cffL",
+        "credits": 382,
+        "take": "B"
+      },
       "bpm": 158,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 48.607595,
+      "clockLocked": false
     },
     {
       "id": "mus_boss_titan_p1",
@@ -9261,10 +10856,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Boss battle theme against a giant robot vacuum cleaner in a living room, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Industrial electro-rock, chugging mechanical bass, metallic clank percussion, robotic synth lead, heavy drums, 140 BPM, relentless and mechanical, steady intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 58,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "XjjmqmpFbzw73rpnulS1",
+        "generation_id": "YCUOU0Q52LGjiP7X1YgG",
+        "credits": 435,
+        "take": "B"
+      },
       "bpm": 140,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 54.857143,
+      "clockLocked": false
     },
     {
       "id": "mus_boss_queen_p1",
@@ -9292,10 +10902,25 @@
       ],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Epic final boss theme against a crypto pump queen on a stock-chart arena, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. E-flat minor, regal harpsichord and brass, choir, big orchestral drums, pulsing synth bass, 132 BPM, grand, decadent and dangerous, steady intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 61,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "vXOXfnAkuCF1ORx37sYh",
+        "generation_id": "pql9BDqKCVU7r74HAleA",
+        "credits": 457,
+        "take": "A"
+      },
       "bpm": 132,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 58.181818,
+      "clockLocked": false
     },
     {
       "id": "mus_boss_bird_p2",
@@ -9321,10 +10946,26 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Boss battle theme against a giant mechanical courier bird on a sunset clifftop, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Distorted guitar riffs, staccato brass, tropical percussion, chirping synth arpeggios, driving rock drums, 146 BPM, tense and heroic, same palette, key and tempo, faster-feeling double-time drums, screaming guitar lead, alarm-like synth arpeggios, maximum intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 55,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "6L5pWjCSCDC8LoFB87sf",
+        "generation_id": "JKB3beLEDYhtiqltNPEg",
+        "credits": 412,
+        "take": "A"
+      },
       "bpm": 146,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 52.60274,
+      "clockLocked": false,
+      "fallback": "synth:boss"
     },
     {
       "id": "mus_boss_cat_p2",
@@ -9350,10 +10991,26 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Boss battle theme against a giant sneaky cat in a moonlit litter box, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Noir jazz turned heavy: walking bass riff doubled by distorted guitar, saxophone stabs, crashing ride cymbal, sly pizzicato, 150 BPM, menacing and playful, same palette, key and tempo, double-time drums, wailing saxophone, frantic pizzicato, hissing cymbal swells, maximum intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 54,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "R3DrE9EVFd77DPtpQkEG",
+        "generation_id": "cqmmbNSChq5rlOLd06Yu",
+        "credits": 405,
+        "take": "A"
+      },
       "bpm": 150,
-      "bars": 32,
-      "beatsPerBar": 4
+      "bars": 31,
+      "beatsPerBar": 4,
+      "loopSeconds": 49.6,
+      "clockLocked": false,
+      "fallback": "synth:boss"
     },
     {
       "id": "mus_boss_cone_p2",
@@ -9379,10 +11036,26 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Villain boss battle theme against an evil traffic cone on a throne, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Pipe organ riff, sampled choir ahh stabs, distorted industrial drums, heavy synth bass, 158 BPM, dark, theatrical and menacing, same palette, key and tempo, full choir, blast-beat drums, organ at full power, alarm-like arpeggios, maximum intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 51,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "YtJjkInfmQvp7SWu4fWV",
+        "generation_id": "jmmg8kLG56PhVoKFf9kr",
+        "credits": 382,
+        "take": "A"
+      },
       "bpm": 158,
-      "bars": 32,
-      "beatsPerBar": 4
+      "bars": 31,
+      "beatsPerBar": 4,
+      "loopSeconds": 47.088608,
+      "clockLocked": false,
+      "fallback": "synth:finalBoss"
     },
     {
       "id": "mus_boss_titan_p2",
@@ -9408,10 +11081,26 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Boss battle theme against a giant robot vacuum cleaner in a living room, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Industrial electro-rock, chugging mechanical bass, metallic clank percussion, robotic synth lead, heavy drums, 140 BPM, relentless and mechanical, same palette, key and tempo, double-time drums, overdriven bass, warning-siren synths, grinding metal percussion, maximum intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 58,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "QSiB2G1xXZQBYxjEKlP3",
+        "generation_id": "tlBmTK7wxlgZ8U3l2jX4",
+        "credits": 435,
+        "take": "A"
+      },
       "bpm": 140,
-      "bars": 32,
-      "beatsPerBar": 4
+      "bars": 29,
+      "beatsPerBar": 4,
+      "loopSeconds": 49.714286,
+      "clockLocked": false,
+      "fallback": "synth:boss4"
     },
     {
       "id": "mus_boss_queen_p2",
@@ -9437,10 +11126,26 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:788 (fight start, _p1), :804 onBossPhase (crossfade to _p2 on the final stage); src/game/rushSession.js:130",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Epic final boss theme against a crypto pump queen on a stock-chart arena, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. E-flat minor, regal harpsichord and brass, choir, big orchestral drums, pulsing synth bass, 132 BPM, grand, decadent and dangerous, same palette, key and tempo, full choir and brass, pounding timpani, market-crash alarm synths, frantic strings, maximum intensity, seamless loop, no intro fade, no ending.",
+        "settings": {
+          "duration_seconds": 61,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "bcCSZfW01I21Nzk9f085",
+        "generation_id": "GoIzto8PeZVP1C834Iq5",
+        "credits": 457,
+        "take": "A"
+      },
       "bpm": 132,
       "bars": 32,
-      "beatsPerBar": 4
+      "beatsPerBar": 4,
+      "loopSeconds": 58.181818,
+      "clockLocked": false,
+      "fallback": "synth:boss5"
     },
     {
       "id": "stg_level_complete",
@@ -9457,7 +11162,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "stinger.level_complete"
@@ -9468,7 +11187,20 @@
       ],
       "status": "new",
       "hook": "src/game/game.js:1291,1362,1383,1433; src/game/session.js:883; src/game/completeTally.js:20",
-      "source": {}
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Short triumphant level-complete jingle, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Ascending brass fanfare with a drum fill and a cymbal crash, bright and happy, 4 seconds, clear ending.",
+        "settings": {
+          "duration_seconds": 4,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "ZrNHIfHg1u4YeekjgxZI",
+        "generation_id": "zOlnp2jbNeEtcfH43egs",
+        "credits": 30,
+        "take": "A"
+      }
     },
     {
       "id": "stg_game_over",
@@ -9485,7 +11217,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "stinger.game_over"
@@ -9496,7 +11242,20 @@
       ],
       "status": "new",
       "hook": "src/game/game.js:1483",
-      "source": {}
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Short game-over jingle, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Descending sad trombone-like brass and soft piano, a little comic, 4 seconds, clear ending.",
+        "settings": {
+          "duration_seconds": 4,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "i395jGFFLtPcbAJsP6sv",
+        "generation_id": "gVyRAk5ffAp456dvMYIW",
+        "credits": 30,
+        "take": "A"
+      }
     },
     {
       "id": "stg_boss_defeated",
@@ -9513,7 +11272,13 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "stinger.boss_defeated"
@@ -9522,7 +11287,20 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:857-883 (after final-blow silence)",
-      "source": {}
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Short boss-defeated victory fanfare, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Big orchestra hit, soaring brass melody, timpani roll, 5 seconds, clear ending.",
+        "settings": {
+          "duration_seconds": 5,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "3zT5MKdN6KHvAIEGI1fD",
+        "generation_id": "Tpmc6DOS6O0f2hmg4mSt",
+        "credits": 37,
+        "take": "A"
+      }
     },
     {
       "id": "stg_rescue",
@@ -9539,7 +11317,16 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": false,
       "triggers": [
         "stinger.rescue"
@@ -9548,7 +11335,20 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:1028-1041 (rescueDog) / RESCUE cutscene",
-      "source": {}
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Short heartwarming rescue jingle for freeing a dog, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Glockenspiel and acoustic guitar flourish with a warm string swell, 4 seconds, clear ending.",
+        "settings": {
+          "duration_seconds": 4,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "12WwnXVpqBpTEsyN9AlN",
+        "generation_id": "LCqi5x11m3uZwfJbmSWh",
+        "credits": 30,
+        "take": "A"
+      }
     },
     {
       "id": "stg_boss_intro",
@@ -9565,7 +11365,13 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "stinger.boss_intro"
@@ -9574,7 +11380,20 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:764-775 (replaces cutscene song under boss intro)",
-      "source": {}
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Short ominous boss-appearance sting, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Low brass blast, taiko hit and rising string tremolo, 4 seconds, abrupt ending.",
+        "settings": {
+          "duration_seconds": 4,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "QpvK6CoIdzG2NtMl1M9M",
+        "generation_id": "Sfiavef13niMF9D2wRpC",
+        "credits": 30,
+        "take": "A"
+      }
     },
     {
       "id": "stg_new_record",
@@ -9591,7 +11410,21 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave",
+        "boss:bird",
+        "boss:cat",
+        "boss:cone",
+        "boss:titan",
+        "boss:queen"
+      ],
       "spatial": false,
       "triggers": [
         "stinger.new_record"
@@ -9600,7 +11433,20 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:479 (trial_finish)",
-      "source": {}
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Short new-record medal jingle, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Sparkling bell arpeggio and brass hit, 3 seconds, clear ending.",
+        "settings": {
+          "duration_seconds": 3,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "lDmvm1JyRtZA6Mn0OPiO",
+        "generation_id": "om9k3TqzIoqyCuTSgUgq",
+        "credits": 22,
+        "take": "A"
+      }
     },
     {
       "id": "stg_level_start",
@@ -9617,7 +11463,16 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": [
+        "level:1",
+        "level:2",
+        "level:3",
+        "level:4",
+        "level:5",
+        "level:river",
+        "level:house",
+        "level:cave"
+      ],
       "spatial": false,
       "triggers": [
         "stinger.level_start"
@@ -9626,7 +11481,20 @@
       "legacySong": [],
       "status": "new",
       "hook": "src/game/session.js:334-345 (level_start)",
-      "source": {}
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_music_v2_5",
+        "prompt": "Short let's-go level-start jingle, late-1990s 32-bit console platformer soundtrack, sample-based instruments, warm and slightly lo-fi. Snappy drum fill and brass stab, energetic, 3 seconds, clear ending.",
+        "settings": {
+          "duration_seconds": 3,
+          "instrumental": true
+        },
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "node_id": "rLhthZSlSjVI8hTLJuE0",
+        "generation_id": "U2XODCMAtQDElvbTXXXk",
+        "credits": 22,
+        "take": "A"
+      }
     }
   ]
 }

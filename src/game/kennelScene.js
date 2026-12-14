@@ -3,9 +3,14 @@ import { Assets } from '../art/assets.js';
 import { fencePost } from '../world/decor.js';
 import { crowdLayout } from './kennelData.js';
 import {addGauntletPhotos} from './gauntletPhotos.js';
+import { audio } from '../audio/audio.js';
+import { dogVoice } from '../entities/dogVoice.js';
+
+const yardBarkGap = (rng) => 1.5 + rng() * 2.5;
 
 export class KennelYard {
-  constructor(game, data, registry) {
+  constructor(game, data, registry, { rng = Math.random } = {}) {
+    this.rng = rng; this.barkIn = yardBarkGap(rng);
     this.scene = new THREE.Scene();
     this.scene.background = game.titleScene?.background || new THREE.Color(0x88bbdd);
     // The title background and light rig are shared presentation; dog instances are independent.
@@ -43,7 +48,7 @@ export class KennelYard {
       const mixer = Assets.animate(model, dance, 1.1);
       // Assets.animate picks a random initial phase; override it with the authored crowd offset.
       if (mixer && clips.length) { mixer.clipAction(clips[dance]).time = dog.offset % clips[dance].duration; this.mixers.push(mixer); }
-      return { model, offset: dog.offset, animated: !!mixer };
+      return { model, offset: dog.offset, animated: !!mixer, voice: dogVoice(dog.key, dog.breed) };
     });
   }
   update(dt) {
@@ -51,6 +56,16 @@ export class KennelYard {
     this.t = (this.t || 0) + dt;
     if (this.mask) { this.mask.position.y = 1.6 + Math.sin(this.t * 2) * .1; this.mask.rotation.y = Math.sin(this.t * 1.3) * .3; }
     for (const dog of this.dogs) if (!dog.animated) { dog.model.position.y = Math.abs(Math.sin(this.t * 5 + dog.offset)) * .12; dog.model.rotation.y = Math.sin(this.t * 3 + dog.offset) * .2; }
+    this._barks(dt);
+  }
+  // The yard chatters: every 1.5-4 s a random dog barks where it stands (§8.4). The listener is this
+  // yard's camera; the manifest's maxInstances keeps the overlap down.
+  _barks(dt) {
+    if (!this.dogs.length || (this.barkIn -= dt) > 0) return;
+    const rng = this.rng; this.barkIn = yardBarkGap(rng);
+    const dog = this.dogs[Math.floor(rng() * this.dogs.length) % this.dogs.length], v = dog.voice;
+    const breed = rng() < .3, volume = .4 + rng() * .3;
+    audio.play(breed ? v.bark : 'sfx_kennel_bark', v.pitch, { pos: dog.model.position, volume, variant: breed ? v.barks[0] : undefined });
   }
   dispose() {
     if (this.disposed) return; this.disposed = true;

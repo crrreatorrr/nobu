@@ -1,5 +1,6 @@
 import { Game } from './game/game.js';
 import { audio } from './audio/audio.js';
+import { save } from './core/save.js';
 import { crashGuard } from './core/crashGuard.js';
 import { CrashPanel } from './ui/crashPanel.js';
 import { installGameFeedback } from './hub/feedback.js';
@@ -24,15 +25,23 @@ crashGuard.onHalt((info) => {
   crashPanel.show(info.source === 'boot' ? 'retry' : 'reload', info.error);
 });
 
+// Audio starts inside the first gesture (pointer, key, touch or click), never from a frame.
+audio.installUnlock(window);
 const game = new Game(document.getElementById('game'), document.getElementById('ui'));
 // N twice, or SEND FEEDBACK in the pause menu: the hub SDK's feedback window (src/hub/feedback.js).
 try { game.feedback = installGameFeedback(game); } catch (err) { console.warn('[feedback] not installed', err); }
 if (import.meta.env.DEV) {
   window.__nobu = game;
+  // audio.stats() and audio.director.log for the browser playtest (SOUND_ARCHITECTURE.md §10).
+  Object.defineProperty(game, 'audio', { value: audio, configurable: true });
   import('./dev.js').then((m) => m.installDevTools(game));
 }
 game.boot().then(
   // Loading is over: whatever went wrong during it does not count toward a halt.
-  () => crashGuard.resetStreak(),
+  () => {
+    crashGuard.resetStreak();
+    // The engine tick (listener, loops, ducks, director) and the saved volumes and mute.
+    try { audio.attach(game, save); } catch (err) { console.warn('[audio] attach failed', err); }
+  },
   (err) => crashGuard.report(err, 'boot'),
 );

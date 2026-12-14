@@ -63,6 +63,7 @@ export class TicketSystem {
   }
 
   spawnFlying(x, y, z, n, source) {
+    if (n > 1) audio.play('sfx_pickup_ticket_burst', 1, { pos: { x, y, z } });
     for (let i = 0; i < n; i++) {
       const m = this.flyPool.find((f) => !f.visible);
       if (!m) { this.game.session.addTickets(1, source); continue; }

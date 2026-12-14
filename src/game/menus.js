@@ -75,7 +75,7 @@ export const MENU_METHODS = {
     if (input.pressed('up')) { this.sysMenu.sel = (this.sysMenu.sel + n - 1) % n; audio.play('menu'); this._drawSysMenu(); }
     if (input.pressed('down')) { this.sysMenu.sel = (this.sysMenu.sel + 1) % n; audio.play('menu'); this._drawSysMenu(); }
     if (input.confirmPressed() || input.pressed('bite')) { this._sysActivate(items[this.sysMenu.sel]); return; }
-    if (input.pressed('pause') || input.pressed('back')) { audio.play('menu'); this.closeSystemMenu(); }
+    if (input.pressed('pause') || input.pressed('back')) { audio.play('ui_back'); this.closeSystemMenu(); }
   },
 
   _sysActivate(it) {
@@ -87,7 +87,7 @@ export const MENU_METHODS = {
       this.trail.parentSystem = parentSystem;
       return;
     }
-    if (it.id === 'resume') { audio.play('menu'); this.closeSystemMenu(); return; }
+    if (it.id === 'resume') { audio.play('ui_back'); this.closeSystemMenu(); return; }
     if (it.id === 'controls') { this.openControls(() => this._drawSysMenu()); return; }
     if (it.id === 'fullscreen') { this._toggleFullscreen(); return; }
     audio.play('select');

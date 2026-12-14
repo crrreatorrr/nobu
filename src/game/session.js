@@ -31,6 +31,8 @@ import { hitSessionChain, finishSessionChain, updateSessionChain, removeChainDro
 import { missesBySection, boundedMiss } from './hints.js';
 import { SNACK_EXCLUDED, staticSnackPotential, applyRunResults, boneContext, snackTier } from './bones.js';
 import { audio } from '../audio/audio.js';
+// Registers the music director with the audio engine (side effect only; SOUND_ARCHITECTURE.md §6).
+import '../audio/director.js';
 import { save, START_LIVES } from '../core/save.js';
 import { input } from '../core/input.js';
 import { DEATH_FLOW, DEATH_CLOCK_SEC, RESPAWN_INVULN_SEC } from '../config/difficulty.js';
@@ -342,7 +344,10 @@ export class Session {
     this.buddy = this.def.gauntlet ? null : addBuddy(this, save.data, LEVELS);
     if (this.trial) this._setupTrial();
     g.feedback?.breadcrumb('level_start', { level: String(this.level), mode: this.trial ? 'trial' : this.remix ? 'remix' : 'story' });
-    if (!this.remix) g.ui.banner(this.def.name.toUpperCase(), this.trial ? 'TIME TRIAL · break ice packs to freeze the clock' : this.def.bonus ? 'BONUS STAGE' : `LEVEL ${this.level}`, 2.2);
+    if (!this.remix) {
+      g.ui.banner(this.def.name.toUpperCase(), this.trial ? 'TIME TRIAL · break ice packs to freeze the clock' : this.def.bonus ? 'BONUS STAGE' : `LEVEL ${this.level}`, 2.2);
+      audio.play('stg_level_start'); // overlays the level track, which is never delayed (§6.3)
+    }
     if (LEVEL_INTRO[this.level] && !this.trial && !this.remix) {
       g.player.frozen = true;
       const intro = g.ui.say(LEVEL_INTRO[this.level]);
@@ -459,7 +464,7 @@ export class Session {
     save.data.open[target] = true;
     save.write();
     audio.play('whoosh');
-    audio.play('oneUp');
+    audio.play('sfx_pickup_secret');
     g.ui.banner('SECRET WARP!', LEVEL_NAMES[target], 2);
     setTimeout(() => this._whenResumed(() => g.startLevel(target)), 1200);
     return true;
@@ -470,7 +475,7 @@ export class Session {
     this.freezeT += secs;
     this.freezeMs += secs * 1000;
     this.game.ui.banner(`CLOCK FROZEN +${secs}s`, '', 1);
-    audio.play('chime');
+    audio.play('sfx_pickup_freeze');
   }
 
   _finishTrial() {
@@ -506,6 +511,7 @@ export class Session {
     g.ui.trialTime(null);
     g.player.frozen = true;
     audio.play(medal ? 'oneUp' : 'checkpoint');
+    if (best) audio.play('stg_new_record');
     this._afterFadeOut(() => { if (this._pipelineCurrent(stage, null, epoch)) g.trialDone(this, t, medal, best); });
   }
 
@@ -772,6 +778,8 @@ export class Session {
     this._goalLoadingToken = null;
     if (this._paused()) { await this._resumed(); if (!current()) return false; }
     audio.play('bossRoar');
+    audio.play('stg_boss_intro');
+    audio.play('sfx_boss_intro_impact');
     g.camera.shake(0.4, 0.5);
     await boss.intro?.();
     if (!current()) return false;
@@ -806,6 +814,7 @@ export class Session {
     const current = () => this._pipelineCurrent(stage, boss, epoch);
     if (!current()) return;
     g.feedback?.breadcrumb('boss_phase', { level: String(this.level), phase });
+    audio.play('sfx_boss_phase_riser');
     this.busy = true;
     boss.active = false;
     this.projectiles.clear();
@@ -866,8 +875,8 @@ export class Session {
     this.projectiles.clear();
     g.player.frozen = true;
     g.ui.bossHp(0, 0);
+    // The director owns the final blow: hush, then the defeat cue, the boss voice and stg_boss_defeated.
     audio.stopMusic();
-    audio.play('bossRoar');
     if (!this.remix) {
       const death = BOSS_TALK[this.def.bossKey]?.death;
       if (death) {
@@ -1030,6 +1039,7 @@ export class Session {
     const freed = this.stage.entities.filter((e) => e instanceof ConedDog && e.freed).length;
     this.game.ui.setHud('dogs', `${freed}/${this.dogsTotal}`);
     const all = freed === this.dogsTotal && this.dogsTotal > 0;
+    if (all) audio.play('stg_rescue');
     const quiet = !!(this.trial || this.remix || this.rush || this.def?.gauntlet);
     if (quiet) {
       if (all) this.game.ui.banner('ALL DOGS FREE!', '', 1.6);
@@ -1149,6 +1159,7 @@ export class Session {
     this.projectiles.clear();
     g.fx.clear();
     g.player.spawnAt(cp.pos, cp.facing);
+    audio.play('sfx_nobu_respawn');
     if (!this.trial && !this.def?.gauntlet) g.player.invulnT = RESPAWN_INVULN_SEC;
     if (g.player.ride) g.player.ride.speedK = 0;
     this.stage.raftController?.restoreAtCheckpoint(cp.pos);

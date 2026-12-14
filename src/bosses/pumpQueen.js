@@ -284,7 +284,16 @@ export class PumpQueen extends Boss {
     super.setStageLook(phase);
     this.crown.rotation.z = phase === 4 ? 0.5 : 0.15;
   }
+  /** Mood `crash`: the director tape-stops the music (0.6 s) and snaps it back. */
+  crashMusic(seconds = 0.8) {
+    this.musicMood = 'crash';
+    this.crashMoodT = seconds;
+  }
   update(dt) {
+    if (this.crashMoodT > 0) {
+      this.crashMoodT -= dt;
+      if (this.crashMoodT <= 0 && this.musicMood === 'crash') this.musicMood = null;
+    }
     if (queenHazardsPaused(this.game) && this.active && !this.evolving && !this.defeated) {
       this.refreshBox();
       return;
@@ -294,7 +303,8 @@ export class PumpQueen extends Boss {
   evolve(phase) {
     if (phase === 4) {
       this.arena.setTicker('dump');
-      audio.play('crashSiren');
+      audio.play('sfx_boss_queen_crash_siren');
+      this.crashMusic();
     }
     const result = super.evolve(phase);
     if (!this.pillarCleanup) this.pillarCleanup = queenProceduralCleanup(this.stage, [this.pillar]);
@@ -356,7 +366,7 @@ export class PumpQueen extends Boss {
       this.mintTargets = [inner[0], ...outer.slice(0, 2)].filter(Boolean);
       for (const c of this.mintTargets)
         this.fx.sparkle(c.pos.x, c.pos.y + 0.5, c.pos.z, { count: 3, color: 0xb478ff, size: 0.6 });
-      audio.play('laugh');
+      this.cue('vo_boss_queen_laugh');
     }
     if (s === 'pump' && !this.hasLadder()) {
       this.setState('awaitLadder');
@@ -368,6 +378,7 @@ export class PumpQueen extends Boss {
     }
     if (s === 'fomo') audio.play('charge', 1.5);
     if (s === 'airdrop') {
+      this.cue('sfx_boss_queen_airdrop');
       const targets = this.arena.pillars
         .slice()
         .sort((a, b) => b.pos.y - a.pos.y)
@@ -379,13 +390,14 @@ export class PumpQueen extends Boss {
       );
     }
     if (s === 'crash') {
+      this.crashMusic();
       this.arena.beginCrash(this.player, this.tell);
       this.crashNotes = 1; // The arena starts the first of three warning blips.
     }
     if (s === 'liquidation') {
       this.lastGreen = this.arena.beginLiquidation(this.player);
       this.safeChimeT = 0.65;
-      audio.play('chime');
+      this.cue('sfx_boss_queen_liquidation');
     }
     if (s === 'wake') {
       const launch = this.lastGreen ?? this.arena.nearest(this.player.pos, { outer: true });
@@ -405,7 +417,9 @@ export class PumpQueen extends Boss {
       this.beginUlt();
       this.trueGreen = this.arena.beginUltimate(this.player, this.tell, this.phase);
       this.safeChimeT = 0;
-      audio.play('crashSiren');
+      audio.play('sfx_boss_queen_crash_siren');
+      this.cue('sfx_boss_queen_ult_charge', 1, { entity: this });
+      this.crashMusic();
     }
   }
   hasLadder() {
@@ -470,6 +484,7 @@ export class PumpQueen extends Boss {
         for (const candle of this.mintTargets)
           if (this.minions.length < 4) {
             this.minions.push(this.stage.add(new QueenPill(this.stage, candle, this)));
+            audio.play('sfx_boss_queen_mint', 1, { pos: candle.pos });
             arenaImpact(this.stage, candle.pos.x, candle.pos.y + .8, candle.pos.z, 2.4, 0x92ffbc);
           }
         if (this.pendingPump) {
@@ -508,11 +523,13 @@ export class PumpQueen extends Boss {
       this.pos.y = this.dumpStart + (restingY - this.dumpStart) * Math.min(1, t / 0.4);
       if (t >= 0.4 && !this.did) {
         this.did = true;
+        this.cue('sfx_boss_queen_dump_slam');
         arenaImpact(this.stage, this.pos.x, this.pos.y + .7, this.pos.z, 5.0, 0xffbadf);
         this.proj.shockwave(this.pos.x, this.pos.y, this.pos.z, 8 * this.sp, 12);
       }
       if (this.phase === 4 && t >= 0.7 && !this.didSecond) {
         this.didSecond = true;
+        this.cue('sfx_boss_queen_dump_slam');
         this.proj.shockwave(this.pos.x, this.pos.y, this.pos.z, 8 * this.sp, 12);
       }
       if (t >= 0.8) {
@@ -539,13 +556,14 @@ export class PumpQueen extends Boss {
       this.beamTo.copy(p.pos);
       this.beamTo.y += 0.5;
       this.beam.set(this.beamFrom, this.beamTo, t >= this.tell, t);
+      if (t >= this.tell && t - dt < this.tell) this.cue('sfx_boss_queen_fomo_beam', 1, { entity: this });
       if (t >= this.tell) pullToward(this, 3.4, dt, { constant: true, center: this.center });
       if (t >= this.tell + 2.8) this.endAttack();
     } else if (s === 'airdrop') {
       if (t >= 4.5) this.endAttack();
     } else if (s === 'crash') {
       while (this.crashNotes < 3 && t >= (this.crashNotes * this.tell) / 3) {
-        audio.play('blipLow');
+        audio.play('blipLow', 1, { pos: this.pos });
         this.crashNotes++;
       }
       if (t >= this.tell + 1) this.endAttack();
@@ -558,6 +576,7 @@ export class PumpQueen extends Boss {
       this.wake.groundY = this.pos.y;
       this.wake.mesh.material.opacity = 0.5 * Math.min(1, t / this.tell);
       if (t >= this.tell) {
+        if (!this.wake.active) this.cue('sfx_boss_queen_wake');
         this.wake.active = true;
         const n = Math.floor((t - this.tell) / 1.5);
         if (n > this.waveCount) {
@@ -575,6 +594,7 @@ export class PumpQueen extends Boss {
       else {
         if (!this.did) {
           this.did = true;
+          this.cue('sfx_boss_queen_ult_release');
           if (this.phase <= 2) this.arena.ring.hotT = 4;
           const candle = this.trueGreen;
           if (!this.minions.some((m) => m.candle === candle)) {
@@ -646,7 +666,7 @@ export class PumpQueen extends Boss {
       this.crownGlow.visible = true;
       this.stateT = 0;
       this.pumpedFor = this.W + this.windowExtra + QUEEN_BUBBLE_EXTRA;
-      audio.play('conePop');
+      this.cue('sfx_boss_queen_bubble_pop');
       return true;
     }
     return false;
@@ -685,6 +705,7 @@ export class PumpQueen extends Boss {
     }
   }
   onHit() {
+    this.cue('vo_boss_queen_hurt');
     this.clearWake();
     this.dump();
   }
@@ -715,7 +736,7 @@ export class PumpQueen extends Boss {
       this.pos.y = -8 + 11 * k * k * (3 - 2 * k);
       while (this.chants < 4 && this.introT >= this.chants * 0.4) {
         this.chants++;
-        audio.play('doubleJump', 0.8 + this.chants * 0.08);
+        audio.play('sfx_boss_queen_chant', 0.8 + this.chants * 0.08);
       }
       if (this.bones?.armR) this.bones.armR.rotation.z = Math.sin(this.introT * 10) * 0.5;
       if (this.introT >= 2) {
@@ -740,6 +761,9 @@ export class PumpQueen extends Boss {
     this.defeatT = (this.defeatT || 0) + dt;
     const t = this.defeatT,
       k = Math.min(1, t / 2);
+    this.musicMood = null;
+    // deflates (after the final-blow silence), then pops
+    if (t >= 0.26 && t - dt < 0.26) { this.defeatCued = true; this.cue('sfx_boss_queen_defeat'); }
     this.rig.rotation.y += dt * 8;
     this.pos.x = this.defeatOrigin.x + Math.sin(t * 7) * 2 * (1 - k);
     this.pos.z = this.defeatOrigin.z + Math.cos(t * 7) * 2 * (1 - k);
@@ -753,8 +777,8 @@ export class PumpQueen extends Boss {
         speed: 8
       });
       this.fx.explosion(this.pos.x, this.pos.y + 2, this.pos.z, { radius: 3, color: 0xd23cff });
-      audio.play('conePop');
-      audio.play('explosion');
+      this.cue('sfx_boss_queen_bubble_pop');
+      this.cue('sfx_boss_death_explosion');
       this.player.root.add(this.crown);
       this.crown.position.set(0, 1.35, 0);
       this.crown.rotation.set(0, -Math.PI / 2, 0);

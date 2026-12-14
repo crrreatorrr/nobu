@@ -93,6 +93,10 @@ function buildWaterfallHollow(k,game,stage,labels) {
   }});
   const lost=k.W(-3,.05,ST+28.5),kept=k.W(-1,.05,ST+66);
   detour.round={start,back:lost.clone(),floorY,facing:k.yawAt(ST+30)};
+  // The hollow sits behind the falls: the water roars at its mouth, and it has its own bed (§7).
+  // The zone carries the hollow's height band, because the main path runs under it at the same s.
+  k.sound('sfx_world_waterfall_loop',-1,9+4,ST+29);
+  k.bedZone(ST+29,ST+66,'amb_jungle_hollow',{y0:floorY-2,y1:floorY+14});
   detour.onRoundLeave=(keep,B)=>{B.R.back.copy(keep?kept:lost);};
   const respawn=detour.onRespawn.bind(detour);
   detour.onRespawn=()=>{respawn();detour.used=false;};

@@ -592,7 +592,7 @@ export class Game {
         this.cut = null; this.ui.clearScreen(); input.clear(); done();
       });
       requestAnimationFrame(() => { if (current()) this.ui.screen.querySelector('.cut-panel')?.classList.add('show'); });
-      audio.play('whoosh');
+      audio.play('ui_cutscene_panel');
     } else {
       this.ui.screen.querySelector('.cut-caption').innerHTML = caption;
     }
@@ -609,7 +609,7 @@ export class Game {
     if (input.pressed('pause') && this.cut.t > 0.2) {
       const done = this.cut.onDone; this.cut = null; this.ui.clearScreen(); done(); return;
     }
-    if (this.cut.t > 0.45 && input.anyPressed()) { audio.play('menu'); this._nextPanel(); }
+    if (this.cut.t > 0.45 && input.anyPressed()) { audio.play('ui_dialog_advance'); this._nextPanel(); }
   }
 
   // ---------------- level select map ----------------
@@ -658,7 +658,7 @@ export class Game {
     this._drawMap(this._pendingMainUnlocks || []);
     const unlocked = this._pendingMainUnlocks?.pop();
     this._pendingMainUnlocks = [];
-    if (MAIN_UNLOCK_TEXT[unlocked]) { audio.play('chime'); this.ui.banner?.(...MAIN_UNLOCK_TEXT[unlocked], 2.5); }
+    if (MAIN_UNLOCK_TEXT[unlocked]) { audio.play('ui_unlock'); this.ui.banner?.(...MAIN_UNLOCK_TEXT[unlocked], 2.5); }
     this.ui.fade(0);
   }
 
@@ -826,7 +826,7 @@ export class Game {
 
   updateExchange(action) {
     if (action === 'back' || input.pressed('pause') || input.pressed('back')) {
-      audio.play('menu');
+      audio.play('ui_back');
       this.exchangeOpen = false;
       this._drawMap();
       return;
@@ -866,7 +866,13 @@ export class Game {
     this.exBusy = true;
     this._drawMap();
     try { await hub.exchange(amount); }
+    catch (err) { audio.play('ui_error'); throw err; }
     finally { this.exBusy = false; }
+    // Spent tickets mean it went through; a still-pending exchange stays quiet until it settles.
+    const after = hub.view();
+    const left = after.inSession ? hub.exchangeableTickets() : save.data.tickets;
+    if (left < spendable) audio.play('ui_exchange_ok');
+    else if (!after.pending) audio.play('ui_error');
     if (this.exchangeOpen && this.state === 'map') this._drawMap();
   }
 
@@ -938,6 +944,8 @@ export class Game {
     if (this.session === previous) retireSession(this.session); // frames drawn under the fade (a secret warp)
     this.ui.clearScreen();
     this.ui.trialTime(null);
+    // the trial clock ticks through the last 10 s before each dog-tag target
+    this.ui.trialTargets = opts.trial && n !== 'rush' ? TRIAL_TARGETS[trialVariant(n)] ?? null : null;
     if (n !== 'rush') {
       if (!levelDef(n)?.gauntlet) save.data.lastLevel = n;
       if (save.data.lives < 0) save.data.lives = START_LIVES;
@@ -1045,7 +1053,7 @@ export class Game {
     this.pauseExitSel = null;
     this.pauseMoves = false;
     this.ui.pinHud(true);
-    audio.play('menu');
+    audio.play('ui_pause_open');
     this._drawPause();
   }
 
@@ -1092,7 +1100,7 @@ export class Game {
   _pauseExitActivate(it) {
     if (this.leavingSession || this._hubExiting) return;
     this.pauseExitSel = null;
-    if (it.id === 'back') this._drawPause();
+    if (it.id === 'back') { audio.play('ui_back'); this._drawPause(); }
     else if (it.id === 'stay') this.closePause();
     else if (it.id === 'hub') this.exitToHub();
     else if (it.id === 'title') this._quitLevel(() => this.toTitle());
@@ -1133,7 +1141,7 @@ export class Game {
 
   updateMoves() {
     if (input.pressed('pause') || input.pressed('back') || input.confirmPressed() || input.pressed('bite')) {
-      this.pauseMoves = false; audio.play('menu'); this._drawPause();
+      this.pauseMoves = false; audio.play('ui_back'); this._drawPause();
     }
   }
 
@@ -1183,7 +1191,7 @@ export class Game {
     this.state = 'play';
     this.ui.pinHud(false);
     this.ui.clearScreen();
-    audio.play('menu');
+    audio.play('ui_pause_close');
   }
 
   // ---------------- wardrobe ----------------
@@ -1274,7 +1282,7 @@ export class Game {
   closeWardrobe() {
     if (this.titleNobu) this.titleNobu.root.rotation.y = -0.35;
     const back = this.wardrobeReturn;
-    audio.play('menu');
+    audio.play('ui_back');
     if (back === 'pause') { this.state = 'pause'; this._drawPause(); return; }
     if (back === 'map') { this.state = 'map'; this._drawMap(); return; }
     this.state = 'title';
@@ -1341,7 +1349,7 @@ export class Game {
     const fresh = !save.data.colorBones[color];
     save.data.colorBones[color] = true;
     save.write();
-    audio.play('oneUp');
+    audio.play('sfx_pickup_bone');
     const opened = `A ${color} path has opened in ${where[color]}`;
     const nobu = fresh && COLOR_BONE_NOBU[color] ? `${opened} NOBU: ${COLOR_BONE_NOBU[color]}` : opened;
     this.ui.banner(`${color.toUpperCase()} BONE!`, fresh ? nobu : 'Already found', 2.2);

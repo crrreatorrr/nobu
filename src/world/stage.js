@@ -4,6 +4,23 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Assets } from '../art/assets.js';
 import { World, Solid } from './physics.js';
 import { advanceBeatClocks } from '../entities/boxes.js';
+import { audio } from '../audio/audio.js';
+
+// Particle emitter kinds that also keep a 3D loop alive (SOUND_ARCHITECTURE.md §5.4).
+const EMITTER_LOOPS = Object.freeze({ steam: 'sfx_world_steam_loop', bubble: 'sfx_world_vat_bubble_loop' });
+// The point on a polyline nearest (px, py, pz), written into `out`.
+function nearestOnLine(line, px, py, pz, out) {
+  let best = Infinity;
+  for (let i = 0; i < line.length; i++) {
+    const a = line[i], b = line[i + 1] || a;
+    const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z, len = abx * abx + aby * aby + abz * abz;
+    const t = len > 0 ? Math.max(0, Math.min(1, ((px - a.x) * abx + (py - a.y) * aby + (pz - a.z) * abz) / len)) : 0;
+    const x = a.x + abx * t, y = a.y + aby * t, z = a.z + abz * t;
+    const d = (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2;
+    if (d < best) { best = d; out.x = x; out.y = y; out.z = z; }
+  }
+  return out;
+}
 
 const colorRamp = (...stops) => stops.map(hex => new THREE.Color(hex));
 
@@ -245,6 +262,7 @@ export class Stage {
     if (style !== 'invisible') this.blocks.push(b);
     if (opts.solid !== false) {
       b.solid = this.world.add(new Solid({ x: b.x0, y: b.y0, z: b.z0 }, { x: b.x1, y: b.y1, z: b.z1 }, opts));
+      b.solid.style = style; // footstep surfaces tell ground blocks from platforms (audio/surfaces.js)
     }
     return b;
   }
@@ -303,8 +321,19 @@ export class Stage {
   }
 
   // Ambient particle source (steam vents, bubbling vats). Only runs near the player.
+  // Kind 'sound' spawns no particles: it keeps the loop `opts.sound` alive at the point, or, with
+  // `opts.line: [{x,y,z}, ...]`, at the point of that polyline nearest the player (rivers, conveyors).
   emitter(x, y, z, kind, opts = {}) {
-    this.emitters.push({ x, y, z, kind, opts, t: Math.random() * 2, cycle: Math.random() * (opts.burst || 1) });
+    const e = { x, y, z, kind, opts, t: Math.random() * 2, cycle: Math.random() * (opts.burst || 1) };
+    this.emitters.push(e);
+    return e;
+  }
+
+  /** A looping sound at a point or along a line, with no particles. Returns the emitter. */
+  soundEmitter(sound, at, opts = {}) {
+    const line = Array.isArray(at) ? at.map((p) => ({ x: p.x ?? p[0], y: p.y ?? p[1], z: p.z ?? p[2] })) : null;
+    const p = line ? line[0] : { x: at.x ?? at[0], y: at.y ?? at[1], z: at.z ?? at[2] };
+    return this.emitter(p.x, p.y, p.z, 'sound', { ...opts, sound, line });
   }
 
   // Build merged meshes for all authored blocks + decor. Call once after authoring.
@@ -425,14 +454,19 @@ export class Stage {
 
   _emit(dt, player) {
     const fx = this.game.fx;
-    if (!fx || !player || !this.emitters.length) return;
+    if (!player || !this.emitters.length) return;
     const p = player.pos;
     for (const e of this.emitters) {
+      const o = e.opts;
+      if (e.kind === 'sound') { this._emitSound(e, p); continue; }
+      if (!fx) continue;
       const dx = e.x - p.x, dz = e.z - p.z;
       if (dx * dx + dz * dz > 48 * 48) continue;
-      const o = e.opts;
       // bursty emitters puff for a moment, then rest
       if (o.burst) { e.cycle = (e.cycle + dt) % (o.burst + 1.1); if (e.cycle > 1.1) continue; }
+      // keep-alive while puffing: bursty steam is heard only while it vents
+      const loop = o.sound === false ? null : o.sound || EMITTER_LOOPS[e.kind];
+      if (loop) audio.loop?.(loop, { key: e, pos: e, volume: o.volume ?? 1 });
       e.t -= dt;
       if (e.t > 0) continue;
       e.t = (o.every ?? 0.25) * (0.6 + Math.random() * 0.8);
@@ -445,6 +479,17 @@ export class Stage {
         });
       }
     }
+  }
+
+  // A 'sound' emitter: keep its loop alive at its point, or at the nearest point of its line.
+  // The engine culls it by range, so this only skips emitters that are obviously far away.
+  _emitSound(e, p) {
+    const o = e.opts;
+    let pos = e;
+    if (o.line) pos = nearestOnLine(o.line, p.x, p.y, p.z, (e.near ||= { x: 0, y: 0, z: 0 }));
+    const dx = pos.x - p.x, dz = pos.z - p.z;
+    if (dx * dx + dz * dz > (o.range ?? 48) ** 2) return;
+    audio.loop?.(o.sound, { key: e, pos, volume: o.volume ?? 1 });
   }
 
   followSky() {

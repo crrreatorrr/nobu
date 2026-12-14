@@ -18,6 +18,10 @@ export const TUTORIAL_MIN_SEC = 2.5;   // never replaced sooner than this
 // Level 1 fires six tutorials in about three seconds at run speed (Lid Knight at d 76.5, then
 // d 80 to d 101), and track triggers fire once per run, so a dropped entry would not come back.
 export const TUTORIAL_QUEUE_CAP = 6;
+// Only the level name, FIGHT! and STAGE n banners whoosh in with ui_banner; opts.sound overrides
+// (a cue id, true, or false for silence).
+export const bannerCue = (text, sub = '') =>
+  text === 'FIGHT!' || /^STAGE \d/.test(String(text)) || /^(LEVEL \d+$|BONUS STAGE$|TIME TRIAL\b)/.test(String(sub));
 export const tutorialSeconds = (waiting) => (waiting >= 2 ? TUTORIAL_BUSY_SEC : waiting === 1 ? TUTORIAL_QUEUED_SEC : TUTORIAL_SEC);
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -202,10 +206,25 @@ export class UI {
   trialTime(text, frozen = false) {
     const on = text != null;
     if (on !== this._trialOn) { this._trialOn = on; this.trialEl.classList.toggle('on', on); }
-    if (!on) { this._trialText = null; return; }
+    if (!on) { this._trialText = null; this._trialTick = null; return; }
+    this._tickTrial(text, frozen);
     const shown = (frozen ? '❄ ' : '⏱ ') + text;
     if (shown !== this._trialText) { this._trialText = shown; this.trialEl.textContent = shown; }
     if (!!frozen !== this._trialFrozen) { this._trialFrozen = !!frozen; this.trialEl.classList.toggle('frozen', !!frozen); }
+  }
+  // One tick per second through the last 10 s before the next dog-tag target (`trialTargets`, set by
+  // Game.startLevel). The clock text is "m:ss.cc"; a frozen clock does not tick.
+  _tickTrial(text, frozen) {
+    const m = /^(\d+):(\d+(?:\.\d+)?)$/.exec(text), targets = this.trialTargets;
+    if (!m || !targets?.length || frozen) return;
+    const t = Number(m[1]) * 60 + Number(m[2]);
+    const next = targets.filter((x) => x > t).sort((a, b) => a - b)[0];
+    if (next == null || next - t > 10) return;
+    const left = Math.ceil(next - t);
+    const key = `${next}:${left}`;
+    if (key === this._trialTick) return;
+    this._trialTick = key;
+    audio.play('ui_trial_tick', 1 + (10 - left) * 0.02);
   }
   chain(n, { ended = false } = {}) {
     const slot = this.slots.chain;
@@ -311,7 +330,7 @@ export class UI {
     this.tb.querySelector('.tb-next').style.visibility = d.shown >= d.full.length ? 'visible' : 'hidden';
     if (d.hold <= 0 && (input.confirmPressed() || input.pressed('bite'))) {
       if (d.shown < d.full.length) { d.shown = d.full.length; d.t = d.shown; this.tb.querySelector('.tb-text').textContent = d.full; }
-      else { audio.play('menu'); this._nextLine(); }
+      else { audio.play('ui_dialog_advance'); this._nextLine(); }
     }
   }
 
@@ -359,6 +378,8 @@ export class UI {
    * and leaves early if the boss reaches into both.
    */
   banner(text, sub = '', dur = 1.8, opts = {}) {
+    const cue = opts.sound ?? bannerCue(text, sub);
+    if (cue) audio.play(typeof cue === 'string' ? cue : 'ui_banner');
     this.bannerEl.innerHTML = input.prompt(`${text}${sub ? `<small>${sub}</small>` : ''}`);
     this.bannerEl.className = 'banner';
     this.bannerAvoid = !!opts.avoidBoss;

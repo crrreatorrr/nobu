@@ -310,6 +310,7 @@ export class EvilCone extends Boss {
     const ground = this.ground;
     this.vulnerable = false;
     this.stars.visible = false;
+    this.musicMood = this.arena?.smog ? 'void' : null; // the smog swallows the music (low-pass) while it lasts
     this.minions = this.minions.filter((m) => !m.dead);
     switch (this.state) {
       case 'hover': {
@@ -329,7 +330,7 @@ export class EvilCone extends Boss {
         this.anim(dt, { armL: [0, 0, -0.9], armR: [0, 0, 1.2], foreL: [-0.4, 0, -0.3], foreR: [-0.4, 0, 0.3], upper: [-0.25, 0, Math.sin(this.stateT * 45) * 0.05], squash: 0.12 });
         if (this.stateT > 0.4 && !this.did) {
           this.did = true;
-          audio.play('bossRoar'); audio.play('laugh');
+          this.roar(); this.cue('vo_boss_cone_laugh');
           this.fx.shock(this.pos.x, ground, this.pos.z, { radius: 10, color: 0xff3060, life: 0.6 });
           this.fx.flash(this.pos.x, this.pos.y, this.pos.z, { size: 5, color: 0xff70c0, life: 0.3 });
           this.game.camera.shake(0.7, 0.5);
@@ -357,8 +358,8 @@ export class EvilCone extends Boss {
             const from = this.pos.clone(); from.y = ground + 1.05;
             this.proj.cone(from, rotY(dir, (i - (n - 1) / 2) * 0.2 + off), 9.5 * sp);
           }
-          audio.play('shoot');
-          audio.play('laugh');
+          this.cue('sfx_boss_shoot');
+          this.cue('vo_boss_cone_laugh');
         }
         if (this.stateT > charge + waves * 0.55 + (this.chained ? 0 : .5)) this.toHover(0.5);
         break;
@@ -371,7 +372,7 @@ export class EvilCone extends Boss {
         if (this.stateT < wind) {
           this.faceTo(p.pos, dt, 5);
           this.anim(dt, { armL: [0, 0, -0.5], armR: [0, 0, 0.9], squash: -0.15 * (this.stateT / wind) });
-          if (!this.did) { this.did = true; audio.play('charge'); }
+          if (!this.did) { this.did = true; this.cue('sfx_boss_charge'); }
         } else if (this.stateT < wind + dur) {
           this.yaw += dt * 6;
           this.rig.rotation.y = this.yaw;
@@ -388,7 +389,7 @@ export class EvilCone extends Boss {
               const from = this.pos.clone(); from.y = ground + 1.05;
               this.proj.cone(from, new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), 7 * sp);
             }
-            if (this.shots % 3 === 0) audio.play('shoot');
+            if (this.shots % 3 === 0) this.cue('sfx_boss_shoot');
           }
         } else {
           this.faceTo(p.pos, dt, 5);
@@ -403,6 +404,8 @@ export class EvilCone extends Boss {
         const c = (this.stateT % cycle) / cycle;
         const top = ground + 1.45;
         const rising = this.stateT % cycle < wind;
+        // each rise is the tell for the rim slam
+        if (rising && Math.floor(this.stateT / cycle) < slams && (this.stateT - dt < 1e-9 || Math.floor(this.stateT / cycle) !== Math.floor((this.stateT - dt) / cycle))) this.cue('sfx_boss_cone_rise');
         if (rising) this.pos.y = damp(this.pos.y, top + 3.2, 6, dt);
         else this.pos.y = Math.max(top, this.pos.y - 30 * dt);
         const idx = Math.floor(this.stateT / cycle);
@@ -413,6 +416,7 @@ export class EvilCone extends Boss {
         if (this.stateT % cycle > wind + .05 / sp && landed && this.shots <= idx) {
           this.shots = idx + 1;
           arenaImpact(this.stage, this.pos.x, ground + .85, this.pos.z, 5, 0xddafff);
+          this.cue('sfx_boss_cone_rim_slam');
           this.proj.shockwave(this.pos.x, ground, this.pos.z, 7.5 * sp, ARENA_R + 2);
           this.game.camera.shake(0.5, 0.3);
           this.fx.ring(this.pos.x, ground, this.pos.z, { color: 0xd8c8ff, radius: 2.4 });
@@ -432,7 +436,7 @@ export class EvilCone extends Boss {
           const lead = p.vel.clone().multiplyScalar(0.35);
           const tx = clamp(p.pos.x + lead.x, -ARENA_R + 1, ARENA_R - 1), tz = clamp(p.pos.z + lead.z, -ARENA_R + 1, ARENA_R - 1);
           this.proj.dropCone(tx, ground, tz, this.tele(0.9 / sp), 1.4);
-          audio.play('shoot');
+          this.cue('sfx_boss_shoot');
         }
         if (this.stateT > 0.4 + n * every + 0.5) this.toHover(0.4);
         break;
@@ -442,7 +446,7 @@ export class EvilCone extends Boss {
         this.anim(dt, { armL: [0, 0, -1.0 * k], armR: [0, 0, 1.3 * k], foreL: [0, 0, -0.5 * k], foreR: [0, 0, 0.5 * k], upper: [-0.2 * k, 0, Math.sin(this.stateT * 30) * 0.04 * k] });
         if (this.stateT > tell && !this.did) {
           this.did = true;
-          audio.play('laugh');
+          this.cue('vo_boss_cone_laugh');
           // pump.fun launches (more every phase) + a broccoli bodyguard from phase 2
           this.launchPumps(this.phase + 1);
           if (this.phase >= 2) {
@@ -468,7 +472,7 @@ export class EvilCone extends Boss {
         this.bars[1].visible = this.phase === 3;
         this.anim(dt, { armL: [0, 0, 0.8], armR: [0, 0, -0.6], cape: [-1.1, 0, 0], cape2: [-0.5, 0, 0] });
         if (this.stateT < tele) {
-          if (!this.did) { this.did = true; this.sweepA = Math.atan2(p.pos.x, p.pos.z) + Math.PI; audio.play('whoosh'); }
+          if (!this.did) { this.did = true; this.sweepA = Math.atan2(p.pos.x, p.pos.z) + Math.PI; this.cue('sfx_whoosh'); }
           this.sweep.rotation.y = this.sweepA;
           const k = this.stateT / tele;
           this.bars.forEach((b) => b.scale.set(k, 1, 1));
@@ -499,16 +503,16 @@ export class EvilCone extends Boss {
         if (!this.did) {
           this.did = true;
           this.laserC = new THREE.Vector3(this.pos.x, ground, this.pos.z).addScaledVector(dirTo(this.pos, p.pos), 3);
-          audio.play('charge');
+          this.cue('sfx_boss_charge');
         }
         const firing = this.stateT > aim;
         if (firing) {
-          if (this.shots === 0) { this.shots = 1; audio.play('laser'); audio.play('laugh'); }
+          if (this.shots === 0) { this.shots = 1; this.cue('sfx_boss_laser'); this.cue('vo_boss_cone_laugh'); }
           const to = new THREE.Vector3(p.pos.x - this.laserC.x, 0, p.pos.z - this.laserC.z);
           const l = to.length();
           const v = (3.8 + this.phase * 0.6) * dt;
           if (l > 0.01) this.laserC.addScaledVector(to, Math.min(1, v / l));
-          if (this.stateT > aim + 1.6 && this.shots === 1) { this.shots = 2; audio.play('laser'); }
+          if (this.stateT > aim + 1.6 && this.shots === 1) { this.shots = 2; this.cue('sfx_boss_laser'); }
         }
         const perp = dirTo(this.pos, this.laserC);
         const side = new THREE.Vector3(-perp.z, 0, perp.x);
@@ -536,8 +540,10 @@ export class EvilCone extends Boss {
         this.coneBody.rotation.x = damp(this.coneBody.rotation.x, 1.25 * k, 8, dt);
         this.anim(dt, { armL: [0, 0.8, 0.2], armR: [0, -0.8, -0.2], cape: [-1.2, 0, 0], cape2: [-0.7, 0, 0] });
         if (this.stateT > tele && this.stateT < tele + dur) {
-          if (this.shots === 0) { this.shots = 1; audio.play('suck'); }
-          if (this.stateT > tele + 1.4 && this.shots === 1) { this.shots = 2; audio.play('suck'); }
+          // the suction is a loop at the cone; the old two-shot 'suck' stays as the fallback until it loads
+          const looping = this.hum('sfx_boss_cone_vortex_loop');
+          if (this.shots === 0) { this.shots = 1; if (!looping) this.cue('suck'); }
+          if (this.stateT > tele + 1.4 && this.shots === 1) { this.shots = 2; if (!looping) this.cue('suck'); }
           const d = pullToward(this,2.6+this.phase*.5,dt);
           if (!p.dead && d < 2.2 && p.pos.y - ground < 3) p.hurt('cone', this.pos.x, this.pos.z);
         } else if (this.stateT >= tele + dur && !this.did) {
@@ -545,7 +551,7 @@ export class EvilCone extends Boss {
           this.did = true;
           const dir = dirTo(this.pos, p.pos);
           for (let i = 0; i < 5; i++) { const from = this.pos.clone(); from.y = ground + 1.05; this.proj.cone(from, rotY(dir, (i - 2) * 0.25), 9 * sp); }
-          audio.play('shoot');
+          this.cue('sfx_boss_shoot');
         }
         if (this.stateT > tele + dur + (this.chained ? 0 : .5)) this.toHover(0.5);
         break;
@@ -564,7 +570,7 @@ export class EvilCone extends Boss {
           this.marker.scale.setScalar(this.stateT > track ? 1.15 : 1 + Math.sin(this.stateT * 14) * 0.06);
           setMarkerRim(this.marker, this.stateT / (track + lock));
           this.anim(dt, { armL: [0, 0, -1.2], armR: [0, 0, 1.4], squash: this.stateT > track ? 0.15 : 0 });
-          if (!this.did) { this.did = true; audio.play('laugh'); }
+          if (!this.did) { this.did = true; this.cue('vo_boss_cone_laugh'); }
         } else if (!this.slammed) {
           this.pos.y -= 34 * dt;
           this.anim(dt, { squash: 0.2 });
@@ -590,7 +596,7 @@ export class EvilCone extends Boss {
       }
       case 'clones': {
         // phase 3: two ghost clones appear; all three flip and track, then slam one after another
-        if (!this.did) { this.did = true; this._spawnDecoys(); audio.play('laugh'); }
+        if (!this.did) { this.did = true; this._spawnDecoys(); this.cue('sfx_boss_cone_clone'); this.cue('vo_boss_cone_laugh'); }
         const track = this.tele(1.1), lock = CONE_CLONE_LOCK, gap = 0.3;
         const tgt = (i) => {
           const c = new THREE.Vector3(clamp(p.pos.x, -ARENA_R + 1, ARENA_R - 1), 0, clamp(p.pos.z, -ARENA_R + 1, ARENA_R - 1));
@@ -623,7 +629,7 @@ export class EvilCone extends Boss {
               if (isMe) this._slam(ground);
               else {
                 o.slammed = true; pos.y = ground + 1.45; mk.visible = false;
-                audio.play('stomp'); this.game.camera.shake(0.4, 0.25);
+                audio.play('sfx_boss_cone_rim_slam', 1, { pos }); this.game.camera.shake(0.4, 0.25);
                 this.fx.ring(pos.x, ground, pos.z, { color: 0xc8a0ff, radius: 2.2 });
                 if (!p.dead && Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z) < 1.75 && p.pos.y - ground < 2.4) p.hurt('cone', pos.x, pos.z);
               }
@@ -656,11 +662,11 @@ export class EvilCone extends Boss {
         this.anim(dt,{ upper:[.25,0,0],armL:[0,.5,-.3],armR:[0,-.5,.5] });
         this.shameTip.visible = this.shots < n;
         this.shameTip.scale.setScalar(.8+Math.sin(this.stateT*18)*.12);
-        if (!this.did) { this.did = true; audio.play('charge',1.3); }
+        if (!this.did) { this.did = true; this.cue('sfx_boss_charge', 1.3); }
         if (this.shots < n && this.stateT >= tell+this.shots*.6) {
           this.shots++;
           this._shot.copy(this.pos); this._shot.y = ground+1.05;
-          this.proj.slowHomer(this._shot,{dir:dirTo(this.pos,p.pos)}); audio.play('shoot');
+          this.proj.slowHomer(this._shot,{dir:dirTo(this.pos,p.pos)}); this.cue('sfx_boss_shoot');
         }
         if (this.stateT > tell+(n-1)*.6+(this.chained ? 0 : .45)) this.toHover(.4);
         break;
@@ -671,7 +677,7 @@ export class EvilCone extends Boss {
         if (!this.did) {
           const pattern = RUG_PATTERNS[(this.rugIndex || 0)%RUG_PATTERNS.length];
           if (!this.arena || this.arena.startRug(pattern,p,tell,this.phase)) {
-            this.did = true; this.rugIndex = (this.rugIndex || 0)+1; audio.play('zip');
+            this.did = true; this.rugIndex = (this.rugIndex || 0)+1; this.cue('sfx_boss_cone_rugpull');
           }
         }
         if (this.did && this.stateT > tell+2.4 && !this.arena?.tiles.busy) this.toHover(.5);
@@ -683,7 +689,7 @@ export class EvilCone extends Boss {
         this.pos.y = damp(this.pos.y,ground+5.2,5,dt);
         this.faceTo(p.pos,dt,4); this.anim(dt,{upper:[-.2,0,0],armL:[0,0,-1],armR:[0,0,1.3]});
         if (!this.did && (!this.arena || this.arena.startSmog({tell,duration:4,aimTime:this.tele(.8),eye:this.eyePos(1,this._shot)}))) {
-          this.did = true; audio.play('suck',.7);
+          this.did = true; this.cue('sfx_boss_cone_smog_tide');
         }
         if (this.arena) this.arena.eye.copy(this.eyePos(1,this._shot));
         if (this.did && this.stateT > tell+4) { this.arena?.stopSmog(); this.toHover(.5); }
@@ -696,7 +702,7 @@ export class EvilCone extends Boss {
           this.pos.y = damp(this.pos.y, ground + 1.0, 10, dt);
           this.coneBody.rotation.z = damp(this.coneBody.rotation.z, 1.25, 10, dt);
           this.anim(dt, { squash: -0.2, snap: true });
-          if (!this.did) { this.did = true; audio.play('dizzy'); }
+          if (!this.did) { this.did = true; this.cue('sfx_boss_cone_overheat'); }
         } else if (this.stateT < 0.45 + win) {
           this.vulnerable = true;
           this.stars.visible = true;
@@ -720,7 +726,7 @@ export class EvilCone extends Boss {
         const charge = this.tele(1.7);
         const dur = this.phase === 3 ? 6 : 5;
         if (!this.ultStarted) {
-          this.ultStarted = true; this.beginUlt(); audio.play('bossRoar'); audio.play('laugh'); this.game.camera.shake(0.5, 0.8);
+          this.ultStarted = true; this.beginUlt(); this.roar(); this.cue('vo_boss_cone_laugh'); this.cue('sfx_boss_cone_ult_charge'); this.game.camera.shake(0.5, 0.8);
           if (this.phase === 3) this.arena?.startSmog({tell:charge,duration:dur,ultimate:true,eye:this.pos});
         }
         this.pos.x = damp(this.pos.x, 0, 3, dt); this.pos.z = damp(this.pos.z, 0, 3, dt);
@@ -732,7 +738,7 @@ export class EvilCone extends Boss {
           this.powerUp(dt, k, 0xff40c0, 0.5, ground);
           break;
         }
-        if (!this.glowCleared) { this.glowCleared = true; this.clearGlow(); this.fx.flash(this.pos.x, this.pos.y, this.pos.z, { size: 7, color: 0xff80e0, life: 0.4 }); this.fx.shock(this.pos.x, ground, this.pos.z, { radius: 12, color: 0xff40c0, life: 0.6 }); audio.play('explosion'); audio.play('laser'); }
+        if (!this.glowCleared) { this.glowCleared = true; this.clearGlow(); this.fx.flash(this.pos.x, this.pos.y, this.pos.z, { size: 7, color: 0xff80e0, life: 0.4 }); this.fx.shock(this.pos.x, ground, this.pos.z, { radius: 12, color: 0xff40c0, life: 0.6 }); this.cue('sfx_boss_cone_ult_release'); }
         const local = this.stateT - charge;
         const n = this.phase === 1 ? 3 : 4;
         const w = [0, 0.95, 1.15, 1.35][this.phase];
@@ -802,7 +808,7 @@ export class EvilCone extends Boss {
       this.stage.add(m);
       this.minions.push(m);
     }
-    if (n > 0) audio.play('doubleJump');
+    if (n > 0) this.cue('doubleJump');
   }
 
   _slam(ground) {
@@ -811,7 +817,7 @@ export class EvilCone extends Boss {
     this.slammed = true;
     arenaImpact(this.stage, this.pos.x, ground + .85, this.pos.z, 4.6, 0xffb0df);
     this.marker.visible = false;
-    audio.play('stomp');
+    this.cue('sfx_boss_cone_rim_slam');
     this.game.camera.shake(0.8, 0.4);
     this.fx.ring(this.pos.x, ground, this.pos.z, { color: 0xd8c8ff, radius: 2.6 });
     this.fx.puff(this.pos.x, ground + 0.2, this.pos.z, { count: 8, size: 0.7, color: 0xd8c8ff, speed: 5 });
@@ -872,7 +878,7 @@ export class EvilCone extends Boss {
 
   onHit() {
     this.clearChain();
-    audio.play('bossRoar');
+    this.cue('vo_boss_cone_hurt');
     this.coneBody.rotation.set(0, 0, 0);
     this.sweep.visible = false;
     this.slammed = false;
@@ -921,6 +927,8 @@ export class EvilCone extends Boss {
     if (!this.arenaDefeated) { this.arenaDefeated = true; this.arena?.reset(); this.shameTip.visible = false; }
     this.defT = (this.defT || 0) + dt;
     const t = this.defT;
+    this.musicMood = null;
+    if (t >= 0.26 && t - dt < 0.26) { this.defeatCued = true; this.cue('sfx_boss_cone_defeat'); }
     this.sweep.visible = false;
     this.marker.visible = false;
     this.hideBeams();
@@ -930,7 +938,7 @@ export class EvilCone extends Boss {
     this.coneBody.rotation.z = Math.sin(t * 30) * 0.15;
     this.anim(dt, { armL: [Math.sin(t * 25) * 0.8, 0, -1 + Math.sin(t * 19) * 0.5], armR: [Math.sin(t * 23) * 0.8, 0, 1 + Math.sin(t * 17) * 0.5], squash: Math.sin(t * 20) * 0.1 * Math.min(1, t) });
     if (t < 2.2) {
-      if (Math.random() < dt * 10) { audio.play('explosion'); this.fx.flash(this.pos.x + rand(-1, 1), this.pos.y + rand(-1, 1), this.pos.z + rand(-1, 1), { size: 1.8, color: 0xff5ad0 }); this.fx.sparkle(this.pos.x + rand(-1, 1), this.pos.y + rand(-1, 1), this.pos.z + rand(-1, 1), { count: 6, color: 0xff5ad0, size: 1 }); }
+      if (Math.random() < dt * 10) { this.cue('sfx_boss_death_explosion'); this.fx.flash(this.pos.x + rand(-1, 1), this.pos.y + rand(-1, 1), this.pos.z + rand(-1, 1), { size: 1.8, color: 0xff5ad0 }); this.fx.sparkle(this.pos.x + rand(-1, 1), this.pos.y + rand(-1, 1), this.pos.z + rand(-1, 1), { count: 6, color: 0xff5ad0, size: 1 }); }
       this.pos.y = damp(this.pos.y, this.home.y + 1, 2, dt);
     } else if (!this.blown) {
       this.blown = true;
@@ -939,7 +947,7 @@ export class EvilCone extends Boss {
       this.fx.explosion(this.pos.x, this.pos.y - 1, this.pos.z, { radius: 5, color: 0xff80e0 });
       this.fx.burst(this.pos.x, this.pos.y, this.pos.z, { count: 60, colors: [0xc8b4ff, 0xe8e0ff, 0x5a1f9a, 0xff2030], speed: 12, size: 0.35, up: 12, floor: this.ground });
       this.fx.confettiBurst(this.pos.x, this.pos.y, this.pos.z, 120);
-      audio.play('explosion');
+      this.cue('sfx_boss_death_explosion');
       this.game.camera.shake(1.2, 0.8);
     }
   }
