@@ -295,10 +295,14 @@ export class Zipline extends Entity {
     this.obj.add(this.pulley);
     // Primitive socks are also suitable for L4's clothesline skin.
     const sockGeometry = new THREE.BoxGeometry(0.18, 0.5, 0.09);
+    // A GLB sock sways on the line with its own idle clip (each starts at a random phase).
+    this.mixers = [];
     for (let i = 1; i <= 4; i++) {
       const glb = fitModel('model_zipline_sock', null, 0.6, null);
       if (glb) {
         curve.getPoint(i / 5, glb.position); glb.position.y -= 0.6; glb.rotation.y = run + (i % 2 ? 0.3 : -0.3); this.obj.add(glb);
+        const mixer = Assets.animate(glb.children[0]);
+        if (mixer) this.mixers.push(mixer);
         continue;
       }
       const sock = new THREE.Mesh(sockGeometry, toon(i % 2 ? 0xf0e9dc : 0x75a9c8));
@@ -306,6 +310,7 @@ export class Zipline extends Entity {
     }
   }
   update(dt) {
+    for (const mixer of this.mixers) mixer.update(dt);
     this.blockGrabT = Math.max(0, this.blockGrabT - dt);
     const p = this.player;
     if (p.hang?.line === this) {

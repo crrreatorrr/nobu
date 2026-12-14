@@ -64,10 +64,12 @@ function ghostModel() {
     };
     o.material = Array.isArray(o.material) ? o.material.map(clone) : clone(o.material);
   });
-  return { root, materials, geometries, skeletons: modelSkeletons(root) };
+  // The GLB's idle clip breathes while the ghost waits and leaps.
+  return { root, materials, geometries, skeletons: modelSkeletons(root), mixer: asset ? Assets.animate(asset) : null };
 }
 function retireGhost(g) {
   g.mesh.parent?.remove(g.mesh);
+  g.mixer?.stopAllAction();
   if (g.disposed) return; g.disposed = true;
   disposeMaterials(g.materials); for (const geometry of g.geometries) geometry.dispose();
   for (const skeleton of g.skeletons) skeleton.dispose();
@@ -124,7 +126,7 @@ export class CatPowers {
   ghost() {
     if (!this.lastLeap || this.ghosts.length >= 2) return false;
     const leap = this.lastLeap, model = ghostModel(), mesh = model.root; mesh.position.copy(leap.from); this.b.stage.scene.add(mesh);
-    this.ghosts.push({ ...leap, mesh, materials: model.materials, geometries: model.geometries, skeletons: model.skeletons, wait: 1.5, t: 0 }); audio.play('meow', 1.4); return true;
+    this.ghosts.push({ ...leap, mesh, materials: model.materials, geometries: model.geometries, skeletons: model.skeletons, mixer: model.mixer, wait: 1.5, t: 0 }); audio.play('meow', 1.4); return true;
   }
   scratchStar() {
     const b = this.b;
@@ -136,6 +138,7 @@ export class CatPowers {
     this.catnipT = Math.max(0, this.catnipT - dt);
     if (b.phase === 3 && !this.catnip) { this.catnipWait = Math.max(0, this.catnipWait - dt); if (!this.catnipWait) this.growCatnip(); }
     for (const g of [...this.ghosts]) {
+      g.mixer?.update(dt);
       if (g.wait > 0) { g.wait -= dt; if (g.wait <= 0 && ghostConflicts(g.target, b)) g.wait = .5; if (g.wait > 0) continue; }
       if (ghostConflicts(g.target, b)) { g.wait = .5; continue; }
       g.t += dt; const k = Math.min(1, g.t / g.duration); if (g.samples) {

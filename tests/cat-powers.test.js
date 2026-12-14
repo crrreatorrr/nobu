@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { test, expect, vi } from 'vitest';
-vi.mock('../src/art/assets.js', () => ({ Assets: { model: () => null, has: () => false, tex: () => new THREE.Texture(), tiled: () => new THREE.Texture(), aspect: () => 1 } }));
+vi.mock('../src/art/assets.js', () => ({ Assets: { model: () => null, has: () => false, tex: () => new THREE.Texture(), tiled: () => new THREE.Texture(), aspect: () => 1, animate: () => null } }));
 vi.mock('../src/core/util.js', async (original) => ({ ...(await original()), canvasTex: () => new THREE.Texture() }));
 vi.mock('../src/entities/fx.js', async (original) => ({ ...(await original()), textTexture: () => new THREE.Texture(), makeShadow: () => new THREE.Group() }));
 vi.mock('../src/audio/audio.js', () => ({ audio: { play: vi.fn(), setRate: vi.fn() } }));

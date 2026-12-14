@@ -8,6 +8,7 @@ import { audio } from '../audio/audio.js';
 import { updraft } from './updraft.js';
 import { canvasTex } from '../core/util.js';
 import { fitModel } from '../art/fitModel.js';
+import { Assets } from '../art/assets.js';
 import { checkpointHelpAllowed } from '../game/dda.js';
 
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -42,7 +43,10 @@ export class DustWall extends Entity {
     super(stage, x, y, z); this.kind = 'dustwall'; this.countable = false;
     this.gatedBox = gatedBox; this.broken = false; this.t = 0; this.moteT = 0; this.bonkT = 0;
     this.obj.rotation.y = yaw;
-    this.obj.add(fitModel('model_dust_wall', w, h, 0.9) || mesh(w, h, 0.9, fuzzMaterial()));
+    // The GLB's idle clip slowly puffs the fuzz in and out.
+    const glb = fitModel('model_dust_wall', w, h, 0.9);
+    this.obj.add(glb || mesh(w, h, 0.9, fuzzMaterial()));
+    this.mixer = glb ? Assets.animate(glb.children[0]) : null;
     this.outline = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: 0xb0b0c0, transparent: true }));
     this.outline.scale.set(w + 0.03, h + 0.03, 0.93); this.outline.position.y = h / 2; this.obj.add(this.outline);
     this.solid = solid(stage, this.pos, w, h, 0.9, yaw, this);
@@ -69,6 +73,7 @@ export class DustWall extends Entity {
   onBark() { this.contact(this.player, false); }
   update(dt) {
     if (this.broken) return;
+    this.mixer?.update(dt);
     const p = this.player, b = this.box;
     if (p.dustDashing && p.pos.x + 0.36 >= b.min.x && p.pos.x - 0.36 <= b.max.x && p.pos.z + 0.36 >= b.min.z && p.pos.z - 0.36 <= b.max.z && p.pos.y < b.max.y && p.pos.y + (p.body.h ?? 1.6) > b.min.y) this.contact(p);
     if (this.broken) return;

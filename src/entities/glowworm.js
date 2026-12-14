@@ -61,6 +61,8 @@ export class Glowworm extends Entity {
       this.lumiBody.position.set(-0.26, -0.17, 0);
       this.lumiBody.add(lumi);
       this.worm.add(this.lumiBody);
+      // Its idle clip squashes and stretches the body along its length, under the wriggle above.
+      this.mixer = Assets.animate(lumi);
     }
     this.obj.add(this.worm);
     this.light = new THREE.PointLight(0xe0ffb0, 0, 0, 1.6);
@@ -170,6 +172,7 @@ export class Glowworm extends Entity {
     this.halo.scale.setScalar((this.state === 'wait' ? 1.4 : 1.4 + this.energy * 1.4) * (0.9 + Math.sin(this.t * 6) * 0.1));
     // wiggle the body and face the way it is moving
     this.segs.forEach((s, i) => { s.position.y = Math.sin(this.t * 8 - i * 0.9) * 0.05; s.position.z = Math.sin(this.t * 5 - i * 0.7) * 0.04; });
+    this.mixer?.update(dt);
     if (this.lumiBody) { this.lumiBody.rotation.z = Math.sin(this.t * 8) * 0.12; this.lumiBody.rotation.y = Math.sin(this.t * 5) * 0.15; this.lumiBody.position.y = -0.17 + Math.sin(this.t * 8 - 0.9) * 0.04; }
     this.worm.rotation.y = Math.atan2(-(p.pos.z - this.pos.z), p.pos.x - this.pos.x) + Math.PI;
     for (const n of this.nests) n.glow.material.opacity = 0.45 + Math.sin(this.t * 2 + n.d) * 0.15;
