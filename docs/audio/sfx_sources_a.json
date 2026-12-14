@@ -1,0 +1,67 @@
+{
+  "sfx_boss_hit_01": {
+    "generation_id": "fVgCoZ0UAqYPrlxzGQZn",
+    "node_id": "5hEu2sFxbXa67SM5VDYh",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy cartoon hit, big punchy meaty thwack with a metallic crunch and short ring, impactful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_hit_02": {
+    "generation_id": "G8656s28UvBP4Kib2XnF",
+    "node_id": "yBG8MoAftmHfVg5c60Wb",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Big damage impact, deep thump with a crackly electric zap tail, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_hit_03": {
+    "generation_id": "QVLDOTv6WxLr8u9QTCaW",
+    "node_id": "TfcNNyPrGefGxDjnQKuq",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Strong hit impact, booming smack with a bright clang overtone, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_phase_riser": {
+    "generation_id": "vBb7NZHeHiGGb2TuwZ9H",
+    "node_id": "fLqZmT8nJKCQ73ud7eUW",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 4,
+    "prompt": "Tension riser, rising whooshing noise sweep with a pitch-climbing synth tone building to a peak, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_evolve_charge": {
+    "generation_id": "CDXM4TwsmsaIFc5BzI89",
+    "node_id": "WbxUIL1Reqz0stH5Sd78",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Energy charging up, rumbling low hum rising into crackling electric surges, building, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  }
+}
