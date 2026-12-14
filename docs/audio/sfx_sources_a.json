@@ -1,0 +1,457 @@
+{
+  "sfx_boss_hit_01": {
+    "generation_id": "fVgCoZ0UAqYPrlxzGQZn",
+    "node_id": "5hEu2sFxbXa67SM5VDYh",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy cartoon hit, big punchy meaty thwack with a metallic crunch and short ring, impactful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_hit_02": {
+    "generation_id": "G8656s28UvBP4Kib2XnF",
+    "node_id": "yBG8MoAftmHfVg5c60Wb",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Big damage impact, deep thump with a crackly electric zap tail, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_hit_03": {
+    "generation_id": "QVLDOTv6WxLr8u9QTCaW",
+    "node_id": "TfcNNyPrGefGxDjnQKuq",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Strong hit impact, booming smack with a bright clang overtone, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_phase_riser": {
+    "generation_id": "vBb7NZHeHiGGb2TuwZ9H",
+    "node_id": "fLqZmT8nJKCQ73ud7eUW",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 4,
+    "prompt": "Tension riser, rising whooshing noise sweep with a pitch-climbing synth tone building to a peak, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_evolve_charge": {
+    "generation_id": "CDXM4TwsmsaIFc5BzI89",
+    "node_id": "WbxUIL1Reqz0stH5Sd78",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Energy charging up, rumbling low hum rising into crackling electric surges, building, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_evolve_burst": {
+    "generation_id": "r93zlLMoHZVAxrxskWA3",
+    "node_id": "0tmwdPOyZfPBOpEPKEI2",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Huge energy burst, explosive boom with a shimmering blast wave and debris, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_intro_impact": {
+    "generation_id": "aADr90B0V6iIs4JxprVv",
+    "node_id": "7mCUGIG0HGz50AgOx4k9",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Deep sub-bass boom impact, huge low thud with a short metallic reverb tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_ult_ready": {
+    "generation_id": "aft6UzR26GJ0dCjkVCda",
+    "node_id": "fpzdjKxaAVjhdprsZQ0u",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Ominous power-ready cue, low brassy swell with a sharp metallic sting, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_death_explosion": {
+    "generation_id": "bs2Kt7WZ8v6XJXD5zSVz",
+    "node_id": "qqaKvvikwbohzcu39l3e",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 5,
+    "prompt": "Massive explosion, deep booming blast with a long rumbling tail and scattering metal debris, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 3,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_defeat": {
+    "generation_id": "oOkWaMRSPMAXWgr0AXzY",
+    "node_id": "j3y2k4JPFSQd2qRD1uiI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 4,
+    "prompt": "Mechanical bird spiralling down, sputtering engine whine falling in pitch with sparking pops, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_ult_charge": {
+    "generation_id": "1rkFcxApaQyVlTws5ULF",
+    "node_id": "R8f7gg6R3lhxV7i9qn74",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Jet engine spooling up, rising turbine whine with crackling energy, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_ult_release": {
+    "generation_id": "rP6MzNRPQ0p9wwk6bOqZ",
+    "node_id": "3BskxLnrZRwihqyS3zyR",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Explosive jet blast release, huge whooshing boom with ringing metal, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_wings_loop": {
+    "generation_id": "6AnFsrFBNpFieX0IpF8q",
+    "node_id": "C7alvXGYgtNdzeDZYHnc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Large mechanical wings flapping, rhythmic metal whoosh with servo whirs, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_boss_bird_dive": {
+    "generation_id": "xFVF9vzjm7Vmb22AMoIu",
+    "node_id": "U6rFXIKFZKR8bZocAX6I",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Fast diving swoop, rising wind scream with a metallic rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_dive_slam": {
+    "generation_id": "UWv9BsXQWxOjNTDSOZIB",
+    "node_id": "8dZ2cgWUmi8XumDlDlF5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Metal bird crashing beak-first into the ground, heavy crunch with a clanging scrap rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_gust": {
+    "generation_id": "RSKA9xOpOMhSbmOhmxN1",
+    "node_id": "Ikig3NNy8ipPX2rmNGId",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Powerful wing gust, big rushing wind blast with a flapping roar, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_peck": {
+    "generation_id": "HUa8O8OIrsdL1ltHb2xJ",
+    "node_id": "4NjzJf9fvsTPSBFaX9eS",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Metal beak pecking hard, sharp metallic knock, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_cage_rattle": {
+    "generation_id": "pjIlCagegck4Ilpi0uD7",
+    "node_id": "UL8ivWEtfrsSsUEo1LTj",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Metal cage dropping and rattling, clanky bars with a chain jingle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_crash_land": {
+    "generation_id": "irtn17KTOrQdBmmwVtxr",
+    "node_id": "F19GK9hkiwt4HsdLApfQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Exhausted metal bird crash landing, sputtering motor wheeze and a clattering skid, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_defeat": {
+    "generation_id": "DkXbiZ4beWZNjVI2zUcm",
+    "node_id": "QxZM8Ix6vL9InMoGDJqg",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Big cat defeated, long sad deflating mew and a soft heavy flop onto its back, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_ult_charge": {
+    "generation_id": "4T0xu5j0sQB8fmW422C5",
+    "node_id": "OhLvpG0kYUBNStTZMnKI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Big cat building fury, deep rising growl with rapid claw scratching, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_ult_release": {
+    "generation_id": "0pD2x0EZLpL3UYq95pIR",
+    "node_id": "YW2SDyAZhCSogW5Pt1Js",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Explosive cat frenzy, flurry of fast claw slashes and whooshes, chaotic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_swipe": {
+    "generation_id": "CGpIC8Z1XzQwVfIdxR29",
+    "node_id": "oLclUJPEeunpDn4pkwPG",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Giant claw swipe, fast slicing whoosh with a sharp scratch, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_hairball": {
+    "generation_id": "aL5NlbgLpNGkjJBLeEi5",
+    "node_id": "imeFzprGOUVoTYDj0xuF",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Big cat hacking up a hairball, wet gaggy cough ending in a soggy splat, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_pounce": {
+    "generation_id": "Xkz1CAmeM7OI8CLIIWrr",
+    "node_id": "4T3jJZaYRUTzDgb2wnPk",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Big cat leaping pounce, powerful whoosh with a paw scrabble push-off, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_land_01": {
+    "generation_id": "hW9zmTKQ2jTDMBquumPb",
+    "node_id": "0fkUYJb44rWd3oDjqHBt",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Giant cat landing, heavy padded thump with a sandy crunch, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_land_02": {
+    "generation_id": "EcI1vHQOsFIsvl0scYAh",
+    "node_id": "WqHnXermCC67WaAUvQn0",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Huge cat paws hitting the ground, deep muffled boom with litter grit scattering, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_laser_dot": {
+    "generation_id": "zV1du3SuHheE0VtXh1qZ",
+    "node_id": "7wfk1lYKTaWziM3wqsH3",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small laser pointer zap, high electronic chirp with a buzzing whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_table_drop": {
+    "generation_id": "21JBfCie68gQB3Ur0deF",
+    "node_id": "fT6fvmHiddjXelinzwpr",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Objects knocked off a shelf, clattering crockery fall and a crash, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_catnip": {
+    "generation_id": "Tgu9UsqMygFAJRoDYXNd",
+    "node_id": "UbUjwM6pNo3PBN0GzdF7",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Leafy herb rustle with a dreamy wobbly shimmer, playful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_defeat": {
+    "generation_id": "H0SJxlnmJRN2J7nJ7lC3",
+    "node_id": "M1YcpgLF0n9w74oODj43",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 4,
+    "prompt": "Giant plastic cone collapsing, crumpling plastic crunch with a long descending groan of air, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_ult_charge": {
+    "generation_id": "FOnrmgmu0d0bNFiQJKlf",
+    "node_id": "UKdSTbxwAfCdsjVnFkDy",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Dark energy charging, deep droning hum rising with distorted crackles, ominous, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_ult_release": {
+    "generation_id": "q5K4ttW28bBfGNLNSLvG",
+    "node_id": "G0OlmmulcVkTsPcDuAnV",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Massive smog beam blast, roaring hissing laser with a deep rumble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_rise": {
+    "generation_id": "muI3DzTvn7R7BgXRm4PJ",
+    "node_id": "PruGwlfrnOGgFj92Epnl",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy hollow object rising, deep plastic creak with a rising hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_rim_slam": {
+    "generation_id": "rgVg9MZ834dSBp2ipGnR",
+    "node_id": "eYpteQt2oMer8pBVKFLF",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Giant plastic cone slamming its rim down, deep hollow boom with a plasticky thwack, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  }
+}
