@@ -128,5 +128,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_boss_bird_ult_charge": {
+    "generation_id": "1rkFcxApaQyVlTws5ULF",
+    "node_id": "R8f7gg6R3lhxV7i9qn74",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Jet engine spooling up, rising turbine whine with crackling energy, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_ult_release": {
+    "generation_id": "rP6MzNRPQ0p9wwk6bOqZ",
+    "node_id": "3BskxLnrZRwihqyS3zyR",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Explosive jet blast release, huge whooshing boom with ringing metal, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_wings_loop": {
+    "generation_id": "6AnFsrFBNpFieX0IpF8q",
+    "node_id": "C7alvXGYgtNdzeDZYHnc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Large mechanical wings flapping, rhythmic metal whoosh with servo whirs, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_boss_bird_dive": {
+    "generation_id": "xFVF9vzjm7Vmb22AMoIu",
+    "node_id": "U6rFXIKFZKR8bZocAX6I",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Fast diving swoop, rising wind scream with a metallic rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_bird_dive_slam": {
+    "generation_id": "UWv9BsXQWxOjNTDSOZIB",
+    "node_id": "8dZ2cgWUmi8XumDlDlF5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Metal bird crashing beak-first into the ground, heavy crunch with a clanging scrap rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
