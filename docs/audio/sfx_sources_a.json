@@ -388,5 +388,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_boss_cone_defeat": {
+    "generation_id": "H0SJxlnmJRN2J7nJ7lC3",
+    "node_id": "M1YcpgLF0n9w74oODj43",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 4,
+    "prompt": "Giant plastic cone collapsing, crumpling plastic crunch with a long descending groan of air, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_ult_charge": {
+    "generation_id": "FOnrmgmu0d0bNFiQJKlf",
+    "node_id": "UKdSTbxwAfCdsjVnFkDy",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Dark energy charging, deep droning hum rising with distorted crackles, ominous, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_ult_release": {
+    "generation_id": "q5K4ttW28bBfGNLNSLvG",
+    "node_id": "G0OlmmulcVkTsPcDuAnV",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Massive smog beam blast, roaring hissing laser with a deep rumble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_rise": {
+    "generation_id": "muI3DzTvn7R7BgXRm4PJ",
+    "node_id": "PruGwlfrnOGgFj92Epnl",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy hollow object rising, deep plastic creak with a rising hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_rim_slam": {
+    "generation_id": "rgVg9MZ834dSBp2ipGnR",
+    "node_id": "eYpteQt2oMer8pBVKFLF",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Giant plastic cone slamming its rim down, deep hollow boom with a plasticky thwack, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
