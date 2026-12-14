@@ -14,6 +14,13 @@ function modelTemplate({ array = false } = {}) {
   return group;
 }
 
+// The real models have shipped, so the fallback mechanism is exercised with test-only entries
+// shaped like the old Roomba Titan and ghost cat stand-ins.
+const TEST_PLACEHOLDERS = {
+  model_test_titan: { from: 'model_vacuum', scale: 4.5, tint: 0x3a3d44 },
+  model_test_ghost: { from: 'model_small_cat', scale: 1.6, tint: 0x80ffff, opacity: 0.45 },
+};
+
 let contexts;
 beforeEach(() => {
   contexts = new WeakMap();
@@ -33,6 +40,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete PLACEHOLDERS.model_test_rotation;
+  for (const id of Object.keys(TEST_PLACEHOLDERS)) delete PLACEHOLDERS[id];
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -54,11 +62,13 @@ describe('placeholder catalog', () => {
 });
 
 describe('model fallback selection and material ownership', () => {
+  beforeEach(() => { Object.assign(PLACEHOLDERS, TEST_PLACEHOLDERS); });
+
   it('returns transformed independent clones without changing a shared array material', () => {
     const store = new AssetStore(), source = modelTemplate({ array: true });
     store.models.set('model_vacuum', source);
-    const first = store.model('model_roomba_titan', 2);
-    const second = store.model('model_roomba_titan', 2);
+    const first = store.model('model_test_titan', 2);
+    const second = store.model('model_test_titan', 2);
     expect(first.scale.toArray()).toEqual([9, 9, 9]);
     const original = source.children[0].material[0];
     const tinted = first.children[0].material;
@@ -76,7 +86,7 @@ describe('model fallback selection and material ownership', () => {
   it('fades only the ghost clone and supports rotation independently', () => {
     const store = new AssetStore(), source = modelTemplate();
     store.models.set('model_small_cat', source);
-    const ghost = store.model('model_ghost_cat');
+    const ghost = store.model('model_test_ghost');
     expect(ghost.children[0].material).toMatchObject({ opacity: 0.45, transparent: true, depthWrite: false });
     expect(source.children[0].material).toMatchObject({ opacity: 1, transparent: false, depthWrite: true });
     PLACEHOLDERS.model_test_rotation = { from: 'model_small_cat', rot: [0.1, 0.2, 0.3] };
@@ -87,8 +97,8 @@ describe('model fallback selection and material ownership', () => {
   it('prefers a loaded new asset without applying fallback scale or tint', () => {
     const store = new AssetStore(), real = modelTemplate();
     store.models.set('model_vacuum', modelTemplate());
-    store.models.set('model_roomba_titan', real);
-    const result = store.model('model_roomba_titan', 2);
+    store.models.set('model_test_titan', real);
+    const result = store.model('model_test_titan', 2);
     expect(result.scale.toArray()).toEqual([2, 2, 2]);
     expect(result.children[0].material.color.getHex()).toBe(0xffffff);
     expect(store.placeholderLogs.size).toBe(0);
@@ -97,20 +107,22 @@ describe('model fallback selection and material ownership', () => {
   it('uses the source when a manifest-listed new GLB fails to load', async () => {
     const store = new AssetStore();
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ assets: {
-      model_vacuum: { file: 'vacuum.glb' }, model_roomba_titan: { file: 'missing.glb' },
+      model_vacuum: { file: 'vacuum.glb' }, model_test_titan: { file: 'missing.glb' },
     } }) }));
     vi.spyOn(store, '_loadGlb').mockResolvedValue();
     vi.spyOn(store, '_loadModel').mockImplementation(async (id) => {
-      if (id === 'model_roomba_titan') throw new Error('missing asset');
+      if (id === 'model_test_titan') throw new Error('missing asset');
       store.models.set(id, modelTemplate());
     });
     await store.init();
-    expect(store.model('model_roomba_titan').scale.x).toBe(4.5);
+    expect(store.model('model_test_titan').scale.x).toBe(4.5);
     expect(store.model('model_unknown')).toBeNull();
   });
 });
 
 describe('texture and URL fallbacks', () => {
+  beforeEach(() => { Object.assign(PLACEHOLDERS, TEST_PLACEHOLDERS); });
+
   it('keeps alias wrapping independent and uses the existing procedural house background', () => {
     const store = new AssetStore();
     const source = store.tex('bg_house');
@@ -159,8 +171,8 @@ describe('texture and URL fallbacks', () => {
   it('logs a fallback only once per id in development', () => {
     const store = new AssetStore(), log = vi.spyOn(console, 'info').mockImplementation(() => {});
     store.models.set('model_vacuum', modelTemplate());
-    store.model('model_roomba_titan'); store.model('model_roomba_titan');
+    store.model('model_test_titan'); store.model('model_test_titan');
     expect(log).toHaveBeenCalledTimes(1);
-    expect(log).toHaveBeenCalledWith('[assets] model_roomba_titan uses placeholder model_vacuum');
+    expect(log).toHaveBeenCalledWith('[assets] model_test_titan uses placeholder model_vacuum');
   });
 });

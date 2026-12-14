@@ -2,12 +2,7 @@
 // multiplies the caller's requested height; transforms apply only to fallbacks.
 // House art is deliberately procedural (art/procedural.js), not a manifest file.
 export const PLACEHOLDERS = {
-  model_roomba_titan: { from: 'model_vacuum', scale: 4.5, tint: 0x3a3d44 },
-  model_mini_roomba: { from: 'model_vacuum', scale: 1.4 },
-  model_pump_queen: { from: 'model_pill_bot', scale: 5, tint: 0xd23cff },
   model_candle_bot: { from: 'model_pill_bot', tint: 0x4aff8a },
-  model_ghost_cat: { from: 'model_small_cat', scale: 1.6, tint: 0x80ffff, opacity: 0.45 },
-  model_dust_bunny: { from: 'model_mouse', scale: 1.3, tint: 0x999999 },
   portrait_titan: { from: 'vacuum', tint: 0x3a3d44 },
   portrait_queen: { from: 'pill_bot', tint: 0xd23cff },
   bg_level4: { from: 'bg_house', procedural: true },
