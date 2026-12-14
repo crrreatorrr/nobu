@@ -8306,7 +8306,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/evilCone.js:539-548",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Swirling suction vortex, whooshing spiral wind with a deep vacuum drone, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+        "settings": {
+          "duration_seconds": 4,
+          "prompt_influence": 0.4,
+          "loop": true
+        },
+        "node_id": "A770O2Z5PFVvedbJ5cO4",
+        "generation_id": "cHhRAvvpaL9nfDaupkA7",
+        "credits": 7,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:suck"
     },
     {
@@ -8334,7 +8348,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/evilCone.js:674",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Large rug yanked violently, ripping cloth whoosh with tiles clattering, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.2,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "87D4nFtXk99lnDrzCw2K",
+        "generation_id": "LebjCIixeVvd2AFfCse1",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:zip"
     },
     {
@@ -8362,7 +8390,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/evilCone.js:686",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Thick toxic smog rolling in, low hissing rumble with gurgling bubbles, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2,
+          "prompt_influence": 0.4,
+          "loop": false
+        },
+        "node_id": "ZoODePIJShCWxrY7UJlK",
+        "generation_id": "GQXAwsuKIbR5FIcMKMR0",
+        "credits": 3,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:suck"
     },
     {
@@ -8388,7 +8430,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/evilCone.js:692-701",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Overheating machine, steam venting hiss with sputtering pops and a warning whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "BT7qTYyOlYrqBTQpWVwC",
+        "generation_id": "8vpcuih0djVzvYTDlvrj",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -8414,7 +8470,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/evilCone.js:593",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Shimmering split, warbly phaser whoosh doubling into echoes, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "MpUUikWqZ42pEOMoZwjZ",
+        "generation_id": "Bm99QaLSW5DzMlqLMhz6",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -8659,7 +8729,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:249,304",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Giant robot vacuum motor, deep roaring suction hum with a spinning brush rumble, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+        "settings": {
+          "duration_seconds": 5,
+          "prompt_influence": 0.4,
+          "loop": true
+        },
+        "node_id": "H1Px9Gf3VMb9THWrmQlx",
+        "generation_id": "yFMmohFAFlAdCZMCdqk3",
+        "credits": 8,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:whirr"
     },
     {
@@ -8687,7 +8771,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:240-249",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Robotic scanner sweep, rising electronic whir with a pulsing beep, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "PcRFodxJp1xIQN2awUiL",
+        "generation_id": "0SRtzuZ7SAGxRvV0n1vw",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:whirr"
     },
     {
@@ -8715,7 +8813,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:437-443",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Huge motor revving up, rising roaring whine with grinding gears, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "XmWwUrYHPQRy0F5Br6rb",
+        "generation_id": "mBzcNxeuMPiR5ikWnpXe",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:whirr"
     },
     {
@@ -8744,7 +8856,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:355-367",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Giant robot crashing into a wall, heavy plastic and metal crunch with a boom, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "VEL7T9VJCttFkB1eleXL",
+        "generation_id": "vdP1JGZCJBXpU17wV0lt",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:bonk"
     },
     {
@@ -8772,7 +8898,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:345-352",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Robot short-circuiting, sparking zaps with a powering-down whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.2,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "kRqw48KZhadHQocioRjZ",
+        "generation_id": "uEF8rMc7X6tTsQjSk2OV",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:bonk"
     },
     {
@@ -8800,7 +8940,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:476-522",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Power cable whipping through the air, fast whistling lash with a sharp crack, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.8,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "SNzOUzSkVi0lC4WSLG1w",
+        "generation_id": "ys2tnmzdimkArScPD6rg",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:zip"
     },
     {
@@ -8826,7 +8980,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:541",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Powerful vacuum suction, deep roaring inhale building into a rushing pull, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "AIl20SQoUQVhFNC8bYUi",
+        "generation_id": "gC9EnmeHcCc0OX2kN8Ye",
+        "credits": 3,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -8854,7 +9022,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:320,565",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Heavy wooden table leg crashing onto the floor, deep woody thud, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "sx1NxNUquKhInuzY7xsZ",
+        "generation_id": "fWx8LNpK9fe9zCoc1XKg",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:roll",
       "pMode": "pitch",
       "pClamp": [
@@ -8885,7 +9067,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:577 (arena.darken)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Power cut, heavy electrical switch clunk with a descending hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "pG9iloRcRlPjPf05o8Kd",
+        "generation_id": "HweWZ4bWCoLf4706E0WU",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -8911,7 +9107,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:586",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Massive machine powering up, deep rising turbine roar with warning beeps, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "LIyHuEsWRkvkRHBQLLqn",
+        "generation_id": "LTzhZAlXKvphoXKlABv6",
+        "credits": 3,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -8937,7 +9147,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:589-608",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Giant robot spinning wildly, whirling roaring motor with rattling debris, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "DswBeeFa8Avh9AQc7vEZ",
+        "generation_id": "8wEqtlvQYeDD5XqG9DyG",
+        "credits": 3,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -8963,7 +9187,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:705 (defeatAnim)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Giant robot powering down, long descending motor whine with sputtering clicks and a final clunk, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2.5,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "qEN5NQk3gaNAKGM2D9xS",
+        "generation_id": "28K7yBPWWQ5qPiOzfe2O",
+        "credits": 4,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -9383,7 +9621,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:572",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Huge energy pump-up, rising pulsing synth swell with a crowd roar, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "2so8UJmbYh21WoK8JVhs",
+        "generation_id": "XDQ0BVhAJCbIT1ZIaKlw",
+        "credits": 3,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -9409,7 +9661,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:594",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Massive crash release, booming impact with shattering glass and a falling synth dive, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "AHBCj3ZT02jGZ3gIjTpI",
+        "generation_id": "GwM3LYW2f17KjW8dsyMs",
+        "credits": 3,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -9437,7 +9703,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:730-757",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Giant balloon deflating slowly, long descending rubbery squeal ending in a metal crown clatter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2.5,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "UvT98AMjpQNpRnWoU40N",
+        "generation_id": "qhDaNJ8U3WgD6SQOQxNJ",
+        "credits": 4,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:conePop"
     },
     {
