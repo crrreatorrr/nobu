@@ -299,6 +299,9 @@ test('rigged ghost clones retire their owned skeleton bone texture without touch
 test('actual AssetStore placeholder alias materials are reused and retired once without disposing their borrowed source', async () => {
   const { AssetStore } = await vi.importActual('../src/art/assets.js');
   const { Assets } = await import('../src/art/assets.js');
+  // The ghost cat GLB has shipped; re-create its old stand-in to keep the alias path covered.
+  const { PLACEHOLDERS } = await import('../src/art/placeholders.js');
+  PLACEHOLDERS.model_ghost_cat = { from: 'model_small_cat', scale: 1.6, tint: 0x80ffff, opacity: 0.45 };
   const store = new AssetStore(), geometry = new THREE.BoxGeometry(), texture = new THREE.Texture();
   const material = new THREE.MeshBasicMaterial({ map: texture });
   const template = new THREE.Mesh(geometry, material); template.userData.aspect = { w: 1, d: 1 };
@@ -322,5 +325,5 @@ test('actual AssetStore placeholder alias materials are reused and retired once 
     boss.stage.dispose(); boss.stage.dispose();
     for (const entry of returned) expect(entry.dispose).toHaveBeenCalledTimes(1);
     for (const spy of borrowed) expect(spy).not.toHaveBeenCalled();
-  } finally { model.mockRestore(); if (previousModels === undefined) delete Assets.models; else Assets.models = previousModels; }
+  } finally { model.mockRestore(); delete PLACEHOLDERS.model_ghost_cat; if (previousModels === undefined) delete Assets.models; else Assets.models = previousModels; }
 });

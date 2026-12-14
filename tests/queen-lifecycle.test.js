@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Assets } from '../src/art/assets.js';
+import { PLACEHOLDERS } from '../src/art/placeholders.js';
 import { Stage } from '../src/world/stage.js';
 import { QueenArena } from '../src/bosses/queenArena.js';
 import { PumpQueen } from '../src/bosses/pumpQueen.js';
@@ -25,6 +26,7 @@ beforeEach(() => {
   vi.spyOn(Assets, 'tiled').mockReturnValue(texture);
 });
 afterEach(() => {
+  delete PLACEHOLDERS.model_pump_queen;
   Assets.models = previousModels;
   vi.restoreAllMocks();
 });
@@ -105,6 +107,8 @@ it('frees superseded real AssetStore alias materials, owns rig/crown clones and 
     root.userData.clips = [];
     return root;
   };
+  // The Pump Queen GLB has shipped; re-create her old stand-in to keep the alias path covered.
+  PLACEHOLDERS.model_pump_queen = { from: 'model_pill_bot', scale: 5, tint: 0xd23cff };
   Assets.models.set('model_pill_bot', template(sourceGeometry, sourceMaterial));
   Assets.models.set('model_nobu_champions_crown', template(crownGeometry, crownMaterial));
   const sourceGeoDispose = vi.spyOn(sourceGeometry, 'dispose'),

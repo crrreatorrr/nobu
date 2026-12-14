@@ -145,6 +145,27 @@ function takeMesh(id, height, fallback) {
   return loaded || fallback();
 }
 
+// The collar GLBs are flat rings with their base at y = 0 (Assets.model). Their heights are chosen so
+// the ring is as wide as the procedural one (golden 0.39 m, clown ruff 0.45 m across), and they are
+// dropped by half their height so the ring sits around the neck socket like the procedural torus.
+export const COLLAR_GLB = {
+  golden: { height: 0.25, lift: -0.125 },
+  clown: { height: 0.145, lift: -0.072 },
+};
+
+function takeCollar(kind, build) {
+  const spec = COLLAR_GLB[kind];
+  const glb = Assets.model(`model_nobu_${kind}_collar`, spec.height);
+  if (!glb) return { acc: build(), lift: 0 };
+  // Own the materials: setCollarGlow recolours them, and the template's are shared.
+  glb.traverse((obj) => {
+    if (obj.isMesh) obj.material = Array.isArray(obj.material) ? obj.material.map((m) => m.clone()) : obj.material.clone();
+  });
+  glb.userData.kind = kind;
+  glb.userData.glb = true;
+  return { acc: glb, lift: spec.lift };
+}
+
 function clearGear(model) {
   for (const key of ['gearHat', 'gearCollar']) {
     const acc = model[key];
@@ -202,15 +223,11 @@ export function dressNobuModel(model, loadout) {
     });
   }
   if (show.neck === 'nobu_golden_collar' && model.neckSocket) {
-    attach(model, model.neckSocket, takeMesh('nobu_golden_collar', 0.2, buildGoldenCollar), {
-      lift: 0,
-      key: 'gearCollar',
-    });
+    const { acc, lift } = takeCollar('golden', buildGoldenCollar);
+    attach(model, model.neckSocket, acc, { lift, key: 'gearCollar' });
   } else if (show.neck === 'nobu_clown_collar' && model.neckSocket) {
-    attach(model, model.neckSocket, takeMesh('nobu_clown_collar', 0.22, buildClownCollar), {
-      lift: 0,
-      key: 'gearCollar',
-    });
+    const { acc, lift } = takeCollar('clown', buildClownCollar);
+    attach(model, model.neckSocket, acc, { lift, key: 'gearCollar' });
   }
   if (show.neck) {
     for (const mesh of model.bandana || []) mesh.visible = false;
@@ -221,8 +238,10 @@ export function dressNobuModel(model, loadout) {
 export function setCollarGlow(model, charged) {
   const acc = model?.gearCollar;
   if (!acc || acc.userData.kind !== 'golden') return;
-  const color = charged ? 0xffd24a : 0x7a6230;
-  const emissive = charged ? 0xffb000 : 0x2a210c;
+  // The GLB is already painted gold, so it is lit up or dimmed instead of recoloured.
+  const glb = acc.userData.glb;
+  const color = glb ? (charged ? 0xffffff : 0x8a7a60) : charged ? 0xffd24a : 0x7a6230;
+  const emissive = glb ? (charged ? 0x4a3300 : 0x000000) : charged ? 0xffb000 : 0x2a210c;
   acc.traverse((obj) => {
     if (!obj.isMesh || !obj.material?.color || !obj.material.emissive) return;
     obj.material.color.setHex(color);

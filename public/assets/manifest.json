@@ -1282,6 +1282,62 @@
       "model": "Original painted The Candle Chart environment art",
       "jobId": "",
       "prompt": ""
+    },
+    "model_pump_queen": {
+      "file": "models/pump_queen.glb",
+      "usedFor": "Level 5 boss: Pump Queen. One static mesh, T-pose, no crown; pumpQueen.js auto-rigs it at load.",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, multiview, 9.3k tris, faces +X for autoRig (yaw -90 in pumpQueen.js)",
+      "jobId": "01a27339-314f-7180-925a-f55d4e1f13a2",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): the Pump Queen, final boss: a huge tall glossy magenta (#d23cff) capsule-shaped robot body, a haughty theatrical cartoon face with half-lidded scheming eyes and a smug closed-mouth smirk on the upper part of the capsule, two stout grey robot arms attached at the middle of the capsule held straight out to the sides, short sturdy grey robot legs with magenta boots, a bare flat round crown seat on top of her head (no crown on it), a gold trim band around her waist. Theatrical and regal, not a dog, not an animal."
+    },
+    "model_roomba_titan": {
+      "file": "models/roomba_titan.glb",
+      "usedFor": "Level 4 boss: Roomba Titan (code squashes it to 6 x 1.8 x 6).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 8.4k tris, front +Z",
+      "jobId": "01a2732c-7843-7633-9893-f499a5b3e98d",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): the Roomba Titan boss body: a gigantic charcoal-grey (#3a3d44) robot-vacuum disc, low, perfectly round and flat, with a slightly rounded rim and a lighter grey flat top lid (#64666d) with a plain shallow round recess in the middle. A machine, not a creature: no button, no LED ring, no brushes, no wheels showing, no bumper, no eyes, no face, no mouth. Subtle panel seams only."
+    },
+    "model_mini_roomba": {
+      "file": "models/mini_roomba.glb",
+      "usedFor": "Level 4 Roomba Stampede chasers; chaser.js spins nodes named wheel*/brush*.",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 6.4k tris, front +Z; wheel_L/R and brush_L/R are separate nodes",
+      "jobId": "01a2732c-8ae8-784c-a481-c3ffcbd0b58f",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): the Mini Roomba enemy: a small angry robot vacuum, a round low domed body in dark charcoal grey with a mid-grey band (clearly different from the purple vacuum in the reference), one wide glowing red angry eye-light visor on its front, two chunky black rubber wheels on its left and right sides as distinct separate parts, and two round bristle side brushes under its front corners as distinct separate parts."
+    },
+    "model_ghost_cat": {
+      "file": "models/ghost_cat.glb",
+      "usedFor": "Big Cat fight stage 3 ghost cats (catPowers.js tints them cyan and see-through).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, multiview, 6.9k tris, front +Z",
+      "jobId": "01a27339-9c1d-7db0-b656-eb6acbc1fca0",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): the Ghost Cat, a lean echo of the orange tabby cat in the reference: a slim orange tabby cat with a cream belly and muzzle, yellow eyes, a purple collar with a small gold bell, crouched in a pounce-ready pose, front paws reaching forward, hind legs bent, tail raised high in a curve, simple smooth fur, opaque solid colours."
+    },
+    "model_dust_bunny": {
+      "file": "models/dust_bunny.glb",
+      "usedFor": "Level 4 enemy: Dust Bunny.",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, multiview, 6.4k tris, front +Z",
+      "jobId": "01a2733a-0212-79df-bd7a-16498010bf6c",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): the Dust Bunny enemy: a round fluffy grey ball of house dust and lint shaped like a bunny, two long floppy fuzzy ears, tiny angry dark eyes with a grumpy brow, small stubby feet, no arms, clumped soft fuzz texture with a few bits of lint and a stray thread, chunky readable silhouette."
+    },
+    "model_nobu_wizard_hat": {
+      "file": "models/nobu_wizard_hat.glb",
+      "usedFor": "Wizard Hat / Wizard Hat II on Nobu's head socket (accessories.js; buildWizardHat is the fallback).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 2.9k tris, stars front +Z",
+      "jobId": "01a2732e-f542-7932-98f1-a43841489fbe",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): a wizard hat accessory: a tall purple (#a66bff) cone hat with a slightly floppy bent tip, a wide round flat brim, and three small pale-gold (#fff1a8) star gems set on the cone, chunky solid shapes."
+    },
+    "model_nobu_golden_collar": {
+      "file": "models/nobu_golden_collar.glb",
+      "usedFor": "Golden Collar on Nobu's neck socket; setCollarGlow brightens it while the guard is charged.",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 2.9k tris, medallion front +Z, levelled -15 deg",
+      "jobId": "01a2733a-490e-78fb-91fd-ea103fabe433",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): a golden dog collar: a thick chunky shiny gold ring-shaped collar band with a round gold coin tag hanging at the front, seen from a slight front 3/4 angle from above so the round opening of the ring is visible. Solid closed shapes."
+    },
+    "model_nobu_clown_collar": {
+      "file": "models/nobu_clown_collar.glb",
+      "usedFor": "Clown-Nose Collar on Nobu's neck socket.",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 2.9k tris, red nose front +Z",
+      "jobId": "01a2733a-4ed0-7a9a-9c29-8fde5b65e0af",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): a clown collar: a thick round white frilly pleated ruff ring with a shiny round red clown-nose ball attached at the front, seen from a slight front 3/4 angle from above so the round opening of the ring is visible. Solid closed chunky shapes, the frills are thick rounded pleats."
     }
   }
 }

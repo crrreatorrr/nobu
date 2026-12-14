@@ -36,12 +36,13 @@ const { MeshoptEncoder, MeshoptDecoder } = meshopt;
 
 const TEXTURE_SIZE = {
   nobu: 1024, mecha_bird: 1024, big_cat: 1024, evil_cone: 1024, vacuum: 1024, pill_bot: 1024, sproto_mask: 1024,
+  roomba_titan: 1024, pump_queen: 1024,
 };
 const DEFAULT_SIZE = 512;
 // Bosses re-rig these meshes at runtime (src/bosses/autorig.js, pumpQueen.js bakeQueenRestPose) by
 // writing new vertex positions. Quantized (normalized int16) positions would clamp there, so their
 // geometry keeps float32 and is compressed without quantization.
-const FLOAT_GEOMETRY = new Set(['mecha_bird', 'big_cat', 'evil_cone', 'pill_bot']);
+const FLOAT_GEOMETRY = new Set(['mecha_bird', 'big_cat', 'evil_cone', 'pill_bot', 'pump_queen']);
 // The crown is drawn matte (Assets overrides every model to roughness 0.9, metalness 0, no env map),
 // so its normal and ORM maps change nothing on screen.
 const COLOR_ONLY = new Set(['nobu_champions_crown']);
