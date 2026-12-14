@@ -258,5 +258,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_boss_cat_ult_charge": {
+    "generation_id": "4T0xu5j0sQB8fmW422C5",
+    "node_id": "OhLvpG0kYUBNStTZMnKI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Big cat building fury, deep rising growl with rapid claw scratching, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_ult_release": {
+    "generation_id": "0pD2x0EZLpL3UYq95pIR",
+    "node_id": "YW2SDyAZhCSogW5Pt1Js",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Explosive cat frenzy, flurry of fast claw slashes and whooshes, chaotic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_swipe": {
+    "generation_id": "CGpIC8Z1XzQwVfIdxR29",
+    "node_id": "oLclUJPEeunpDn4pkwPG",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Giant claw swipe, fast slicing whoosh with a sharp scratch, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_hairball": {
+    "generation_id": "aL5NlbgLpNGkjJBLeEi5",
+    "node_id": "imeFzprGOUVoTYDj0xuF",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Big cat hacking up a hairball, wet gaggy cough ending in a soggy splat, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_pounce": {
+    "generation_id": "Xkz1CAmeM7OI8CLIIWrr",
+    "node_id": "4T3jJZaYRUTzDgb2wnPk",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Big cat leaping pounce, powerful whoosh with a paw scrabble push-off, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
