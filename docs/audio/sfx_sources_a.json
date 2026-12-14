@@ -323,5 +323,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_boss_cat_land_01": {
+    "generation_id": "hW9zmTKQ2jTDMBquumPb",
+    "node_id": "0fkUYJb44rWd3oDjqHBt",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Giant cat landing, heavy padded thump with a sandy crunch, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_land_02": {
+    "generation_id": "EcI1vHQOsFIsvl0scYAh",
+    "node_id": "WqHnXermCC67WaAUvQn0",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Huge cat paws hitting the ground, deep muffled boom with litter grit scattering, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_laser_dot": {
+    "generation_id": "zV1du3SuHheE0VtXh1qZ",
+    "node_id": "7wfk1lYKTaWziM3wqsH3",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small laser pointer zap, high electronic chirp with a buzzing whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_table_drop": {
+    "generation_id": "21JBfCie68gQB3Ur0deF",
+    "node_id": "fT6fvmHiddjXelinzwpr",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Objects knocked off a shelf, clattering crockery fall and a crash, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cat_catnip": {
+    "generation_id": "Tgu9UsqMygFAJRoDYXNd",
+    "node_id": "UbUjwM6pNo3PBN0GzdF7",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Leafy herb rustle with a dreamy wobbly shimmer, playful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
