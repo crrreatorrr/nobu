@@ -5,7 +5,7 @@ Date: 2026-12-14. Branch `claude/audio-immersive-sound-60da32`.
 Inputs:
 - [SOUND_QA.md](SOUND_QA.md). Its §3 "Constraints" is binding.
 - `~/games/audio-overhaul/AUDIO_SPEC.md`.
-- **Sound ids, the legacy map and the per-event hooks** come from the step-C files [SOUND_MAP.md](SOUND_MAP.md) and `src/audio/sound_manifest.json`. They have 318 ids: 316 `new` and 2 `synth`. This document uses those ids and never invents conflicting ones.
+- **Sound ids, the legacy map and the per-event hooks** come from the step-C files [SOUND_MAP.md](SOUND_MAP.md) and `src/audio/sound_manifest.json`. As of 77a917a they have 319 ids: 315 `new`, 3 `synth` and 1 `existing` (`sfx_boss_heartbeat_loop`, from the shared pack). This document uses those ids and never invents conflicting ones.
 
 This is the plan that four parallel work packages (§13) implement. §13.1 defines the **P1 API**. P2–P4 code against it.
 
@@ -16,7 +16,7 @@ This is the plan that four parallel work packages (§13) implement. §13.1 defin
 - All sound is synthesised in `src/audio/audio.js`: 70 recipes in one `switch` in `play(name, p, {volume})` (372 call sites), plus a step sequencer with 16 short songs (`src/audio/songs.js`).
 - There are no files in use, no ambience, no spatial audio and no footsteps. Music loops are short, and there are no boss stage dynamics, no ducking and no mute.
 - Bugs: the 1-Up plays twice, falling into water plays `land`, rescue barks fire from `setTimeout`, and unlock can run from rAF outside a gesture.
-- The music transport is gameplay-authoritative: `MarketClock` (`src/entities/market.js:35`) reads `audio.musicTime('level5')`.
+- The music transport is gameplay-authoritative: `MarketClock` (`src/entities/market.js:35`) reads `audio.musicTime('level5')`. (Fixed in 77a917a: `MarketClock` now runs on game time and the music follows it, §6.1.)
 - About 40 test files mock `audio` as `{play}`-like objects or spy on the real singleton.
 - The full list is in [SOUND_QA.md §2](SOUND_QA.md#2-what-is-broken-or-weak), with file:line in [qa/01](qa/01-existing-audio-code.md), [qa/02](qa/02-gameplay-ui-events.md) and [qa/03](qa/03-levels-bosses-story.md).
 
@@ -29,9 +29,11 @@ Design principle: **add a sample layer under the existing API.** Do not replace 
 | File | Owner | Role |
 |---|---|---|
 | `src/audio/audio.js` | P1 | Keeps `class AudioEngine` (the synth: recipes, sequencer, transport) and `export const audio`. Adds thin delegating methods (§13.1). The synth is the fallback layer: an entry's `fallback: "synth:<recipe>"` or the legacy name itself. |
-| `src/audio/engine.js` (new) | P1 | `class SampleEngine`. Bus graph and limiter, scope loader (fetch, decode, LRU), voice manager, variation, spatial panners and listener, keyed loops, ducking and hush, ambience bed player, `MusicDeck` (streamed and clock-locked tracks, tone, rate), stats. Created only inside `audio.unlock()`. |
-| `src/audio/manifest.js` (new) | P1 | Imports `sound_manifest.json`. Pure, with no side effects. Exports (§13.1): `MANIFEST`, `ALIAS` (from `legacyMap`), `resolve(name, ctx)` (which applies the `bossRoar` and `laugh` `legacyResolvers` with the boss key), `P_MODES`, `GROUP_DEFAULTS` (range, ref, duck, minInterval: fields the manifest does not carry), `FAMILIES`, `urlsFor(entry)` (`import.meta.env.BASE_URL + entry.files[i]`, `.ogg` or `.m4a` picked by `canPlayType`) and `entriesInScopes(names)`. |
-| `src/audio/sound_manifest.json` | step C (generator); P1 may edit | The AUDIO_SPEC §7 format. Its fields include `fallback`, `spatial`, `legacySong`, `bpm`, `bars`, `beatsPerBar`, `clockLocked`, `legacyMap`, `legacyResolvers` and `legacyCallSiteOverrides`. P1 may only change `scope` to an array (§9) and fix data. Ids and files belong to the generator. |
+| `src/audio/engine.js` (new) | P1 | `class SampleEngine`. Bus graph and limiter, scope loader (fetch, decode, LRU), voice admission and stealing, keyed loops, ducking and hush, ambience bed player, `MusicDeck` (streamed and clock-locked tracks, tone, rate), stats. Created only inside `audio.unlock()`. Its output goes through `setOutput(node)` into the output stage in `audio.js` (§3). |
+| `src/audio/voices.js` (new in 77a917a) | P1 | Pure helpers: the voice caps (`GLOBAL_CAP`, `BUS_CAPS`, `GROUP_CAPS`, `LOOP_CAP`), `admit()`, the 15 ms steal fade, the 25 ms default repeat gap, `VariantPicker` and the pitch and gain jitter defaults (§4.3, §4.4). |
+| `src/audio/spatial.js` (new in 77a917a) | P1 | Pure helpers: panner settings (inverse rolloff), cull distances, the HRTF budget and the phone and tablet check, and listener and panner placement (§5). |
+| `src/audio/manifest.js` (new) | P1 | Imports `sound_manifest.json`. Pure, with no side effects. Exports (§13.1): `MANIFEST` and `SOUNDS` (entries normalised by `normalise()`, §4.6), `ALIAS` (from `legacyMap`), `resolve(name, ctx)` (which applies the `bossRoar` `legacyResolvers` entry with the boss key), `P_MODES`, `GROUP_DEFAULTS` (range, ref, rolloff, minInterval: fields the manifest does not carry; plus `byId` from `minGapMs` and `duckIds` from `duck: "impact"`), `FAMILIES`, `urlsFor(entry)` (`import.meta.env.BASE_URL + entry.files[i]`, `.ogg` or `.m4a` picked by `canPlayType`) and `entriesInScopes(names)`. |
+| `src/audio/sound_manifest.json` | step C (generator); P1 may edit | The AUDIO_SPEC §7 format with the §9 field names (§4.6): `music: {bpm, beatsPerBar, bars, loopSeconds}`, `spatial`, `fallback`, `duck`, `minGapMs`, plus nobu's own `pMode`/`pClamp`, `legacySong`, `clockLocked`, `legacyMap`, `legacyResolvers` and `legacyCallSiteOverrides`. P1 may only change `scope` to an array (§9) and fix data. Ids and files belong to the generator. |
 | `src/audio/director.js` (new) | P2 | `class MusicDirector`: a pure state machine (injectable `now()` and engine). Holds the context rules for music (§6.2), the boss tension plans, the bed, zone and spot tables (§7), scope selection (§9) and `snapshot(game)`. Registers itself at module top level with `audio.setDirector?.(new MusicDirector())`. It is imported for that side effect by `src/game/session.js`. |
 | `src/audio/surfaces.js` (new) | P3 | `SURFACES`, `THEME_SURFACES` and `surfaceFor(stage, body)` for footsteps. Pure. |
 | `src/audio/songs.js` | — | Unchanged. It is the synth fallback, the transport BPM source and the jukebox list. New keys may only be appended at the end. |
@@ -53,40 +55,69 @@ The listener is not a separate file. `SampleEngine.frame()` places it each frame
      sfx groups (manifest): player │ player_steps │ dogs │ pickup │ prop │ enemy │ world │ boss        │
  synth sequencer ─(this.musicGain, trim 0.5; synth handover fade)──┐                                  │
  MusicDeck slots A/B (MediaElementSource, or BufferSource if clockLocked)┴→ musicTone (lowpass → highshelf)
-        → musicDuck (product of duck requests) → musicBus ───────────────────────────────────────────┤
- stingers (stg_*) ──────────────────────────────────────────────────→ musicBus (after the duck)      ├→ limiter → masterGain → destination
- beds A/B (BufferSource loop) → bedFilter → ambienceBus  (+ spot one-shots sfx_amb_*)                ┤   DynamicsCompressor: threshold −6 dB,
- ui voices (incl. synth dialog blips ui_dialog_blip*) → uiBus (never ducked) ────────────────────────┤   ratio 8, knee 3, attack 0.003 s,
- voice voices (vo_boss_*; group boss_voice) → voiceBus (ducks music −6 dB while sounding) ───────────┘   release 0.25 s
+        → musicDuck (deepest request wins) → musicBus ───────────────────────────────────────────────┤
+ stingers (stg_*) ──────────────────────────────────────────────────→ musicBus (after the duck)      ├→ limiter → mute → master → hide fade → destination
+ beds A/B (BufferSource loop) → bedFilter → ambienceBus  (+ spot one-shots sfx_amb_*)                ┤   limiter: DynamicsCompressor, threshold −6 dB,
+ ui voices (incl. synth dialog blips ui_dialog_blip*) → uiBus (never ducked) ────────────────────────┤   knee 0, ratio 8, attack 3 ms, release 250 ms
+ voice voices (vo_boss_*; group boss_voice) → voiceBus (ducks music −6 dB while sounding) ───────────┘
 ```
 
+Each bus is `duck gain → slider gain → limiter`. Music has a tone stage in front of its duck: low-pass → high shelf → tone gain.
+
+**Output stage.** There is one limiter (AUDIO_SPEC §9: threshold −6 dB, knee 0, ratio 8, attack 3 ms, release 250 ms). Everything after it is a chain of gains, and only the last one connects to `ctx.destination`:
+
+| Node | Owner | Role |
+|---|---|---|
+| limiter | `engine.js` (`this.limiter`, also `audio.master`) | The only way out of the mixer. Every bus feeds it; the synth trims and the deck reach it through the sfx and music buses. |
+| mute | `engine.js` (`masterGain`) | Mute all: 0 or 1, ramped over 30 ms. |
+| master | `audio.js` (`_out`) | The Master slider, v². |
+| hide fade | `audio.js` (`_fade`) | The hidden-tab fade (below). |
+
+- `audio.js` builds master and hide fade in `_create()` and connects the engine to them with `engine.setOutput(_out)`. If the sample engine fails to build, `audio.js` builds its own synth graph with the same limiter values (`_synthGraph`): limiter → `_mute` → master → hide fade.
+- `new AudioContext()` is wrapped in try/catch. If it fails, the game runs silent and the next gesture tries again.
+
+**Unlock** (`audio.installUnlock(window)` in `main.js`; AUDIO_SPEC §9):
+- Capture-phase listeners for `pointerdown`, `keydown`, `touchend` and `click` call `unlock()` inside the gesture. **They are never removed**, so the next gesture also resumes a context that iOS stopped after a call or the lock screen.
+- `unlock()` creates the context when the page has transient or sticky user activation (`navigator.userActivation`), rebuilds one the browser closed, and asks any context that is not `'running'` to resume (iOS reports `'interrupted'`, not only `'suspended'`). It sends at most one `resume()` per 250 ms, so it never loops.
+- **Gamepad:** the engine tick polls pad buttons, and a new press calls `unlock()`. If the browser still does not start audio, `audio.onNeedsGesture(true)` shows a quiet "Press any key or tap to turn on sound" note (`main.js`) until audio runs.
+- The context sets `navigator.audioSession.type = 'ambient'` when the type is `'auto'`, so the iOS silent switch is respected. It never uses `'playback'`.
+- `play()` returns at once while the context is not running, so a stopped context never queues sounds that would all fire on resume.
+
+**Hidden tab** (`setHidden`, `main.js` `visibilitychange`, `pagehide` and `pageshow`): the hide fade ramps to 0 over 50 ms, then the context is suspended and streamed `<audio>` elements pause. On return, the context resumes if `setHidden` suspended it (or if iOS interrupted it), and the hide fade ramps back to 1 over 150 ms. `tests/unload-audio.test.js` still holds.
+
 - **The synth stays level-identical.** `this.musicGain` and `this.sfxGain` keep their names and become synth trims (0.5 and 1.0) feeding `musicBus` and `sfxBus`.
-- **Bus gain is the slider value, linear, as today.** Defaults are music 0.6 and SFX 0.8, so default synth loudness does not change.
-- `this.master` becomes the new limiter. The spec threshold of −6/8 replaces −14/4.
+- **Sliders are v² (AUDIO_SPEC §9).** The save stores slider positions 0..1, and the gain is the position squared. The defaults are music 0.77 and sound effects 0.89 (gains of about 0.59 and 0.79, the old linear 0.6 and 0.8), ambience 0.7 (gain 0.49) and master 1.
 - **Sliders** (`src/game/trailMenus.js` `settingsRows('Audio')`, P1):
+  - **Master** → the master gain of the output stage. It is separate from Mute all.
   - Music → `musicBus`.
   - Sound effects → `sfxBus`, `uiBus` and `voiceBus`.
-  - **Ambience** is a new row, because adding a slider is trivial: save field `ambVol`, default 0.7 → `ambienceBus`.
-  - **Mute all** is a new toggle row: `muted` → `masterGain` 0 plus `audio.muted = true` (the existing field, now wired up).
-  - `setVolumes` ramps with `setTargetAtTime(v, now, 0.03)` instead of writing `.value`, to remove the click.
-  - Slider drag plays `ui_slider_tick` on the bus being set, throttled to 80 ms.
-- **Save** (`src/core/save.js`, P1): add `ambVol: 0.7` and `muted: false` to `fresh()`, clamp them in `sanitize` next to `musicVol` (:262), and add both to `SETTINGS_FIELDS` (:292).
-- **Hidden tab**: `setHidden` keeps its contract (`tests/unload-audio.test.js`). It also pauses and resumes streamed `<audio>` elements.
+  - **Ambience**: save field `ambVol` → `ambienceBus`.
+  - **Mute all** is a toggle row: `muted` → the mute gain 0, plus `audio.muted = true`, which also stops new one-shots and loops. The master slider keeps its value.
+  - `setVolumes(music, sfx, ambience, master)` ramps with `setTargetAtTime(v, now, 0.03)` instead of writing `.value`, to remove the click.
+  - Slider drag plays `ui_slider_tick` on the bus being set (Master ticks on `ui`), throttled to 80 ms.
+- **Save** (`src/core/save.js`, P1): `fresh()` has `masterVol: 1`, `musicVol: 0.77`, `sfxVol: 0.89`, `ambVol: 0.7`, `volCurve: 2` and `muted: false`. `sanitize` clamps every volume to 0..1 and sets `volCurve: 2`. All six are in `SETTINGS_FIELDS`.
+- **One-time save migration.** Saves from before the v² curve stored linear gains and have no `volCurve: 2`. `readWhole()` converts their `musicVol` and `sfxVol` to `√gain` once and sets `volCurve: 2`, so an existing player hears the same loudness. A save that already has `volCurve: 2` is never converted again (`tests/save-migrate.test.js`).
 
-### Ducking and filtering (keyed requests on `musicDuck` and `musicTone`, combined as min dB and min cutoff)
+### Ducking and filtering (keyed requests on each bus's duck gain and the music low-pass)
+
+- **Ducks are keyed, and the deepest wins** (AUDIO_SPEC §9). `engine.duck(key, db, {attack, hold, release, lowpassHz, bus})` sets one key. Each bus takes the minimum dB and the lowest cutoff of its active keys. Ducks never multiply, and one key never overwrites another.
+- Repeating a held key that is still active (overlapping voice lines, back-to-back impacts) keeps the deeper dB and the later expiry. `db 0` with no low-pass releases a key.
+- **The ui bus is never ducked** (manifest `buses.ui.ducked: false`), and `hush` never touches it either.
 
 | Key | Trigger (polled by the director unless noted) | Music | Other | Attack / release |
 |---|---|---|---|---|
 | `dialogue` | `game.ui.talking` | −6 dB | — | 30 ms / 300 ms |
-| `voice` | Engine: any voice-bus voice sounding (`buses.voice.ducksMusicDb`) | −6 dB | — | 30 ms / 300 ms |
-| `pause` | `game.state === 'pause'` or `game.held` | −8 dB, low-pass 900 Hz | ambienceBus → 0; spatial loops → 0, with keep-alive timers frozen | 150 ms / 300 ms |
-| `impact` | Engine: one-shots in `GROUP_DEFAULTS.duckIds` (`sfx_explosion`, `sfx_impact_heavy`, `sfx_boss_hit`, `sfx_boss_evolve_burst`, `sfx_boss_death_explosion`, `sfx_nobu_flop_impact`, `sfx_boss_shockwave`, `sfx_boss_bird_dive_slam`, `sfx_boss_cone_rim_slam`, `sfx_boss_queen_dump_slam`, `sfx_boss_titan_wall_hit`, `sfx_world_crusher_slam`, `sfx_boss_intro_impact`) | −4 dB, held 250 ms | — | 30 ms / 300 ms |
-| `stinger` | Engine: any `stg_*` one-shot, for its duration | −8 dB (`stg_level_complete` and `stg_game_over` fade the deck out instead) | — | 50 ms / 500 ms |
+| `voice` | Engine: any voice-bus voice (`vo_boss_*`), held for the line's length (`buses.voice.ducksMusicDb`) | −6 dB | — | 30 ms / 300 ms |
+| `pause`, `pause_ambience` | `game.state === 'pause'` or `game.held` | −8 dB, low-pass 900 Hz | ambienceBus −10 dB; keep-alive loops fade to 0, with their keep-alive timers frozen | 150 ms / 300 ms |
+| `impact` | Engine: one-shots whose manifest entry says `duck: "impact"` (`GROUP_DEFAULTS.duckIds`: `sfx_explosion`, `sfx_impact_heavy`, `sfx_boss_hit`, `sfx_boss_evolve_burst`, `sfx_boss_death_explosion`, `sfx_nobu_flop_impact`, `sfx_boss_shockwave`, `sfx_boss_bird_dive_slam`, `sfx_boss_cone_rim_slam`, `sfx_boss_queen_dump_slam`, `sfx_boss_titan_wall_hit`, `sfx_world_crusher_slam`, `sfx_boss_intro_impact`) | −4 dB, held 250 ms | — | 30 ms / 300 ms |
+| `stinger` | Engine: any `stg_*` one-shot, held for its length | −8 dB (`stg_level_complete` and `stg_game_over` fade the deck out over 0.3 s instead) | — | 50 ms / 500 ms |
 | `boss_intro` | Director, §6.5 | −18 dB, then out | — | 400 ms |
 | `evolve` | `boss.evolving` before the burst | −10 dB, low-pass 8 kHz → 500 Hz over 1.9 s | — | ramp / 300 ms |
-| `low_health` | Director, §6.4 | low-pass 1.2 kHz | heartbeat loop | 500 ms / 400 ms |
+| `ult` | `boss.ultReady` while the boss is active and not ulting (§6.5) | −3 dB (plus a −3 dB high shelf through the tone) | — | 300 ms / 300 ms |
+| `low_health` | Director, §6.4 | −1.5 dB, low-pass 4 kHz | heartbeat loop | 500 ms / 400 ms |
+| `last_hit` | Director, §6.5: the boss's last hit is open | −6 dB, low-pass 5 kHz | — | 1.5 s / 500 ms |
 | `dying` | `session.dying` | −10 dB, low-pass 2 kHz | — | 200 ms / 600 ms |
-| `hush` | `engine.hush(ms, {keep})` (final blow) | deck out in 80 ms | every bus and sfx group except `keep` → −30 dB | 15 ms / 400 ms |
+| `hush`, `hush_ambience` | `engine.hush(ms, {keep, …})` (final blow, §6.5) | −30 dB (the director also fades the deck out over 80 ms) | ambienceBus −30 dB; every sfx and voice group except Nobu's own (`player`, `player_steps`) and the `keep` groups (`boss`, `boss_voice`) −12 dB | 10 ms, held `ms` (220 by default), 300 ms release |
 
 ---
 
@@ -94,80 +125,93 @@ The listener is not a separate file. `SampleEngine.frame()` places it each frame
 
 ### 4.1 `audio.play(name, p = 1, opts = {})` resolution order
 
-1. If `!this.ctx || this.muted`, return. Tests set `audio.ctx = {}` and still reach the synth.
+1. If `!this.ctx || this.muted`, or the context is not `'running'`, return. Tests set `audio.ctx = {}` and still reach the synth.
 2. `r = resolve(name, ctx)`:
-   - A legacy name goes through `ALIAS`, which is `legacyMap`.
-   - `bossRoar` and `laugh` go through `legacyResolvers`, with `ctx.bossKey = game.session?.def?.bossKey`. A `laugh` from `chaser.js` passes `{variant: 'cone'}`.
+   - A legacy name goes through `ALIAS`, which is `legacyMap` (14 names, §4.6).
+   - `bossRoar` goes through `legacyResolvers`, with `ctx.bossKey = game.session?.def?.bossKey`. It is the only resolver left.
    - A manifest id resolves to itself.
    - An unknown name is a dev-only warning, logged once, and then nothing plays.
-3. **Sample path**, taken when `this.x` (the SampleEngine) exists and has a decoded buffer for `r.id`: `this.x.play(r, p, opts)`. Return.
-4. **Synth path**, taken when `r.entry.fallback` is `synth:<recipe>` or the legacy `name` is a recipe: run the existing switch body, which moves unchanged into `_synth(recipe, p, opts)`.
-   - If the engine exists and `opts.pos` is set, the engine first applies range culling and a distance gain. It swaps `this.sfxGain` for a per-call `GainNode` while the recipe runs, so every recipe honours `{volume}` and distance.
-   - `explosion`, `whirr` and `roll` already scale by `volume` internally and only get the distance factor. This keeps `tests/music-clock.test.js` exact.
-   - Also fix `tick` and `fade` so they honour `volume` (bug #6).
-   - If the buffer exists but is not decoded yet, the synth fallback plays this once and the decode is queued (§9).
+3. **Sample path**, taken when `this.x` (the SampleEngine) exists and `x.ready(r.id)` (decoded): `this.x.play(r, p, opts)`. Return.
+4. **Synth path**, taken when `r.entry.fallback` is `synth:<recipe>` or the legacy `name` is a recipe: `x.synthVoice(r, opts, …)` runs `_synth(recipe, p, opts)`.
+   - The synth voice goes through the engine like a sample: range culling, the voice caps (§4.3), the repeat gap, and an equal-power panner when the entry is `spatial: "3d"` and has a position. The engine swaps `this.sfxGain` for a per-call `GainNode` routed into the entry's group while the recipe runs, so every recipe honours `{volume}`, distance and the mix.
+   - The recipes in `VOLUME_AWARE` (`explosion`, `whirr`, `roll` and others) already scale by `volume` internally, so the per-call gain stays at 1 for them. This keeps `tests/music-clock.test.js` exact.
+   - `tick` and `fade` honour `volume` (bug #6).
+   - If the entry has files but is not decoded yet, the synth fallback plays this once and the decode is queued (§9). An entry whose fetch or decode failed is marked missing for the page and keeps its synth fallback.
 5. Otherwise: silent.
 
 In tests no engine exists, so step 4 always runs and `_osc`/`_noise` spies see exactly today's calls.
 
 ### 4.2 Options carried in `opts`
 
-`{ volume=1, pos, entity, variant, key, delay=0 }`
+`{ volume=1, pos, entity, variant, key, delay=0, bus }`
 
 | Option | Meaning |
 |---|---|
-| `pos` | `THREE.Vector3` or `{x,y,z}`, copied at call time. Used only when the entry has `spatial: true` |
+| `pos` | `THREE.Vector3` or `{x,y,z}`, copied at call time. Used only when the entry has `spatial: "3d"` |
 | `entity` | The panner follows `entity.pos` while the voice lives (used for drones and the chase cat) |
 | `variant` | A number (taken mod the variant count) or a resolver key |
 | `key` | A new voice with the same key stops the previous one (fade 40 ms) |
 | `delay` | Context seconds. Never used for pause-sensitive timing |
+| `bus` | Routes this play to another bus's input (the settings slider tick plays `ui_slider_tick` on the bus being set) |
 
-### 4.3 Voice manager (`engine.js`)
+### 4.3 Voice manager (`engine.js`, `voices.js`)
 
-- **Per id**: manifest `maxInstances`. When full, steal the oldest instance of that id.
-- **Per bus**: sfx 28, ui 8, voice 4, ambience spots 4, spatial loops 16. When full, steal the oldest voice with the lowest priority. A new sound whose priority is below everything playing is dropped.
+`admit()` checks the limits from the inside out. They nest (id ⊂ group ⊂ bus ⊂ all), so one victim frees a slot in every outer limit too:
+
+| Limit | Cap | When full |
+|---|---|---|
+| Per id | manifest `maxInstances` (default 4) | steal the oldest voice of that id |
+| Per group (`GROUP_CAPS`) | player 8, player_steps 4, dogs 6, pickup 6, prop 8, enemy 10, world 8, boss 12, boss_voice 3, ambience_spot 4; other groups only by their bus | steal the lowest-priority, then oldest, voice of the group, unless it outranks the new sound, which is then dropped |
+| Per bus (`BUS_CAPS`) | sfx 28, ui 8, voice 4, spots 4, music (stingers) 4 | the same, within the bus |
+| Global (`GLOBAL_CAP`) | 32 one-shots across all buses; 24 on phones and tablets | the same, across everything |
+| Loops (`LOOP_CAP`) | 16 keep-alive loops, counted apart from one-shots (§5.4) | the farthest loop stops if the new one is nearer |
+
+- **Admit, then steal** (AUDIO_SPEC §9): `admit()` only picks the victim. The engine stops it after the new sound has passed every check, including the repeat gap, so a sound that is dropped never stops another.
+- **Steal fade**: a stolen voice fades linearly to exactly 0 over 15 ms (`STEAL_FADE`) before it stops, so it does not click. A voice replaced by a new one with the same `key` fades over 40 ms.
+- **Synth voices count** against the same caps. Each synth fallback is a voice for 0.4 s (`SYNTH_VOICE_LIFE`; recipes run 0.05–0.6 s). A stolen synth voice fades out through its per-call gain.
 - **Priority**: manifest `priority`. The scale is boss 90+ > player 70–85 > dogs 65 > enemy 50 > world 40 > ui 30.
-- **Dedupe**: the same id within `minInterval` and within 4 m is dropped. `minInterval` comes from `GROUP_DEFAULTS`: 20 ms by default, 90 ms for `sfx_explosion` and `sfx_boss_death_explosion`, 30 ms for `ui_tally_tick`. This fixes per-frame boss-death explosions (`mechaBird.js:712`, `evilCone.js:933`) and tally bursts (bug #5).
-- **Node pooling**: each voice is a fresh `AudioBufferSourceNode`, while the gain and panner pairs are pooled (48).
+- **Repeat gap** (`minGapMs`, AUDIO_SPEC §9): the same id within its gap and within 4 m is dropped. The default is 25 ms (`MIN_GAP_MS`). The manifest sets 90 ms for `sfx_explosion` and `sfx_boss_death_explosion` and 30 ms for `ui_tally_tick`. This fixes per-frame boss-death explosions (`mechaBird.js:712`, `evilCone.js:933`) and tally bursts (bug #5).
+- **Node pooling**: each voice is a fresh `AudioBufferSourceNode`, while the gain nodes, panners and voice records are pooled (48 each). The play and frame paths allocate nothing.
 
 ### 4.4 Variation
 
 - `variants > 1`: files are `<id>_01 … <id>_NN` (already listed in each entry's `files`).
 - The variant is chosen round-robin from a per-id shuffled bag, **never the same as the last one played for that id**. If `opts.variant` is a number, take that index mod n, and bump it by +1 if it equals the last.
 - Pitch jitter: manifest `pitchJitter` (0.03 by default, 0.06 for steps and impacts, 0 for UI, music and stingers).
-- Gain jitter: ±1.5 dB, except UI 0.
+- Gain jitter: ±1.5 dB (`GAIN_JITTER_DB`, AUDIO_SPEC §4), and 0 for the ui and music buses and for stingers. An entry's `gainJitterDb` overrides it.
 
 ### 4.5 Mapping `p` and `{volume}` onto samples
 
-- `playbackRate = clamp(p, 0.5, 2.5) × (1 + jitter)`. Gain is `dB(entry.gainDb) × volume × distanceGain × jitterGain`.
-- `P_MODES` in `manifest.js` overrides this for legacy names whose `p` never meant pitch:
-  - `paw` and `gurgle`: `'volume'` (gain × clamp(p, 0, 1.5), rate 1).
-  - Clamp [0.7, 1.4], for call sites where `p` used to be ignored or extreme (⚠ in qa/01): `whirr`, `roll`, `bossRoar`, `meow`, `boing`, `whoosh`, `sizzle`, `doubleJump`, `suck`.
+- `playbackRate = clamp(p, 0.5, 2.5) × (1 + jitter)`, bounded to [0.25, 4]. Gain is `dB(entry.gainDb) × volume × jitterGain`. Distance attenuation comes from the panner, not the gain.
+- Some sounds' `p` never meant pitch. The manifest marks their ids with `pMode`/`pClamp`, and `P_MODES` in `manifest.js` does the same for the legacy names still in `legacyMap`, so naming the id plays exactly what the name did:
+  - `'volume'` (gain × clamp(p, 0, 1.5), rate 1 ± jitter): `sfx_chaser_cat_paw` (`paw`) and `sfx_world_outflow_gurgle`.
+  - Clamp [0.7, 1.4], for call sites where `p` used to be ignored or extreme (⚠ in qa/01): `sfx_nobu_jump_double`, `sfx_prop_boing`, `sfx_prop_crumble_shake` (`roll`), `sfx_whoosh` (`whoosh`), `sfx_world_water_rise_start` (`suck`), `sfx_world_slick_sizzle_loop` (`sizzle`), `sfx_world_motor_start` (`whirr`), `sfx_boss_intro_impact` (`bossRoar`), `vo_boss_cat_meow`, `sfx_boss_cone_summon` and `sfx_boss_titan_leg_land`.
 - The chain pitch (`session.chainSoundPitch` on `break`/`squash`) and the tally pitch stay real pitch.
 
 ### 4.6 Legacy names
 
-- **`legacyMap`** gives each of the 70 synth names a default id (for example `menu` → `ui_move`, `stomp` → `sfx_impact_heavy`, `oneUp` → `sfx_pickup_1up`). Every unchanged call site therefore upgrades as soon as its file lands.
-- **`legacyResolvers`** cover callers that need context:
-  - `bossRoar` and `laugh`: resolved at runtime by boss key.
-  - `bark`, `blip` and `explosion`: resolved **by editing the caller** to pass the new id, e.g. `dogs.js` → `sfx_dog_<breed>_bark`, `tallyView.js` → `ui_tally_tick`, `common.js:736` → `sfx_boss_evolve_burst`.
-- **`legacyCallSiteOverrides`** (106 entries) is the **call-site edit checklist**. Each package converts the sites in its own files (§13) to the listed id.
-- **The exception:** sites whose legacy name a test asserts keep the exact call. They are listed below, and they get the `legacyMap` default.
+Callers now name manifest ids. 77a917a moved 151 call sites to ids, and the tests that asserted legacy names now assert the ids (for example `chain-runtime` asserts `('sfx_break_backpack', 1 | 2)`, `moon-jump` asserts `sfx_pickup_chime`). The 70 synth recipes all stay: they are the fallbacks named by `fallback: "synth:<recipe>"`.
 
-| Test | Asserted call |
-|---|---|
-| `chain-runtime` | `('break', 1 \| 2)` |
-| `queen-powers` | `charge`, `('charge', 1.5)`, `chime`, 3× `blipLow` |
-| `bird-powers` | `cageRattle`, `peck` |
-| `gauntlet-stages` | `tick` counts |
-| `complete-tally` | one `invincible` |
-| `pipeline-shutter` | two `chime` |
-| `moon-jump` | `chime` |
-| `river-goal-lifecycle` | no `oneUp` |
-| `kennel-ui` | `playMusic(Object.keys(SONGS)[0])`, `stopMusic` |
-| `session-retire`, `pipeline-lifecycle` | `playMusic` / `play` not called in their flows |
+- **`legacyMap`** shrank from 70 names to 14. It keeps only the legacy names something still plays: `sizzle`, `jump`, `break`, `bark`, `bossRoar`, `whoosh`, `gust`, `suck`, `stomp`, `paw`, `whirr`, `menu`, `blipLow` and `roll`. Each maps to an id whose `legacy` list contains that name (for example `menu` → `ui_move`, `stomp` → `sfx_impact_heavy`). `resolve('chime')` and the other pruned names now return null.
+- **`legacyResolvers`** has one entry, `bossRoar`, resolved at runtime by boss key (`bird` → `vo_boss_bird_screech`, …; default `sfx_boss_intro_impact`). The `laugh` resolver is gone.
+- **`legacyCallSiteOverrides`** shrank from 106 entries to 2, the two sites still unconverted: `roll` in `l1CoconutChase.js:32` (→ `sfx_enemy_coconut_roll_loop`, not wired yet) and `blipLow` in `queenArena.js:204` and `pumpQueen.js:566` (→ `sfx_world_alarm_beep`).
+- **The allow-list test** (`tests/audio-coverage.test.js`, "names manifest ids at call sites; a legacy name only where LEGACY_CALLS says why"):
+  - It greps the first argument of every `audio.play(` call in `src/` for string literals. A literal that is a synth recipe and not a manifest id must have a `file:name` entry in `LEGACY_CALLS`, with a reason. Today there are 17: ten loop synth fallbacks (`gust`, `whirr`, `suck`, `roll`, `sizzle`, §5.4), the three `bossRoar` sites, the three override sites above (`l1CoconutChase.js:roll`, `queenArena.js:blipLow`, and `pumpQueen.js:blipLow`, which `queen-powers` counts three times) and `trailMenus.js:menu`.
+  - The list only shrinks: an entry no call site uses any more fails the test.
+  - Every `legacyMap` name must be played by a listed site or appear in `ALIAS_KEPT_FOR` with a reason. Today `jump`, `break`, `bark`, `whoosh`, `paw` and `stomp` are kept only because `tests/audio-engine.test.js` plays them.
+  - Every override's legacy name must be allowed at its site, and every `legacyResolvers` and override id must exist.
+- **Manifest field names** follow AUDIO_SPEC §9, and `normalise()` in `manifest.js` turns each entry into the flat shape the engine and director read:
 
-- `toHaveBeenCalledWith` is exact, so do not add extra args to those calls either.
+  | On disk | After `normalise()` |
+  |---|---|
+  | `music: {bpm, beatsPerBar, bars, loopSeconds}` (music loops only; there is no flat copy on disk) | spread onto the entry (`entry.bpm`, `entry.bars`, …) |
+  | `spatial: false \| "2d" \| "3d"` (nobu uses `false` and `"3d"`) | `entry.spatial` is true only for `"3d"` (a panned voice); the on-disk value is kept as `entry.spatialMode` |
+  | `fallback: "synth:<recipe>" \| null` | `null` is removed, so an absent `fallback` means no synth stand-in |
+  | `duck: "impact"` | kept; `GROUP_DEFAULTS.duckIds` lists these ids (§3) |
+  | `minGapMs` | kept; also `GROUP_DEFAULTS.byId` (§4.3) |
+  | `pMode` / `pClamp` (nobu only) | kept; `resolve()` returns them (§4.5) |
+
+- `toHaveBeenCalledWith` is exact, so do not add extra args to calls a test asserts.
 
 ---
 
@@ -179,11 +223,11 @@ The engine runs its own rAF tick (`SampleEngine.frame`), started by `audio.attac
 
 | `game.state` | Listener position | Orientation |
 |---|---|---|
-| `play` / `pause` with `session.stage` | `player.pos + (0, 1.0, 0)` | `game.camera.cam` (forward = `getWorldDirection`, up = camera up) |
+| `play` / `pause` with `session.stage` | `player.pos + (0, 1.0, 0)` | `game.camera.cam` (forward = −Z and up = +Y of its `matrixWorld`) |
 | `kennel` | `kennel.yard.camera` | `kennel.yard.camera` |
 | anything else | no spatial sounds play (2D only) | — |
 
-- Position and orientation are set with `setTargetAtTime(…, 0.02)`, falling back to `setPosition`/`setOrientation`.
+- Position and orientation are glided with `setTargetAtTime(…, 0.02)`, falling back to `setPosition`/`setOrientation` on browsers without the AudioParams. A frame where nothing moved sets nothing.
 - **Why Nobu and not the camera:** the camera sits 6–10 m behind Nobu. With the listener at the camera, everything Nobu touches would be −8 dB and distance would mean "distance from the lens". Placing it at Nobu with the camera's orientation keeps left and right matching the screen and makes attenuation match gameplay distance. This is the same rule the old `distToPlayer()` gates used.
 - **2D sounds:** entries with `spatial: false` have no panner. That covers Nobu's own sounds (group `player`, `player_steps`), UI, music, stingers and beds.
 
@@ -191,13 +235,17 @@ The engine runs its own rAF tick (`SampleEngine.frame`), started by `audio.attac
 
 | Class | Panning model | refDistance | rolloff | Effect |
 |---|---|---|---|---|
-| Boss group | HRTF | 6 m | 1.0 | −10 dB at 20 m: arenas are 20–30 m |
-| Combat ≤ 8 m from the listener at start (enemy, prop, dogs) | HRTF (at most 6 HRTF voices; equalpower beyond that) | 3 m | 1.4 | — |
+| Boss groups (`boss`, `boss_voice`) | HRTF while fewer than 8 HRTF panners are in use; equalpower beyond that | 6 m | 1.0 | −10 dB at 20 m: arenas are 20–30 m |
+| Combat ≤ 8 m from the listener at start (enemy, prop, dogs, pickup) | HRTF while fewer than 6 HRTF panners are in use; equalpower beyond that | 3 m | 1.4 | — |
 | Everything else | equalpower | 3 m | 1.4 | −7.6 dB at 6 m, −14 dB at 12 m, −19 dB at 20 m |
 | World loops | equalpower | 2 m | 1.6 | — |
 
+- **HRTF budget** (AUDIO_SPEC §9): at most 8 HRTF panners at once. Combat sounds may use 6 of them, so the boss always has 2 left. Loops and synth voices always use equalpower.
+- **HRTF is off on phones and tablets** (`detectHrtf()`: an Android, iPhone, iPad or "Mobi" user agent, or iPadOS reporting a Mac with touch). There every panner is equalpower, and the global voice cap is 24 instead of 32 (§4.3).
+- **Rolloff:** distance model `inverse` on every panner. An entry's own `refDistance`, `rolloff` and `maxDistance` win over the group defaults; the manifest sets none today.
 - `maxDistance` is 60.
-- **Range culling:** a one-shot is not started beyond its range. Ranges come from `GROUP_DEFAULTS` (the manifest has no `range`): enemy 30, prop and world 25, dogs 14, pickup 20, boss ∞. Spot sweeteners ignore range. The synth path applies the same cull.
+- **Cull distance:** a one-shot (sample or synth) is not started, and a loop does not start, beyond `min(range, maxDistance)`. Ranges come from `GROUP_DEFAULTS` (the manifest has no `range`): enemy 30, prop and world 25, dogs 14, pickup 20, other groups 35, boss and the 2D groups ∞ (so 60 m). Spot sweeteners ignore it.
+- A new voice's panner snaps to its position; after that, a voice or loop that follows an `entity` glides with it (`setTargetAtTime`, 0.02 s).
 
 ### 5.3 Hard distance gates to replace with `{pos}`
 
@@ -213,7 +261,7 @@ The engine runs its own rAF tick (`SampleEngine.frame`), started by `audio.attac
 | `bosses/queenArena.js:245` (P4) | tick or blipLow near the player | `sfx_boss_queen_pillar_rise` / `_fall` `{pos}`, gate removed |
 
 **Keep these gates** (tests count their calls), only adding `{pos}`:
-- `entities/gauntletMetronome.js:12`, where `gauntlet-stages` counts `tick`.
+- `entities/gauntletMetronome.js:12`, where `gauntlet-stages` counts `sfx_world_metronome_tick`.
 - `entities/market.js:48`, where the gate is "the nearest platform", not loudness. It uses the override ids `sfx_world_market_rise` / `_fall`; no test asserts this site.
 
 ### 5.4 Loops (3D emitters)
@@ -250,7 +298,12 @@ The legacy transport in `AudioEngine` stays **byte-for-byte**:
 - `musicTime(name)` returns null unless `name` is current. It is rate-scaled, never resets on loop, advances during pause and freezes while the tab is hidden.
 - `setRate` throws for r ≤ 0 and re-anchors the transport.
 
-**`musicTime` stays keyed to the legacy song name** (`'level5'`, `'level6'`). `MarketClock` is untouched.
+**`musicTime` stays keyed to the legacy song name** (`'level5'`, `'level6'`). It is now legacy and read-only: no gameplay reads it.
+
+**`MarketClock` runs on game time** (`src/entities/market.js`, AUDIO_SPEC §9 rule "gameplay never reads the audio clock"):
+- Each `update(dt)` adds `dt × rate` to `t`, where `rate = marketTempo(session)`: 1.35 while invincible, 1.08 in a Box Gauntlet, else 1. These are the rates the session hands `audio.setRate()`, but the clock reads them from the session, never from audio.
+- So the clock stands still whenever the world does (pause, a hidden tab, hitstop, the feedback hold), and a given `dt` stream gives the same platform timing with no AudioContext, a suspended one or a running one (`tests/music-clock.test.js`).
+- **The music follows the clock.** The director starts `mus_level5` at the clock's position (§6.2). On unpaused play frames it compares the track's position with `clock.t`. When they differ by more than 30 ms for 3 frames in a row, it re-locks the track on its next bar line (§6.3) with a 0.12 s equal-power crossfade into itself at the clock's position. It never jumps.
 
 Three additions to `audio.js` (P1):
 - `playMusic(name)`: after the legacy logic, including the idempotent early return, call `this._director?.request(name)`.
@@ -275,36 +328,39 @@ The director resolves each request against `snapshot(game)`. The manifest's `leg
 | everything else | — | `legacySong` default: `title`→`mus_title`, `map`→`mus_map`, `cutscene`→`mus_cutscene`, `victory`→`mus_victory`, `level1..6`→`mus_level1..6`, `boss`→bird, `finalBoss`→cone, `boss4`→titan, `boss5`→queen |
 | `null` (`stopMusic`) | — | fade out 0.3 s (80 ms inside a hush) |
 
-- **Track metadata** comes from the manifest entry: `bpm`, `bars`, `beatsPerBar` (4) and `clockLocked`. `loopSeconds = bars × 60 × beatsPerBar / bpm`.
+- **Track metadata** comes from the manifest entry's `music` block: `bpm`, `beatsPerBar` (4), `bars` and `loopSeconds`, plus the entry's `clockLocked`. `director.js` builds `MUSIC_META` from those blocks, so there is no second copy. `bars` is the measured number of whole bars in each file, **not** an assumed 32, and `loopSeconds = bars × 60 × beatsPerBar / bpm`. Once a file is loaded, its real length replaces `loopSeconds` for the bar grid (AUDIO_SPEC §9): a stream's `el.duration`, or for the decoded Level 5 track the buffer's length when that is shorter.
 
-  | Track(s) | BPM | Bars |
-  |---|---|---|
-  | title | 118 | 32 |
-  | map | 100 | 24 |
-  | kennel | 92 | 20 |
-  | cutscene | 96 | 16 |
-  | victory | 124 | 24 |
-  | L1 | 132 | 32 |
-  | L2 | 154 | 32 |
-  | L3 | 126 | 32 |
-  | L4 | 112 | 32 |
-  | L5 | 128 | 32, `clockLocked` |
-  | L6 | 136 | 32 |
-  | ride | 140 | 32 |
-  | cave | 96 | 24 |
-  | bird p1/p2 | 146 | 32 |
-  | cat p1/p2 | 150 | 32 |
-  | cone p1/p2 | 158 | 32 |
-  | titan p1/p2 | 140 | 32 |
-  | queen p1/p2 | 132 | 32 |
+  | Track | BPM | Bars | loopSeconds |
+  |---|---|---|---|
+  | `mus_title` | 118 | 31 | 63.051 |
+  | `mus_map` | 100 | 24 | 57.6 |
+  | `mus_kennel` | 92 | 20 | 52.174 |
+  | `mus_cutscene` | 96 | 16 | 40 |
+  | `mus_victory` | 124 | 23 | 44.516 |
+  | `mus_level1` | 132 | 32 | 58.182 |
+  | `mus_level2` | 154 | 31 | 48.312 |
+  | `mus_level3` | 126 | 32 | 60.952 |
+  | `mus_level4` | 112 | 31 | 66.429 |
+  | `mus_level5` | 128 | 31 | 58.125, `clockLocked` |
+  | `mus_level6` | 136 | 31 | 54.706 |
+  | `mus_ride` | 140 | 31 | 53.143 |
+  | `mus_cave` | 96 | 24 | 60 |
+  | `mus_boss_bird_p1` / `_p2` | 146 | 32 / 32 | 52.603 / 52.603 |
+  | `mus_boss_cat_p1` / `_p2` | 150 | 32 / 31 | 51.2 / 49.6 |
+  | `mus_boss_cone_p1` / `_p2` | 158 | 32 / 31 | 48.608 / 47.089 |
+  | `mus_boss_titan_p1` / `_p2` | 140 | 32 / 29 | 54.857 / 49.714 |
+  | `mus_boss_queen_p1` / `_p2` | 132 | 32 / 32 | 58.182 / 58.182 |
 
 - **Streaming:** music (`bus: music`, `loop: true`) always streams through `HTMLAudioElement` → `MediaElementSourceNode` (`el.loop = true`, `preservesPitch = false`, `preload = 'none'` until prefetched). It is never decoded, whatever its `scope` says.
-- **Clock-locked tracks** (`clockLocked: true`, only `mus_level5`) are decoded and played as a looping `AudioBufferSourceNode`:
-  - Start time `T` = the value `playMusic('level5')` returned.
-  - If the buffer arrives late, it starts at `now + 0.05` with `offset = musicTime('level5') mod loopSeconds`.
-  - `playbackRate` follows `setRate` at the instant the transport re-anchors, so the platforms and the track stay locked, including through invincibility ×1.35.
-  - On `unlock()` re-anchoring (audio.js:60-64) the director restarts the track.
-  - The loop must be exactly 60.000 s (32 bars at 128 BPM).
+  - A new track takes the id's shared element only when no live track holds it. Otherwise it gets an element of its own, so a track that is fading out is never paused or seeked by the track that replaces it.
+  - The element clock is not sample-locked to the context. The deck **re-anchors a streamed track's position from `el.currentTime`** on its first `playing` event and then on every frame where the extrapolated position is more than 50 ms off. It counts wraps, so the position is unwrapped song time.
+  - A stream that errors, is refused by `play()`, or stalls for 4 s before it ever plays ends as state `'failed'`. The director sees it and brings the synth song back at once (`_checkDead`).
+- **The clock-locked track** (`clockLocked: true`, only `mus_level5`) is decoded and played as a looping `AudioBufferSourceNode`:
+  - It follows `MarketClock` (§6.1), not the legacy transport. It starts at `now + 0.05` with `offset = (clock.t + 0.05 × clock.rate) mod loopSeconds`. With no clock (the jukebox) it starts from bar 1.
+  - If the buffer arrives late, the start waits for it, and the song position is extrapolated so the track still lands on the clock.
+  - `playbackRate` follows `setRate`, so the track keeps the clock's tempo through invincibility ×1.35.
+  - When the engine is created at `unlock()`, the director re-enters the current request, which starts the track at the clock's position.
+  - The loop is 31 bars at 128 BPM: 58.125 s (`tests/audio-coverage.test.js` checks it). A drift over 30 ms re-locks it (§6.1).
 - **Stingers** (`stg_*`, `loop: false`, about 3–5 s) are decoded one-shots on `musicBus`.
 - If a browser shows an audible loop gap on a streamed track during the playtest, add `"stream": false` to that entry. It then decodes like the locked track, at most two decoded music tracks at a time.
 
@@ -313,9 +369,9 @@ The director resolves each request against `snapshot(game)`. The manifest's `leg
 `MusicDirector.update(dt, snap)` runs every engine frame. `request(name)` records the legacy request. Snapshot fields:
 
 ```
-{ state, held, talking, themeKey, bedZone, sessionPhase, def:{gauntlet,bossKey,bonus}, remix, rush, trial, dying,
-  boss:{key, phase, stages, active, defeated, evolving:{t, burst}|null, ultReady, ulting, musicMood},
-  mask, guardCharges, invincibleT, legacy:{name, rate} }
+{ state, held, talking, themeKey, themeMusic, bedZone, sessionPhase, def:{gauntlet,bossKey,bonus}, remix, rush, trial, dying,
+  boss:{key, phase, stages, hp, vulnerable, active, defeated, evolving:{n, t, burst}|null, ultReady, ulting, musicMood, pos},
+  mask, guardCharges, invincibleT, clockT, clockRate, legacy:{name, rate} }
 ```
 
 States:
@@ -343,21 +399,37 @@ Modifiers apply on top of any state:
 | `invincible` | Nothing to do: the legacy `setRate(1.35)` already reaches `deck.setRate` (an old-console pitch-up). The director only logs it. |
 | `rush` | Same as `boss_*`. The silences between fights come from the existing `stopMusic` |
 
-**Transition timing** (`deck.nextBoundary`):
-- **Same boss, stage change:** hit-synchronous. The new stage starts at bar 1 at the evolve burst (§6.5), with no quantising, because the hit is the downbeat.
-- **Both tracks have a bpm and the old one is audible:** schedule the new start at the old track's next bar if that is ≤ 2.0 s away, else the next beat. The old track fades over 0.25 s ending on that boundary, and the new one starts at bar 1 with a 20 ms fade-in.
-- **Otherwise** (no metadata, synth↔sample, or a gap after silence): 1.5 s equal-power crossfade.
+**Transition timing** (AUDIO_SPEC §9; `director.js` `_boundary()` and `nextLine()`):
+- **The boundary** is the old track's next bar line at least 0.1 s ahead. If that bar is more than 2.5 s away, it is the next beat instead (also at least 0.1 s ahead).
+  - Lines come from the track's real loop length (§6.2), its song position and its playback rate (legacy rate × semitone factor), so a line `d` song seconds away is `d / rate` seconds away.
+  - The position is taken modulo the loop, and the loop seam counts as a line, because the seam is bar 1 again.
+  - Streamed positions are re-anchored from `el.currentTime` (§6.2), so the grid does not drift from what is heard.
+- **Both tracks have a bpm and the old one is audible:** the new track starts at bar 1 on the boundary with a 20 ms fade-in. The old track fades over min(0.25 s, the time left before the boundary), ending on it.
+- **Otherwise** (no tempo data, a gap after silence, or the old track not audible): a 1.5 s equal-power crossfade. A stream that becomes ready after its synth song started hands over with a 1 s crossfade while the synth trim fades out.
+- **Boss stages** (§6.5):
+  - **Same track, new stage** (p1 → p1 +1st, queen p2 → p2 +1st): the stream keeps playing. Only its key changes (`deck.setTone`), at the evolve burst. A stream is never started twice.
+  - **p1 → p2:** on the old track's next boundary, with a 0.4 s equal-power crossfade. The play offset carries over: the p1 position at the boundary, modulo the p1 loop, then modulo the p2 loop. The new stage's tone starts on that line, so the old track keeps its own key until then.
+  - **p2 is prefetched one stage ahead:** while the boss is below its last stage, the director prefetches the stream of stage `phase + 1` (for the queen, p2 is prefetched during stage 2).
+  - **Fight start** is not quantised: p1 starts at bar 1 at `now + 0.05`, on "FIGHT!" (§6.5 step 2).
 - **Stingers:**
   - `stg_level_start` is played by P2 at the level banner, `session.js:~345`. It is skipped on remix and on respawn.
-  - It **overlays** the already-started level track with the `stinger` duck. The level track is never delayed, so the Level 5 transport and the track stay aligned.
+  - It **overlays** the already-started level track with the `stinger` duck. The level track is never delayed, so the Level 5 clock and the track stay aligned.
   - `stg_level_complete` and `stg_game_over` fade the deck out over 0.3 s.
 
 ### 6.4 Low health (boss fights and Boss Rush only)
 
-`low = phase==='boss' && boss.active && !dying && mask===0 && !(guardCharges>0) && !(invincibleT>0)`
+```
+live = phase==='boss' && state==='play' && !held && boss.active && !boss.defeated && !dying
+low  = live && mask===0 && !(guardCharges>0) && !(invincibleT>0)
+```
 
-- Enter after 0.4 s of `low`, and leave at once.
-- On enter: duck −1.5 dB and low-pass the music to 4 kHz (ramp 0.5 s), and keep `engine.loop('sfx_boss_heartbeat_loop', {key: 'low_health', volume: 0.6})` alive each frame. (Changed from 1.2 kHz in the integration playtest: a maskless Nobu can be "low" for a whole fight, and 1.2 kHz buried the boss theme.)
+Low health is **mask 0, no guard, not invincible**. Nobu has no HP bar, so the spec's "<25 % / >30 %" thresholds do not apply (see Deviations).
+
+- Enter after 0.4 s of `low`, and leave at once (the duck releases over 0.4 s). Each re-entry waits 0.4 s again.
+- On enter: duck the music −1.5 dB and low-pass it to 4 kHz (`low_health` key, 0.5 s attack), and keep `engine.loop('sfx_boss_heartbeat_loop', {key: 'low_health', volume: 1})` alive each frame, reusing one options object.
+  - The low-pass is 4 kHz, not the spec's 1.2 kHz: a maskless Nobu can spend a whole fight one hit from death, and 1.2 kHz buried the boss theme in the integration playtest.
+  - The heartbeat is the shared pack's heartbeat, installed as `sfx_boss_heartbeat_loop` (`status: existing`, group `player`, 2D, sfx bus). Its −8 dB is the manifest entry's `gainDb`, so the loop itself plays at volume 1.
+- **It clears** on pause, on death (`dying`), on the boss's defeat, in a cutscene (any state other than `play`) and on leaving the arena. Then the duck releases and the heartbeat loop stops with a 0.2 s fade. It is never kept alive after.
 - Levels get no low-health layer: masks are 0 for much of normal play, so it would always be on.
 
 ### 6.5 Boss tension plan
@@ -373,20 +445,24 @@ These steps are shared by all five bosses (`BOSS_PLANS` in `director.js`):
 3. **Stage change:**
    - `session.onBossPhase` entry (`session.js:804`, and RushSession's override): P2 plays `sfx_boss_phase_riser`. The director starts the `evolve` duck.
    - `Boss.evolve()` (`common.js:693`): P4 changes `:697` `charge` → `sfx_boss_evolve_charge`. Its length matches the 1.9 s charge.
-   - At the burst (`evolving.burst === true`, `common.js:726`): P4 changes `:736` `explosion` → `sfx_boss_evolve_burst`, which is the `legacyResolvers` entry. The director switches to the new stage's plan at that instant and reopens the filter over 0.3 s.
+   - At the burst (`evolving.burst === true`, `common.js:726`): P4 changes `:736` `explosion` → `sfx_boss_evolve_burst`. The director releases the `evolve` duck (the filter reopens over 0.3 s) and switches to the new stage's plan (§6.3):
+     - **same track** (p1 → p1 +1st, queen p2 → p2 +1st): the stream keeps playing and its key changes at the burst, with a 20 ms ramp;
+     - **p1 → p2:** p2 comes in on the next bar with a 0.4 s crossfade, carrying the play offset modulo the p2 loop.
    - Dialogue afterwards gets the `dialogue` duck.
 4. **Ultimate:**
    - Gauge full (`common.js:882`): P4 changes `charge` → `sfx_boss_ult_ready`. That line is not asserted by any test; `queen-powers` asserts `charge` only from `pumpQueen.js`.
    - While `boss.ultReady`, the director holds the music at −3 dB with a −3 dB high shelf (a held breath).
    - Each boss's ultimate wind-up and release: P4 plays `sfx_boss_<key>_ult_charge` / `_ult_release`, and the director releases the hold on `boss.ulting`.
 5. **Low health:** §6.4.
-6. **Final blow** (rising edge of `boss.defeated`, polled; covers Session and RushSession):
-   - `engine.hush(260, {keep: ['boss', 'boss_voice']})`, so only the killing `sfx_boss_hit` rings.
-   - At +0.26 s: `sfx_boss_<key>_defeat` at the boss position, then the boss voice (`resolve('bossRoar')`), then `stg_boss_defeated`.
+6. **Last-hit build:** while the fight is live (§6.4), the boss is in its final stage with `hp === 1` and `vulnerable`, the `last_hit` duck thins the music to −6 dB with a 5 kHz low-pass over a slow 1.5 s attack, so the killing blow lands in near-silence. It releases over 0.5 s if the window closes, Nobu dies or the game pauses.
+7. **Final blow** (rising edge of `boss.defeated`, polled, or the `stopMusic()` that `onBossDefeated` sends inside the killing hit; covers Session and RushSession):
+   - `engine.hush(220, {keep: ['boss', 'boss_voice']})` with the §9 near-silence values (§3): music and ambience −30 dB, the other sfx groups −12 dB, 10 ms attack, 220 ms hold, 300 ms release. Nobu's own groups and the boss groups are not hushed, so the killing `sfx_boss_hit` rings. The director also fades the deck out over 80 ms.
+   - At +0.26 s: the boss voice (`bossRoar`, resolved by boss key) at the boss position, and `stg_boss_defeated`.
+   - Each boss's `defeatAnim` plays its own `sfx_boss_<key>_defeat` at 0.26 s of game time and sets `boss.defeatCued`. The game clock can trail the context clock, so the director waits until +0.6 s and plays the defeat cue itself only for a boss that never did.
    - P2 removes `audio.play('bossRoar')` at `session.js:870`, because the director owns it. `stopMusic()` at :869 stays (transport semantics).
-   - Defeat-animation explosions use `sfx_boss_death_explosion`, rate-limited (`minInterval` 90 ms, `maxInstances` 2).
+   - Defeat-animation explosions use `sfx_boss_death_explosion`, rate-limited (`minGapMs` 90, `maxInstances` 2).
    - The `complete` at +2.6 s (`session.js:883`) then plays `stg_level_complete`.
-7. **Respawn mid-fight:** if `boss.phase` drops (`resetToPhase`, Rush), switch to that stage's plan at the next bar.
+8. **Respawn mid-fight:** if `boss.phase` changes without an evolve (`resetToPhase`, Rush), switch to that stage's plan at the next bar line: a key change on the same track, or a 0.4 s crossfade to a different one.
 
 **Moods.** `boss.musicMood` is a plain field set by P4. Mocks ignore it.
 
@@ -563,24 +639,24 @@ If the step-C manifest descriptions disagree with this table, the manifest wins.
 
 | Situation | Scopes |
 |---|---|
-| title (from 3 s after the first title frame, or when `Assets.loadRest` finishes, whichever is first, so audio never competes with boot art) | `boot` |
+| title (from 3 s after the first title frame, or as soon as any later state other than loading is reached, so audio never competes with boot art) | `boot` |
 | map | `boot`, `menu` |
 | kennel | `boot`, `kennel` |
-| level with theme T | `boot`, `level:T` (`level:river`, `level:house`, `level:cave` for those themes), plus a byte prefetch of `boss:<key>` |
+| level with theme T | `boot`, `level:T` (`level:river`, `level:house`, `level:cave` for those themes) |
 | boss arena | `boot`, `boss:<key>` |
 
-**Two tiers, because `boot` is large.** The step-C manifest puts 170 ids in `boot`, including all steps, dogs and generic world loops. That is about 300 small files, roughly 1.4–2 MiB of Opus and roughly 35 MiB if all of it were decoded.
+**`boot` is small; the other scopes are fetched in two tiers.** As of 77a917a `boot` holds 31 ids (40 Opus files): the ui sounds, Nobu's core moves and the generic pickups. `tests/audio-coverage.test.js` keeps it to those, ≤ 200 KiB and ≤ 40 requests. Footsteps, dogs and world loops moved to the level and boss scopes.
 
 | Stage | What happens |
 |---|---|
-| Fetch | Active scopes download their compressed bytes, concurrency 6, `boot` first. The bytes are kept in memory, about 2 MiB. |
-| Eager decode | Right after unlock, only hot entries decode: groups `ui`, `player`, `pickup`; the current theme's step surfaces; stingers; the current bed. |
+| Fetch | Active scopes download their compressed bytes, concurrency 6, `boot` first. The bytes are kept in memory. An entry whose files are not generated yet (`status: new` with no `source.generation_id`) is never fetched, so it causes no 404s. |
+| Eager decode | Only hot entries decode as soon as their bytes arrive: groups `ui`, `player`, `player_steps` and `pickup`; stingers; the clock-locked track; the bed that is waiting to play. |
 | Lazy decode | Every other entry decodes on its first `play` or `loop`. That first call gets the synth fallback (or silence, or `loop()` → false). |
 | Eviction | Decoded PCM sits in an LRU capped at 40 MiB. Playing voices and live loops are never evicted. |
 | Leaving a scope | Its compressed bytes are dropped; the HTTP cache keeps them. |
 
 - P1 may narrow world-loop and enemy scopes in the manifest to arrays (e.g. `sfx_world_conveyor_loop` → `["level:3", "level:5", "boss:titan"]`). That is an optimisation, not a requirement.
-- **Music** is never decoded except `clockLocked` tracks. The director sets `preload = 'auto'` on the next likely stream: the level track at the loading screen, boss p1 when the arena builds, and p2 when the boss enters its second-to-last stage.
+- **Music** is never decoded except `clockLocked` tracks. The director sets `preload = 'auto'` on the next likely stream: the stage's track (or boss p1) when the stage theme changes, and the next stage's track one stage ahead during a fight (§6.3).
 - **Startup and the first stage never wait on audio.** `useScopes` returns a promise that nobody awaits. A missing buffer plays the synth fallback or nothing.
 
 ---
@@ -589,13 +665,21 @@ If the step-C manifest descriptions disagree with this table, the manifest wins.
 
 | Test | Owner | Checks |
 |---|---|---|
-| `tests/audio-coverage.test.js` (new) | P1 | (a) Manifest schema: unique ids; bus in `buses`; group in the bus subgroups; scope in `scopes` (string or array); entries with status `new` or `existing` have every listed file under `public/`, skipped with a count while generation is still running and enforced once `docs/audio/.groups_ready` says all groups are done; every `fallback` `synth:<r>` names a key of `SYNTH_RECIPES` (a test-only export from `audio.js`). (b) `legacyMap` covers all 70 recipes and points at real ids; every `legacyResolvers` and `legacyCallSiteOverrides` id exists. (c) **Grep:** every string literal in the first argument of `audio.play(`, `audio.loop?.(` and `audio.playMusic(` in `src/**/*.js`, including both arms of ternaries, resolves through `resolve()` or is a `SONGS` key; otherwise it must be in the test's explicit `IGNORE` list. Dynamic ids come from `FAMILIES` (e.g. `sfx_nobu_step_${SURFACES}`, `sfx_dog_${BREEDS}_{bark,whimper}`, `sfx_nobu_death_${DEATHS}`, `sfx_boss_${BOSS_KEYS}_{defeat,ult_charge,ult_release}`, `mus_boss_${BOSS_KEYS}_{p1,p2}`) and are expanded. (d) No `await audio.` anywhere in `src/`. (e) Importing `audio.js`, `manifest.js` and `director.js` calls neither `fetch` nor `AudioContext` (spied). (f) Scope byte budgets (§11). |
-| `tests/audio-engine.test.js` (new) | P1 | A minimal fake `AudioContext`: voice cap and steal by priority; variant never repeats; `p` → playbackRate with clamps and `P_MODES`; `{volume}`; range cull; loop keep-alive auto-cull and pause freeze; the synth fallback runs when the buffer is missing or not decoded; lazy decode queues; LRU eviction; dedupe within `minInterval`; `setVolumes` ramps; mute; the `bossRoar` resolver by boss key. |
-| `tests/music-director.test.js` (new) | P2 | Fake engine and fake `now()`. explore → boss_intro (−18 dB duck, previous track out) → FIGHT (p1 at bar 1) → phase (riser, duck and sweep; switch at `burst`) → stage 2 (p1 +1st) → stage 3 (p2) → defeated (hush 260 ms, then the defeat SFX, the voice and `stg_boss_defeated` at +0.26). Queen: stage 4 = p2 +1st. Bar quantising: `nextBoundary` is the old track's next bar. Context map: `level1` + `house` → `mus_ride`, `level3` + `cave` → `mus_cave`, `boss` + `boss2` → cat, gauntlet. Level 5 locked offset = `musicTime('level5') mod 60`. Pause, dialogue and low-health (0.4 s hysteresis) params. Bed, zone and spot selection. Invincible rate reaches the deck. `request(null)` fades. |
+| `tests/audio-coverage.test.js` (new) | P1 | (a) Manifest schema: unique ids; bus in `buses`; group in the bus subgroups; scope in `scopes` (string or array); entries with status `new` or `existing` have every listed file under `public/`, skipped with a count while generation is still running and enforced once `docs/audio/.groups_ready` says all groups are done; every `fallback` `synth:<r>` names a key of `SYNTH_RECIPES` (a test-only export from `audio.js`). (b) Every `legacyMap` name is a recipe and points at a real id whose `legacy` list has it; every `legacyResolvers` and `legacyCallSiteOverrides` id exists; the §4.6 allow-list (`LEGACY_CALLS`, `ALIAS_KEPT_FOR`) only shrinks. The §9 field names and shapes on disk, and `normalise()`. (c) **Grep:** every string literal in the first argument of `audio.play(`, `audio.loop?.(` and `audio.playMusic(` in `src/**/*.js`, including both arms of ternaries, resolves through `resolve()` or is a `SONGS` key; otherwise it must be in the test's explicit `IGNORE` list. Dynamic ids come from `FAMILIES` (e.g. `sfx_nobu_step_${SURFACES}`, `sfx_dog_${BREEDS}_{bark,whimper}`, `sfx_nobu_death_${DEATHS}`, `sfx_boss_${BOSS_KEYS}_{defeat,ult_charge,ult_release}`, `mus_boss_${BOSS_KEYS}_{p1,p2}`) and are expanded. (d) No `await audio.` anywhere in `src/`. (e) Importing `audio.js`, `manifest.js` and `director.js` calls neither `fetch` nor `AudioContext` (spied). (f) Scope byte budgets (§11). |
+| `tests/audio-engine.test.js` (new) | P1 | A minimal fake `AudioContext`: voice cap and steal by priority; variant never repeats; `p` → playbackRate with clamps and `P_MODES`; `{volume}`; range cull; loop keep-alive auto-cull and pause freeze; the synth fallback runs when the buffer is missing or not decoded; lazy decode queues; LRU eviction; the repeat gap (`minGapMs`, 25 ms by default); the global, group and bus caps with admit-then-steal, the 15 ms steal fade and synth voices counted; the limiter numbers; keyed ducks (deepest wins, ui never ducked) and the §9 hush; `setVolumes` ramps; mute; the `bossRoar` resolver by boss key. |
+| `tests/music-director.test.js` (new) | P2 | Fake engine and fake `now()`. explore → boss_intro (−18 dB duck, previous track out) → FIGHT (p1 at bar 1) → phase (riser, duck and sweep; switch at `burst`) → stage 2 (p1 +1st) → stage 3 (p2) → defeated (hush 220 ms, then the voice and `stg_boss_defeated` at +0.26, and the defeat SFX unless the boss cued it). Queen: stage 4 = p2 +1st. Bar quantising: the old track's next bar at least 0.1 s ahead, or the next beat past 2.5 s, from the real loop length and the track's rate; p1 → p2 on the bar with the offset carried; a same-track stage keeps its stream. Context map: `level1` + `house` → `mus_ride`, `level3` + `cave` → `mus_cave`, `boss` + `boss2` → cat, gauntlet. Level 5 locked offset = `clock.t mod 58.125`, and a re-lock on the next bar after a drift. Pause, dialogue and low-health (0.4 s hysteresis) params. Bed, zone and spot selection. Invincible rate reaches the deck. `request(null)` fades. |
+| `tests/audio-robustness.test.js` (new in 77a917a) | P1 | Nothing throws into gameplay; unlock inside the gesture with listeners that stay; sticky activation; resume from `'suspended'` or `'interrupted'` at most once per 250 ms; a closed context is rebuilt; the 50 ms / 150 ms hidden-tab fades; the output stage (limiter → mute → master → hide fade); v² sliders; the gamepad unlock and hint; the iOS audio session. |
+| `tests/audio-spatial.test.js` (new in 77a917a) | P1 | The `spatial.js` and `voices.js` helpers: cull distance, the HRTF choice and budget, HRTF off on phones and tablets, camera axes, `fadeToZero`, `minGapOf`. |
+| `tests/save-migrate.test.js` (existing) | P1 | Also: linear volumes from before the v² curve become `√gain` once, and `volCurve: 2` saves are never converted again. |
 | `tests/surfaces.test.js` (new) | P3 | `surfaceFor` per theme, span style and Solid kind, plus a footfall count per anim phase (2 per 2π). |
-| Existing | all | `music-clock`, `reward-audio` and `unload-audio` stay untouched and green. So does every test listed in §4.6. `npm test` and `npm run build` must pass. |
+| Existing | all | `reward-audio` and `unload-audio` stay untouched and green. `music-clock` keeps the legacy transport contract and now also checks that `MarketClock` runs on game time (the same with no context, a suspended one or a running one). The tests that asserted legacy names now assert the ids (§4.6). `npm test` and `npm run build` must pass. |
 | **Asset QA** | P1 | `scripts/check-audio.mjs` (npm script `audio:check`) walks the manifest. For each file it runs `node ~/games/audio-overhaul/scripts/process-audio.mjs --check <file> --kind <music\|ambience\|stinger\|sfx\|ui> [--loop]` (loop for `loop: true`) and prints a table, exiting 1 on failure. It is not part of `npm test`, because it needs ffmpeg and the shared repo. It also checks music loop length against `bars × 60 × beatsPerBar / bpm` within 5 ms (0.5 ms for `clockLocked`). |
-| **Browser playtest** | P2 | In dev, `window.__nobu.audio = audio`, `audio.stats()` (voices per bus, decoded bytes, scopes) and `audio.director.log` (the last 50 transitions with ctx time). Path: menu → L1 → bird boss. Expect no console errors and sensible director log states. |
+| **Browser playtest** | P2 | In dev, `window.__nobu.audio = audio`, `audio.stats()` (voices per bus, decoded bytes, scopes) and `audio.director.log` (the last 50 transitions with ctx time). In any build, `?audiolog=1` also keeps the transitions in `window.__audioLog` (§10.1). Path: menu → L1 → bird boss. Expect no console errors and sensible director log states. |
+
+### 10.1 Debugging
+
+- `?audiolog=1` in the page URL (AUDIO_SPEC §9) makes the director push every transition into `window.__audioLog` as `{ t, from, to, reason }`, where `t` is context time. The array is capped at the last 1000 entries. It works in production builds too.
+- Without the flag, `audio.director.log` keeps the last 50 transitions, and `audio.stats()` reports voices per bus, decoded and fetched bytes, scopes, the deck's current track, HRTF panners in use and `errors` (audio failures counted by kind; each kind is logged to the console once).
 
 ---
 
@@ -608,7 +692,7 @@ There is no byte-budget test today. This adds a separate **audio allowance**; th
 | `public/audio` on disk, both formats | ≤ 64 MiB | 37 MiB of music is on disk now (30 ids × 2 formats); about 11 MiB more for 17 beds; about 6 MiB for about 400 SFX files; about 54 MiB in total |
 | One client's download over a full playthrough (one format) | ≤ 32 MiB | — |
 | Bytes before the title is interactive | **0** | — |
-| `boot` scope, fetched after the title | ≤ 2.0 MiB Opus | about 300 requests at concurrency 6, idle-priority |
+| `boot` scope, fetched after the title | ≤ 200 KiB Opus and ≤ 40 requests (tested) | 31 ids, 40 Opus files (§9) |
 | One `level:T` scope (SFX + bed + spots; music streams separately) | ≤ 1.2 MiB | — |
 | One `boss:<key>` scope (SFX + bed; music streams separately) | ≤ 1.0 MiB | — |
 | One streamed music track | ≈ 0.6–0.9 MiB Opus | — |
@@ -627,11 +711,11 @@ There is no byte-budget test today. This adds a separate **audio allowance**; th
 | 1-Up plays twice (`breakables.js:220-221`) | Delete the `audio.play('oneUp')` at :221; `session.addLife` (`session.js:999`) already plays it | P3 |
 | Water landing plays `land` (`player.js:457`) | `sfx_nobu_splash` | P3 |
 | Rescue barks use `setTimeout` (`dogs.js:131-132`) | Move them into the `update` timeline, which is pause-aware (§8.4) | P3 |
-| Unlock in rAF outside a gesture (`game.js:271`) | `audio.installUnlock(window)` in `main.js` adds capture listeners for `pointerdown`, `keydown`, `touchend` and `click` that call `unlock()` synchronously inside the gesture (and remove themselves once the context runs). `unlock()` creates the context only when `navigator.userActivation?.isActive !== false`, and otherwise only resumes. The rAF call at `game.js:271` stays as a harmless resume attempt | P1 |
+| Unlock in rAF outside a gesture (`game.js:271`) | `audio.installUnlock(window)` in `main.js` adds capture listeners for `pointerdown`, `keydown`, `touchend` and `click` that call `unlock()` synchronously inside the gesture. They are never removed, so later gestures resume a stopped context (§3). `unlock()` creates the context only with transient or sticky user activation, and otherwise only resumes (at most once per 250 ms). The rAF call at `game.js:271` stays as a harmless resume attempt | P1 |
 | `tick` and `fade` ignore `{volume}`; `paw`/`gurgle` treat `p` as volume | Fix the recipes; `P_MODES` | P1 |
-| `muted` is dead; `setVolumes` jumps the gain | Mute toggle; ramps | P1 |
+| `muted` is dead; `setVolumes` jumps the gain; linear sliders | Mute toggle; ramps; v² sliders and a Master slider, with a one-time save migration (§3) | P1 |
 | Pause does not duck; the kennel inherits the previous song | Director `pause` duck; `mus_kennel` on entry | P2 |
-| Per-frame explosion and tally bursts | Engine dedupe and `minInterval` | P1 |
+| Per-frame explosion and tally bursts | Engine repeat gap (`minGapMs`) and voice caps | P1 |
 | Silent boss beats (Cat or Titan defeat, Titan suction, lights-out and ult start, Cone rim slam) | §6.5 | P4 |
 
 ---
@@ -662,7 +746,7 @@ audio.playMusic(name: string): number|null      // unchanged contract; then dire
 audio.stopMusic(): void                          // unchanged; then director.request(null)
 audio.musicTime(name = songName): number|null   // unchanged
 audio.setRate(r: number): void                   // unchanged; then engine.music.setRate(r)
-audio.setVolumes(music: number, sfx: number, ambience = this.ambVol): void   // ramps; ui + voice follow sfx
+audio.setVolumes(music: number, sfx: number, ambience = this.ambVol, master = this.masterVol): void   // slider positions 0..1, gain v²; ramps; ui + voice follow sfx
 audio.setMuted(muted: boolean): void
 audio.unlock(): void                             // gesture-only context creation (§12)
 audio.installUnlock(target = window): void
@@ -670,7 +754,7 @@ audio.setHidden(hidden: boolean): void           // unchanged contract; also pau
 audio.attach(game, save?): void                  // starts the engine rAF tick (listener, culling, ducks, director.update);
                                                  // applies save volumes/mute and subscribes to save changes
 audio.setDirector(director: { bind(engine, synth): void, request(name: string|null): void, update(dt: number, game): void }): void
-audio.stats(): { voices: {sfx, ui, voice, loops, spots}, decodedBytes: number, fetchedBytes: number, scopes: string[], deck: {id, state}|null }
+audio.stats(): { voices: {sfx, ui, voice, loops, spots, music}, decodedBytes: number, fetchedBytes: number, scopes: string[], deck: {id, state}|null, hrtf: number, errors: Record<string, number> }
 audio.songMuted: boolean                         // director-owned; _schedule skips _playStep when true
 audio.director: object|null                      // the registered director (dev log access)
 audio.x: SampleEngine|null                       // null until unlock() with a real AudioContext
@@ -685,7 +769,8 @@ engine.useScopes(names: string[]): Promise<void>  // declarative; never awaited 
 engine.has(id): boolean     // manifest has playable files for this browser
 engine.ready(id): boolean   // decoded (sfx/amb) or canplaythrough (stream)
 engine.duck(key: string, db: number, { attack=0.03, hold=0, release=0.3, lowpassHz=null, bus='music' } = {}): void   // db 0 releases the key
-engine.hush(ms: number, { keep = ['boss', 'boss_voice'] } = {}): void
+engine.hush(ms = 220, { keep = ['boss', 'boss_voice'], musicDb = -30, ambienceDb = -30, sfxDb = -12, attack = 0.01, release = 0.3 } = {}): void
+engine.setOutput(node): void                      // routes the mute gain into audio.js's output stage (§3)
 engine.setBed(id: string|null, { fade=1.5, gainDb=0, lowpassHz=null } = {}): void
 engine.spot(id: string, { minDist=10, maxDist=30 } = {}): void   // a random-position one-shot around the listener (ambience bus)
 engine.setListener(pos, forward, up): void        // used by frame(); exposed for tests
@@ -696,7 +781,7 @@ engine.music: MusicDeck
   deck.current: Track|null
   deck.fadeOut(track = current, { at=now, fade=0.3 }): void
   deck.crossfade(id, { at=now, dur=1.5, offset=0 }): Track                // equal-power
-  deck.nextBoundary(track, unit: 'bar'|'beat', after = now): number|null
+  deck.posAt(track, t = now): number             // song seconds from bar 1, unwrapped (bar lines: director.js nextLine(), §6.3)
   deck.setRate(r): void                                                    // legacy rate × semitone factor
   deck.setTone({ semitones=0, lowpassHz=20000, highShelfDb=0, gainDb=0 }, ramp = 0.3): void
   deck.tapeStop(dur = 0.6, to = 0.8, back = 0.2): void
@@ -706,9 +791,9 @@ engine.music: MusicDeck
 export const MANIFEST: Map<string, Entry>            // Entry = a sound_manifest.json `sounds[]` item
 export const ALIAS: Record<string, string>           // = legacyMap
 export const P_MODES: Record<string, {mode: 'pitch'|'volume', clamp?: [number, number]}>
-export const GROUP_DEFAULTS: Record<string, {range: number, ref: number, rolloff: number, minInterval: number}> & {duckIds: string[]}
+export const GROUP_DEFAULTS: Record<string, {range: number, ref: number, rolloff: number, minInterval: number}> & {byId: Record<string, {minInterval}>, duckIds: string[]}
 export const FAMILIES: Record<string, string[]>
-export function resolve(name: string, ctx?: {bossKey?: string, variant?: string}): {id, entry, pMode, clamp}|null
+export function resolve(name: string, ctx?: {bossKey?: string, variant?: string}): {id, entry, pMode, clamp, synth}|null
 export function urlsFor(entry, ext = pickExt()): string[]
 export function entriesInScopes(names: string[]): Entry[]
 ```
@@ -789,3 +874,36 @@ P1 also does:
 | `stg_new_record` | the tally's new best chain |
 
 - Dialogue typewriter blips stay synth (`ui_dialog_blip` / `ui_dialog_blip_low`, `status: synth`).
+
+---
+
+## 14. Deviations from AUDIO_SPEC §9
+
+AUDIO_SPEC §9 lets a game keep a deviation when it has a reason, written here. "Spec" quotes AUDIO_SPEC (§9 unless another section is named).
+
+| Item | Spec | nobu | Why |
+|---|---|---|---|
+| Low-health filter | 1.2 kHz low-pass | 4 kHz low-pass, plus a −1.5 dB duck (§6.4) | A maskless Nobu can spend a whole fight one hit from death, so the boss theme must stay clear. At 1.2 kHz it was buried in the integration playtest. |
+| Low-health trigger | Enter below 25 % health, exit above 30 % | Mask 0, no guard and not invincible, in a live boss fight only. It enters after 0.4 s and leaves at once. | nobu has no HP bar. Levels get no low-health layer, because masks are 0 for much of normal play, so it would always be on. |
+| Level 5 loop | 32 bars at the track's BPM (PROMPT_GUIDE: 60 s at 128 BPM), and transitions on the old track's next bar | 31 bars, 58.125 s. The track starts at `now + 0.05` at the `MarketClock` position, not on a bar line, and re-locks on the next bar after a drift over 30 ms (§6.1). | The 32-bar cut clicked at the loop seam. The track follows `MarketClock`, which runs on game time, so the clock decides where the track is, not the old track's bar grid. |
+| Final-blow near-silence | Music and ambience −30 dB, non-player sfx −12 dB | The same values and times, but the `boss` and `boss_voice` groups are not hushed (`keep`), and the boss track fades out over 80 ms instead of sitting at −30 dB | The killing `sfx_boss_hit`, the boss's defeat cue and its voice must ring through the silence. The session calls `stopMusic()` on the defeat (transport semantics), and the victory comes from `stg_boss_defeated` and `stg_level_complete`. |
+| Boss stage changes on the same track | Transitions on the next bar (at least 0.1 s ahead) | p1 → p1 +1st and queen p2 → p2 +1st change key at the evolve burst, not on a bar line. The fight's p1 starts at `now + 0.05`, on "FIGHT!". | The burst is the downbeat: the key change lands with the hit. At the fight start no track is audible to quantise against, because the intro faded it out. |
+| Pause | Music −8 dB with a 900 Hz low-pass, ambience −10 dB | The same, and every keep-alive loop also fades to 0, with its keep-alive timer frozen | The world stands still behind the pause menu, so its machinery loops (sfx bus) go quiet too, and they resume without restarting. |
+| Phones and tablets | A global cap of 32 voices on desktop; at most 8 HRTF panners | 24 voices and no HRTF (all panners equalpower) | The CPU cost of HRTF panners and voices matters on phones and tablets. The spec gives only desktop values. |
+| Voice slider | §3: master, music, sfx and voice (where present) get sliders | The voice and ui buses follow the Sound effects slider; Ambience has its own slider | The voice bus carries only the bosses' vocal sounds (`vo_boss_*`). There are no spoken lines. |
+
+---
+
+## 15. Not built yet
+
+AUDIO_SPEC items with no code (or no files) as of 77a917a.
+
+- **The SFX, ambience, ui and voice files.** 288 manifest entries (228 sfx, 27 ambience, 19 ui, 14 voice) are `status: new` with no generation record. They are 402 queued ElevenLabs generations; see `docs/audio/gen_plan/README.md`. Until they land, these ids play their synth fallback or nothing, and the engine never fetches them. Only the 30 music ids (23 loops and 7 stingers) and the shared heartbeat have files on disk, in both formats.
+- **The rest of the shared generic pack.** Only the heartbeat is installed. The pack's riser, phase hit and intro impact (`~/games/audio-overhaul/shared-pack/`) are not; nobu's own `sfx_boss_phase_riser` and `sfx_boss_intro_impact` wait in the generation queue.
+- **The AAC priming and padding gap on streamed `.m4a` loops in Safari.** Streamed music loops with `el.loop`, so the encoder's priming and padding silence can sound at the seam where Safari plays the AAC file. Nothing trims it yet. The per-entry `stream: false` switch (§6.2) would decode the track instead, but no entry sets it.
+- **Settings changed in another tab** do not reach a tab that is already open. `audio.attach` listens to `save.subscribe`, which fires only in its own tab; nothing listens for the `storage` event.
+- **The synth Level 5 transport drifts during pause when there are no samples.** `musicTime` keeps advancing during pause (the §6.1 contract) while `MarketClock` stands still. The director's re-lock only moves the sample track, so with no `mus_level5` sample the synth song ends up behind or ahead of the platforms by the time spent paused.
+- **A `combat` music state** (spec §5 minimum states). The director has no combat layer: enemy encounters in levels play over the level track.
+- **A checkpoint stinger** (spec §5). Checkpoints play `sfx_pickup_checkpoint` on the sfx bus. There is no `stg_*` for them.
+- **Manifest forms the code does not read:** `fallback: "legacy:<name>"`, `duck: "voice"` and `duck: {db, holdMs}` (voice lines duck music by bus, `buses.voice.ducksMusicDb`), and `spatial: "2d"` (screen-x panning; `normalise()` treats it as unpanned). No entry uses them today.
+- **The stinger loudness check** (spec §9: stingers within ±3 LU of −16 LUFS). `npm run audio:check` runs `process-audio.mjs --check`, which peak-normalises stingers and checks their peak only.

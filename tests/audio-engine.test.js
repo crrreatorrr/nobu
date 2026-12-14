@@ -706,17 +706,17 @@ describe('variants and jitter', () => {
       x.play(r, 3);
       const v = [...x.voices][0];
       expect(Math.abs(v.src.playbackRate.value - 1)).toBeLessThanOrEqual(j + 1e-9);
-      expect(Math.abs(dbOf(v.gain.gain.value / (Math.pow(10, r.entry.gainDb / 20) * 1.5)))).toBeLessThanOrEqual(1 + 1e-9);
+      expect(Math.abs(dbOf(v.gain.gain.value / (Math.pow(10, r.entry.gainDb / 20) * 1.5)))).toBeLessThanOrEqual(GAIN_JITTER_DB + 1e-9);
     }
     // p 0 in volume mode is silent: no voice is taken.
     ctx.currentTime += 0.05;
     expect(x.play(r, 0)).toBe(false);
   });
 
-  it('uses no gain jitter on ui or stingers, and an entry gainJitterDb overrides the ±1 dB', () => {
+  it('uses no gain jitter on ui or stingers, and an entry gainJitterDb overrides the ±1.5 dB', () => {
     expect(gainJitterDbOf(MANIFEST.get('ui_move'))).toBe(0);
     expect(gainJitterDbOf(MANIFEST.get('stg_rescue'))).toBe(0);
-    expect(gainJitterDbOf(MANIFEST.get('sfx_impact_heavy'))).toBe(1);
+    expect(gainJitterDbOf(MANIFEST.get('sfx_impact_heavy'))).toBe(1.5);
     expect(gainJitterDbOf({ bus: 'sfx', group: 'enemy', gainJitterDb: 3 })).toBe(3);
     expect(pitchJitterOf({})).toBe(0.03);
   });

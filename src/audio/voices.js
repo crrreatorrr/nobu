@@ -47,7 +47,7 @@ export const KEY_FADE = 0.04;
  */
 export const SYNTH_VOICE_LIFE = 0.4;
 /** Default gain jitter, ± dB, for every play outside ui / music / stingers; an entry's `gainJitterDb` overrides. */
-export const GAIN_JITTER_DB = 1;
+export const GAIN_JITTER_DB = 1.5; // AUDIO_SPEC §4
 /** Default pitch jitter (fraction of the rate) when an entry has no `pitchJitter`. */
 export const PITCH_JITTER = 0.03;
 /** playbackRate bounds after `p` and jitter compose. */
@@ -58,7 +58,7 @@ const NO_GAIN_JITTER_GROUPS = new Set(['ui', 'stinger', 'music']);
 /** Pitch jitter fraction of an entry (its `pitchJitter`, default 0.03). */
 export const pitchJitterOf = (e) => (Number.isFinite(e?.pitchJitter) ? Math.max(0, e.pitchJitter) : PITCH_JITTER);
 
-/** Gain jitter (± dB) of an entry: its `gainJitterDb`, else 0 for ui / music / stingers, else ±1 dB. */
+/** Gain jitter (± dB) of an entry: its `gainJitterDb`, else 0 for ui / music / stingers, else ±1.5 dB. */
 export function gainJitterDbOf(e) {
   if (Number.isFinite(e?.gainJitterDb)) return Math.max(0, e.gainJitterDb);
   if (e?.bus === 'ui' || e?.bus === 'music' || NO_GAIN_JITTER_GROUPS.has(e?.group)) return 0;
