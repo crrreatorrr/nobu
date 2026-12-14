@@ -3,36 +3,96 @@
 // spatial voices and listener, keyed loops, ducking and hush, ambience beds and spots, and the
 // MusicDeck. It is created only inside audio.unlock() with a live AudioContext; importing this
 // module does nothing. Nothing here is ever awaited by gameplay, and missing files are normal:
-// they simply leave the synth fallback in charge.
+// they simply leave the synth fallback in charge. No public method throws (see guard() at the end):
+// a failing Web Audio call degrades to silence and is logged once.
+//
+// Voice limits and variation live in voices.js, panner and listener helpers in spatial.js.
 import { BUSES, GROUP_DEFAULTS, MANIFEST, defaultsFor, entriesInScopes, pickExt, resolve, scopesOf, urlsFor } from './manifest.js';
+import {
+  HRTF_CAP, HRTF_CAP_TOTAL, MAX_DISTANCE, cameraAxes, configurePanner, cullDistanceOf, detectHrtf, dist, newVec,
+  placeListener, placePanner, readPos, readVec, wantsHrtf,
+} from './spatial.js';
+import {
+  BUS_CAPS, DEFAULT_MAX_INSTANCES, GLOBAL_CAP, GLOBAL_CAP_LOW_POWER, GROUP_CAPS, KEY_FADE, LOOP_CAP, NO_VICTIM, RATE_MAX, RATE_MIN,
+  STEAL_FADE, SYNTH_VOICE_LIFE, VariantPicker, admit, fadeToZero, gainJitterDbOf, minGapOf, pitchJitterOf,
+} from './voices.js';
+
+export { BUS_CAPS, GROUP_CAPS, GLOBAL_CAP, LOOP_CAP, HRTF_CAP, HRTF_CAP_TOTAL, MAX_DISTANCE, STEAL_FADE };
 
 const dB = (db) => (db <= -80 ? 0 : Math.pow(10, db / 20));
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const MiB = 1024 * 1024;
+const EMPTY = Object.freeze({});
 
-/** Voice caps per bus key (§4.3). `spots` are ambience one-shots, `music` the stingers. */
-export const BUS_CAPS = Object.freeze({ sfx: 28, ui: 8, voice: 4, spots: 4, music: 4 });
-export const LOOP_CAP = 16;
-export const HRTF_CAP = 6;
 export const POOL_CAP = 48;
 export const LRU_CAP_BYTES = 40 * MiB;
 export const FETCH_CONCURRENCY = 6;
 /** A loop that was not kept alive for this long (loop clock, frozen while paused) is culled. */
 export const LOOP_KEEPALIVE = 0.25;
-const HOT_GROUPS = new Set(['ui', 'player', 'player_steps', 'pickup']);
-const COMBAT_GROUPS = new Set(['enemy', 'prop', 'dogs', 'pickup']);
-const STINGER_FADES_DECK = new Set(['stg_level_complete', 'stg_game_over']);
+/** Loop fades (§5.4): in 0.12 s linear from 0, out 0.15 s linear to 0, then stop. */
+export const LOOP_FADE_IN = 0.12;
+export const LOOP_FADE_OUT = 0.15;
+/** A loop that started stops only past its cull distance + this many metres (hysteresis). */
+export const LOOP_HYSTERESIS = 4;
+/** A one-shot with a linear gain below this is not started (it would only take a voice). */
+const SILENT = 1e-4;
 
-function vec(v) {
-  if (!v) return null;
-  const x = +v.x, y = +v.y, z = +v.z;
-  return Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z) ? { x, y, z } : null;
+/**
+ * The master limiter (AUDIO_SPEC §9): a DynamicsCompressorNode at threshold −6 dB, knee 0 (hard),
+ * ratio 8:1, attack 3 ms, release 250 ms, in front of the master (mute) gain. Every bus, the synth
+ * trims and the deck feed it; only the master gain connects to ctx.destination.
+ */
+export const LIMITER = Object.freeze({ threshold: -6, ratio: 8, knee: 0, attack: 0.003, release: 0.25 });
+
+/**
+ * Music ducks the engine applies by itself (SOUND_ARCHITECTURE §3 table, AUDIO_SPEC §3). Times
+ * are seconds; the duck gain moves with setTargetAtTime (time constant = time / 3, so it is ~95%
+ * there after `attack` / `release`).
+ * - voice: any voice-bus line (vo_boss_*, group boss_voice): music −6 dB, taken from the manifest's
+ *   `buses.voice.ducksMusicDb` when it is a number; attack 30 ms; held for the line's length
+ *   (overlapping lines extend the hold); release 300 ms.
+ * - impact: the one-shots in GROUP_DEFAULTS.duckIds (heavy hits, boss slams): −4 dB, attack 30 ms,
+ *   held 250 ms, release 300 ms.
+ * - stinger: any stg_* one-shot: −8 dB, attack 50 ms, held for the stinger's length, then a
+ *   500 ms release (AUDIO_SPEC §9). Stingers route after the duck, so they are not ducked by
+ *   themselves. stg_level_complete and stg_game_over fade the deck out over 0.3 s instead.
+ * Director-owned ducks (dialogue, pause, boss_intro, evolve, low_health, dying) come through duck().
+ * Ducks are keyed and the deepest active key wins per bus: they never multiply and one key never
+ * overwrites another.
+ */
+export const AUTO_DUCKS = Object.freeze({
+  voice: Object.freeze({ db: -6, attack: 0.03, release: 0.3 }),
+  impact: Object.freeze({ db: -4, attack: 0.03, hold: 0.25, release: 0.3 }),
+  stinger: Object.freeze({ db: -8, attack: 0.05, release: 0.5 }),
+});
+/** The voice-line music duck in dB: the manifest's `buses.voice.ducksMusicDb`, else −6. */
+export const voiceDuckDb = () => (Number.isFinite(BUSES?.voice?.ducksMusicDb) ? BUSES.voice.ducksMusicDb : AUTO_DUCKS.voice.db);
+/**
+ * The final-blow near-silence, hush() (AUDIO_SPEC §9): music and ambience −30 dB, sfx groups other
+ * than Nobu's own (player, player_steps) and the `keep` groups −12 dB; attack 10 ms, held 220 ms
+ * (or the `ms` given), release 300 ms. The ui bus is never ducked.
+ */
+export const HUSH = Object.freeze({ musicDb: -30, ambienceDb: -30, sfxDb: -12, attack: 0.01, holdMs: 220, release: 0.3 });
+const HUSH_SPARED = new Set(['player', 'player_steps']);
+const STINGER_FADES_DECK = new Set(['stg_level_complete', 'stg_game_over']);
+const HOT_GROUPS = new Set(['ui', 'player', 'player_steps', 'pickup']);
+
+// ---------------------------------------------------------------- logging
+
+const MAX_WARNINGS = 12;
+const warned = new Set();
+/** Logs a message once (and at most MAX_WARNINGS distinct ones per page). */
+export function logOnce(msg) {
+  if (warned.has(msg) || warned.size > MAX_WARNINGS) return;
+  warned.add(msg);
+  try {
+    console.warn('[audio] ' + (warned.size > MAX_WARNINGS ? 'further audio warnings are not logged' : msg));
+  } catch { /* no console */ }
 }
+
 /** Files exist for this entry: kept files, or generated ones with their generation record. */
 export const generated = (e) => e.status === 'existing' || (e.status === 'new' && !!e.source?.generation_id);
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-const posOf = (opts) => vec(opts?.entity?.pos) || vec(opts?.pos);
 
 /** Smoothly move an AudioParam (or a plain {value} in fakes) to v. */
 function glide(param, v, t, tc) {
@@ -48,6 +108,10 @@ function setAt(param, v, t) {
   else param.value = v;
 }
 
+const CURVE_N = 32;
+/** A stream that stalls before its first 'playing' event fails after this long (ms). */
+export const STREAM_STALL_MS = 4000;
+
 /** Music streams (and a decoded clock-locked track) in two or more slots, with tone and rate. */
 export class MusicDeck {
   constructor(engine) {
@@ -58,6 +122,9 @@ export class MusicDeck {
     this.semitones = 0;
     this.elements = new Map(); // prefetched <audio> per id
     this.hidden = false;
+    // Crossfade curves, reused (setValueCurveAtTime copies them).
+    this._inC = new Float32Array(CURVE_N);
+    this._outC = new Float32Array(CURVE_N);
   }
 
   get now() { return this.x.now; }
@@ -77,7 +144,7 @@ export class MusicDeck {
     if (!e) return false;
     if (MusicDeck.decoded(e)) return this.x._decoded(id);
     const el = this.elements.get(id);
-    return !!el && el.readyState >= 3;
+    return !!el && el.readyState >= 3 && this.x.has(id);
   }
 
   prefetch(id) {
@@ -88,18 +155,40 @@ export class MusicDeck {
     if (el && el.preload !== 'auto') { el.preload = 'auto'; try { el.load?.(); } catch { /* retried on start */ } }
   }
 
+  /** The prefetched (shared) element of an id, created on first use. */
   _element(id) {
     let el = this.elements.get(id);
     if (el) return el;
-    const url = urlsFor(MANIFEST.get(id), this.x.ext)[0];
+    el = this._newElement(id);
+    if (el) this.elements.set(id, el);
+    return el;
+  }
+
+  /**
+   * An element for a new track: the id's shared one when no live track holds it, else a fresh one
+   * of its own, so a track fading out never pauses (or seeks) the track that replaces it.
+   */
+  _trackElement(id) {
+    const shared = this._element(id);
+    if (!shared) return null;
+    for (const t of this.tracks) if (t.el === shared && t.state !== 'stopped' && t.state !== 'failed') return this._newElement(id);
+    return shared;
+  }
+
+  _newElement(id) {
+    const url = this.x._urls(id)[0];
     if (!url || typeof Audio !== 'function') return null;
-    el = new Audio();
+    const el = new Audio();
     el.preload = 'none';
     el.loop = true;
     el.preservesPitch = false; el.mozPreservesPitch = false; el.webkitPreservesPitch = false;
     el.src = url;
-    el.addEventListener?.('error', () => { this.x._missing(id); });
-    this.elements.set(id, el);
+    // A stream that fails to load is marked missing once (never retried); its tracks fail
+    // (state 'failed'), so the director falls back to the synth song and has() stays false.
+    el.addEventListener?.('error', () => {
+      this.x._missing(id, 'stream error');
+      for (const t of this.tracks) if (t.el === el) this._fail(t, 'stream error');
+    });
     return el;
   }
 
@@ -119,12 +208,41 @@ export class MusicDeck {
     return track;
   }
 
-  /** Song position (seconds from bar 1, not wrapped) of a track at context time t. */
+  /**
+   * Song position (seconds from bar 1, not wrapped) of a track at context time t, extrapolated from
+   * its last anchor. Streamed tracks are re-anchored from el.currentTime each frame (reanchor()).
+   */
   posAt(track, t = this.now) { return track.anchorPos + (t - track.anchorTime) * track.rate; }
+
+  /** The loop length a streamed element really wraps at: its file duration once known, else loopSeconds. */
+  static wrapOf(track) {
+    const d = track.el?.duration;
+    return Number.isFinite(d) && d > 0 ? d : track.meta.loopSeconds || Infinity;
+  }
+
+  /**
+   * Re-anchors a playing stream from its element clock (unwrapped: `base` grows by the file length
+   * at every wrap), so a file whose real length differs from loopSeconds never drifts. The real
+   * length also becomes meta.loopSeconds (the bar grid's source of truth, AUDIO_SPEC §9).
+   */
+  _reanchor(track, now) {
+    const el = track.el;
+    if (!track.started || el.paused || this.hidden || now < track.anchorTime) return;
+    const ct = el.currentTime;
+    if (!Number.isFinite(ct)) return;
+    const wrap = MusicDeck.wrapOf(track);
+    if (Number.isFinite(wrap) && wrap !== track.meta.loopSeconds && Number.isFinite(el.duration)) track.meta.loopSeconds = wrap;
+    if (ct + 0.5 < track.lastElTime && Number.isFinite(wrap)) track.base += wrap;
+    track.lastElTime = ct;
+    const pos = track.base + ct;
+    if (Math.abs(pos - this.posAt(track, now)) > 0.05) { track.anchorPos = pos; track.anchorTime = now; }
+  }
 
   _begin(track) {
     if (track.state !== 'pending') return;
     const x = this.x, now = this.now, e = track.entry;
+    // A track whose file is missing (404, decode error) never starts: end it rather than retry each frame.
+    if (!x.has(track.id)) { if (this.current === track) this.current = null; this._end(track); return; }
     const at = Math.max(track.startAt, now);
     if (MusicDeck.decoded(e)) {
       const buf = x._buffer(track.id);
@@ -133,7 +251,7 @@ export class MusicDeck {
       src.buffer = buf;
       src.loop = !!e.loop;
       const loopLen = track.meta.loopSeconds && track.meta.loopSeconds <= buf.duration + 1e-3 ? track.meta.loopSeconds : buf.duration;
-      if (e.loop) { src.loopStart = 0; src.loopEnd = loopLen; }
+      if (e.loop) { src.loopStart = 0; src.loopEnd = loopLen; track.meta.loopSeconds = loopLen; }
       setAt(src.playbackRate, track.rate, now);
       src.connect(track.gain);
       const pos = this.posAt(track, at);
@@ -141,21 +259,36 @@ export class MusicDeck {
       src.start(at, offset);
       track.src = src;
     } else {
-      const el = this._element(track.id);
+      const el = this._trackElement(track.id);
       if (!el) { track.state = 'stopped'; this.tracks.delete(track); return; }
       el.preload = 'auto';
       if (!el._nobuNode) el._nobuNode = x.ctx.createMediaElementSource(el);
       el._nobuNode.connect(track.gain);
       track.el = el; track.node = el._nobuNode;
       try { el.playbackRate = track.rate; } catch { /* rate unsupported */ }
-      try { el.currentTime = Math.max(0, this.posAt(track, at)) % (track.meta.loopSeconds || Infinity); } catch { /* before metadata */ }
+      const want = Math.max(0, this.posAt(track, at)), wrap = MusicDeck.wrapOf({ el, meta: track.meta });
+      const inFile = Number.isFinite(wrap) ? want % wrap : want;
+      track.base = want - inFile; track.lastElTime = inFile;
+      try { el.currentTime = inFile; } catch { /* before metadata */ }
       const go = () => {
         if (track.state !== 'playing' || this.hidden) return;
-        el.play?.()?.catch?.(() => {});
+        let p;
+        try { p = el.play?.(); } catch (err) { this._playRefused(track, err); return; }
+        p?.catch?.((err) => this._playRefused(track, err));
       };
       el.addEventListener?.('playing', () => {
         // The element clock is not sample-locked to the context: re-anchor on the real start.
-        track.anchorTime = this.now; track.anchorPos = el.currentTime || 0;
+        track.started = true;
+        track.lastElTime = el.currentTime || 0;
+        track.anchorTime = this.now; track.anchorPos = track.base + track.lastElTime;
+      }, { once: true });
+      // A stream that stalls before it ever plays, and is still not playing STREAM_STALL_MS later, fails.
+      el.addEventListener?.('stalled', () => {
+        if (track.started || track.stallTimer) return;
+        track.stallTimer = setTimeout(() => {
+          track.stallTimer = null;
+          if (!track.started && track.state === 'playing' && !this.hidden) this._fail(track, 'stream stalled');
+        }, STREAM_STALL_MS);
       }, { once: true });
       const delay = at - now;
       if (delay > 0.01) setTimeout(go, delay * 1000); else Promise.resolve().then(go);
@@ -167,7 +300,8 @@ export class MusicDeck {
   }
 
   fadeOut(track = this.current, { at = this.now, fade = 0.3 } = {}) {
-    if (!track || track.state === 'stopped') return;
+    if (!track) return;
+    if (track.state === 'stopped' || track.state === 'failed') { if (this.current === track) this.current = null; return; }
     const g = track.gain.gain;
     g.cancelScheduledValues?.(at);
     if (g.setTargetAtTime) g.setTargetAtTime(0, at, Math.max(0.005, fade / 3)); else g.value = 0;
@@ -179,14 +313,37 @@ export class MusicDeck {
     setTimeout(() => this._end(track), Math.max(0, (end - this.now) * 1000) + 50);
   }
 
+  /** el.play() rejected: autoplay refusal fails the track only; any other error also marks the id missing. */
+  _playRefused(track, err) {
+    if (track.state !== 'playing') return;
+    const name = err?.name || '';
+    if (name === 'AbortError') return; // a pause() interrupted it: not a failure
+    if (name !== 'NotAllowedError') this.x._missing(track.id, 'play: ' + (name || err));
+    this._fail(track, 'play refused: ' + (name || err));
+  }
+
+  /**
+   * A streamed track that cannot play: state 'failed' (it stays deck.current, so the director can
+   * see it and fall back to the synth song), its nodes released, logged once.
+   */
+  _fail(track, why) {
+    if (track.state === 'stopped' || track.state === 'failed') return;
+    logOnce(`music ${track.id} failed (${why}): synth song instead`);
+    this._end(track);
+    track.state = 'failed';
+  }
+
   _end(track) {
-    if (track.state === 'stopped') return;
+    if (track.state === 'stopped' || track.state === 'failed') return;
+    if (track.stallTimer) { clearTimeout(track.stallTimer); track.stallTimer = null; }
     track.state = 'stopped';
     this.tracks.delete(track);
     try { track.src?.disconnect(); } catch { /* fine */ }
     if (track.el) {
       try { track.el.pause(); } catch { /* fine */ }
       try { track.node?.disconnect(); } catch { /* fine */ }
+      // A track's own (non-shared) element is dropped: release its connection and buffer.
+      if (this.elements.get(track.id) !== track.el) { try { track.el.removeAttribute?.('src'); track.el.load?.(); } catch { /* fine */ } }
     }
     try { track.gain.disconnect(); } catch { /* fine */ }
   }
@@ -196,7 +353,7 @@ export class MusicDeck {
     const old = this.current;
     const track = this.start(id, { at, offset, fadeIn: 0.005 });
     if (!track) return null;
-    const n = 32, inC = new Float32Array(n), outC = new Float32Array(n);
+    const inC = this._inC, outC = this._outC, n = CURVE_N;
     const level = dB(track.gainDb), oldLevel = old ? (old.gain.gain.value || dB(old.gainDb)) : 0;
     for (let i = 0; i < n; i++) {
       const k = (i / (n - 1)) * Math.PI / 2;
@@ -205,7 +362,7 @@ export class MusicDeck {
     const d = Math.max(0.01, dur);
     const g = track.gain.gain;
     if (g.setValueCurveAtTime) { g.cancelScheduledValues?.(at); g.setValueCurveAtTime(inC, at, d); }
-    if (old && old.state !== 'stopped') {
+    if (old && old.state !== 'stopped' && old.state !== 'failed') {
       const og = old.gain.gain;
       if (og.setValueCurveAtTime) { og.cancelScheduledValues?.(at); og.setValueCurveAtTime(outC, at, d); }
       old.state = old.state === 'pending' ? 'pending' : 'stopping';
@@ -215,18 +372,8 @@ export class MusicDeck {
         setTimeout(() => this._end(old), Math.max(0, (at + d - this.now) * 1000) + 100);
       }
     }
-    this.current = track;
+    this.current = track.state === 'stopped' ? null : track;
     return track;
-  }
-
-  /** The next bar or beat line of `track` after `after`, in context time; null without a bpm. */
-  nextBoundary(track = this.current, unit = 'bar', after = this.now) {
-    const bpm = track?.meta?.bpm;
-    if (!bpm || !(track.rate > 0)) return null;
-    const len = (60 / bpm) * (unit === 'bar' ? track.meta.beatsPerBar : 1);
-    const pos = this.posAt(track, after);
-    const n = Math.ceil(pos / len - 1e-9);
-    return after + (n * len - pos) / track.rate;
   }
 
   setRate(r) {
@@ -294,40 +441,57 @@ export class MusicDeck {
     this.hidden = !!hidden;
     for (const t of this.tracks) {
       if (!t.el) continue;
-      if (hidden) { try { t.el.pause(); } catch { /* fine */ } } else if (t.state === 'playing') t.el.play?.()?.catch?.(() => {});
+      if (hidden) { try { t.el.pause(); } catch { /* fine */ } } else if (t.state === 'playing') { try { t.el.play?.()?.catch?.(() => {}); } catch { /* fine */ } }
     }
   }
 
   frame() {
-    for (const t of this.tracks) if (t.state === 'pending') this._begin(t);
+    const now = this.now;
+    for (const t of this.tracks) {
+      if (t.state === 'pending') this._begin(t);
+      else if (t.state === 'playing' && t.el) this._reanchor(t, now);
+    }
   }
+}
+
+/** onended of a one-shot source (shared, so no closure per play). `this` is the source node. */
+function onVoiceEnded() {
+  const v = this._nobuVoice;
+  this._nobuVoice = null;
+  if (v && v.src === this) v.engine._ended(v);
 }
 
 export class SampleEngine {
   /**
    * @param ctx a live AudioContext (or a test fake)
    * @param synth the AudioEngine: its master, musicGain and sfxGain are (re)created here
-   * @param options.fetch injectable fetch; options.ext 'ogg' | 'm4a'
+   * @param options.fetch injectable fetch; options.ext 'ogg' | 'm4a';
+   *   options.hrtf false forces equalpower panning everywhere (default: on, except phones/tablets);
+   *   options.voiceCap the global one-shot cap (default 32, 24 on phones/tablets)
    */
-  constructor(ctx, synth, { fetch: fetchFn, ext } = {}) {
+  constructor(ctx, synth, { fetch: fetchFn, ext, hrtf, voiceCap } = {}) {
     this.ctx = ctx;
     this.synth = synth;
     this.fetchFn = fetchFn || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
     this.ext = ext || pickExt();
+    const lowPower = !detectHrtf();
+    this.hrtfEnabled = typeof hrtf === 'boolean' ? hrtf : !lowPower;
+    this.voiceCap = voiceCap > 0 ? voiceCap : lowPower ? GLOBAL_CAP_LOW_POWER : GLOBAL_CAP;
     this.context = { bossKey: null };
     this.muted = false;
     this.paused = false;
+    this.onMissing = null; // optional (id) => void, e.g. for the director
 
+    // Graph: buses (duck → slider gain) → limiter → master (mute) → destination.
     const c = ctx;
     this.masterGain = c.createGain();
     this.masterGain.connect(c.destination);
     const lim = c.createDynamicsCompressor();
-    setAt(lim.threshold, -6, 0); setAt(lim.ratio, 8, 0); setAt(lim.knee, 3, 0); setAt(lim.attack, 0.003, 0); setAt(lim.release, 0.25, 0);
+    for (const k of ['threshold', 'ratio', 'knee', 'attack', 'release']) setAt(lim[k], LIMITER[k], 0);
     lim.connect(this.masterGain);
     this.limiter = lim;
     synth.master = lim;
 
-    // Buses: input (the duck) → gain (the slider) → limiter.
     this.buses = {};
     for (const name of ['music', 'sfx', 'ambience', 'ui', 'voice']) {
       const duck = c.createGain(), gain = c.createGain();
@@ -362,24 +526,56 @@ export class SampleEngine {
     this.loops = new Map();
     this.loopClock = 0;
     this._lastFrame = null;
-    this.lastPlay = new Map();
-    this.lastVariant = new Map();
-    this.bags = new Map();
-    this.ducks = new Map();
-    this.listener = { active: false, pos: { x: 0, y: 0, z: 0 } };
+    this.lastPlay = new Map(); // id → {t, has, x, y, z} (reused)
+    this.variants = new VariantPicker(() => Math.random());
+    this.ducks = new Map(); // key → {key, db, lowpassHz, bus, release, expires} (reused per key)
+    this.listener = { active: false, pos: newVec(), fwd: { x: 0, y: 0, z: -1 }, up: { x: 0, y: 1, z: 0 } };
     this.store = new Map(); // id → {state, bytes[], buffers[], decodedBytes, fetchedBytes, lastUsed, wanted}
     this.scopes = [];
     this._queue = [];
     this._inflight = 0;
     this._waiters = [];
-    this.pool = { gains: [], panners: [] };
+    this.pool = { gains: [], panners: [], voices: [] };
     this.hrtf = 0;
     this.music = new MusicDeck(this);
+    // Caches and scratch vectors: the per-frame and per-play paths allocate nothing.
+    this._rcache = new Map();
+    this._dcache = new Map();
+    this._ucache = new Map();
+    this._pos = newVec(); this._fpos = newVec();
+    this._lp = newVec(); this._lf = newVec(); this._lu = newVec(); this._cp = newVec();
   }
 
   get now() { return this.ctx.currentTime; }
 
   attach(game) { this.game = game; }
+
+  // ---------------------------------------------------------------- caches
+
+  /**
+   * resolve() memoised for manifest ids (they resolve to themselves). Legacy names can depend on
+   * the boss key or a variant key (`bossRoar`, `laugh`), so they resolve fresh each time.
+   */
+  _resolve(name, variant) {
+    if (!MANIFEST.has(name)) return resolve(name, { bossKey: this.context.bossKey, variant });
+    let r = this._rcache.get(name);
+    if (!r) { r = resolve(name); this._rcache.set(name, r); }
+    return r;
+  }
+
+  /** defaultsFor() memoised per entry. */
+  _defaults(e) {
+    let d = this._dcache.get(e);
+    if (!d) { d = defaultsFor(e); this._dcache.set(e, d); }
+    return d;
+  }
+
+  /** urlsFor() in this engine's format, memoised per id. */
+  _urls(id) {
+    let u = this._ucache.get(id);
+    if (!u) { u = urlsFor(MANIFEST.get(id), this.ext); this._ucache.set(id, u); }
+    return u;
+  }
 
   // ---------------------------------------------------------------- loading
 
@@ -396,7 +592,7 @@ export class SampleEngine {
    */
   has(id) {
     const e = MANIFEST.get(id);
-    if (!e || !generated(e) || !urlsFor(e, this.ext).length) return false;
+    if (!e || !generated(e) || !this._urls(id).length) return false;
     return this.store.get(id)?.state !== 'missing';
   }
 
@@ -410,7 +606,18 @@ export class SampleEngine {
 
   _decoded(id) { return this.store.get(id)?.state === 'decoded'; }
 
-  _missing(id) { const r = this._rec(id); r.state = 'missing'; r.bytes = null; r.buffers = null; }
+  /**
+   * A fetch or decode failed: the id is marked missing for this page (has() is false, so it is
+   * never queued again and audio.play keeps its synth fallback, or silence). Logged once.
+   */
+  _missing(id, why = '') {
+    const r = this._rec(id);
+    const was = r.state;
+    r.state = 'missing'; r.bytes = null; r.buffers = null; r.decodedBytes = 0; r.fetchedBytes = 0; r.wanted = false;
+    if (was === 'missing') return;
+    logOnce(`missing ${id}${why ? ' (' + why + ')' : ''}: synth fallback or silence`);
+    try { this.onMissing?.(id); } catch { /* a listener's problem */ }
+  }
 
   _buffer(id, i = 0) {
     const r = this.store.get(id);
@@ -466,7 +673,7 @@ export class SampleEngine {
     while (this._inflight < FETCH_CONCURRENCY && this._queue.length) {
       const { id } = this._queue.shift();
       this._inflight++;
-      this._fetch(id).finally(() => {
+      this._fetch(id).catch((err) => this._missing(id, 'fetch: ' + (err?.message || err))).finally(() => {
         this._inflight--;
         this._pump();
         if (!this._queue.length && !this._inflight) { const w = this._waiters; this._waiters = []; for (const f of w) f(); }
@@ -478,8 +685,8 @@ export class SampleEngine {
     const r = this._rec(id), e = MANIFEST.get(id);
     if (r.state !== 'queued') return;
     r.state = 'fetching';
-    const urls = urlsFor(e, this.ext);
-    if (!this.fetchFn || !urls.length) { this._missing(id); return; }
+    const urls = this._urls(id);
+    if (!this.fetchFn || !urls.length) { this._missing(id, 'no fetch'); return; }
     const bytes = await Promise.all(urls.map(async (u) => {
       try {
         const res = await this.fetchFn(u);
@@ -488,7 +695,9 @@ export class SampleEngine {
       } catch { return null; }
     }));
     if (r.state !== 'fetching') return; // dropped meanwhile
-    if (!bytes.some(Boolean)) { this._missing(id); return; }
+    const got = bytes.filter(Boolean).length;
+    if (!got) { this._missing(id, 'fetch failed'); return; }
+    if (got < bytes.length) logOnce(`${id}: ${bytes.length - got} of ${bytes.length} variant files failed to load`);
     r.bytes = bytes;
     r.fetchedBytes = bytes.reduce((s, b) => s + (b?.byteLength || 0), 0);
     r.state = 'fetched';
@@ -509,19 +718,25 @@ export class SampleEngine {
     });
   }
 
+  /** Decodes the fetched bytes; never rejects (a failure marks the id missing). */
   async _decode(id) {
     const r = this._rec(id);
     if (r.state !== 'fetched' || !r.bytes) return;
     r.state = 'decoding';
-    const buffers = await Promise.all(r.bytes.map((b) => (b ? this._decodeOne(b).catch(() => null) : null)));
-    if (r.state !== 'decoding') return;
-    const ok = buffers.filter(Boolean);
-    if (!ok.length) { this._missing(id); return; }
-    r.buffers = ok;
-    r.decodedBytes = ok.reduce((s, b) => s + b.length * b.numberOfChannels * 4, 0);
-    r.lastUsed = this.now;
-    r.state = 'decoded';
-    this._evict();
+    try {
+      const buffers = await Promise.all(r.bytes.map((b) => (b ? this._decodeOne(b).catch(() => null) : null)));
+      if (r.state !== 'decoding') return;
+      const ok = buffers.filter(Boolean);
+      if (!ok.length) { this._missing(id, 'decode failed'); return; }
+      if (ok.length < r.bytes.filter(Boolean).length) logOnce(`${id}: some variants failed to decode`);
+      r.buffers = ok;
+      r.decodedBytes = ok.reduce((s, b) => s + b.length * b.numberOfChannels * 4, 0);
+      r.lastUsed = this.now;
+      r.state = 'decoded';
+      this._evict();
+    } catch (err) {
+      this._missing(id, 'decode: ' + (err?.message || err));
+    }
   }
 
   _pinned(id) {
@@ -557,7 +772,7 @@ export class SampleEngine {
     }
   }
 
-  // ---------------------------------------------------------------- routing and voices
+  // ---------------------------------------------------------------- routing and node pools
 
   _dest(entry, opts) {
     if (opts?.bus && this.buses[opts.bus]) return opts.bus === 'music' ? this.musicIn : this.buses[opts.bus].input;
@@ -572,132 +787,135 @@ export class SampleEngine {
     return entry.bus in BUS_CAPS ? entry.bus : 'sfx';
   }
 
+  /** A gain node from the pool (or new), its automation cleared. */
   _gain() {
     const g = this.pool.gains.pop() || this.ctx.createGain();
     g.gain.cancelScheduledValues?.(0);
     return g;
   }
 
-  _panner(entry, d, distance, loop) {
+  /** A panner from the pool (or new), configured for this entry (§5.2). `allowHrtf` false: equalpower. */
+  _panner(entry, d, distance, allowHrtf) {
     const p = this.pool.panners.pop() || this.ctx.createPanner();
-    let hrtf = false;
-    if (entry.group === 'boss' || entry.group === 'boss_voice') hrtf = true;
-    else if (!loop && distance <= 8 && COMBAT_GROUPS.has(entry.group) && this.hrtf < HRTF_CAP) hrtf = true;
-    p.panningModel = hrtf ? 'HRTF' : 'equalpower';
-    p.distanceModel = 'inverse';
-    p.refDistance = d.ref;
-    p.rolloffFactor = d.rolloff;
-    p.maxDistance = 60;
+    const hrtf = allowHrtf && wantsHrtf(entry, distance, false, this.hrtf, this.hrtfEnabled);
+    configurePanner(p, entry, d, hrtf);
     p._hrtf = hrtf;
     if (hrtf) this.hrtf++;
     return p;
   }
 
-  _placePanner(p, pos) {
-    if (!p || !pos) return;
-    if (p.positionX) {
-      const t = this.now;
-      glide(p.positionX, pos.x, t, 0.02); glide(p.positionY, pos.y, t, 0.02); glide(p.positionZ, pos.z, t, 0.02);
-    } else p.setPosition?.(pos.x, pos.y, pos.z);
+  _releasePanner(p) {
+    if (!p) return;
+    if (p._hrtf) { this.hrtf = Math.max(0, this.hrtf - 1); p._hrtf = false; }
+    try { p.disconnect(); } catch { /* fine */ }
+    if (this.pool.panners.length < POOL_CAP) this.pool.panners.push(p);
   }
 
+  /** Returns a voice's (or loop's) gain and panner to the pools; the source is single-use. */
   _releaseNodes(v) {
     try { v.src?.disconnect(); } catch { /* fine */ }
     if (v.gain) { try { v.gain.disconnect(); } catch { /* fine */ } if (this.pool.gains.length < POOL_CAP) this.pool.gains.push(v.gain); v.gain = null; }
-    if (v.panner) {
-      if (v.panner._hrtf) this.hrtf = Math.max(0, this.hrtf - 1);
-      try { v.panner.disconnect(); } catch { /* fine */ }
-      if (this.pool.panners.length < POOL_CAP) this.pool.panners.push(v.panner);
-      v.panner = null;
-    }
+    if (v.panner) { this._releasePanner(v.panner); v.panner = null; }
   }
 
-  _stopVoice(v, fade = 0.04) {
+  /** A voice record from the pool (or new). */
+  _voice() {
+    const v = this.pool.voices.pop() || { engine: this };
+    v.engine = this;
+    return v;
+  }
+
+  /** A one-shot source ended (or was found long finished by frame()): release it to the pools. */
+  _ended(v) {
+    if (v.released) return;
+    this.voices.delete(v);
+    this._releaseNodes(v);
+    if (v.src) v.src._nobuVoice = null;
+    v.src = null; v.entry = null; v.entity = null; v.key = null; v.released = true;
+    if (this.pool.voices.length < POOL_CAP) this.pool.voices.push(v);
+  }
+
+  /** Stops a live voice: a linear fade to exactly 0 over `fade` s, then the source stops. No click. */
+  _stopVoice(v, fade = KEY_FADE) {
     if (!this.voices.delete(v)) return;
     const now = this.now;
-    if (v.gain) glide(v.gain.gain, 0, now, fade / 3);
-    try { v.src.stop(now + fade + 0.02); } catch { /* not started or already stopped */ }
+    if (v.gain) fadeToZero(v.gain.gain, now, fade);
+    if (v.src) { try { v.src.stop(now + fade + 0.005); } catch { /* not started or already stopped */ } }
     v.stopped = true;
   }
 
-  /** Same-id dedupe within minInterval and 4 m (§4.3). Records the play when it passes. */
-  _dedupe(id, d, pos) {
-    const now = this.now, last = this.lastPlay.get(id);
-    if (last && now - last.t < d.minInterval && (!pos || !last.pos || dist(pos, last.pos) < 4)) return false;
-    this.lastPlay.set(id, { t: now, pos });
+  /**
+   * Same-id repeat gap (AUDIO_SPEC §9 `minGapMs`, default 25 ms; GROUP_DEFAULTS.byId keeps its
+   * longer gaps for explosions and tally ticks until the manifest carries them) within 4 m.
+   * Records the play when it passes.
+   */
+  _dedupe(id, e, pos, now) {
+    const gap = minGapOf(e, GROUP_DEFAULTS.byId?.[id]?.minInterval);
+    let last = this.lastPlay.get(id);
+    if (last && now - last.t < gap && (!pos || !last.has || dist(pos, last) < 4)) return false;
+    if (!last) { last = { t: 0, has: false, x: 0, y: 0, z: 0 }; this.lastPlay.set(id, last); }
+    last.t = now;
+    last.has = !!pos;
+    if (pos) { last.x = pos.x; last.y = pos.y; last.z = pos.z; }
     return true;
   }
 
-  /** Round-robin from a shuffled bag; never the same variant twice in a row. */
-  _pickVariant(id, n, want) {
-    if (n <= 1) { this.lastVariant.set(id, 0); return 0; }
-    const last = this.lastVariant.get(id);
-    let i;
-    if (Number.isFinite(want)) {
-      i = ((Math.floor(want) % n) + n) % n;
-      if (i === last) i = (i + 1) % n;
-    } else {
-      let bag = this.bags.get(id);
-      if (!bag || !bag.length) {
-        bag = [...Array(n).keys()];
-        for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [bag[k], bag[j]] = [bag[j], bag[k]]; }
-        if (bag[bag.length - 1] === last) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
-        this.bags.set(id, bag);
-      }
-      i = bag.pop();
-      if (i === last) { bag.unshift(i); i = bag.pop() ?? (i + 1) % n; }
-    }
-    this.lastVariant.set(id, i);
-    return i;
+  /** Round-robin from a shuffled bag; never the same variant twice in a row (voices.js). */
+  _pickVariant(id, n, want) { return this.variants.pick(id, n, want); }
+
+  _spatial(entry, opts) {
+    return this.listener.active && (entry.spatial === true || !!opts?._spot);
   }
 
-  _spatial(entry, pos, opts) {
-    return !!pos && this.listener.active && (entry.spatial === true || !!opts?._spot);
+  _stopKeyed(key, fade) {
+    for (const v of this.voices) if (v.key === key) this._stopVoice(v, fade);
   }
 
   /**
    * Plays a decoded one-shot. `r` is a resolve() result or a name. Returns true if it started.
    * opts: {volume, pos, entity, variant, key, delay, bus}.
+   *
+   * Gain  = dB(entry.gainDb) × volume × (p in 'volume' mode: clamp(p, 0, 1.5)) × dB(±gainJitter).
+   * Rate  = (p in 'pitch' mode: clamp(p, P_MODES clamp or [0.5, 2.5]); 'volume' mode: 1)
+   *         × (1 ± pitchJitter), bounded to [0.25, 4]. Jitter applies in both modes.
+   * Distance attenuation comes from the panner, not the gain.
    */
-  play(r, p = 1, opts = {}) {
-    if (typeof r === 'string') r = resolve(r, { bossKey: this.context.bossKey, variant: typeof opts.variant === 'string' ? opts.variant : undefined });
+  play(r, p = 1, opts = EMPTY) {
+    if (!opts) opts = EMPTY;
+    if (typeof r === 'string') r = this._resolve(r, typeof opts.variant === 'string' ? opts.variant : undefined);
     const e = r?.entry;
     if (!e || this.muted) return false;
     const rec = this.store.get(r.id);
-    if (rec?.state !== 'decoded') { this.want(r.id); return false; }
-    const d = defaultsFor(e), now = this.now;
-    const pos = posOf(opts);
-    const spatial = this._spatial(e, pos, opts);
+    if (rec?.state !== 'decoded' || !rec.buffers?.length) { this.want(r.id); return false; }
+    const d = this._defaults(e), now = this.now;
+    const pos = this._pos, hasPos = readPos(opts, pos);
+    const spatial = hasPos && this._spatial(e, opts);
     const distance = spatial ? dist(pos, this.listener.pos) : 0;
-    if (spatial && !opts._spot && distance > d.range) return false;
+    if (spatial && !opts._spot && distance > cullDistanceOf(e, d)) return false;
+
+    let rate = 1, gain = dB(e.gainDb || 0) * (Number.isFinite(opts.volume) ? Math.max(0, opts.volume) : 1);
+    const pv = Number.isFinite(p) ? p : 1;
+    if (r.pMode === 'volume') gain *= clamp(pv, 0, 1.5);
+    else { const c = r.clamp; rate = clamp(pv, c ? c[0] : 0.5, c ? c[1] : 2.5); }
+    if (!(gain > SILENT)) return false;
+    const jit = pitchJitterOf(e);
+    if (jit) rate *= 1 + rand(-jit, jit);
+    rate = clamp(rate, RATE_MIN, RATE_MAX);
+    const gj = gainJitterDbOf(e);
+    if (gj) gain *= dB(rand(-gj, gj));
+
     // Caps before the dedupe record, so a dropped sound does not block the next one.
-    const prio = e.priority ?? 50;
-    const busKey = this._busKey(e);
-    const onBus = [...this.voices].filter((v) => v.busKey === busKey);
-    const cap = BUS_CAPS[busKey] ?? 28;
-    let busVictim = null;
-    if (onBus.length >= cap) {
-      busVictim = onBus.reduce((a, b) => (b.priority < a.priority || (b.priority === a.priority && b.startedAt < a.startedAt) ? b : a));
-      if (busVictim.priority > prio) return false;
-    }
-    if (!this._dedupe(r.id, d, pos)) return false;
-    const maxI = d.maxInstances ?? e.maxInstances ?? 4;
-    const same = [...this.voices].filter((v) => v.id === r.id);
-    if (same.length >= maxI) this._stopVoice(same.reduce((a, b) => (b.startedAt < a.startedAt ? b : a)));
-    if (busVictim && this.voices.has(busVictim)) this._stopVoice(busVictim);
-    if (opts.key != null) for (const v of this.voices) if (v.key === opts.key) this._stopVoice(v);
+    const prio = e.priority ?? 50, busKey = this._busKey(e);
+    const maxI = d.maxInstances ?? e.maxInstances ?? DEFAULT_MAX_INSTANCES;
+    const victim = admit(this.voices, now, r.id, e.group, busKey, prio, maxI, this.voiceCap);
+    if (!victim) return false;
+    if (!this._dedupe(r.id, e, hasPos ? pos : null, now)) return false;
+    if (victim !== NO_VICTIM) this._stopVoice(victim, STEAL_FADE);
+    if (opts.key != null) this._stopKeyed(opts.key, KEY_FADE);
 
     const idx = this._pickVariant(r.id, rec.buffers.length, typeof opts.variant === 'number' ? opts.variant : undefined);
     const buf = rec.buffers[idx];
     rec.lastUsed = now;
-    let rate = 1, gain = dB(e.gainDb || 0) * (Number.isFinite(opts.volume) ? Math.max(0, opts.volume) : 1);
-    const pv = Number.isFinite(p) ? p : 1;
-    if (r.pMode === 'volume') gain *= clamp(pv, 0, 1.5);
-    else { const [lo, hi] = r.clamp || [0.5, 2.5]; rate = clamp(pv, lo, hi); }
-    const jit = e.pitchJitter ?? 0.03;
-    if (jit) rate *= 1 + rand(-jit, jit);
-    if (e.bus !== 'ui' && e.bus !== 'music' && e.group !== 'ui') gain *= dB(rand(-1.5, 1.5));
-
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     setAt(src.playbackRate, rate, now);
@@ -706,90 +924,136 @@ export class SampleEngine {
     src.connect(g);
     let panner = null;
     if (spatial) {
-      panner = this._panner(e, d, distance, false);
-      this._placePanner(panner, pos);
+      panner = this._panner(e, d, distance, true);
+      placePanner(panner, pos, now, true);
       g.connect(panner);
       panner.connect(this._dest(e, opts));
     } else g.connect(this._dest(e, opts));
     const delay = Math.max(0, +opts.delay || 0);
-    const v = { id: r.id, entry: e, busKey, priority: prio, src, gain: g, panner, key: opts.key ?? null, entity: spatial ? opts.entity || null : null,
-      startedAt: now + delay, endsAt: now + delay + buf.duration / rate, stopped: false };
-    src.onended = () => { this.voices.delete(v); this._releaseNodes(v); };
+    const dur = buf.duration / rate;
+    const v = this._voice();
+    v.id = r.id; v.entry = e; v.busKey = busKey; v.group = e.group; v.priority = prio; v.src = src; v.gain = g; v.panner = panner;
+    v.key = opts.key ?? null; v.entity = spatial ? opts.entity || null : null; v.startedAt = now + delay; v.endsAt = now + delay + dur;
+    v.stopped = false; v.synth = false; v.released = false;
+    src._nobuVoice = v;
+    src.onended = onVoiceEnded;
     this.voices.add(v);
     src.start(now + delay);
-    this._autoDuck(r.id, e, buf.duration / rate);
+    this._autoDuck(r.id, e, dur, delay);
     return true;
   }
 
-  _autoDuck(id, e, duration) {
-    if (GROUP_DEFAULTS.duckIds.includes(id)) this.duck('impact', -4, { attack: 0.03, hold: 0.25, release: 0.3 });
+  /** The engine's own music ducks (AUTO_DUCKS): impacts, stingers and voice lines. */
+  _autoDuck(id, e, duration, delay = 0) {
+    if (GROUP_DEFAULTS.duckIds.includes(id)) {
+      const k = AUTO_DUCKS.impact;
+      this.duck('impact', k.db, { attack: k.attack, hold: k.hold + delay, release: k.release });
+    }
     if (id.startsWith('stg_')) {
       if (STINGER_FADES_DECK.has(id)) this.music.fadeOut(this.music.current, { fade: 0.3 });
-      else this.duck('stinger', -8, { attack: 0.05, hold: duration, release: 0.5 });
+      else { const k = AUTO_DUCKS.stinger; this.duck('stinger', k.db, { attack: k.attack, hold: duration + delay, release: k.release }); }
     }
-    if (e.bus === 'voice') this.duck('voice', BUSES?.voice?.ducksMusicDb ?? -6, { attack: 0.03, hold: duration, release: 0.3 });
+    if (e.bus === 'voice') {
+      const k = AUTO_DUCKS.voice;
+      this.duck('voice', voiceDuckDb(), { attack: k.attack, hold: duration + delay, release: k.release });
+    }
   }
 
   /**
-   * The synth fallback with engine routing: range cull, dedupe, distance/pan and {volume} through a
+   * The synth fallback with engine routing: range cull, voice caps (a synth voice counts for
+   * SYNTH_VOICE_LIFE and is stolen by fading its gain), dedupe, distance/pan and {volume} through a
    * per-call gain swapped in for `synth.sfxGain` while the recipe runs, into the entry's group.
    */
-  synthVoice(r, opts = {}, volumeAware = false, run) {
-    const e = r?.entry;
-    const d = defaultsFor(e), pos = posOf(opts);
-    const spatial = !!e && this._spatial(e, pos, opts);
+  synthVoice(r, opts = EMPTY, volumeAware = false, run) {
+    if (!opts) opts = EMPTY;
+    const e = r?.entry, now = this.now;
+    const d = e ? this._defaults(e) : GROUP_DEFAULTS.default;
+    const pos = this._pos, hasPos = readPos(opts, pos);
+    const spatial = !!e && hasPos && this._spatial(e, opts);
     const distance = spatial ? dist(pos, this.listener.pos) : 0;
-    if (spatial && distance > d.range) return false;
-    if (!this._dedupe(r.id, d, pos)) return false;
+    if (spatial && distance > cullDistanceOf(e, d)) return false;
+    let victim = NO_VICTIM;
+    const prio = e?.priority ?? 50, busKey = e ? this._busKey(e) : 'sfx';
+    if (e) {
+      victim = admit(this.voices, now, r.id, e.group, busKey, prio, d.maxInstances ?? e.maxInstances ?? DEFAULT_MAX_INSTANCES, this.voiceCap);
+      if (!victim) return false;
+    }
+    if (!this._dedupe(r.id, e, hasPos ? pos : null, now)) return false;
+    if (victim !== NO_VICTIM) this._stopVoice(victim, STEAL_FADE);
+    if (opts.key != null) this._stopKeyed(opts.key, KEY_FADE);
     const c = this.ctx, g = c.createGain();
-    setAt(g.gain, volumeAware ? 1 : (Number.isFinite(opts.volume) ? Math.max(0, opts.volume) : 1), this.now);
+    setAt(g.gain, volumeAware ? 1 : (Number.isFinite(opts.volume) ? Math.max(0, opts.volume) : 1), now);
     let panner = null;
     const dest = this._dest(e, opts);
     if (spatial) {
-      panner = c.createPanner();
-      panner.panningModel = 'equalpower'; panner.distanceModel = 'inverse';
-      panner.refDistance = d.ref; panner.rolloffFactor = d.rolloff; panner.maxDistance = 60;
-      this._placePanner(panner, pos);
+      panner = this._panner(e, d, distance, false); // synth recipes: equalpower is enough
+      placePanner(panner, pos, now, true);
       g.connect(panner); panner.connect(dest);
     } else g.connect(dest);
     const prev = this.synth.sfxGain;
     this.synth.sfxGain = g;
     try { run(); } finally { this.synth.sfxGain = prev; }
-    setTimeout(() => { try { g.disconnect(); panner?.disconnect(); } catch { /* fine */ } }, 4000);
+    let v = null;
+    if (e) {
+      v = this._voice();
+      v.id = r.id; v.entry = e; v.busKey = busKey; v.group = e.group; v.priority = prio; v.src = null; v.gain = g; v.panner = panner;
+      v.key = opts.key ?? null; v.entity = null; v.startedAt = now; v.endsAt = now + SYNTH_VOICE_LIFE;
+      v.stopped = false; v.synth = true; v.released = false;
+      this.voices.add(v);
+    }
+    // Recipes end within ~2 s: then the per-call gain is dropped and the panner pooled. (The gain
+    // is not pooled: a lingering recipe node could still feed it.)
+    setTimeout(() => {
+      try { g.disconnect(); } catch { /* fine */ }
+      if (v) { this.voices.delete(v); v.gain = null; v.panner = null; v.entry = null; v.released = true; if (this.pool.voices.length < POOL_CAP) this.pool.voices.push(v); }
+      this._releasePanner(panner);
+    }, 4000);
     if (e) this._autoDuck(r.id, e, 0.3);
     return true;
   }
 
   // ---------------------------------------------------------------- loops
 
-  /** Keep-alive loop (call each frame). True while a sample loop is playing for this key. */
-  loop(id, opts = {}) {
-    const r = resolve(id, { bossKey: this.context.bossKey });
+  /**
+   * Keep-alive loop (call each frame). True while a sample loop is playing for this key.
+   * Starts within the cull distance (fade-in 0.12 s), stops beyond cull + 4 m or when not
+   * refreshed for LOOP_KEEPALIVE of loop clock (fade-out 0.15 s). Allocation-free once running.
+   */
+  loop(id, opts = EMPTY) {
+    if (!opts) opts = EMPTY;
+    const r = this._resolve(id);
     const e = r?.entry;
     if (!e || this.muted) return false;
     const key = opts.key ?? opts.entity ?? r.id;
     let L = this.loops.get(key);
     if (!this._decoded(r.id)) { this.want(r.id); return false; }
-    const d = defaultsFor(e), pos = posOf(opts);
-    const spatial = this._spatial(e, pos, opts);
+    const d = this._defaults(e), pos = this._pos, hasPos = readPos(opts, pos);
+    const spatial = hasPos && this._spatial(e, opts);
     const distance = spatial ? dist(pos, this.listener.pos) : 0;
     if (spatial) {
-      if (!L && distance > d.range) return false;
-      if (L && distance > d.range + 4) { this._stopLoop(L, 0.15); return false; }
+      const cull = cullDistanceOf(e, d);
+      if (!L && distance > cull) return false;
+      if (L && distance > cull + LOOP_HYSTERESIS) { this._stopLoop(L, LOOP_FADE_OUT); return false; }
     }
     if (L && L.id !== r.id) { this._stopLoop(L, 0.1); L = null; }
     if (!L) {
-      const maxI = e.maxInstances ?? 4;
-      const same = [...this.loops.values()].filter((l) => l.id === r.id);
-      if (same.length >= maxI) {
-        const far = same.reduce((a, b) => (b.dist > a.dist ? b : a));
+      const maxI = e.maxInstances ?? DEFAULT_MAX_INSTANCES;
+      let n = 0, far = null, farAll = null;
+      for (const l of this.loops.values()) {
+        if (!farAll || l.dist > farAll.dist) farAll = l;
+        if (l.id !== r.id) continue;
+        n++;
+        if (!far || l.dist > far.dist) far = l;
+      }
+      if (n >= maxI && far) {
         if (far.dist <= distance) return false;
-        this._stopLoop(far, 0.15);
+        if (farAll === far) farAll = null;
+        this._stopLoop(far, LOOP_FADE_OUT);
       }
       if (this.loops.size >= LOOP_CAP) {
-        const far = [...this.loops.values()].reduce((a, b) => (b.dist > a.dist ? b : a));
-        if (far.dist <= distance) return false;
-        this._stopLoop(far, 0.15);
+        if (!farAll) for (const l of this.loops.values()) if (!farAll || l.dist > farAll.dist) farAll = l;
+        if (!farAll || farAll.dist <= distance) return false;
+        this._stopLoop(farAll, LOOP_FADE_OUT);
       }
       L = this._startLoop(r, key, spatial, distance, d, opts);
       if (!L) return false;
@@ -801,7 +1065,7 @@ export class SampleEngine {
     if (Math.abs(level - L.level) > 1e-3) { L.level = level; if (!this.paused) glide(L.gain.gain, level, this.now, 0.05); }
     const rate = Number.isFinite(opts.rate) && opts.rate > 0 ? opts.rate : 1;
     if (rate !== L.rate) { L.rate = rate; setAt(L.src.playbackRate, rate, this.now); }
-    if (spatial && L.panner) this._placePanner(L.panner, pos);
+    if (spatial && L.panner) placePanner(L.panner, pos, this.now, false);
     return true;
   }
 
@@ -817,11 +1081,12 @@ export class SampleEngine {
     const g = this._gain();
     const level = dB(e.gainDb || 0) * (Number.isFinite(opts.volume) ? Math.max(0, opts.volume) : 1);
     setAt(g.gain, 0, now);
-    if (!this.paused) g.gain.linearRampToValueAtTime ? g.gain.linearRampToValueAtTime(level, now + 0.12) : (g.gain.value = level);
+    if (!this.paused) g.gain.linearRampToValueAtTime ? g.gain.linearRampToValueAtTime(level, now + LOOP_FADE_IN) : (g.gain.value = level);
     src.connect(g);
     let panner = null;
     if (spatial) {
-      panner = this._panner(e, d, distance, true);
+      panner = this._panner(e, d, distance, false); // loops: equalpower (§5.2)
+      placePanner(panner, this._pos, now, true);
       g.connect(panner); panner.connect(this._dest(e, opts));
     } else g.connect(this._dest(e, opts));
     src.start(now, Math.random() * buf.duration);
@@ -830,12 +1095,12 @@ export class SampleEngine {
     return L;
   }
 
-  _stopLoop(L, fade = 0.15) {
+  _stopLoop(L, fade = LOOP_FADE_OUT) {
     if (this.loops.get(L.key) !== L) return;
     this.loops.delete(L.key);
     const now = this.now;
-    glide(L.gain.gain, 0, now, Math.max(0.005, fade / 3));
-    try { L.src.stop(now + fade + 0.05); } catch { /* fine */ }
+    fadeToZero(L.gain.gain, now, fade);
+    try { L.src.stop(now + fade + 0.01); } catch { /* fine */ }
     L.src.onended = () => this._releaseNodes(L);
   }
 
@@ -845,14 +1110,21 @@ export class SampleEngine {
   }
 
   stopLoops(filter) {
-    for (const L of [...this.loops.values()]) if (!filter || filter(L.id)) this._stopLoop(L, 0.15);
+    for (const L of this.loops.values()) if (!filter || filter(L.id)) this._stopLoop(L, LOOP_FADE_OUT);
   }
 
   // ---------------------------------------------------------------- ducks
 
-  /** A keyed duck request; the bus takes the minimum dB and the lowest cutoff of its keys. db 0 (and no low-pass) releases. */
+  /**
+   * A keyed duck request; the bus takes the minimum dB and the lowest cutoff of its keys. db 0 (and
+   * no low-pass) releases. A held request (`hold` > 0) expires `attack + hold` from now. Repeating
+   * a held key that is still active merges the two: the deeper dB and the later expiry win
+   * (overlapping voice lines, back-to-back impacts), never a shallower overwrite. An unheld request
+   * (the director's own modifiers) replaces its key. The ui bus is never ducked
+   * (manifest `buses.ui.ducked: false`).
+   */
   duck(key, db, { attack = 0.03, hold = 0, release = 0.3, lowpassHz = null, bus = 'music' } = {}) {
-    if (!this.buses[bus]) return;
+    if (!this.buses[bus] || (bus === 'ui' && BUSES?.ui?.ducked === false)) return;
     const prev = this.ducks.get(key);
     if (db === 0 && !lowpassHz) {
       if (!prev) return;
@@ -861,9 +1133,17 @@ export class SampleEngine {
       if (prev.bus !== bus) this._recompute(bus, release);
       return;
     }
-    const now = this.now;
-    this.ducks.set(key, { db, lowpassHz, bus, release, expires: hold > 0 ? now + attack + hold : null });
-    if (prev && prev.bus !== bus) this._recompute(prev.bus, release);
+    const now = this.now, prevBus = prev?.bus;
+    let expires = hold > 0 ? now + attack + hold : null;
+    if (expires !== null && prev && prev.expires !== null && prev.bus === bus && prev.expires > now) {
+      expires = Math.max(expires, prev.expires);
+      db = Math.min(db, prev.db);
+      if (prev.lowpassHz) lowpassHz = lowpassHz ? Math.min(lowpassHz, prev.lowpassHz) : prev.lowpassHz;
+    }
+    const d = prev || { key };
+    d.db = db; d.lowpassHz = lowpassHz; d.bus = bus; d.release = release; d.expires = expires;
+    if (!prev) this.ducks.set(key, d);
+    if (prev && prevBus !== bus) this._recompute(prevBus, release);
     this._recompute(bus, attack);
   }
 
@@ -887,21 +1167,30 @@ export class SampleEngine {
     glide(this.bedFilter.frequency, Math.min(this.bed.lowpassHz, this.duckCut.ambience), this.now, Math.max(0.003, time / 3));
   }
 
-  /** Near-silence for `ms` on everything but the `keep` groups (the final blow). */
-  hush(ms, { keep = ['boss', 'boss_voice'] } = {}) {
-    const now = this.now, end = now + ms / 1000, keepSet = new Set(keep);
-    const dip = (param, back = 1) => {
+  /**
+   * The final-blow near-silence (HUSH, AUDIO_SPEC §9): music and ambience −30 dB and every sfx /
+   * voice group except Nobu's own and the `keep` groups −12 dB, for `ms` (default 220) after a
+   * 10 ms attack, then a 300 ms release. Music and ambience go through keyed ducks (`hush`,
+   * `hush_ambience`), so a deeper duck still wins. The ui bus is never touched.
+   */
+  hush(ms = HUSH.holdMs, {
+    keep = ['boss', 'boss_voice'], musicDb = HUSH.musicDb, ambienceDb = HUSH.ambienceDb, sfxDb = HUSH.sfxDb,
+    attack = HUSH.attack, release = HUSH.release,
+  } = {}) {
+    const hold = Math.max(0, Number.isFinite(ms) ? ms : HUSH.holdMs) / 1000;
+    const now = this.now, back = now + attack + hold, keepSet = new Set(keep || []);
+    for (const [name, g] of Object.entries(this.groups)) {
+      if (keepSet.has(name) || HUSH_SPARED.has(name)) continue;
+      const param = g.gain.gain;
       param.cancelScheduledValues?.(now);
-      if (param.setTargetAtTime) { param.setTargetAtTime(dB(-30), now, 0.005); if (back !== null) param.setTargetAtTime(back, end, 0.4 / 3); }
-    };
-    for (const [name, g] of Object.entries(this.groups)) if (!keepSet.has(name)) dip(g.gain.gain);
-    for (const bus of ['ambience', 'ui']) {
-      if (keepSet.has(bus)) continue;
-      dip(this.buses[bus].duck.gain, null);
-      setTimeout(() => this._recompute(bus, 0.4), ms); // back to whatever its own ducks say
+      if (param.setTargetAtTime) {
+        param.setTargetAtTime(dB(sfxDb), now, attack / 3);
+        param.setTargetAtTime(1, back, release / 3);
+      } else param.value = dB(sfxDb);
     }
-    this.duck('hush', -80, { attack: 0.015, hold: ms / 1000, release: 0.4 });
-    this.music.fadeOut(this.music.current, { fade: 0.08 });
+    const opts = { attack, hold, release };
+    if (!keepSet.has('music')) this.duck('hush', musicDb, opts);
+    if (!keepSet.has('ambience')) this.duck('hush_ambience', ambienceDb, { ...opts, bus: 'ambience' });
   }
 
   // ---------------------------------------------------------------- ambience
@@ -917,6 +1206,7 @@ export class SampleEngine {
       return;
     }
     if (cur?.id === id) { glide(cur.gain.gain, dB(gainDb), now, Math.max(0.01, fade / 3)); cur.gainDb = gainDb; this.bed.pending = null; return; }
+    if (!this.has(id)) { this.bed.pending = null; if (cur) { this._fadeBed(cur, fade); this.bed.current = null; } return; }
     const r = this._rec(id);
     if (r.state !== 'decoded') { this.bed.pending = { id, fade, gainDb, lowpassHz }; this.want(id); return; }
     this.bed.pending = null;
@@ -941,7 +1231,7 @@ export class SampleEngine {
 
   /** A one-shot at a random point minDist..maxDist from the listener (2D outside play). */
   spot(id, { minDist = 10, maxDist = 30 } = {}) {
-    const r = resolve(id);
+    const r = this._resolve(id);
     if (!r?.entry) return false;
     if (!this._decoded(r.id)) { this.want(r.id); return false; }
     let pos;
@@ -954,40 +1244,36 @@ export class SampleEngine {
 
   // ---------------------------------------------------------------- listener, volumes, frame
 
+  /** Places the listener (exposed for tests). forward defaults to −Z and up to +Y. */
   setListener(pos, forward, up) {
-    const L = this.ctx.listener, p = vec(pos), f = vec(forward) || { x: 0, y: 0, z: -1 }, u = vec(up) || { x: 0, y: 1, z: 0 };
-    if (!p) return;
-    this.listener.pos = p;
-    this.listener.active = true;
-    if (!L) return;
-    if (L.positionX) {
-      const t = this.now;
-      glide(L.positionX, p.x, t, 0.02); glide(L.positionY, p.y, t, 0.02); glide(L.positionZ, p.z, t, 0.02);
-      glide(L.forwardX, f.x, t, 0.02); glide(L.forwardY, f.y, t, 0.02); glide(L.forwardZ, f.z, t, 0.02);
-      glide(L.upX, u.x, t, 0.02); glide(L.upY, u.y, t, 0.02); glide(L.upZ, u.z, t, 0.02);
-    } else {
-      L.setPosition?.(p.x, p.y, p.z);
-      L.setOrientation?.(f.x, f.y, f.z, u.x, u.y, u.z);
-    }
+    const P = this._lp, F = this._lf, U = this._lu;
+    if (!readVec(pos, P)) return;
+    if (!readVec(forward, F)) { F.x = 0; F.y = 0; F.z = -1; }
+    if (!readVec(up, U)) { U.x = 0; U.y = 1; U.z = 0; }
+    this._setListener(P, F, U);
+  }
+
+  /** Copies into the listener state and moves the AudioListener when anything changed. */
+  _setListener(P, F, U) {
+    const L = this.listener;
+    const same = L.active && near(L.pos, P) && near(L.fwd, F) && near(L.up, U);
+    L.pos.x = P.x; L.pos.y = P.y; L.pos.z = P.z;
+    L.fwd.x = F.x; L.fwd.y = F.y; L.fwd.z = F.z;
+    L.up.x = U.x; L.up.y = U.y; L.up.z = U.z;
+    L.active = true;
+    if (!same) placeListener(this.ctx.listener, L.pos, L.fwd, L.up, this.now);
   }
 
   /** Listener at Nobu (+1 m), oriented like the camera; the yard camera in the kennel; else 2D. */
   _placeListener(game) {
-    const cameraAxes = (cam) => {
-      const m = cam?.matrixWorld?.elements;
-      if (m) return { pos: { x: m[12], y: m[13], z: m[14] }, fwd: { x: -m[8], y: -m[9], z: -m[10] }, up: { x: m[4], y: m[5], z: m[6] } };
-      return cam ? { pos: vec(cam.position), fwd: null, up: vec(cam.up) } : null;
-    };
-    const st = game?.state;
-    if ((st === 'play' || st === 'pause') && game.session?.stage && vec(game.player?.pos)) {
-      const p = game.player.pos, axes = cameraAxes(game.camera?.cam);
-      this.setListener({ x: p.x, y: p.y + 1, z: p.z }, axes?.fwd, axes?.up);
+    const st = game?.state, P = this._lp, F = this._lf, U = this._lu;
+    if ((st === 'play' || st === 'pause') && game.session?.stage && readVec(game.player?.pos, P)) {
+      P.y += 1;
+      if (!cameraAxes(game.camera?.cam, this._cp, F, U)) { F.x = 0; F.y = 0; F.z = -1; U.x = 0; U.y = 1; U.z = 0; }
+      this._setListener(P, F, U);
       return;
     }
-    if (st === 'kennel' && game.kennel?.yard?.camera) {
-      const axes = cameraAxes(game.kennel.yard.camera);
-      if (axes?.pos) { this.setListener(axes.pos, axes.fwd, axes.up); return; }
-    }
+    if (st === 'kennel' && cameraAxes(game.kennel?.yard?.camera, P, F, U)) { this._setListener(P, F, U); return; }
     this.listener.active = false;
   }
 
@@ -1000,6 +1286,18 @@ export class SampleEngine {
     glide(this.buses.ambience.gain.gain, ambience, now, tc);
   }
 
+  /**
+   * Routes the master (mute) gain into `node` instead of ctx.destination: audio.js's output stage
+   * (master slider and hidden-tab fade). The limiter stays the only way out of the mixer.
+   */
+  setOutput(node) {
+    if (!node?.connect || node === this._output) return;
+    const m = this.masterGain;
+    try { m.disconnect(); } catch { /* not connected */ }
+    m.connect(node);
+    this._output = node;
+  }
+
   setMuted(muted) {
     this.muted = !!muted;
     glide(this.masterGain.gain, muted ? 0 : 1, this.now, 0.03);
@@ -1007,7 +1305,10 @@ export class SampleEngine {
 
   setHidden(hidden) { this.music.setHidden(hidden); }
 
-  /** One engine frame (audio.attach's rAF): context, listener, loop clock and culling, ducks, deck. */
+  /**
+   * One engine frame (audio.attach's rAF): context, listener, loop clock and culling, moving
+   * emitters, finished voices, ducks, deck. Allocation-free.
+   */
   frame(dt, game = this.game) {
     const now = this.now;
     this.context.bossKey = game?.session?.def?.bossKey ?? null;
@@ -1020,11 +1321,22 @@ export class SampleEngine {
       this.paused = paused;
       for (const L of this.loops.values()) glide(L.gain.gain, paused ? 0 : L.level, now, paused ? 0.05 : 0.1);
     }
-    for (const L of [...this.loops.values()]) if (this.loopClock - L.seen > LOOP_KEEPALIVE) this._stopLoop(L, 0.15);
-    for (const v of this.voices) if (v.entity && v.panner) this._placePanner(v.panner, vec(v.entity.pos));
-    for (const L of this.loops.values()) if (L.entity && L.panner) this._placePanner(L.panner, vec(L.entity.pos));
-    for (const [key, d] of [...this.ducks]) if (d.expires !== null && now >= d.expires) { this.ducks.delete(key); this._recompute(d.bus, d.release); }
-    if (this.bed.pending && this._decoded(this.bed.pending.id)) { const b = this.bed.pending; this.setBed(b.id, b); }
+    const fp = this._fpos;
+    for (const L of this.loops.values()) {
+      if (this.loopClock - L.seen > LOOP_KEEPALIVE) { this._stopLoop(L, LOOP_FADE_OUT); continue; }
+      if (L.entity && L.panner && readVec(L.entity.pos, fp)) placePanner(L.panner, fp, now, false);
+    }
+    for (const v of this.voices) {
+      if (v.synth) { if (now >= v.endsAt) this.voices.delete(v); continue; }
+      if (now > v.endsAt + 1) { this._ended(v); continue; } // its onended never came: release it anyway
+      if (v.entity && v.panner && readVec(v.entity.pos, fp)) placePanner(v.panner, fp, now, false);
+    }
+    for (const d of this.ducks.values()) if (d.expires !== null && now >= d.expires) { this.ducks.delete(d.key); this._recompute(d.bus, d.release); }
+    const bp = this.bed.pending;
+    if (bp) {
+      if (!this.has(bp.id)) this.bed.pending = null;
+      else if (this._decoded(bp.id)) this.setBed(bp.id, bp);
+    }
     this.music.frame(now);
   }
 
@@ -1034,6 +1346,37 @@ export class SampleEngine {
     let decodedBytes = 0, fetchedBytes = 0;
     for (const r of this.store.values()) { decodedBytes += r.decodedBytes || 0; fetchedBytes += r.fetchedBytes || 0; }
     const cur = this.music.current;
-    return { voices, decodedBytes, fetchedBytes, scopes: [...this.scopes], deck: cur ? { id: cur.id, state: cur.state } : null };
+    return { voices, decodedBytes, fetchedBytes, scopes: [...this.scopes], deck: cur ? { id: cur.id, state: cur.state } : null, hrtf: this.hrtf };
   }
 }
+
+const near = (a, b) => Math.abs(a.x - b.x) < 1e-4 && Math.abs(a.y - b.y) < 1e-4 && Math.abs(a.z - b.z) < 1e-4;
+
+/**
+ * Wraps public methods so nothing throws out of the engine: an exception (a Web Audio call on a
+ * closed context, a bad argument) is logged once per method and the fallback value is returned.
+ * Wrapped once at module load: no closure per call, and up to four arguments without a rest array.
+ */
+function guard(proto, label, methods) {
+  for (const [name, fallback] of Object.entries(methods)) {
+    const fn = proto[name];
+    proto[name] = function guarded(a, b, c, d) {
+      try { return fn.call(this, a, b, c, d); } catch (err) {
+        logOnce(`${label}.${name} failed: ${err?.message || err}`);
+        return typeof fallback === 'function' ? fallback() : fallback;
+      }
+    };
+  }
+}
+
+const emptyStats = () => ({ voices: { sfx: 0, ui: 0, voice: 0, loops: 0, spots: 0, music: 0 }, decodedBytes: 0, fetchedBytes: 0, scopes: [], deck: null, hrtf: 0 });
+guard(SampleEngine.prototype, 'engine', {
+  attach: undefined, has: false, ready: false, want: undefined, useScopes: () => Promise.resolve(),
+  play: false, synthVoice: false, loop: false, stopLoop: undefined, stopLoops: undefined,
+  duck: undefined, hush: undefined, setBed: undefined, spot: false,
+  setListener: undefined, setOutput: undefined, setVolumes: undefined, setMuted: undefined, setHidden: undefined, frame: undefined, stats: emptyStats,
+});
+guard(MusicDeck.prototype, 'deck', {
+  ready: false, prefetch: undefined, start: null, posAt: 0, fadeOut: undefined, crossfade: null,
+  setRate: undefined, setTone: undefined, tapeStop: undefined, synthFade: undefined, setHidden: undefined, frame: undefined,
+});

@@ -167,7 +167,7 @@ export class Chaser extends Entity {
       if (this.state === 'idle' && ps >= this.d0 && ps < this.d1) this.activate(ps, 1.2);
       if (ps >= this.d1 && this.state !== 'done') {
         this.state = 'done'; this.alwaysActive = false;
-        this.rig.finish?.(); audio.play('bonk', 1, { pos: this.pos }); this.restoreCamera();
+        this.rig.finish?.(); audio.play('sfx_prop_bonk', 1, { pos: this.pos }); this.restoreCamera();
       }
       if (this.state === 'idle' || this.state === 'done') return;
       if (this.model === 'giant_coconut' && this.pitT > 0) {
@@ -179,7 +179,7 @@ export class Chaser extends Entity {
     if (this.state === 'wait') {
       this.waitT -= dt;
       this.rig.pose(this.waitT < 0.8 ? 'yowl' : 'crouch', dt, 1);
-      if (this.waitT < 0.8 && !this.roared) { this.roared = true; audio.play(this.legacy ? 'vo_boss_cat_yowl' : 'whirr', 1, { entity: this }); this.game.camera.shake(0.4, 0.5); }
+      if (this.waitT < 0.8 && !this.roared) { this.roared = true; audio.play(this.legacy ? 'vo_boss_cat_yowl' : 'sfx_world_motor_start', 1, { entity: this }); this.game.camera.shake(0.4, 0.5); }
       if (this.waitT <= 0) this.state = 'run';
     } else if (this.state === 'run' || this.state === 'gloat') {
       const gap = ps - this.s;
@@ -223,7 +223,7 @@ export class Chaser extends Entity {
         if (q >= 1) {
           this.leap = null; this.landT = 0.32; this.y = ground;
           this._footfall(ALL_PAWS, true);
-          audio.play('stomp', 1, { pos: this.pos });
+          audio.play('sfx_impact_heavy', 1, { pos: this.pos });
           this.game.camera.shake(0.2, 0.25);
         }
       } else {
@@ -250,7 +250,7 @@ export class Chaser extends Entity {
           else {
             p.die(this.model === 'smog_wall' ? 'cone' : 'flat');
             this.state = 'gloat';
-            audio.play(this.legacy ? 'vo_boss_cat_meow' : 'laugh', 1, this.legacy ? { entity: this } : { entity: this, variant: 'cone' });
+            audio.play(this.legacy ? 'vo_boss_cat_meow' : 'vo_boss_cone_laugh', 1, { entity: this });
           }
         }
         if (p.dead && this.state === 'run') this.state = 'gloat';

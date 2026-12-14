@@ -25,8 +25,27 @@ crashGuard.onHalt((info) => {
   crashPanel.show(info.source === 'boot' ? 'retry' : 'reload', info.error);
 });
 
-// Audio starts inside the first gesture (pointer, key, touch or click), never from a frame.
+// Audio starts inside the first gesture (pointer, key, touch or click), never from a frame. The
+// listeners stay, so the next gesture also resumes a context the browser stopped (iOS after a call
+// or the lock screen). A tab opened in the background starts hidden: audio stays quiet until shown.
+audio.setHidden(document.visibilityState === 'hidden');
 audio.installUnlock(window);
+// Back from the back/forward cache (or a hub hand-off): the same checks as a visibility change.
+window.addEventListener('pagehide', () => audio.setHidden(true));
+window.addEventListener('pageshow', () => audio.setHidden(document.visibilityState === 'hidden'));
+// Gamepad-only players: when a pad press could not start audio (the browser wants a key, click or
+// tap), a quiet note says so until audio runs.
+const soundHint = document.createElement('div');
+soundHint.className = 'sound-hint';
+soundHint.setAttribute('role', 'status');
+soundHint.textContent = 'Press any key or tap to turn on sound';
+Object.assign(soundHint.style, {
+  position: 'fixed', left: '50%', bottom: '12px', transform: 'translateX(-50%)', zIndex: '50', pointerEvents: 'none',
+  padding: '4px 10px', borderRadius: '4px', background: 'rgba(0,0,0,0.55)', color: '#f4ecd8',
+  font: '12px/1.4 system-ui, sans-serif', opacity: '0.85', display: 'none',
+});
+document.body.appendChild(soundHint);
+audio.onNeedsGesture = (on) => { soundHint.style.display = on ? 'block' : 'none'; };
 const game = new Game(document.getElementById('game'), document.getElementById('ui'));
 // N twice, or SEND FEEDBACK in the pause menu: the hub SDK's feedback window (src/hub/feedback.js).
 try { game.feedback = installGameFeedback(game); } catch (err) { console.warn('[feedback] not installed', err); }

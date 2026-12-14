@@ -127,13 +127,13 @@ export class FallBox extends CrumblePlatform {
       this.state = 'shake'; this.t = 0; this.warned = false;
       this.activeDelay = this.delay * ddaTiming(this.stage).delayK;
       // Contact starts both cues. The permanent crack markings teach the hazard earlier.
-      audio.play('roll', 1, { pos: this.pos });
+      audio.play('sfx_prop_crumble_shake', 1, { pos: this.pos });
     }
     if (this.state === 'shake') {
       this.t += dt;
       this.mesh.position.x = Math.sin(this.t * 60) * .06;
       this.band.emissiveIntensity = .4 + .4 * Math.abs(Math.sin(this.t * 20));
-      if (!this.warned && this.t >= this.activeDelay - .15) { audio.play('roll', 1, { pos: this.pos }); this.warned = true; }
+      if (!this.warned && this.t >= this.activeDelay - .15) { audio.play('sfx_prop_crumble_shake', 1, { pos: this.pos }); this.warned = true; }
       if (this.t >= this.activeDelay - 1e-10) {
         this.state = 'fall'; this.t = 0; this.vy = 0; this.solid.enabled = false;
       }
@@ -172,7 +172,7 @@ export class SlideBox extends MovingPlatform {
     this.obj.position.copy(this.pos);
     this.solid.setCenter(this.pos.x, this.pos.y, this.pos.z, this.half.hx * 2, .98, this.half.hz * 2);
     const sign = Math.sign(Math.cos(angle));
-    if (this._sign !== null && this._sign !== sign) audio.play('clang', 1, { pos: this.pos });
+    if (this._sign !== null && this._sign !== sign) audio.play('sfx_prop_clang', 1, { pos: this.pos });
     this._sign = sign;
   }
   onRespawn() {

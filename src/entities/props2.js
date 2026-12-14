@@ -65,7 +65,7 @@ export class SpinDrum extends Entity {
     const p = this.player, opts = this.opts;
     for (let i = 0; i < this.parts.length; i++) {
       const part = this.parts[i];
-      if (dt > 0 && part.crumble && part.state === 'idle' && p.body.grounded && p.body.ground === part.solid) { part.state = 'shake'; part.t = 0; audio.play('roll', 1, { pos: part.point }); }
+      if (dt > 0 && part.crumble && part.state === 'idle' && p.body.grounded && p.body.ground === part.solid) { part.state = 'shake'; part.t = 0; audio.play('sfx_prop_crumble_shake', 1, { pos: part.point }); }
       if (part.state === 'shake') {
         part.t += dt;
         if (part.t >= 0.55) { part.state = 'fall'; part.t = 0; }
@@ -281,7 +281,7 @@ export class Zipline extends Entity {
     p.body.grounded = false; p.body.ground = null; p.vel.set(0, 0, 0);
     p.airDashT = 0; this.rollT = 0.25;
     this.pulley.position.copy(this._delta).multiplyScalar(t);
-    audio.play('zip', 1, { pos: p.pos });
+    audio.play('sfx_prop_zip', 1, { pos: p.pos });
   }
   onRespawn() {
     if (this.player.hang?.line === this) this.player.hang = null;

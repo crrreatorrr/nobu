@@ -3,38 +3,63 @@
 // docs/audio/SOUND_ARCHITECTURE.md §2, §4 and §13.1.
 import RAW from './sound_manifest.json';
 
-/** id → manifest entry (a `sounds[]` item of sound_manifest.json). */
-export const MANIFEST = new Map(RAW.sounds.map((e) => [e.id, e]));
+/**
+ * One on-disk entry (AUDIO_SPEC §9 field names) → the flat entry the engine and director read:
+ * - `music: {bpm, beatsPerBar, bars, loopSeconds}` is spread onto the entry (`entry.bpm`, …);
+ * - `spatial: false | "2d" | "3d"` becomes `entry.spatial`, true only for "3d" (a panned voice), with
+ *   the on-disk value kept as `entry.spatialMode`;
+ * - `fallback: null` (no synth stand-in) becomes an absent `fallback`.
+ * `duck` ("impact" | "voice" | {db, holdMs}) and `minGapMs` stay as they are; GROUP_DEFAULTS below
+ * turns them into `duckIds` and the per-id dedupe gaps.
+ */
+export function normalise(raw) {
+  const e = { ...raw, ...(raw.music || {}) };
+  e.spatialMode = raw.spatial || false;
+  e.spatial = raw.spatial === '3d';
+  if (e.fallback == null) delete e.fallback;
+  return e;
+}
 
-/** Legacy synth name → default manifest id (the manifest's `legacyMap`, all 70 recipes). */
+/** Every manifest entry, normalised (see normalise()), in manifest order. */
+export const SOUNDS = Object.freeze(RAW.sounds.map(normalise));
+
+/** id → normalised manifest entry. */
+export const MANIFEST = new Map(SOUNDS.map((e) => [e.id, e]));
+
+/**
+ * Legacy synth name → default manifest id (the manifest's `legacyMap`). Callers name manifest ids;
+ * only the legacy names something still plays are here (tests/audio-coverage.test.js lists why):
+ * loop synth fallbacks, `bossRoar` (resolved by boss key), and names other modules still pass.
+ */
 export const ALIAS = Object.freeze({ ...RAW.legacyMap });
 
-// `legacyResolvers` with a context key: `bossRoar` and `laugh` pick the boss's own voice by
-// `ctx.bossKey` (or a string `ctx.variant`, e.g. chaser.js passes `{variant: 'cone'}` to `laugh`).
-// The other resolvers (`bark`, `blip`, `explosion`) are resolved by editing their callers (§4.6).
-const RUNTIME_RESOLVERS = ['bossRoar', 'laugh'];
+// `legacyResolvers`: `bossRoar` picks the boss's own voice by `ctx.bossKey` (or a string
+// `ctx.variant` that names a key of its table).
 const RESOLVERS = {};
-for (const name of RUNTIME_RESOLVERS) {
+for (const [name, entries] of Object.entries(RAW.legacyResolvers || {})) {
   const table = {};
-  for (const [key, id] of Object.entries(RAW.legacyResolvers?.[name] || {})) if (key !== 'by' && MANIFEST.has(id)) table[key] = id;
+  for (const [key, id] of Object.entries(entries)) if (key !== 'by' && MANIFEST.has(id)) table[key] = id;
   RESOLVERS[name] = table;
 }
 
 /**
  * How `p` maps onto a sample for legacy names whose `p` never meant pitch (§4.5).
  * 'volume': gain × clamp(p, 0, 1.5) at rate 1. 'pitch' with `clamp`: rate = clamp(p, ...clamp).
+ * The ids these names (and the call sites converted from them) reach carry the same mapping as
+ * `pMode`/`pClamp` in their manifest entries, so naming the id plays exactly what the name did.
  */
 export const P_MODES = Object.freeze({
   paw: { mode: 'volume' },
-  gurgle: { mode: 'volume' },
-  ...Object.fromEntries(['whirr', 'roll', 'bossRoar', 'meow', 'boing', 'whoosh', 'sizzle', 'doubleJump', 'suck']
+  ...Object.fromEntries(['whirr', 'roll', 'bossRoar', 'whoosh', 'sizzle', 'suck']
     .map((name) => [name, { mode: 'pitch', clamp: [0.7, 1.4] }])),
 });
 
 /**
  * Per-group engine settings the manifest does not carry (§4.3, §5.2): range in metres
  * (Infinity = never culled), panner refDistance and rolloff, and the dedupe minInterval in seconds.
- * `byId` overrides single ids; `duckIds` are the one-shots that take the `impact` music duck.
+ * `byId` overrides single ids (from the entries' `minGapMs`); `duckIds` are the one-shots whose
+ * entry says `duck: "impact"` (the `impact` music duck). Voice lines duck music by bus
+ * (`buses.voice.ducksMusicDb`), not per entry.
  */
 const D = (range, ref = 3, rolloff = 1.4, minInterval = 0.02) => Object.freeze({ range, ref, rolloff, minInterval });
 export const GROUP_DEFAULTS = Object.freeze({
@@ -55,14 +80,9 @@ export const GROUP_DEFAULTS = Object.freeze({
   default: D(35),
   /** World loops: equalpower, ref 2 m, rolloff 1.6 (§5.2). */
   worldLoop: D(25, 2, 1.6),
-  byId: Object.freeze({
-    sfx_explosion: { minInterval: 0.09 },
-    sfx_boss_death_explosion: { minInterval: 0.09, maxInstances: 2 },
-    ui_tally_tick: { minInterval: 0.03 },
-  }),
-  duckIds: Object.freeze(['sfx_explosion', 'sfx_impact_heavy', 'sfx_boss_hit', 'sfx_boss_evolve_burst', 'sfx_boss_death_explosion',
-    'sfx_nobu_flop_impact', 'sfx_boss_shockwave', 'sfx_boss_bird_dive_slam', 'sfx_boss_cone_rim_slam', 'sfx_boss_queen_dump_slam',
-    'sfx_boss_titan_wall_hit', 'sfx_world_crusher_slam', 'sfx_boss_intro_impact']),
+  byId: Object.freeze(Object.fromEntries(SOUNDS.filter((e) => e.minGapMs > 0)
+    .map((e) => [e.id, Object.freeze({ minInterval: e.minGapMs / 1000 })]))),
+  duckIds: Object.freeze(SOUNDS.filter((e) => e.duck === 'impact').map((e) => e.id)),
 });
 
 /** The engine settings for one entry: its group's defaults with the per-id overrides applied. */
@@ -102,12 +122,13 @@ export function fallbackRecipe(entry) {
 
 /**
  * name → {id, entry, pMode, clamp, synth}, or null for an unknown name.
- * - A manifest id resolves to itself; `synth` is its fallback recipe.
- * - A legacy name goes through ALIAS (`bossRoar`/`laugh` by boss key); `synth` is the legacy recipe.
+ * - A manifest id resolves to itself; `synth` is its fallback recipe, `pMode`/`clamp` its entry's
+ *   `pMode`/`pClamp` (pitch, unclamped, by default).
+ * - A legacy name goes through ALIAS (`bossRoar` by boss key); `synth` is the legacy recipe.
  */
 export function resolve(name, ctx = {}) {
   const own = MANIFEST.get(name);
-  if (own) return { id: name, entry: own, pMode: 'pitch', clamp: null, synth: fallbackRecipe(own) };
+  if (own) return { id: name, entry: own, pMode: own.pMode || 'pitch', clamp: own.pClamp || null, synth: fallbackRecipe(own) };
   let id = ALIAS[name];
   if (!id) return null;
   const table = RESOLVERS[name];
@@ -143,10 +164,10 @@ export function urlsFor(entry, ext = pickExt()) {
 /** The scopes of an entry as an array (`scope` is a string or an array). */
 export const scopesOf = (entry) => [].concat(entry?.scope ?? []);
 
-/** Entries that belong to any of the given scopes. */
+/** Entries (normalised) that belong to any of the given scopes. */
 export function entriesInScopes(names) {
   const want = new Set(names);
-  return RAW.sounds.filter((e) => scopesOf(e).some((s) => want.has(s)));
+  return SOUNDS.filter((e) => scopesOf(e).some((s) => want.has(s)));
 }
 
 /** Buses and scopes as declared by the manifest. */

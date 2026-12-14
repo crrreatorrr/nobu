@@ -19,7 +19,7 @@ export function explode(stage, x, y, z, r, { kind = 'flat', source = null, color
   game.fx.explosion(x, y, z, { radius: r, color });
   game.fx.ring(x, y, z, { color: 0xf0e0c8, radius: r * 0.8, count: 10, size: 0.5 });
   game.camera.shake(0.5, 0.35);
-  audio.play('explosion', 1, { pos: { x, y, z } });
+  audio.play('sfx_explosion', 1, { pos: { x, y, z } });
   for (const e of [...stage.entities]) {
     if (e === source || e.dead || !e.onExplosion) continue;
     const dx = e.pos.x - x, dz = e.pos.z - z, dy = e.pos.y - y;
@@ -103,7 +103,7 @@ export class Backpack extends Breakable {
     const y = this.pos.y + 0.5;
     this.fx.burst(this.pos.x, y, this.pos.z, { count: 16, colors: [0x2b2b33, 0x3d3d48, 0x1c1c22, 0xff8a12], speed: 5, size: 0.2, floor: this.pos.y });
     this.fx.puff(this.pos.x, y, this.pos.z, { count: 4, size: 0.4, color: 0x9a9aaa, speed: 2 });
-    audio.play('break', this.countable ? (this.session.chainSoundPitch ?? 1) : 1);
+    audio.play('sfx_break_backpack', this.countable ? (this.session.chainSoundPitch ?? 1) : 1);
     this.game.tickets.spawnFlying(this.pos.x, y + 0.3, this.pos.z, this.tickets, this.countable ? undefined : 'jackpot');
   }
   onBite(p) { this.break(p, 'bite'); }
@@ -165,7 +165,7 @@ export class BlueSphere extends Breakable {
     const y = this.pos.y + 0.75;
     this.fx.burst(this.pos.x, y, this.pos.z, { count: 18, colors: [0x6ac8ff, 0x2a8cff, 0xffffff], speed: 5, size: 0.14, floor: this.pos.y });
     this.fx.sparkle(this.pos.x, y, this.pos.z, { count: 16, color: 0x7fd4ff, size: 0.7, speed: 4 });
-    audio.play('sphereBreak', 1, { pos: this.pos });
+    audio.play('sfx_break_sphere', 1, { pos: this.pos });
     this.game.maskPickup(this.pos.x, y, this.pos.z);
   }
   onBite() { this.pop(); }
@@ -284,7 +284,7 @@ export class Trampoline extends Breakable {
     if (this.dead) return false;
     p.bounce(this.power, { allowCut: false });
     this.squash = 1;
-    audio.play('boing', 1, { pos: this.pos });
+    audio.play('sfx_prop_boing', 1, { pos: this.pos });
     if (this.ticketsLeft > 0) {
       this.ticketsLeft--;
       this.game.tickets.spawnFlying(this.pos.x, this.pos.y + 0.8, this.pos.z, 1);
@@ -299,7 +299,7 @@ export class Trampoline extends Breakable {
     this.ticketsLeft = 0;
     this.markBroken();
     this.hide();
-    audio.play('break', this.countable ? (this.session.chainSoundPitch ?? 1) : 1);
+    audio.play('sfx_break_backpack', this.countable ? (this.session.chainSoundPitch ?? 1) : 1);
     this.fx.burst(this.pos.x, this.pos.y + 0.4, this.pos.z, { count: 14, colors: [0xe23a3a, 0x7a3fd0, 0xffd23f, 0xc8c8d0], speed: 4, floor: this.pos.y });
   }
   onSlide() { this.onBite(); }
@@ -345,7 +345,7 @@ export class Snacks extends Breakable {
   hit() {
     if (!this.markBroken()) return;
     this.hide();
-    audio.play('checkpoint');
+    audio.play('sfx_pickup_checkpoint');
     this.fx.burst(this.pos.x, this.pos.y + 0.5, this.pos.z, { count: 18, colors: [0xc8894a, 0xe8b070, 0xa86a30], speed: 4, size: 0.15, floor: this.pos.y });
     this.session.checkpoint(this.pos.clone(), this);
   }
@@ -546,7 +546,7 @@ export class Rug extends Breakable {
     this.markBroken();
     this.interactive = false;
     this.fly = 0;
-    audio.play('conePop', 1, { pos: this.pos });
+    audio.play('sfx_cone_pop', 1, { pos: this.pos });
     this.fx.puff(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 8, size: 0.45, color: 0xe8d0f0, speed: 3 });
     this.fx.sparkle(this.pos.x, this.pos.y + 0.3, this.pos.z, { count: 10, color: 0x7dff8a, size: 0.6 });
   }
@@ -607,7 +607,7 @@ export class LintRoller extends Breakable {
   press() {
     if (!this.markBroken()) return;
     this.hide();
-    audio.play('switch', 1, { pos: this.pos });
+    audio.play('sfx_prop_switch', 1, { pos: this.pos });
     this.fx.burst(this.pos.x, this.pos.y + 0.5, this.pos.z, { count: 14, colors: [0x3ec46d, 0xffffff, 0x2a6ad0], speed: 4, floor: this.pos.y });
     let n = 0;
     for (const e of this.stage.entities) if (e instanceof Rug && !e.broken) { e.rollUp(); n++; }
@@ -659,7 +659,7 @@ export class ZippedBackpack extends Backpack {
       tag.visible = false;
       const wp = tag.getWorldPosition(new THREE.Vector3());
       this.fx.burst(wp.x, wp.y, wp.z, { count: 6, colors: [ZIP_TAGS[this.hits], 0xffffff], speed: 3, size: 0.12, floor: this.pos.y });
-      audio.play('zip', 1, { pos: this.pos });
+      audio.play('sfx_prop_zip', 1, { pos: this.pos });
       this.wobble = 0.5;
       this.game.tickets.spawnFlying(this.pos.x, this.pos.y + 1.0, this.pos.z, 1);
       this.tickets = Math.max(1, this.tickets - 1);
@@ -737,7 +737,7 @@ export class VacuumSwitch extends Breakable {
     if (!this.markBroken()) return;
     this.interactive = false;
     if (this.solid) this.solid.enabled = false;
-    audio.play('switch', 1, { pos: this.pos });
+    audio.play('sfx_prop_switch', 1, { pos: this.pos });
     audio.play('sfx_world_motor_start', 1, { pos: this.pos });
     this.fx.burst(this.pos.x, this.pos.y + 0.5, this.pos.z, { count: 14, colors: [0x3ec46d, 0xffffff, 0x7a3fd0], speed: 4, floor: this.pos.y });
     const rugs = this.stage.entities.filter((e) => e instanceof Rug && !e.broken);
@@ -819,7 +819,7 @@ export class Lunchbox extends Entity {
     }
   }
   _clang(p) {
-    audio.play('clang', 1, { pos: this.pos });
+    audio.play('sfx_prop_clang', 1, { pos: this.pos });
     this.squash = 0.4;
     this.fx.burst(this.pos.x, this.pos.y + 0.7, this.pos.z, { count: 6, colors: [0xffffff, 0xffe680], speed: 4, size: 0.08, floor: this.pos.y });
     if (p) {
@@ -836,7 +836,7 @@ export class Lunchbox extends Entity {
     if (!this.arrow) return false;
     p.bounce(this.power, { allowCut: false });
     this.squash = 1;
-    audio.play('boing', 1, { pos: this.pos });
+    audio.play('sfx_prop_boing', 1, { pos: this.pos });
     this.fx.ring(this.pos.x, this.pos.y + 1.0, this.pos.z, { color: 0xffd23f, radius: 1.1 });
     return true;
   }

@@ -163,7 +163,7 @@ export class GoodBoyRoute extends Entity {
       this.paid = true;
       this.game.tickets.spawnFlying(last.x, last.y + 1, last.z, this.jackpot, 'jackpot');
       this.fx.sparkle(last.x, last.y + 0.8, last.z, { count: 24, color: 0xffd23f, size: 0.8, speed: 5 });
-      audio.play('checkpoint');
+      audio.play('sfx_pickup_checkpoint');
     }
   }
 }

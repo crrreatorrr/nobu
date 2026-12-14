@@ -98,7 +98,7 @@ it('charges exactly.6seconds from press and launches only on a later jump with a
   charge(f);
   expect(f.p.moonHold.charged).toBe(true);
   expect(f.p.body.h).toBe(0.8);
-  expect(audio.play).toHaveBeenCalledWith('chime');
+  expect(audio.play).toHaveBeenCalledWith('sfx_pickup_chime');
   pressed.add('jump');
   held.add('jump');
   tick(f);

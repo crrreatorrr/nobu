@@ -57,7 +57,7 @@ export function notebook(title, body, note = '') {
 }
 // A slider tick on the bus being set, so the new level is what you hear (throttled to 80 ms).
 let lastTick = 0;
-const TICK_BUS = { musicVol: 'music', sfxVol: 'sfx', ambVol: 'ambience' };
+const TICK_BUS = { masterVol: 'ui', musicVol: 'music', sfxVol: 'sfx', ambVol: 'ambience' };
 function sliderTick(key) {
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
   if (now - lastTick < 80) return;
@@ -68,17 +68,18 @@ function settingsRows(g, category) {
   if (category === 'Audio')
     return [
       ...[
+        ['masterVol', 'Master'],
         ['musicVol', 'Music'],
         ['sfxVol', 'Sound effects'],
         ['ambVol', 'Ambience'],
       ].map(([key, label]) => ({
         id: key,
         label,
-        value: Math.round((save.data[key] ?? 0.7) * 100) + '%',
-        range: { min: 0, max: 100, step: 10, value: Math.round((save.data[key] ?? 0.7) * 100) },
+        value: Math.round((save.data[key] ?? 1) * 100) + '%',
+        range: { min: 0, max: 100, step: 10, value: Math.round((save.data[key] ?? 1) * 100) },
         set(value) {
           updateOption(key, value / 100);
-          audio.setVolumes(save.data.musicVol, save.data.sfxVol, save.data.ambVol);
+          audio.setVolumes(save.data.musicVol, save.data.sfxVol, save.data.ambVol, save.data.masterVol);
           sliderTick(key);
         },
       })),

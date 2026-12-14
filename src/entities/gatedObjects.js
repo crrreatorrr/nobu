@@ -53,10 +53,10 @@ export class DustWall extends Entity {
     if (allowDash && p.dustDashing && p.abilities.dust) {
       this.broken = true; this.solid.enabled = false; this.visible = false; this.obj.visible = false;
       this.fx.burst(this.pos.x, this.pos.y + 1.3, this.pos.z, { count: 24, colors: [0x8a8a90, 0xb0b0c0], speed: 4 });
-      this.game.camera.shake(0.25, 0.25); audio.play('explosion', 1, dustExplosion);
+      this.game.camera.shake(0.25, 0.25); audio.play('sfx_explosion', 1, dustExplosion);
     } else if (this.bonkT <= 0) {
       this.bonkT = 0.35; this.fx.puff(this.pos.x, this.pos.y + 1, this.pos.z, { count: 3, color: 0x8a8a90 });
-      audio.play('bonk', 1, { pos: this.pos }); this.game.ui.tutorial(p.abilities.dust ? 'dustwallUnlocked' : 'dustwall');
+      audio.play('sfx_prop_bonk', 1, { pos: this.pos }); this.game.ui.tutorial(p.abilities.dust ? 'dustwallUnlocked' : 'dustwall');
     }
   }
   onTouch(p) { this.contact(p); }
@@ -146,7 +146,7 @@ export class ZoomieGate extends Entity {
     const p = this.player, s = p.body.s;
     if (!p.abilities.zoom && this.distToPlayer() < 4) this.game.ui.tutorial('zoomiegate');
     if (!p.dead && this.previousS < this.plateD && s >= this.plateD && Math.abs(p.body.u - this.u) < 1) {
-      this.timer = p.abilities.zoom ? this.openDuration : 0.4; this.tickT = 0.5; audio.play('switch', 1, { pos: this.pos });
+      this.timer = p.abilities.zoom ? this.openDuration : 0.4; this.tickT = 0.5; audio.play('sfx_prop_switch', 1, { pos: this.pos });
     }
     this.previousS = s;
     if (this.timer > 0) { this.timer = Math.max(0, this.timer - dt); this.tickT -= dt; if (this.tickT <= 0) { audio.play('sfx_prop_timed_tick', 1, { pos: this.pos }); this.tickT = this.timer < 1 ? 0.2 : 0.5; } }
@@ -160,7 +160,7 @@ export class ZoomieGate extends Entity {
     if (wanted > this.raise || !occupied) this.raise = wanted > this.raise ? Math.min(wanted, this.raise + dt * 2.6 / 0.15) : Math.max(wanted, this.raise - dt * 2.6 / 0.12);
     this.shutter.position.y = 1.3 + this.raise;
     this.solid.setCenter(this.pos.x, this.pos.y + this.raise, this.pos.z, this.solidW, 2.6, this.solidD);
-    if (old > 0 && this.raise === 0) audio.play('clang', 1, { pos: this.pos });
+    if (old > 0 && this.raise === 0) audio.play('sfx_prop_clang', 1, { pos: this.pos });
   }
   onRespawn() {
     this.timer = 0; this.raise = 0; this.shutter.position.y = 1.3;

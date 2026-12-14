@@ -427,7 +427,7 @@ export class Projectiles {
         }
         if (biting && pr.mesh.position.distanceTo(_bite.set(p.pos.x + p.forward.x * 0.75, p.pos.y + 0.75, p.pos.z + p.forward.z * 0.75)) < 1.1 * biteMult) {
           this.game.fx.explosion(pr.mesh.position.x, pr.mesh.position.y - 0.5, pr.mesh.position.z, { radius: 1.2 });
-          audio.play('chompHit', 1, { pos: pr.mesh.position });
+          audio.play('sfx_nobu_bite_hit', 1, { pos: pr.mesh.position });
           pr.life = 0;
         } else if (pc.distanceTo(pr.mesh.position) < pr.r + 0.38 || pr.mesh.position.y < pr.groundY + 0.25 || pr.life <= 0) {
           if (pr.coned) { if (pc.distanceTo(pr.mesh.position) < 0.7) p.cone(3); }
@@ -440,7 +440,7 @@ export class Projectiles {
         m.addScaledVector(pr.vel, dt);
         if (m.y < pr.groundY + 0.52) {
           m.y = pr.groundY + 0.52;
-          if (pr.vel.y < -2) audio.play('knock', 1, { pos: m });
+          if (pr.vel.y < -2) audio.play('sfx_enemy_knock', 1, { pos: m });
           pr.vel.y = Math.abs(pr.vel.y) * 0.45;
           pr.vel.x *= 0.7; pr.vel.z *= 0.7;
           pr.landed = true;
@@ -509,7 +509,7 @@ export class Projectiles {
           const bc = _bite.set(p.pos.x + f.x * 0.75, p.pos.y + 0.75, p.pos.z + f.z * 0.75);
           if (bc.distanceTo(pr.mesh.position) < 1.1 * biteMult) {
             this.game.fx.burst(pr.mesh.position.x, pr.mesh.position.y, pr.mesh.position.z, { count: 8, colors: [0xc8742a, 0xa85a20], size: 0.12 });
-            audio.play('chompHit', 1, { pos: pr.mesh.position });
+            audio.play('sfx_nobu_bite_hit', 1, { pos: pr.mesh.position });
             pr.life = 0;
           }
         }

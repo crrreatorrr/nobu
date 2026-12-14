@@ -238,7 +238,7 @@ export class Player {
 
     if (this.hang) {
       this.dustDashT = 0; this._clearDustFov();
-      if (advanceHang(this, dt, input.pressed('jump'), T.JUMP)) audio.play('jump');
+      if (advanceHang(this, dt, input.pressed('jump'), T.JUMP)) audio.play('sfx_nobu_jump');
       if (stage.track) {
         const at = stage.track.project(this.pos.x, this.pos.z, this.body.trackHint ?? -1, this._hangProjection);
         this.body.s = at.s; this.body.u = at.u; this.body.trackHint = at.i;
@@ -361,7 +361,7 @@ export class Player {
         const fromSlide = this.mode === 'slide';
         if (fromSlide) this._endSlide(true);
         const longJump = fromSlide && !moon && this._slideJumpCarries();
-        this._jump(moon ? MOON_JUMP.speed : T.JUMP, moon ? 'sfx_nobu_moon_launch' : longJump ? 'sfx_nobu_jump_long' : 'jump');
+        this._jump(moon ? MOON_JUMP.speed : T.JUMP, moon ? 'sfx_nobu_moon_launch' : longJump ? 'sfx_nobu_jump_long' : 'sfx_nobu_jump');
         if (moon) { this.game.fx?.shock(this.pos.x, this.pos.y+.03, this.pos.z, { radius: 2.2, color: 0xffdf7b, life: .5 }); }
         if (fromSlide) {
           const f = this.forward;
@@ -374,7 +374,7 @@ export class Player {
         // Tail Glide: out of air jumps, press jump again and hold it to helicopter down slowly
         this.glideOn = true;
         this.jumpBuffer = 0;
-        audio.play('whoosh');
+        audio.play('sfx_whoosh');
       }
     }
     // variable jump height
@@ -481,7 +481,7 @@ export class Player {
     else { this.vel.x += (ex / d) * maxDelta; this.vel.z += (ez / d) * maxDelta; }
   }
 
-  _jump(v, sound = 'jump') {
+  _jump(v, sound = 'sfx_nobu_jump') {
     this.airDashT = 0;
     this._refillAirDash();
     this.vel.y = v * (this.ride?.hop ?? 1);
@@ -506,7 +506,7 @@ export class Player {
     this.jumpCut = false;
     this.flipT = 0;
     this.jumpT = 0;
-    audio.play('doubleJump');
+    audio.play('sfx_nobu_jump_double');
     this.game.fx?.puff(this.pos.x, this.pos.y + 0.1, this.pos.z, { count: 5, size: 0.3, color: 0xffffff, up: -1.5, speed: 2.2, life: 0.4, grow: 1 });
     this.game.fx?.shock(this.pos.x, this.pos.y - 0.05, this.pos.z, { radius: 1.1, life: 0.3, k: 0.6, color: 0xeaf6ff });
   }
@@ -530,7 +530,7 @@ export class Player {
     this.biteT = 0;
     this.bitten = new Set();
     this.biteConnected = false;
-    audio.play('bite');
+    audio.play('sfx_nobu_bite');
     const f = this.forward;
     this.vel.x += f.x * 3; this.vel.z += f.z * 3;
     if (!this.body.grounded && !this.airBiteUsed) {
@@ -541,7 +541,7 @@ export class Player {
   }
 
   _moonCharged() {
-    audio.play('chime');
+    audio.play('sfx_pickup_chime');
     this.game.fx?.shock(this.pos.x, this.pos.y+.03, this.pos.z, { radius: 1.5, color: 0xffdf7b, life: .5 });
     this.game.fx?.sparkle(this.pos.x, this.pos.y+.5, this.pos.z, { count: 12, color: 0xffdf7b, speed: 2, size: .25 });
   }
@@ -552,7 +552,7 @@ export class Player {
     this.facing = this.targetFacing = dir;
     this.body.h = 0.75;
     this.bitten = new Set();
-    audio.play('slide');
+    audio.play('sfx_nobu_slide_start');
   }
 
   _endSlide(intoJump = false) {
@@ -614,7 +614,7 @@ export class Player {
     const B = spell || BARK_BASE;
     this.barkCool = B.cooldown_s;
     this.barkT = 0;
-    audio.play(spell ? 'sfx_nobu_bark_spell' : 'bark');
+    audio.play(spell ? 'sfx_nobu_bark_spell' : 'sfx_nobu_bark');
     const f = this.forward, p = this.pos, fx = this.game.fx;
     for (let i = 1; i <= B.rings; i++) fx?.shock(p.x + f.x * i * B.ring_step_m, p.y + 0.7, p.z + f.z * i * B.ring_step_m, { radius: 0.7 + i * 0.6, color: B.color, life: 0.3 + i * 0.05, k: 0.7 });
     fx?.puff(p.x + f.x * 0.9, p.y + 1.0, p.z + f.z * 0.9, { count: 4, size: 0.35, color: spell ? B.color : 0xffffff, speed: 3, up: 0 });
@@ -677,7 +677,7 @@ export class Player {
     this.flopPhase = 'wind';
     this.flopT = 0;
     this.biteT = -1;
-    audio.play('flopStart');
+    audio.play('sfx_nobu_flop_windup');
   }
 
   _onLand(solid, impact, wasGrounded) {
@@ -698,13 +698,13 @@ export class Player {
       this.flopPhase = 'land';
       this.flopT = 0;
       this.vel.y = 0;
-      audio.play('flop');
+      audio.play('sfx_nobu_flop_impact');
       this.game.onFlop(this.pos.clone());
       return;
     }
     if (impact < -6) {
       // Hard and normal landings also put a paw down on the surface; soft hops only get the light thud.
-      audio.play(impact < -14 ? 'sfx_nobu_land_hard' : 'land');
+      audio.play(impact < -14 ? 'sfx_nobu_land_hard' : 'sfx_nobu_land');
       this._footstep(impact < -14 ? 1 : 0.8);
       const n = impact < -14 ? 7 : 4;
       this.game.fx?.dust(this.pos.x, this.pos.y, this.pos.z, { count: n, size: impact < -14 ? 0.36 : 0.28, color: this._dustColor(), speed: 2.6 });
@@ -780,7 +780,7 @@ export class Player {
     if (this.god) { this._godHit(false); return false; }
     const s = this.game.session;
     if (s?.mask > 0) {
-      s.setMask(s.mask - 1); this._reportHurt(); audio.play('maskLost'); audio.play('sfx_nobu_hurt');
+      s.setMask(s.mask - 1); this._reportHurt(); audio.play('sfx_mask_lost'); audio.play('sfx_nobu_hurt');
       return true;
     }
     this.conedT = sec; this.biteT = -1;
@@ -810,7 +810,7 @@ export class Player {
     if (s && s.mask > 0) {
       s.setMask(s.mask - 1);
       this.invulnT = 1.7;
-      audio.play('maskLost'); audio.play('sfx_nobu_hurt');
+      audio.play('sfx_mask_lost'); audio.play('sfx_nobu_hurt');
       this.game.camera.shake(0.35, 0.3);
       this.game.hitFeedback?.('maskLost');
       if (fromX !== undefined) {
@@ -827,7 +827,7 @@ export class Player {
     if (guard && this.guardCharges > 0) {
       this.guardCharges -= 1;
       this.invulnT = guard.invuln_s;
-      audio.play('maskLost'); audio.play('sfx_nobu_hurt');
+      audio.play('sfx_mask_lost'); audio.play('sfx_nobu_hurt');
       this.game.camera.shake(0.35, 0.3);
       this.game.hitFeedback?.('maskLost');
       if (fromX !== undefined) {

@@ -7,28 +7,60 @@ import * as THREE from 'three';
 const original = { ctx: audio.ctx, song: audio.song, songName: audio.songName, rate: audio.rate, muted: audio.muted };
 afterEach(() => { Object.assign(audio, original); vi.restoreAllMocks(); });
 
-it('returns the music bar start and locks the market to even beats across pauses, rates and respawn', () => {
+const marketStage = (session = null, music = 'level5') => ({ theme: { music }, game: { player: { pos: new THREE.Vector3() }, session } });
+
+it('keeps the legacy transport contract, and the market runs on game time across pauses, tempo and respawn', () => {
   const name = Object.keys(SONGS)[0], bpm = SONGS[name].bpm;
   audio.ctx = { currentTime: 10 }; audio.songName = null; audio.rate = 1;
   const start = audio.playMusic(name);
   expect(start).toBe(10.05); expect(audio.playMusic(name)).toBe(start);
-  const stage = { theme: { music: name }, game: { player: { pos: new THREE.Vector3() } } };
-  const clock = new MarketClock(stage);
+  expect(audio.musicTime('other-song')).toBeNull(); // musicTime stays, read-only, for the transport
+  const musicTime = vi.spyOn(audio, 'musicTime');
+  const session = { invincibleT: 0, def: {} };
+  const clock = new MarketClock(marketStage(session, name));
   expect(clock.step).toBe(120 / bpm);
-  clock.update(20); expect(clock.t).toBe(0); // warmup does not advance past the scheduled bar
-  audio.ctx.currentTime = start + clock.step;
-  clock.update(0.01); expect(clock.k).toBe(1);
-  // No game updates during the pause; audio still advances.
+  clock.update(clock.step * 0.5); expect(clock.k).toBe(0);
+  clock.update(clock.step * 0.5); expect(clock.k).toBe(1);
+  // Paused: the game sends no updates, so the market stands still while the audio clock runs on.
   audio.ctx.currentTime += clock.step * 3;
-  clock.update(0.01); expect(clock.k).toBe(4);
+  clock.update(0); expect(clock.k).toBe(1);
   const before = clock.t; clock.onRespawn(); clock.update(0);
   expect(clock.t).toBe(before);
-  audio.setRate(0.5);
-  audio.ctx.currentTime += clock.step * 2;
-  clock.update(0.01); expect(clock.k).toBe(5);
-  audio.setRate(1); audio.ctx.currentTime += clock.step;
-  clock.update(0.01); expect(clock.k).toBe(6);
-  expect(audio.musicTime('other-song')).toBeNull();
+  // The game tempo (the rates the session gives audio.setRate) comes from the session: invincible ×1.35.
+  session.invincibleT = 5;
+  clock.update(clock.step / 1.35); expect(clock.k).toBe(2); expect(clock.rate).toBe(1.35);
+  session.invincibleT = 0; session.def.gauntlet = true;
+  clock.update(clock.step / 1.08); expect(clock.k).toBe(3);
+  session.def.gauntlet = false;
+  clock.update(clock.step); expect(clock.k).toBe(4);
+  expect(clock.t).toBeCloseTo(clock.step * 4, 9);
+  expect(musicTime).not.toHaveBeenCalled(); // rule 4: gameplay never reads the audio clock
+});
+
+it('advances MarketClock identically with no audio context, a suspended one and a running one', () => {
+  audio.songName = null; audio.rate = 1;
+  const dts = Array.from({ length: 600 }, (_, i) => [1 / 60, 1 / 30, 0.05, 0, 1 / 144][i % 5]);
+  const run = (ctx, startMusic) => {
+    audio.ctx = ctx; audio.songName = null;
+    if (startMusic) audio.playMusic('level5');
+    const session = { invincibleT: 0, def: {} };
+    const clock = new MarketClock(marketStage(session));
+    const trace = [];
+    dts.forEach((dt, i) => {
+      if (i === 200) session.invincibleT = 3;
+      if (i === 400) session.invincibleT = 0;
+      if (ctx?.state === 'running') ctx.currentTime += dt * 3.7; // the audio clock runs at its own pace
+      clock.update(dt);
+      trace.push(clock.k, clock.t, clock.value('a'));
+    });
+    return trace;
+  };
+  const none = run(null, false);
+  const suspended = run({ state: 'suspended', currentTime: 0 }, true);
+  const running = run({ state: 'running', currentTime: 5 }, true);
+  expect(suspended).toEqual(none);
+  expect(running).toEqual(none);
+  expect(none.at(-3)).toBeGreaterThan(10); // it did advance
 });
 
 it('rejoins the music grid after a delayed scheduler instead of shifting the bar phase', () => {

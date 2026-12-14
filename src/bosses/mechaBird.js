@@ -244,7 +244,7 @@ export class MechaBird extends Boss {
     }
     if(state==='cage') {
       this.cageDrop=this.proj.cage(this.P.x,this.P.z,{delay:this.tele(.9)+.35,trap:1.2,duration:4});
-      this.cageDrop.onLand=()=>audio.play('cageRattle');
+      this.cageDrop.onLand=()=>audio.play('sfx_boss_bird_cage_rattle');
       this.cue('sfx_boss_bird_cage_rattle');
     }
     if(state==='escort') {
@@ -569,7 +569,7 @@ export class MechaBird extends Boss {
         this.setFlap(2,.08,-.1);this.faceTo(_spot.copy(destination).add(this.peckDir),dt,12);
         this.animate(dt,{head:[-.6*k,0,0],pitch:-.12*k});if(!this.bones)this.fbHead.rotation.x=-.6*k;
         if(this.peckT>=tell){
-          this.proj.coconut(new THREE.Vector3(destination.x,0,destination.z),this.peckDir,{speed:6*sp});audio.play('peck');
+          this.proj.coconut(new THREE.Vector3(destination.x,0,destination.z),this.peckDir,{speed:6*sp});audio.play('sfx_boss_bird_peck');
           this.shots++;this.peckDir=null;if(this.shots>=this.phase+2)this.endAttack();
         }
         break;

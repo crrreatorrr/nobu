@@ -13,9 +13,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import RAW from '../src/audio/sound_manifest.json';
-import { ALIAS, FAMILIES, GROUP_DEFAULTS, MANIFEST, P_MODES, resolve, scopesOf } from '../src/audio/manifest.js';
+import { ALIAS, FAMILIES, GROUP_DEFAULTS, MANIFEST, P_MODES, SOUNDS, normalise, resolve, scopesOf } from '../src/audio/manifest.js';
 import { SYNTH_RECIPES } from '../src/audio/audio.js';
 import { SONGS } from '../src/audio/songs.js';
+import { SPEAKERS } from '../src/story/script.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -42,15 +43,88 @@ describe('manifest schema', () => {
       expect(GROUP_DEFAULTS[e.group], e.id + ' group defaults').toBeTruthy();
       for (const s of scopesOf(e)) expect(scopes.has(s), e.id + ' scope ' + s).toBe(true);
       expect(['new', 'existing', 'synth'], e.id).toContain(e.status);
-      if (e.fallback !== undefined) {
-        expect(e.fallback, e.id).toMatch(/^synth:/);
+      if (e.fallback !== null) {
+        expect(e.fallback, e.id).toMatch(/^(synth|legacy):[A-Za-z0-9_]+$/);
         // Music falls back to a synth song (SONGS key), everything else to a recipe.
-        const known = e.bus === 'music' ? e.fallback.slice(6) in SONGS : recipes.has(e.fallback.slice(6));
+        const name = e.fallback.slice(e.fallback.indexOf(':') + 1);
+        const known = e.bus === 'music' ? name in SONGS : recipes.has(name);
         expect(known, e.id + ' ' + e.fallback).toBe(true);
       }
       if (e.variants > 1) expect(e.files.length, e.id).toBe(e.variants * 2);
       for (const f of e.files) expect(f, e.id).toMatch(/^audio\/(music|ui|sfx|ambience|voice)\/[a-z0-9_]+\.(ogg|m4a)$/);
     }
+  });
+
+  // AUDIO_SPEC §9 "Manifest field names". `source` keeps the generator's own parameter names
+  // (flow_id, generation_id, settings.duration_seconds), as in the AUDIO_SPEC §7 example.
+  it('uses the AUDIO_SPEC §9 field names and shapes on disk', () => {
+    const camel = /^[a-z][a-zA-Z0-9]*$/;
+    const keysOf = (o, where, out = []) => {
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+      for (const [k, v] of Object.entries(o)) {
+        out.push([where + '.' + k, k]);
+        if (k !== 'source') keysOf(v, where + '.' + k, out);
+      }
+      return out;
+    };
+    for (const k of Object.keys(RAW)) expect(k, 'top-level key').toMatch(camel);
+    for (const [where, k] of keysOf(RAW.buses, 'buses')) expect(k, where).toMatch(camel);
+    // Durations and gaps carry their unit: a repeat gap is `minGapMs`, never minInterval/min_gap.
+    const banned = ['minInterval', 'min_gap', 'minGap', 'ducking', 'positional', 'is3d'];
+    const FLAT_MUSIC = ['bpm', 'beatsPerBar', 'bars', 'loopSeconds'];
+    for (const e of RAW.sounds) {
+      for (const [where, k] of keysOf(e, e.id)) {
+        expect(k, where).toMatch(camel);
+        expect(banned, where).not.toContain(k);
+      }
+      // fallback: "synth:<name>" | "legacy:<name>" | null, always present (checked above)
+      expect('fallback' in e, e.id + ' fallback').toBe(true);
+      // spatial: false | "2d" | "3d"
+      expect([false, '2d', '3d'], e.id + ' spatial').toContain(e.spatial);
+      // duck: "impact" | "voice" | { db, holdMs }
+      if (e.duck !== undefined) {
+        if (typeof e.duck === 'string') expect(['impact', 'voice'], e.id + ' duck').toContain(e.duck);
+        else {
+          expect(Object.keys(e.duck).sort(), e.id + ' duck').toEqual(['db', 'holdMs']);
+          expect(e.duck.db, e.id).toBeLessThan(0);
+          expect(e.duck.holdMs, e.id).toBeGreaterThanOrEqual(0);
+        }
+      }
+      if (e.minGapMs !== undefined) expect(Number.isInteger(e.minGapMs) && e.minGapMs > 0, e.id + ' minGapMs').toBe(true);
+      if (e.pMode !== undefined) expect(['pitch', 'volume'], e.id + ' pMode').toContain(e.pMode);
+      if (e.pClamp !== undefined) {
+        expect(e.pMode, e.id + ' pClamp needs pMode pitch').toBe('pitch');
+        expect(e.pClamp.length === 2 && e.pClamp[0] > 0 && e.pClamp[0] < e.pClamp[1], e.id + ' pClamp').toBe(true);
+      }
+      // music: { bpm, beatsPerBar, bars, loopSeconds }, only on music loops
+      if (e.music !== undefined) {
+        expect(e.bus === 'music' && e.loop, e.id + ' music block on a music loop').toBe(true);
+        expect(Object.keys(e.music).sort(), e.id).toEqual([...FLAT_MUSIC].sort());
+        for (const k of FLAT_MUSIC) expect(e.music[k] > 0, e.id + ' music.' + k).toBe(true);
+      }
+      // Music timing lives only in the block: no flat copy that could drift from it.
+      for (const k of FLAT_MUSIC) expect(k in e, e.id + ' flat ' + k + ' (use music.' + k + ')').toBe(false);
+    }
+    // Ducks and gaps that used to live in manifest.js now come from the entries.
+    expect(GROUP_DEFAULTS.duckIds.length).toBeGreaterThan(0);
+    for (const id of GROUP_DEFAULTS.duckIds) expect(RAW.sounds.find((e) => e.id === id)?.duck, id).toBe('impact');
+    expect(GROUP_DEFAULTS.byId.sfx_explosion.minInterval).toBeCloseTo(0.09);
+    expect(GROUP_DEFAULTS.byId.ui_tally_tick.minInterval).toBeCloseTo(0.03);
+  });
+
+  it('normalises entries on load to the flat fields the engine and director read', () => {
+    const l5 = MANIFEST.get('mus_level5');
+    expect([l5.bpm, l5.beatsPerBar, l5.bars, l5.loopSeconds, l5.clockLocked]).toEqual([128, 4, 31, 58.125, true]);
+    for (const raw of RAW.sounds) {
+      const e = MANIFEST.get(raw.id);
+      expect(e.spatial, raw.id).toBe(raw.spatial === '3d');
+      expect(e.spatialMode, raw.id).toBe(raw.spatial);
+      if (raw.fallback === null) expect('fallback' in e, raw.id).toBe(false);
+      else expect(e.fallback, raw.id).toBe(raw.fallback);
+      if (raw.music) for (const [k, v] of Object.entries(raw.music)) expect(e[k], raw.id + ' ' + k).toBe(v);
+    }
+    expect(SOUNDS.map((e) => e.id)).toEqual(RAW.sounds.map((e) => e.id));
+    expect(normalise({ id: 'x', spatial: '2d', fallback: null }).spatial).toBe(false);
   });
 
   it('has every file of new and existing entries in both formats (pending entries are counted until all groups are ready)', () => {
@@ -87,28 +161,75 @@ describe('manifest schema', () => {
       if (!e.loop) continue;
       // Every loop has a synth song for the transport when no sample plays (playMusic('mus_kennel')).
       expect(e.fallback?.slice(6) in SONGS || (e.legacySong || []).some((k) => k in SONGS), e.id + ' synth song').toBe(true);
-      expect(Number.isInteger(e.bars) && e.bars > 0, e.id).toBe(true);
-      expect(e.beatsPerBar, e.id).toBe(4);
-      expect(e.loopSeconds, e.id).toBeCloseTo((e.bars * 60 * e.beatsPerBar) / e.bpm, 5);
+      const m = e.music;
+      expect(Number.isInteger(m.bars) && m.bars > 0, e.id).toBe(true);
+      expect(m.beatsPerBar, e.id).toBe(4);
+      expect(m.loopSeconds, e.id).toBeCloseTo((m.bars * 60 * m.beatsPerBar) / m.bpm, 5);
       expect(e.clockLocked, e.id).toBe(e.id === 'mus_level5');
     }
-    const l5 = MANIFEST.get('mus_level5');
+    const l5 = RAW.sounds.find((e) => e.id === 'mus_level5').music;
     expect([l5.bpm, l5.bars, l5.loopSeconds]).toEqual([128, 31, 58.125]);
     expect(l5.bpm).toBe(SONGS.level5.bpm); // the transport that MarketClock reads
   });
 });
 
+/**
+ * Legacy synth names (audio.js SYNTH_RECIPES) are recipes, not ids: callers name manifest ids, and
+ * ALIAS keeps only the names something still plays. These call sites keep a legacy name on purpose.
+ * Key `file:name`; every entry must still be in use, so the list only shrinks.
+ */
+const LOOP = 'synth fallback while its loop sample is not playing (SOUND_ARCHITECTURE §5.4): the name is the recipe';
+const ROAR = 'resolved at runtime by the boss key (legacyResolvers.bossRoar)';
+const LEGACY_CALLS = {
+  'src/player/player.js:gust': LOOP,
+  'src/player/rideMotion.js:whirr': LOOP,
+  'src/entities/chaser.js:suck': LOOP,
+  'src/entities/chaser.js:whirr': LOOP,
+  'src/entities/props2.js:whirr': LOOP,
+  'src/entities/props2.js:roll': LOOP,
+  'src/entities/environment.js:roll': LOOP,
+  'src/entities/river.js:suck': LOOP,
+  'src/entities/river.js:sizzle': LOOP,
+  'src/bosses/evilCone.js:suck': LOOP,
+  'src/game/session.js:bossRoar': ROAR,
+  'src/game/rushSession.js:bossRoar': ROAR,
+  'src/bosses/common.js:bossRoar': ROAR + ' (BaseBoss.roar() for a boss with no BOSS_VOICE)',
+  'src/levels/l1CoconutChase.js:roll': 'chase-start rumble; its id is the loop sfx_enemy_coconut_roll_loop, not wired here yet (legacyCallSiteOverrides)',
+  'src/bosses/queenArena.js:blipLow': 'Crash warning blip; its id sfx_world_alarm_beep falls back to beep, not blipLow (legacyCallSiteOverrides)',
+  'src/bosses/pumpQueen.js:blipLow': 'Crash warning blips, as queenArena.js (queen-powers counts three)',
+  'src/game/trailMenus.js:menu': 'trailMenus.js belonged to another package in this pass; ui_move / ui_back next',
+};
+/** ALIAS names no src call site uses, and who still needs them. */
+const ENGINE_TEST = 'tests/audio-engine.test.js plays or resolves it through the sample engine';
+const ALIAS_KEPT_FOR = { jump: ENGINE_TEST, break: ENGINE_TEST, bark: ENGINE_TEST, whoosh: ENGINE_TEST, paw: ENGINE_TEST, stomp: ENGINE_TEST };
+
 describe('legacy names', () => {
-  it('maps all 70 synth recipes to real ids', () => {
-    expect(SYNTH_RECIPES).toHaveLength(70);
-    expect(Object.keys(ALIAS).sort()).toEqual([...SYNTH_RECIPES].sort());
-    for (const [name, id] of Object.entries(ALIAS)) expect(MANIFEST.has(id), name + ' → ' + id).toBe(true);
-    for (const name of Object.keys(P_MODES)) expect(SYNTH_RECIPES).toContain(name);
+  it('maps each legacy name still in use to a real id whose fallback is that recipe', () => {
+    expect(SYNTH_RECIPES).toHaveLength(70); // every recipe stays: they are the fallbacks
+    for (const [name, id] of Object.entries(ALIAS)) {
+      expect(SYNTH_RECIPES, name).toContain(name);
+      expect(MANIFEST.has(id), name + ' → ' + id).toBe(true);
+    }
+    for (const name of Object.keys(P_MODES)) expect(Object.keys(ALIAS)).toContain(name);
     for (const id of GROUP_DEFAULTS.duckIds) expect(MANIFEST.has(id), id).toBe(true);
+    // A name's default id plays its recipe, except where one id stands for two names (gust → sfx_whoosh).
+    for (const [name, id] of Object.entries(ALIAS)) {
+      const legacy = MANIFEST.get(id).legacy || [];
+      expect(legacy, name + ' → ' + id).toContain(name);
+    }
+  });
+
+  it('gives the id a legacy name reaches the same p mapping, so naming the id plays the same', () => {
+    for (const name of Object.keys(P_MODES)) {
+      const a = resolve(name), b = resolve(ALIAS[name]);
+      expect([b.pMode, b.clamp], name + ' → ' + ALIAS[name]).toEqual([a.pMode, a.clamp]);
+    }
+    expect(resolve('sfx_world_outflow_gurgle')).toMatchObject({ pMode: 'volume', clamp: null });
+    expect(resolve('sfx_nobu_jump')).toMatchObject({ pMode: 'pitch', clamp: null });
   });
 
   it('names real ids in legacyResolvers and legacyCallSiteOverrides', () => {
-    // Their values are annotated ("sfx_x (pitch 1.5)", "(remove: ...)", "sfx_dog_<breed>_bark").
+    // Their values may be annotated ("sfx_x (note)", "(remove: ...)", "sfx_dog_<breed>_bark").
     const check = (value, where) => {
       const token = String(value).trim().split(/\s/)[0];
       if (token.startsWith('(')) return; // an instruction, not an id
@@ -120,19 +241,23 @@ describe('legacy names', () => {
       expect(MANIFEST.has(token), where + ' ' + token).toBe(true);
     };
     for (const [name, table] of Object.entries(RAW.legacyResolvers)) {
+      expect(ALIAS, name).toHaveProperty(name);
       for (const [key, value] of Object.entries(table)) if (key !== 'by') check(value, name + '.' + key);
     }
-    for (const o of RAW.legacyCallSiteOverrides) check(o.id, o.legacy + ' @ ' + o.site);
+    // An override is an unconverted site: its legacy name must still be allowed there.
+    for (const o of RAW.legacyCallSiteOverrides) {
+      check(o.id, o.legacy + ' @ ' + o.site);
+      for (const [, file] of o.site.matchAll(/(src\/[\w/]+\.js)/g)) expect(LEGACY_CALLS, o.legacy + ' @ ' + file).toHaveProperty(file + ':' + o.legacy);
+    }
   });
 
-  it('resolves bossRoar and laugh by boss key', () => {
+  it('resolves bossRoar by boss key, ids to themselves, and nothing else', () => {
     expect(resolve('bossRoar', { bossKey: 'cat' }).id).toBe('vo_boss_cat_yowl');
     expect(resolve('bossRoar', { bossKey: 'titan' }).id).toBe('vo_boss_titan_voice');
     expect(resolve('bossRoar').id).toBe('sfx_boss_intro_impact');
-    expect(resolve('laugh', { bossKey: 'queen' }).id).toBe('vo_boss_queen_laugh');
-    expect(resolve('laugh', { bossKey: 'queen', variant: 'cone' }).id).toBe('vo_boss_cone_laugh');
     expect(resolve('menu')).toMatchObject({ id: 'ui_move', synth: 'menu' });
     expect(resolve('sfx_nobu_jump')).toMatchObject({ id: 'sfx_nobu_jump', synth: 'jump' });
+    expect(resolve('chime')).toBeNull(); // pruned: callers name sfx_pickup_chime, sfx_world_shutter, …
     expect(resolve('nope')).toBeNull();
   });
 
@@ -233,7 +358,21 @@ function splitTop(s, sep) {
   out.push(s.slice(start));
   return out;
 }
-const CALL = /\b(?:audio\.(?:play|loop|playMusic)|engine\.(?:play|loop|spot|setBed)|\.music\.(?:start|crossfade|prefetch))(?:\?\.)?\(/g;
+// `audio.play`, `audio?.play?.` (controlsScreen) and the bosses' `this.cue(id, p, opts)`.
+const CALL = /\b(?:audio\??\.(?:play|loop|playMusic)|engine\.(?:play|loop|spot|setBed)|\.music\.(?:start|crossfade|prefetch)|\.cue)(?:\?\.)?\(/g;
+/** Every name a play/cue call site can pass: [file, line, name] for each literal. */
+function oneShotLiterals() {
+  const out = [];
+  for (const { file, text } of SOURCES) {
+    for (const m of text.matchAll(CALL)) {
+      if (!/(?:play|cue)(?:\?\.)?\($/.test(m[0]) || /playMusic/.test(m[0])) continue;
+      const line = text.slice(0, m.index).split('\n').length;
+      for (const name of analyse(firstArg(text, m.index + m[0].length - 1)).literals) out.push([file, line, name]);
+    }
+  }
+  return out;
+}
+const isLegacy = (name) => SYNTH_RECIPES.includes(name) && !MANIFEST.has(name);
 
 describe('every sound the code names resolves', () => {
   it('resolves literal ids and matches built ids to manifest families', () => {
@@ -258,6 +397,25 @@ describe('every sound the code names resolves', () => {
     expect(literals).toBeGreaterThan(300);
     expect(patterns).toBeGreaterThanOrEqual(0);
     expect(unknown).toEqual([]);
+  });
+
+  it('names manifest ids at call sites; a legacy name only where LEGACY_CALLS says why', () => {
+    const used = new Set(), stray = [];
+    for (const [file, line, name] of oneShotLiterals()) {
+      if (!isLegacy(name)) continue;
+      const key = file + ':' + name;
+      if (LEGACY_CALLS[key]) used.add(key);
+      else stray.push(`${file}:${line} '${name}' → ${resolve(name)?.id ?? 'no alias: name the id whose fallback is synth:' + name}`);
+    }
+    expect(stray).toEqual([]);
+    // The allowlist only shrinks: an entry nobody uses any more must go.
+    expect(Object.keys(LEGACY_CALLS).filter((k) => !used.has(k))).toEqual([]);
+    // Every ALIAS name is still played by a listed site, or kept for a stated reason.
+    const played = new Set([...used].map((k) => k.slice(k.lastIndexOf(':') + 1)));
+    for (const name of Object.keys(ALIAS)) expect(played.has(name) || !!ALIAS_KEPT_FOR[name], name + ' is unused: prune it from legacyMap').toBe(true);
+    for (const name of Object.keys(ALIAS_KEPT_FOR)) expect(played.has(name), name + ' is played in src: drop it from ALIAS_KEPT_FOR').toBe(false);
+    // Names carried as data and played through a variable (ui.js plays SPEAKERS[who].blip).
+    for (const [who, sp] of Object.entries(SPEAKERS)) expect(MANIFEST.has(sp.blip), who + ' blip ' + sp.blip).toBe(true);
   });
 
   it('never awaits audio', () => {

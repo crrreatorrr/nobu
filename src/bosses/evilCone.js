@@ -808,7 +808,7 @@ export class EvilCone extends Boss {
       this.stage.add(m);
       this.minions.push(m);
     }
-    if (n > 0) this.cue('doubleJump');
+    if (n > 0) this.cue('sfx_boss_cone_summon');
   }
 
   _slam(ground) {

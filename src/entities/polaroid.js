@@ -26,7 +26,7 @@ export class Polaroid extends Entity {
     this.visual.position.y=.65+Math.sin(this.t*2)*.12;this.visual.rotation.y=this.t*.7;
     if(this.visible&&this.distToPlayer()<7){
       this.game.ui.tutorial?.('polaroid');
-      if(!this.available&&!this.greySeen){this.greySeen=true;audio.play('fade',1,{volume:.3});this.game.ui.banner(GAUNTLET_TEXT.polaroidGrey,GAUNTLET_TEXT.grey,1.8);}
+      if(!this.available&&!this.greySeen){this.greySeen=true;audio.play('sfx_checkpoint_lost',1,{volume:.3});this.game.ui.banner(GAUNTLET_TEXT.polaroidGrey,GAUNTLET_TEXT.grey,1.8);}
     }
   }
   onTouch(){

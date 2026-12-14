@@ -184,7 +184,7 @@ export class Enemy extends Entity {
     if (gy > -Infinity && Math.abs(gy - this.pos.y) < 1.4) this.pos.y = gy;
   }
 
-  knock(from, sound = 'knock') {
+  knock(from, sound = 'sfx_enemy_knock') {
     if (!this.alive) return;
     this.state = 'knocked';
     this.stateT = 0;
@@ -205,7 +205,7 @@ export class Enemy extends Entity {
     this.stateT = 0;
     this.interactive = false;
     this.game.session.onEnemyDefeated(this);
-    audio.play('squash', this.game.session.chainSoundPitch ?? 1, { pos: this.pos });
+    audio.play('sfx_enemy_squash', this.game.session.chainSoundPitch ?? 1, { pos: this.pos });
     killFeedback(this.game);
   }
 
@@ -339,7 +339,7 @@ export class Broccoli extends Enemy {
             this.hitDone = true;
             const fx = this.pos.x + Math.sin(this.facing) * 1.1, fz = this.pos.z + Math.cos(this.facing) * 1.1;
             if (!p.dead && Math.hypot(p.pos.x - fx, p.pos.z - fz) < 1.05 && p.pos.y < this.pos.y + 1.4) p.hurt('cone', this.pos.x, this.pos.z);
-            audio.play('stomp', 1, { pos: { x: fx, y: this.pos.y, z: fz } });
+            audio.play('sfx_impact_heavy', 1, { pos: { x: fx, y: this.pos.y, z: fz } });
             this.fx.puff(fx, this.pos.y, fz, { count: 5, size: 0.35, color: 0xffffff, speed: 2 });
           }
         } else if (a > 1.6) {
@@ -989,13 +989,13 @@ export class Shellback extends Enemy {
       this.body.rotation.z = Math.sin(this.t * (late ? 22 : 6)) * (late ? 0.25 : 0.08);
       this.legs.forEach((l, i) => (l.rotation.x = Math.sin(this.t * 18 + i) * 0.8));
       this.head.position.z = 0.6;
-      if (this.flipT > 4.2) { this.mode = 'walk'; audio.play('flipOver', 1, { pos: this.pos }); this.fx.puff(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 4, size: 0.35, color: 0xeeeeee, speed: 2 }); }
+      if (this.flipT > 4.2) { this.mode = 'walk'; audio.play('sfx_enemy_shell_flip', 1, { pos: this.pos }); this.fx.puff(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 4, size: 0.35, color: 0xeeeeee, speed: 2 }); }
     }
   }
   flip() {
     this.mode = 'flipped';
     this.flipT = 0;
-    audio.play('flipOver', 1, { pos: this.pos });
+    audio.play('sfx_enemy_shell_flip', 1, { pos: this.pos });
     this.fx.puff(this.pos.x, this.pos.y + 0.4, this.pos.z, { count: 5, size: 0.35, color: 0xffffff, speed: 2.5 });
     this.game.ui.tutorial('shellback');
   }
@@ -1011,7 +1011,7 @@ export class Shellback extends Enemy {
   onSlide(p) { this.onBite(p); }
   onStomp(p) {
     if (!this.alive) return;
-    if (this.mode === 'flipped') { p.bounce(TUNING.STOMP_BOUNCE * 1.35); this.flipT = Math.min(this.flipT, 2); audio.play('boing', 1, { pos: this.pos }); return; }
+    if (this.mode === 'flipped') { p.bounce(TUNING.STOMP_BOUNCE * 1.35); this.flipT = Math.min(this.flipT, 2); audio.play('sfx_prop_boing', 1, { pos: this.pos }); return; }
     this.flip(p);
     p.bounce(TUNING.STOMP_BOUNCE * 1.15);
   }

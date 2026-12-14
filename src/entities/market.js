@@ -13,11 +13,25 @@ export const MARKET_PATTERNS = {
   e: [1, 0, 1, 0, -1, 0], f: [0, 1, 0, -1], g: [1, -1, -1, 1, 1, -1],
 };
 const smooth = (v) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); };
+// The game's music tempo, from game state: ×1.35 while invincible, ×1.08 in a Box Gauntlet, else 1.
+// These are the rates the session hands audio.setRate(), so the music and the market keep one tempo,
+// but the clock reads them from the session, never from audio.
+export const MARKET_TEMPO = Object.freeze({ invincible: 1.35, gauntlet: 1.08 });
+export function marketTempo(session) {
+  if (!session) return 1;
+  if (session.invincibleT > 0) return MARKET_TEMPO.invincible;
+  return session.def?.gauntlet ? MARKET_TEMPO.gauntlet : 1;
+}
+// The market's beat clock. It runs on game time only (AUDIO_SPEC rule 4: gameplay never reads the
+// audio clock): t advances by the stage's own dt × the game tempo, so it stands still whenever the
+// world does (pause, a hidden tab, hitstop, the feedback hold) and a dt stream gives the same platform
+// timing with no AudioContext, a suspended one or a running one. The music follows this clock: the
+// director plays mus_level5 at offset t mod its loop and re-locks it after a drift (director.js).
 export class MarketClock extends Entity {
   constructor(stage, bpm = SONGS[stage.theme.music]?.bpm ?? 120) {
     super(stage, 0, 0, 0);
     if (!(bpm > 0)) throw new Error('Market BPM must be positive');
-    this.bpm = bpm; this.step = 120 / bpm; this.t = 0; this.k = 0;
+    this.bpm = bpm; this.step = 120 / bpm; this.t = 0; this.k = 0; this.rate = 1;
     this.music = stage.theme.music;
     this.platforms = []; this.interactive = false; this.alwaysActive = true;
   }
@@ -32,8 +46,8 @@ export class MarketClock extends Entity {
     return previous + (current - previous) * smooth((this.t - this.k * this.step) / 0.45);
   }
   update(dt) {
-    const musicalTime = audio.musicTime(this.music);
-    this.t = musicalTime === null ? this.t + dt : musicalTime;
+    this.rate = marketTempo(this.game?.session);
+    if (dt > 0) this.t += dt * this.rate;
     const step = Math.floor((this.t + 1e-10) / this.step);
     if (step === this.k) return;
     this.k = step;

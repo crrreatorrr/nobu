@@ -1,0 +1,4124 @@
+[
+ {
+  "id": "sfx_boss_hit_01",
+  "group": "bosses",
+  "node_id": "5hEu2sFxbXa67SM5VDYh",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_hit",
+  "prompt": "Heavy cartoon hit, big punchy meaty thwack with a metallic crunch and short ring, impactful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_hit_02",
+  "group": "bosses",
+  "node_id": "yBG8MoAftmHfVg5c60Wb",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_hit",
+  "prompt": "Big damage impact, deep thump with a crackly electric zap tail, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_hit_03",
+  "group": "bosses",
+  "node_id": "TfcNNyPrGefGxDjnQKuq",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_hit",
+  "prompt": "Strong hit impact, booming smack with a bright clang overtone, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_phase_riser",
+  "group": "bosses",
+  "node_id": "fLqZmT8nJKCQ73ud7eUW",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_phase_riser",
+  "prompt": "Tension riser, rising whooshing noise sweep with a pitch-climbing synth tone building to a peak, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 5
+ },
+ {
+  "id": "sfx_boss_evolve_charge",
+  "group": "bosses",
+  "node_id": "WbxUIL1Reqz0stH5Sd78",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_evolve_charge",
+  "prompt": "Energy charging up, rumbling low hum rising into crackling electric surges, building, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_evolve_burst",
+  "group": "bosses",
+  "node_id": "0tmwdPOyZfPBOpEPKEI2",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_evolve_burst",
+  "prompt": "Huge energy burst, explosive boom with a shimmering blast wave and debris, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_ult_ready",
+  "group": "bosses",
+  "node_id": "fpzdjKxaAVjhdprsZQ0u",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_ult_ready",
+  "prompt": "Ominous power-ready cue, low brassy swell with a sharp metallic sting, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_heartbeat_loop",
+  "group": "bosses",
+  "node_id": "TNXk3cJVcQTr6T7gugvG",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_heartbeat_loop",
+  "prompt": "Deep muffled heartbeat, steady double thump lub-dub at about 90 beats per minute, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_boss_death_explosion",
+  "group": "bosses",
+  "node_id": "qqaKvvikwbohzcu39l3e",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_death_explosion",
+  "prompt": "Massive explosion, deep booming blast with a long rumbling tail and scattering metal debris, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 3,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "sfx_boss_intro_impact",
+  "group": "bosses",
+  "node_id": "7mCUGIG0HGz50AgOx4k9",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_intro_impact",
+  "prompt": "Deep sub-bass boom impact, huge low thud with a short metallic reverb tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_shockwave_01",
+  "group": "bosses",
+  "node_id": "WZmDrKZyfRmcPU8rczFL",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_shockwave",
+  "prompt": "Ground shockwave, heavy thud spreading into a rolling rumble wave, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_shockwave_02",
+  "group": "bosses",
+  "node_id": "EsdyC9YXHQIZfWs2Jb95",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_shockwave",
+  "prompt": "Floor shockwave ring, deep boom with a crackling dusty ripple travelling outward, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_missile",
+  "group": "bosses",
+  "node_id": "B5EhcL7eKOt2kOOPe8pm",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_missile",
+  "prompt": "Small cartoon missile launch, fizzy rocket hiss with a whistling flight, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_claw_wave",
+  "group": "bosses",
+  "node_id": "I59WvXlkftHeUS133Egw",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_claw_wave",
+  "prompt": "Sharp energy slash, quick slicing swish with a metallic shing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_charge",
+  "group": "bosses",
+  "node_id": "yvcEqv6qaHjNiFcVKNqB",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_charge",
+  "prompt": "Short rising energy wind-up, whirring charge sweep ending in a click, tense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_laser",
+  "group": "bosses",
+  "node_id": "FNxucpmfda7WQanesORe",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_laser",
+  "prompt": "Sci-fi laser beam firing, buzzing electric zap with a sustained sizzling hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_shoot_01",
+  "group": "bosses",
+  "node_id": "8E2I6n7F8hxbzQzIRU9B",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_shoot",
+  "prompt": "Cartoon projectile shot, punchy pew with a quick airy fizz, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_boss_shoot_02",
+  "group": "bosses",
+  "node_id": "aFrQMaGGt0M8wk8t2uOq",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_shoot",
+  "prompt": "Quick blaster shot, snappy pop with a short zip, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_boss_shoot_03",
+  "group": "bosses",
+  "node_id": "qiuANa2CRpwcK0DINSfA",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_shoot",
+  "prompt": "Small energy pellet shot, bright plinky zap with a fizzy tail, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "vo_boss_bird_screech_01",
+  "group": "bosses",
+  "node_id": "TyT0yCRpHFDTiyWop3ZN",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_bird_screech",
+  "prompt": "Large robotic bird screech, metallic distorted squawk with a grinding servo whine, loud, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_bird_screech_02",
+  "group": "bosses",
+  "node_id": "dp0OTWbHEdVouNt2Hxwx",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_bird_screech",
+  "prompt": "Mechanical bird cry, harsh rising electronic caw with a buzzy speaker crackle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "vo_boss_bird_screech_03",
+  "group": "bosses",
+  "node_id": "jDWInjKHDTBEfvx3HvfA",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_bird_screech",
+  "prompt": "Robot bird angry shriek, double squawk with a gear-grinding stutter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_bird_hurt_01",
+  "group": "bosses",
+  "node_id": "VbxhZgyXe2PQLjgllcUo",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_bird_hurt",
+  "prompt": "Robotic bird pained squawk, short glitchy cry with a sparking zap, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "vo_boss_bird_hurt_02",
+  "group": "bosses",
+  "node_id": "wBrNselddjVmDYjI9l6R",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_bird_hurt",
+  "prompt": "Mechanical bird yelp, sharp electronic squeak with a clanky rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_bird_wings_loop",
+  "group": "bosses",
+  "node_id": "C7alvXGYgtNdzeDZYHnc",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_wings_loop",
+  "prompt": "Large mechanical wings flapping, rhythmic metal whoosh with servo whirs, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_boss_bird_dive",
+  "group": "bosses",
+  "node_id": "U6rFXIKFZKR8bZocAX6I",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_dive",
+  "prompt": "Fast diving swoop, rising wind scream with a metallic rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_bird_dive_slam",
+  "group": "bosses",
+  "node_id": "8dZ2cgWUmi8XumDlDlF5",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_dive_slam",
+  "prompt": "Metal bird crashing beak-first into the ground, heavy crunch with a clanging scrap rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_bird_gust",
+  "group": "bosses",
+  "node_id": "Ikig3NNy8ipPX2rmNGId",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_gust",
+  "prompt": "Powerful wing gust, big rushing wind blast with a flapping roar, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_bird_peck",
+  "group": "bosses",
+  "node_id": "4NjzJf9fvsTPSBFaX9eS",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_peck",
+  "prompt": "Metal beak pecking hard, sharp metallic knock, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.7,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_boss_bird_cage_rattle",
+  "group": "bosses",
+  "node_id": "UL8ivWEtfrsSsUEo1LTj",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_cage_rattle",
+  "prompt": "Metal cage dropping and rattling, clanky bars with a chain jingle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_bird_crash_land",
+  "group": "bosses",
+  "node_id": "F19GK9hkiwt4HsdLApfQ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_crash_land",
+  "prompt": "Exhausted metal bird crash landing, sputtering motor wheeze and a clattering skid, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_bird_ult_charge",
+  "group": "bosses",
+  "node_id": "R8f7gg6R3lhxV7i9qn74",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_ult_charge",
+  "prompt": "Jet engine spooling up, rising turbine whine with crackling energy, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_bird_ult_release",
+  "group": "bosses",
+  "node_id": "3BskxLnrZRwihqyS3zyR",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_ult_release",
+  "prompt": "Explosive jet blast release, huge whooshing boom with ringing metal, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_bird_defeat",
+  "group": "bosses",
+  "node_id": "j3y2k4JPFSQd2qRD1uiI",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_bird_defeat",
+  "prompt": "Mechanical bird spiralling down, sputtering engine whine falling in pitch with sparking pops, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 5
+ },
+ {
+  "id": "vo_boss_cat_yowl_01",
+  "group": "bosses",
+  "node_id": "BDegrFQAJD0hUx4fA2x0",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cat_yowl",
+  "prompt": "Huge angry cat yowl, long wavering screech with a growly edge, loud, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_cat_yowl_02",
+  "group": "bosses",
+  "node_id": "rTpSDtP5sL4q6IhJec4U",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cat_yowl",
+  "prompt": "Big cat menacing growl rising into a yowl, deep and rumbly, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_cat_yowl_03",
+  "group": "bosses",
+  "node_id": "bWcZTHCJpOIMiOrMyOZ3",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cat_yowl",
+  "prompt": "Giant cat battle cry, sharp rising meowl with a snarl, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_cat_hiss",
+  "group": "bosses",
+  "node_id": "TEcC6znuQFA0wRoZcBp7",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cat_hiss",
+  "prompt": "Big cat aggressive hiss, sharp breathy spit, loud and close, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "vo_boss_cat_meow",
+  "group": "bosses",
+  "node_id": "3Ux4BlBZ4VLovpfi04zN",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cat_meow",
+  "prompt": "Large cat smug meow, deep drawn-out mrow, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "vo_boss_cat_laugh",
+  "group": "bosses",
+  "node_id": "XYkFy8WnZ6aNsxkTh2i1",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cat_laugh",
+  "prompt": "Big cat smug gloating purr-chuckle, rumbling purr with a short snicker, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "vo_boss_cat_hurt_01",
+  "group": "bosses",
+  "node_id": "Owf1P4SQqdKCvYsSQLsi",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cat_hurt",
+  "prompt": "Big cat pained screech, short sharp mrrow cry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "vo_boss_cat_hurt_02",
+  "group": "bosses",
+  "node_id": "Jxzt4bIyjKX6wjTp8daG",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cat_hurt",
+  "prompt": "Big cat startled yelp, quick hissy squall, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cat_swipe",
+  "group": "bosses",
+  "node_id": "oLclUJPEeunpDn4pkwPG",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_swipe",
+  "prompt": "Giant claw swipe, fast slicing whoosh with a sharp scratch, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cat_hairball",
+  "group": "bosses",
+  "node_id": "imeFzprGOUVoTYDj0xuF",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_hairball",
+  "prompt": "Big cat hacking up a hairball, wet gaggy cough ending in a soggy splat, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cat_pounce",
+  "group": "bosses",
+  "node_id": "4T3jJZaYRUTzDgb2wnPk",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_pounce",
+  "prompt": "Big cat leaping pounce, powerful whoosh with a paw scrabble push-off, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cat_land_01",
+  "group": "bosses",
+  "node_id": "0fkUYJb44rWd3oDjqHBt",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_land",
+  "prompt": "Giant cat landing, heavy padded thump with a sandy crunch, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cat_land_02",
+  "group": "bosses",
+  "node_id": "WqHnXermCC67WaAUvQn0",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_land",
+  "prompt": "Huge cat paws hitting the ground, deep muffled boom with litter grit scattering, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cat_laser_dot",
+  "group": "bosses",
+  "node_id": "7wfk1lYKTaWziM3wqsH3",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_laser_dot",
+  "prompt": "Small laser pointer zap, high electronic chirp with a buzzing whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cat_table_drop",
+  "group": "bosses",
+  "node_id": "fT6fvmHiddjXelinzwpr",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_table_drop",
+  "prompt": "Objects knocked off a shelf, clattering crockery fall and a crash, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_cat_catnip",
+  "group": "bosses",
+  "node_id": "UbUjwM6pNo3PBN0GzdF7",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_catnip",
+  "prompt": "Leafy herb rustle with a dreamy wobbly shimmer, playful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cat_ult_charge",
+  "group": "bosses",
+  "node_id": "OhLvpG0kYUBNStTZMnKI",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_ult_charge",
+  "prompt": "Big cat building fury, deep rising growl with rapid claw scratching, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_cat_ult_release",
+  "group": "bosses",
+  "node_id": "YW2SDyAZhCSogW5Pt1Js",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_ult_release",
+  "prompt": "Explosive cat frenzy, flurry of fast claw slashes and whooshes, chaotic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_cat_defeat",
+  "group": "bosses",
+  "node_id": "QxZM8Ix6vL9InMoGDJqg",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cat_defeat",
+  "prompt": "Big cat defeated, long sad deflating mew and a soft heavy flop onto its back, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "vo_boss_cone_laugh_01",
+  "group": "bosses",
+  "node_id": "eoVc9yh2CBXJmfubZljX",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cone_laugh",
+  "prompt": "Deep menacing cartoon laugh, booming hollow plastic resonance, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_cone_laugh_02",
+  "group": "bosses",
+  "node_id": "IFW0Fj9ToUkqypBIbbnm",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cone_laugh",
+  "prompt": "Mocking nasal cackle, rapid ha-ha rhythm with a hollow echo, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_cone_laugh_03",
+  "group": "bosses",
+  "node_id": "VrihFy980BO44SOYtOsW",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cone_laugh",
+  "prompt": "Slow sinister chuckle building to a booming laugh, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 8
+ },
+ {
+  "id": "vo_boss_cone_roar",
+  "group": "bosses",
+  "node_id": "jBOiOgXDILQnZAzAa0p6",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cone_roar",
+  "prompt": "Huge distorted roar through a hollow plastic cone, booming megaphone growl, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "vo_boss_cone_hurt_01",
+  "group": "bosses",
+  "node_id": "fpRKYLkxHwNBVX5Bkaj6",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cone_hurt",
+  "prompt": "Hollow plastic-sounding grunt of pain, short distorted ugh, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "vo_boss_cone_hurt_02",
+  "group": "bosses",
+  "node_id": "TN0LWLZrqUovQNhVhO13",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_cone_hurt",
+  "prompt": "Startled distorted yelp through a megaphone, short, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cone_rise",
+  "group": "bosses",
+  "node_id": "PruGwlfrnOGgFj92Epnl",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_rise",
+  "prompt": "Heavy hollow object rising, deep plastic creak with a rising hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cone_rim_slam",
+  "group": "bosses",
+  "node_id": "eYpteQt2oMer8pBVKFLF",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_rim_slam",
+  "prompt": "Giant plastic cone slamming its rim down, deep hollow boom with a plasticky thwack, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cone_vortex_loop",
+  "group": "bosses",
+  "node_id": "A770O2Z5PFVvedbJ5cO4",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_vortex_loop",
+  "prompt": "Swirling suction vortex, whooshing spiral wind with a deep vacuum drone, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_boss_cone_rugpull",
+  "group": "bosses",
+  "node_id": "87D4nFtXk99lnDrzCw2K",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_rugpull",
+  "prompt": "Large rug yanked violently, ripping cloth whoosh with tiles clattering, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_cone_smog_tide",
+  "group": "bosses",
+  "node_id": "ZoODePIJShCWxrY7UJlK",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_smog_tide",
+  "prompt": "Thick toxic smog rolling in, low hissing rumble with gurgling bubbles, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.4,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_cone_overheat",
+  "group": "bosses",
+  "node_id": "BT7qTYyOlYrqBTQpWVwC",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_overheat",
+  "prompt": "Overheating machine, steam venting hiss with sputtering pops and a warning whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_cone_clone",
+  "group": "bosses",
+  "node_id": "MpUUikWqZ42pEOMoZwjZ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_clone",
+  "prompt": "Shimmering split, warbly phaser whoosh doubling into echoes, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_cone_ult_charge",
+  "group": "bosses",
+  "node_id": "UKdSTbxwAfCdsjVnFkDy",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_ult_charge",
+  "prompt": "Dark energy charging, deep droning hum rising with distorted crackles, ominous, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_cone_ult_release",
+  "group": "bosses",
+  "node_id": "G0OlmmulcVkTsPcDuAnV",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_ult_release",
+  "prompt": "Massive smog beam blast, roaring hissing laser with a deep rumble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_cone_defeat",
+  "group": "bosses",
+  "node_id": "M1YcpgLF0n9w74oODj43",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_cone_defeat",
+  "prompt": "Giant plastic cone collapsing, crumpling plastic crunch with a long descending groan of air, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 5
+ },
+ {
+  "id": "vo_boss_titan_voice_01",
+  "group": "bosses",
+  "node_id": "l6RLaxsyO9bPseN2l843",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_titan_voice",
+  "prompt": "Deep robotic vocoder growl, wordless synthesized drone with a metallic buzz, menacing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_titan_voice_02",
+  "group": "bosses",
+  "node_id": "VGhOR8YIgWYnx1JGETNx",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_titan_voice",
+  "prompt": "Robot voice glitchy power-up groan, bitcrushed electronic warble, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_titan_voice_03",
+  "group": "bosses",
+  "node_id": "rcygHcHbwrJ1xZ4IwtBb",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_titan_voice",
+  "prompt": "Mechanical robotic roar, layered synth growl with motor whine, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_titan_hurt_01",
+  "group": "bosses",
+  "node_id": "S4r9zFzQu6hvWVj4e6yt",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_titan_hurt",
+  "prompt": "Robot glitch cry, stuttering electronic error squeal with sparks, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "vo_boss_titan_hurt_02",
+  "group": "bosses",
+  "node_id": "5uHG81QtlDa8LagfcyZF",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_titan_hurt",
+  "prompt": "Malfunctioning robot groan, descending bitcrushed beep warble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_titan_motor_loop",
+  "group": "bosses",
+  "node_id": "H1Px9Gf3VMb9THWrmQlx",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_motor_loop",
+  "prompt": "Giant robot vacuum motor, deep roaring suction hum with a spinning brush rumble, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 5,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 9
+ },
+ {
+  "id": "sfx_boss_titan_scan",
+  "group": "bosses",
+  "node_id": "PcRFodxJp1xIQN2awUiL",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_scan",
+  "prompt": "Robotic scanner sweep, rising electronic whir with a pulsing beep, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_titan_charge_rev",
+  "group": "bosses",
+  "node_id": "XmWwUrYHPQRy0F5Br6rb",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_charge_rev",
+  "prompt": "Huge motor revving up, rising roaring whine with grinding gears, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_titan_wall_hit",
+  "group": "bosses",
+  "node_id": "VEL7T9VJCttFkB1eleXL",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_wall_hit",
+  "prompt": "Giant robot crashing into a wall, heavy plastic and metal crunch with a boom, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_titan_stun",
+  "group": "bosses",
+  "node_id": "kRqw48KZhadHQocioRjZ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_stun",
+  "prompt": "Robot short-circuiting, sparking zaps with a powering-down whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_titan_cable_whip",
+  "group": "bosses",
+  "node_id": "SNzOUzSkVi0lC4WSLG1w",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_cable_whip",
+  "prompt": "Power cable whipping through the air, fast whistling lash with a sharp crack, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_titan_suction",
+  "group": "bosses",
+  "node_id": "AIl20SQoUQVhFNC8bYUi",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_suction",
+  "prompt": "Powerful vacuum suction, deep roaring inhale building into a rushing pull, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_titan_leg_land",
+  "group": "bosses",
+  "node_id": "sx1NxNUquKhInuzY7xsZ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_leg_land",
+  "prompt": "Heavy wooden table leg crashing onto the floor, deep woody thud, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_titan_lights_out",
+  "group": "bosses",
+  "node_id": "pG9iloRcRlPjPf05o8Kd",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_lights_out",
+  "prompt": "Power cut, heavy electrical switch clunk with a descending hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_titan_ult_charge",
+  "group": "bosses",
+  "node_id": "LIyHuEsWRkvkRHBQLLqn",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_ult_charge",
+  "prompt": "Massive machine powering up, deep rising turbine roar with warning beeps, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_titan_ult_release",
+  "group": "bosses",
+  "node_id": "DswBeeFa8Avh9AQc7vEZ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_ult_release",
+  "prompt": "Giant robot spinning wildly, whirling roaring motor with rattling debris, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_titan_defeat",
+  "group": "bosses",
+  "node_id": "qEN5NQk3gaNAKGM2D9xS",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_titan_defeat",
+  "prompt": "Giant robot powering down, long descending motor whine with sputtering clicks and a final clunk, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 5
+ },
+ {
+  "id": "vo_boss_queen_laugh_01",
+  "group": "bosses",
+  "node_id": "DMo4EwQvAtdYXX7Xt3n6",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_queen_laugh",
+  "prompt": "Haughty regal female cackle, high theatrical laugh with a ringing echo, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 6
+ },
+ {
+  "id": "vo_boss_queen_laugh_02",
+  "group": "bosses",
+  "node_id": "ybJeBBSeZvZWMveO9Rp1",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_queen_laugh",
+  "prompt": "Smug royal giggle, short mocking titter, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "vo_boss_queen_laugh_03",
+  "group": "bosses",
+  "node_id": "o30sKVYJNS6MEDcUTtsm",
+  "takes": 2,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_queen_laugh",
+  "prompt": "Grand sinister female laugh, rising to a triumphant shriek, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 8
+ },
+ {
+  "id": "vo_boss_queen_hurt_01",
+  "group": "bosses",
+  "node_id": "3huFKjsFDeJIbIozPlC8",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_queen_hurt",
+  "prompt": "Shocked royal female gasp, short offended yelp, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "vo_boss_queen_hurt_02",
+  "group": "bosses",
+  "node_id": "tAQbmFKvAXV8oBOlRDJf",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "voice",
+  "bus": "voice",
+  "manifestId": "vo_boss_queen_hurt",
+  "prompt": "Indignant female cry of pain, sharp ow-like squeal, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_queen_chant",
+  "group": "bosses",
+  "node_id": "JIkevM9JECqLkEIC5enP",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_chant",
+  "prompt": "Crowd chanting a short rhythmic wordless shout, stadium echo, energetic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_queen_mint",
+  "group": "bosses",
+  "node_id": "bQlIiFzU7gWs41GsqG8h",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_mint",
+  "prompt": "Coins minting, quick metallic stamp and a bubbly pop spawn, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_queen_pump",
+  "group": "bosses",
+  "node_id": "rAigdAkSTtgVJoWBFSwQ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_pump",
+  "prompt": "Giant balloon pumping up, rhythmic air pump squeaks with a rising stretch, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_queen_dump_slam",
+  "group": "bosses",
+  "node_id": "7ULqFmnznIQrnRzK0NwO",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_dump_slam",
+  "prompt": "Massive body slam crash, deep heavy boom with a descending deflating whoosh, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_queen_fomo_beam",
+  "group": "bosses",
+  "node_id": "dPc6Mx98UzOT5ogxPcvS",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_fomo_beam",
+  "prompt": "Magnetic tractor beam, pulsing warbling hum with a sucking pull, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_queen_airdrop",
+  "group": "bosses",
+  "node_id": "EC04RhqZrabCBhfZlZpl",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_airdrop",
+  "prompt": "Falling crate whistle descending into a wooden crash landing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_queen_crash_siren",
+  "group": "bosses",
+  "node_id": "14oQ5J8mxUBRhukgDXQF",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_crash_siren",
+  "prompt": "Wailing alarm siren, rising and falling electronic warning tone, urgent, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_queen_liquidation",
+  "group": "bosses",
+  "node_id": "aoR2H0Tok0Syp07vWhNW",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_liquidation",
+  "prompt": "Cash register bell ding with a sharp electronic ping, urgent, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_queen_pillar_rise",
+  "group": "bosses",
+  "node_id": "TwvOQoCZooRpnuWEFyqj",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_pillar_rise",
+  "prompt": "Stone pillar rising, grinding rumble with a bright upward tone, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_queen_pillar_fall",
+  "group": "bosses",
+  "node_id": "1mekGE3SjeNbZYCa9ToQ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_pillar_fall",
+  "prompt": "Stone pillar sinking, grinding rumble with a low downward tone, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_queen_wake",
+  "group": "bosses",
+  "node_id": "ELXbYtuzweHSH27lELuW",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_wake",
+  "prompt": "Heavy water wake surge, big splashy whoosh with a rolling rumble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_boss_queen_bubble_pop",
+  "group": "bosses",
+  "node_id": "t1fRPdoOUROymv1yGicj",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_bubble_pop",
+  "prompt": "Large soap bubble shield popping, wet bright pop with a fizzy shimmer, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_boss_queen_ult_charge",
+  "group": "bosses",
+  "node_id": "2so8UJmbYh21WoK8JVhs",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_ult_charge",
+  "prompt": "Huge energy pump-up, rising pulsing synth swell with a crowd roar, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_queen_ult_release",
+  "group": "bosses",
+  "node_id": "AHBCj3ZT02jGZ3gIjTpI",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_ult_release",
+  "prompt": "Massive crash release, booming impact with shattering glass and a falling synth dive, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 4
+ },
+ {
+  "id": "sfx_boss_queen_defeat",
+  "group": "bosses",
+  "node_id": "UvT98AMjpQNpRnWoU40N",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_boss_queen_defeat",
+  "prompt": "Giant balloon deflating slowly, long descending rubbery squeal ending in a metal crown clatter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 5
+ },
+ {
+  "id": "sfx_nobu_step_grass_01",
+  "group": "nobu",
+  "node_id": "chemNz9o4cigAwFqQeFk",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_grass",
+  "prompt": "Single medium dog paw step on short grass, soft leafy swish with a light thud, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_grass_02",
+  "group": "nobu",
+  "node_id": "SKrc466N28GAAdfTrt7K",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_grass",
+  "prompt": "Single dog paw step on damp grass, slightly heavier padded thump with a wet blade rustle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_grass_03",
+  "group": "nobu",
+  "node_id": "FnHcaRH0tZ4jfcNFpWnd",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_grass",
+  "prompt": "Quick light dog paw patter on dry grass, crisp blade crunch, very short and soft, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_grass_04",
+  "group": "nobu",
+  "node_id": "VnnXKiRRnVUy6AA7p1GX",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_grass",
+  "prompt": "Single dog paw scuff on thick lawn, soft muffled thud and brushy grass tail, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_wood_01",
+  "group": "nobu",
+  "node_id": "WKcBF6Dzt1BPDHAnvVF3",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_wood",
+  "prompt": "Single dog paw step on a hollow wooden plank, soft padded knock with tiny claw click, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_wood_02",
+  "group": "nobu",
+  "node_id": "E6xZGzT6daGdcQbqrgVE",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_wood",
+  "prompt": "Single dog paw step on old wooden boards, slightly lower hollow thump with a faint creak, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_wood_03",
+  "group": "nobu",
+  "node_id": "z7lc8zAPlkp01zWhEa5H",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_wood",
+  "prompt": "Light dog paw tap on a thin wooden plank, bright knock and quick claw tick, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_wood_04",
+  "group": "nobu",
+  "node_id": "5xE6KEOeTXjrwzYykbm2",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_wood",
+  "prompt": "Dog paw step on a sturdy wooden deck, dull padded thud with a soft claw scrape, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_sand_01",
+  "group": "nobu",
+  "node_id": "1T7YBBLWw4ct6FrOi3K7",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_sand",
+  "prompt": "Single dog paw step on loose sand, soft gritty crunch and sandy hiss, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_sand_02",
+  "group": "nobu",
+  "node_id": "gOz5YGTyF6Fou7ksbYX7",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_sand",
+  "prompt": "Dog paw step on packed dirt trail, dull dusty thump with fine grit scatter, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_sand_03",
+  "group": "nobu",
+  "node_id": "tW2abrqLnxl7vV69QoVn",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_sand",
+  "prompt": "Light dog paw scuff in dry sand, quick granular swish, very short and soft, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_sand_04",
+  "group": "nobu",
+  "node_id": "gjizkOMhWIMyCkLpaNPP",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_sand",
+  "prompt": "Single dog paw step on gravelly dirt, small pebble crunch with a muffled thud, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_metal_01",
+  "group": "nobu",
+  "node_id": "ORD5Bm0JFACfcCzekV76",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_metal",
+  "prompt": "Single dog paw step on a thick metal floor plate, padded thump with a faint ringing clank and claw click, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_metal_02",
+  "group": "nobu",
+  "node_id": "MTWyRjmWYgBiSoWV291Q",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_metal",
+  "prompt": "Dog paw step on a steel tread deck, slightly brighter tick and short metallic ring, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_metal_03",
+  "group": "nobu",
+  "node_id": "aFTXMaW7dV2akYXgoegR",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_metal",
+  "prompt": "Light dog paw tap on sheet metal, small hollow tink with claw scratch, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_metal_04",
+  "group": "nobu",
+  "node_id": "ipODZvRHPb2jbTF382Qk",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_metal",
+  "prompt": "Heavier dog paw step on a metal walkway, low hollow bong with a quick damped ring, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_tile_01",
+  "group": "nobu",
+  "node_id": "UjNIgjzRu8uMf7Nw7ocH",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_tile",
+  "prompt": "Single dog paw step on smooth ceramic tile, padded tap with crisp claw click, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_tile_02",
+  "group": "nobu",
+  "node_id": "mERNKV35ny7iLdmeVdPc",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_tile",
+  "prompt": "Dog paw step on polished wooden parquet, soft tap and two quick claw clicks, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_tile_03",
+  "group": "nobu",
+  "node_id": "THpe6GitgjrXOwGKTBzc",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_tile",
+  "prompt": "Light dog paw click-clack on a kitchen tile floor, bright claw ticks, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_tile_04",
+  "group": "nobu",
+  "node_id": "dCya7io89N2H5zi8Cnx3",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_tile",
+  "prompt": "Dog paw step on hard glazed floor, slightly slippy squeak with a claw tap, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_rock_01",
+  "group": "nobu",
+  "node_id": "Smi5H8HXlMJD7LqqRCug",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_rock",
+  "prompt": "Single dog paw step on cave rock, dull stony thud with a small grit crunch, very short, slightly roomy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_rock_02",
+  "group": "nobu",
+  "node_id": "v5WPrEptU80YgTNjNkT7",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_rock",
+  "prompt": "Dog paw step on wet stone, soft slap with a tiny drip-like click, very short, cave reverb tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_rock_03",
+  "group": "nobu",
+  "node_id": "wks3sS7FPlrI6yMFXSh5",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_rock",
+  "prompt": "Light dog paw tap on hard stone, crisp claw scrape on rock, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_rock_04",
+  "group": "nobu",
+  "node_id": "xMviozWKwEjigCQtOhnV",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_rock",
+  "prompt": "Dog paw step on rough rock, low muted thump and pebble scrape, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_grating_01",
+  "group": "nobu",
+  "node_id": "SPsGuIIJXOJ0cRQa3ZpJ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_grating",
+  "prompt": "Single dog paw step on a metal grating, hollow rattling clank with a buzzy mesh vibration, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_grating_02",
+  "group": "nobu",
+  "node_id": "FkWdWcmVu0LknyFz0OUw",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_grating",
+  "prompt": "Dog paw step on a loose steel grate, double rattle tick and short ring, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_grating_03",
+  "group": "nobu",
+  "node_id": "TLaaImnrfbq70d05HEnA",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_grating",
+  "prompt": "Light dog paw tap on a wire mesh catwalk, thin jangly rattle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_grating_04",
+  "group": "nobu",
+  "node_id": "XKtqKrY5BXDbGRwd7MjI",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_grating",
+  "prompt": "Heavier dog paw step on an iron grate, low clunk with a brief rattling buzz, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_carpet_01",
+  "group": "nobu",
+  "node_id": "ejSBWnEoHtdTV1G4MmTL",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_carpet",
+  "prompt": "Single dog paw step on thick carpet, very soft muffled thump with faint fabric brush, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_carpet_02",
+  "group": "nobu",
+  "node_id": "kZPrLJCH5z0sK8ZAooP2",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_carpet",
+  "prompt": "Dog paw step on a shaggy rug, soft fluffy pad and brushy fibre rustle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_carpet_03",
+  "group": "nobu",
+  "node_id": "YIltGJK3McYqVef3G5dT",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_carpet",
+  "prompt": "Light dog paw patter on low carpet, gentle muted tap, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_step_carpet_04",
+  "group": "nobu",
+  "node_id": "2NIOuw4riCWr4bFYigGR",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_step_carpet",
+  "prompt": "Dog paw scuff on carpet, soft friction swish with a dull pad, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_jump_01",
+  "group": "nobu",
+  "node_id": "2hJwYhWYQgWWyaKT9zKv",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_jump",
+  "prompt": "Springy cartoon jump, quick rubbery upward boing with a soft paw push-off, light and bouncy, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_jump_02",
+  "group": "nobu",
+  "node_id": "HTE38RPRptFjYZJpacWN",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_jump",
+  "prompt": "Light cartoon hop, short airy springy twang with a paw scuff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_jump_03",
+  "group": "nobu",
+  "node_id": "sNegxusLjBYMgWNGnDV2",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_jump",
+  "prompt": "Bouncy jump, quick rising rubbery bwip with a small breathy huff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_jump_double",
+  "group": "nobu",
+  "node_id": "qo0wuLbKscecNPRJVqM7",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_jump_double",
+  "prompt": "Quick airy flip whoosh with a bright springy twang, higher than a normal jump, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_jump_long",
+  "group": "nobu",
+  "node_id": "jgqD8CSVRAuuCohO4GgR",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_jump_long",
+  "prompt": "Long stretched springy leap, rubbery boing into a sustained airy whoosh, energetic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_moon_charge",
+  "group": "nobu",
+  "node_id": "Nk7Gt8ZcvYVlrdvkmB97",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_moon_charge",
+  "prompt": "Rising spring tension wind-up, coiled metal spring creaking and a rising whistle, building, 1.5 seconds, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_moon_launch",
+  "group": "nobu",
+  "node_id": "blPkHIOUFrOAxqxgPUe9",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_moon_launch",
+  "prompt": "Big springy launch, deep rubbery boing into a rising rocket whoosh, powerful and bouncy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_glide_loop",
+  "group": "nobu",
+  "node_id": "0PewnfYk0rn27jQsBrmX",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_glide_loop",
+  "prompt": "Soft fluttering wind rushing past fur, gentle airy whirl with a light rhythmic flutter, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_nobu_land_soft",
+  "group": "nobu",
+  "node_id": "hTYn4rWg7u08nzHrh0rr",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_land_soft",
+  "prompt": "Very soft padded dog landing, light muffled paw thump, gentle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_land_01",
+  "group": "nobu",
+  "node_id": "xZUNyxmzqgFhGXWAWlde",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_land",
+  "prompt": "Dog landing on four paws, solid padded thump with a short dusty scuff, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_land_02",
+  "group": "nobu",
+  "node_id": "pto5yrfkcBpF94bkNA6z",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_land",
+  "prompt": "Dog landing, firm soft thud with a quick paw slap, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_land_03",
+  "group": "nobu",
+  "node_id": "Oz4ouRZptBLECekgA1nm",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_land",
+  "prompt": "Four paws landing, padded double thump with a light scrape, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_land_hard",
+  "group": "nobu",
+  "node_id": "SMDvlXT70vPbcSIjKSW0",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_land_hard",
+  "prompt": "Heavy dog landing, deep cartoon body thud with a dust burst and slight bounce, punchy low end, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_splash",
+  "group": "nobu",
+  "node_id": "FFfCXLKZfVLBOkX9qGgW",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_splash",
+  "prompt": "Medium body splash into water, bright wet slap and bubbly spray, cartoon plunge, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_bite",
+  "group": "nobu",
+  "node_id": "WMrGhq9fy3M1EitWTfzk",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bite",
+  "prompt": "Quick cartoon dog jaw snap, two sharp tooth clicks, crisp and snappy, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.7,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_bite_hit_01",
+  "group": "nobu",
+  "node_id": "IkzTdnFwicSPI4mXtIBh",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bite_hit",
+  "prompt": "Chomp impact, teeth crunching into something firm with a punchy thwack, short and satisfying, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_bite_hit_02",
+  "group": "nobu",
+  "node_id": "ScDYTaF8zXeYbgPMZMbQ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bite_hit",
+  "prompt": "Bite hit, snappy crunchy chomp with a rubbery squeak, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_bite_hit_03",
+  "group": "nobu",
+  "node_id": "qhBmxUXicCProTcwyTvk",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bite_hit",
+  "prompt": "Hard bite connect, sharp teeth clack into a dull punchy thump, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_bite_miss",
+  "group": "nobu",
+  "node_id": "zfbdOBW79KIXpsX5CCKR",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bite_miss",
+  "prompt": "Empty jaw snap on air, light clack with a tiny airy swish, short and dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_slide_start",
+  "group": "nobu",
+  "node_id": "IhD1Px6avjEPG7Z6d6K5",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_slide_start",
+  "prompt": "Dog belly slide starting, quick friction swoosh with a scuffing scrape, energetic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_slide_end",
+  "group": "nobu",
+  "node_id": "beycFdrVj2ZtgEes7xD9",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_slide_end",
+  "prompt": "Short friction scrape slowing to a stop with a soft scuff, quick and dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_dust_dash",
+  "group": "nobu",
+  "node_id": "ZDyfOKKeNHhlML7mekGv",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_dust_dash",
+  "prompt": "Fast low dash whoosh with a gritty dust burst, punchy forward rush, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_zoomies_arm",
+  "group": "nobu",
+  "node_id": "Gon1w3WR5vFw47Q4rHwf",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_zoomies_arm",
+  "prompt": "Quick revving cartoon wind-up, rising rubbery zip and a springy pop, excited, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_zoomies_loop",
+  "group": "nobu",
+  "node_id": "dfe9FHeWBkVGvL5tWCpG",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_zoomies_loop",
+  "prompt": "Fast scrabbling dog paws running at full speed with a steady airy rush, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_nobu_flop_windup",
+  "group": "nobu",
+  "node_id": "cB2YOWnQheGt9f7nKeYl",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_flop_windup",
+  "prompt": "Quick spinning whirl, rising rotary whoosh with a cartoon twirl, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_flop_whistle",
+  "group": "nobu",
+  "node_id": "EnS3f6faDAPTogIx4d8f",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_flop_whistle",
+  "prompt": "Cartoon falling whistle, descending slide whistle tone, quick drop, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_flop_impact",
+  "group": "nobu",
+  "node_id": "YagDMnCUgBE9WFNVodNP",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_flop_impact",
+  "prompt": "Huge cartoon belly flop slam, deep fleshy body smack with a ground thud and shockwave rumble, very punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_bark_01",
+  "group": "nobu",
+  "node_id": "wNjKlOlngKFE18qQoSqg",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bark",
+  "prompt": "Single loud Akita dog bark, deep and full chested, short sharp attack, punchy, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_bark_02",
+  "group": "nobu",
+  "node_id": "143VtOW8pXeU4P8c8A0a",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bark",
+  "prompt": "Single big dog woof, slightly higher and brighter, short and forceful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_bark_03",
+  "group": "nobu",
+  "node_id": "RBK2UChsqIXHHmeGxeL1",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bark",
+  "prompt": "Short powerful double-tone dog bark with a gruff edge, deep chest resonance, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_bark_04",
+  "group": "nobu",
+  "node_id": "42ikXV5iD22DN4RsS8Iv",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bark",
+  "prompt": "One loud excited dog bark with a little upward lilt at the end, strong and clear, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_bark_spell",
+  "group": "nobu",
+  "node_id": "Jf1oq4nGncMj2l6f19ri",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_bark_spell",
+  "prompt": "Deep dog bark blended with a shimmering magic burst, sparkling chime spray and airy boom, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_air_dash",
+  "group": "nobu",
+  "node_id": "2GIMQoNnTaSNwZnSBcsl",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_air_dash",
+  "prompt": "Sharp quick air dash whoosh with a squeaky clown horn honk at the start, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_hurt_01",
+  "group": "nobu",
+  "node_id": "yBh0i5h498E8PeCjdjQi",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_hurt",
+  "prompt": "Short dog yelp of pain, high sharp yip, quick and cartoonish, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_hurt_02",
+  "group": "nobu",
+  "node_id": "tcGnh2xROOgjdOojKtOV",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_hurt",
+  "prompt": "Dog pained yelp, two quick descending yips, cartoonish, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_hurt_03",
+  "group": "nobu",
+  "node_id": "skPg12qJh7OkgrWSey7r",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_hurt",
+  "prompt": "Startled dog yowp, short squeaky cry with a breathy end, cartoonish, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_nobu_death",
+  "group": "nobu",
+  "node_id": "YEVTgQ8WuiZ4wGFm9fe5",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_death",
+  "prompt": "Sad cartoon dog whimper falling in pitch, soft descending whine with a muffled flop, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_death_angel",
+  "group": "nobu",
+  "node_id": "oB2O7VrMYIZwdEZVCZE5",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_death_angel",
+  "prompt": "Gentle harp glissando rising upward with soft airy choir-like pad, short and light, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_death_cone",
+  "group": "nobu",
+  "node_id": "zei0mbYlk7MWE1PeltL6",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_death_cone",
+  "prompt": "Hollow plastic traffic cone dropping onto something, bonk with a dull plastic wobble, cartoonish, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_death_flat",
+  "group": "nobu",
+  "node_id": "iUrD5fNWw4AwDFSNrvcI",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_death_flat",
+  "prompt": "Cartoon flattening squish, sharp pancake splat with a rubbery squeak, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_death_fall",
+  "group": "nobu",
+  "node_id": "dO9gY6P1yVqP6KlnlEDm",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_death_fall",
+  "prompt": "Long descending cartoon falling whistle fading away into distance, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_death_rug",
+  "group": "nobu",
+  "node_id": "PsJfSY4QhY4nD9bnLUdO",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_death_rug",
+  "prompt": "Fast cloth rug yank whoosh into a spinning twirl and a soft thump, cartoonish, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_respawn",
+  "group": "nobu",
+  "node_id": "vLbYUe3vDrjbGioGd5XL",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_respawn",
+  "prompt": "Bright magical pop-in, quick sparkle shimmer and a soft springy boing, cheerful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_pant_loop_01",
+  "group": "nobu",
+  "node_id": "6AAMKid96jf5y7rc753I",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_pant_loop",
+  "prompt": "Calm happy dog panting, soft steady rhythmic breaths, relaxed, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_nobu_pant_loop_02",
+  "group": "nobu",
+  "node_id": "H1rXpNhJsVjxC2QCpZhQ",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_pant_loop",
+  "prompt": "Dog panting after a run, faster breathy rhythmic huffs, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_nobu_pant_loop_03",
+  "group": "nobu",
+  "node_id": "Rhn1CU4CEEaFaIbDOCLe",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_pant_loop",
+  "prompt": "Heavy tired dog panting, deep fast breaths with slight tongue lap, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_nobu_idle_scratch",
+  "group": "nobu",
+  "node_id": "54kNdZDmt04reFCIUcot",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_idle_scratch",
+  "prompt": "Dog scratching itself with a hind leg, fast rhythmic thumping of a paw on fur and floor, jingling collar, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_idle_yawn",
+  "group": "nobu",
+  "node_id": "ArMiWBTZf2cns9yPL4fM",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_idle_yawn",
+  "prompt": "Dog big yawn, squeaky rising whine ending in a jaw click, sleepy and cute, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_idle_tail_snaps",
+  "group": "nobu",
+  "node_id": "AgWAk2mUHFODJWsqksQn",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_idle_tail_snaps",
+  "prompt": "Playful dog jaw snaps, three quick light teeth clicks with small huffs, cute, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_idle_sniff",
+  "group": "nobu",
+  "node_id": "aFPqVjefdUpIWbv0lwG4",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_idle_sniff",
+  "prompt": "Dog sniffing, quick series of short nasal sniffs, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_victory_bark",
+  "group": "nobu",
+  "node_id": "G0gfqNAMqt7MY8dHmeTc",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_victory_bark",
+  "prompt": "Two happy dog barks then an excited playful yip, joyful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_nobu_raft_paddle",
+  "group": "nobu",
+  "node_id": "n0SFopfyAI4Si22njSxF",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_raft_paddle",
+  "prompt": "Wooden paddle stroke in water, short splashy dip and swirl, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_nobu_vacuum_ride_loop",
+  "group": "nobu",
+  "node_id": "5LFpWFnUcse52rhnd6Xq",
+  "takes": 1,
+  "loop": true,
+  "nodeLoop": true,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_nobu_vacuum_ride_loop",
+  "prompt": "Small household vacuum cleaner motor running steadily with a whirring brush roll, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+  "settings": {
+   "duration_seconds": 4,
+   "prompt_influence": 0.4,
+   "loop": true
+  },
+  "est": 7
+ },
+ {
+  "id": "sfx_dog_shiba_bark_01",
+  "group": "dogs",
+  "node_id": "jpYK14VtC32wn2lEMAFh",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_shiba_bark",
+  "prompt": "Small Shiba Inu dog single happy bark, sharp high and bright, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_shiba_bark_02",
+  "group": "dogs",
+  "node_id": "7ivwWkgsHeo8yeCqqH7r",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_shiba_bark",
+  "prompt": "Shiba Inu dog quick double bark, high and excited, slightly shrill, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_shiba_bark_03",
+  "group": "dogs",
+  "node_id": "KkRzzEbxISEcPx9nbr5n",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_shiba_bark",
+  "prompt": "Shiba Inu dog joyful high-pitched yodel scream, short wavering vocal, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_dog_shiba_bark_04",
+  "group": "dogs",
+  "node_id": "nRGCOM2r60KdVG0xNinT",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_shiba_bark",
+  "prompt": "Shiba Inu dog relieved whine rising into a bright yip, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_shiba_bark_05",
+  "group": "dogs",
+  "node_id": "l3mv6Fs5pLmoVrUdzgLJ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_shiba_bark",
+  "prompt": "Shiba Inu dog excited burst of three rapid high yips, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_corgi_bark_01",
+  "group": "dogs",
+  "node_id": "Uf0KQif2Ku0LBx6KtU0o",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_corgi_bark",
+  "prompt": "Corgi dog single cheerful bark, medium-high and bouncy, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_corgi_bark_02",
+  "group": "dogs",
+  "node_id": "ebW24wjoQEcBtrJBnuSS",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_corgi_bark",
+  "prompt": "Corgi dog rapid triple bark, bright and chattery, playful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_corgi_bark_03",
+  "group": "dogs",
+  "node_id": "rJHaXwU8qa0SAVylDJkq",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_corgi_bark",
+  "prompt": "Corgi dog short happy awoo, rising little howl, cute, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_dog_corgi_bark_04",
+  "group": "dogs",
+  "node_id": "avdzZWcSr57oiOtyWU0D",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_corgi_bark",
+  "prompt": "Corgi dog excited huff followed by a perky bark, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_corgi_bark_05",
+  "group": "dogs",
+  "node_id": "DKkOUqlnaSd0CkmENXgm",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_corgi_bark",
+  "prompt": "Corgi dog two quick bossy barks with a squeaky end, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_pug_bark_01",
+  "group": "dogs",
+  "node_id": "rDPQVMz8TrcRdKY66mxn",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_pug_bark",
+  "prompt": "Pug dog snorty happy bark, short grunt with a nasal snort, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_pug_bark_02",
+  "group": "dogs",
+  "node_id": "ayXrGTeSIDDH7nNRZEOy",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_pug_bark",
+  "prompt": "Pug dog excited snort and sneeze followed by a small woof, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_pug_bark_03",
+  "group": "dogs",
+  "node_id": "IeFwHhlwNRGU5qNXqZT2",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_pug_bark",
+  "prompt": "Pug dog wheezy happy grunts, three quick snuffles, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_dog_pug_bark_04",
+  "group": "dogs",
+  "node_id": "reVtzmJITRFlvn5FvI4n",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_pug_bark",
+  "prompt": "Pug dog raspy little bark with a gurgly snort at the end, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_pug_bark_05",
+  "group": "dogs",
+  "node_id": "e6UxIA7cj4yVVktX5c32",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_pug_bark",
+  "prompt": "Pug dog happy reverse sneeze honk, short snorting burst, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_dalmatian_bark_01",
+  "group": "dogs",
+  "node_id": "6ikldvIREUdmtRw7h8iT",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_dalmatian_bark",
+  "prompt": "Dalmatian dog single clear happy bark, medium-deep and round, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_dalmatian_bark_02",
+  "group": "dogs",
+  "node_id": "t0cPuRHAV514v4l1T0fN",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_dalmatian_bark",
+  "prompt": "Dalmatian dog bouncy double bark, warm and strong, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_dalmatian_bark_03",
+  "group": "dogs",
+  "node_id": "WOn7acc05bHjFuhUvZSj",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_dalmatian_bark",
+  "prompt": "Dalmatian dog short joyful howl-bark, rising and clear, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_dog_dalmatian_bark_04",
+  "group": "dogs",
+  "node_id": "SxceV6a0dBp6YhJTL5Yh",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_dalmatian_bark",
+  "prompt": "Dalmatian dog playful bark followed by a happy huff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_dalmatian_bark_05",
+  "group": "dogs",
+  "node_id": "HgqC5Buf6AmCcOuaQLXB",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_dalmatian_bark",
+  "prompt": "Dalmatian dog excited three-bark sequence, medium pitch, energetic, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_shiba_whimper",
+  "group": "dogs",
+  "node_id": "fmhU1sQoFGVZQpxLBQwB",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_shiba_whimper",
+  "prompt": "Small Shiba Inu dog sad high whimper, thin wavering whine, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_corgi_whimper",
+  "group": "dogs",
+  "node_id": "U2zhOsbZUIx9YbuLLGni",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_corgi_whimper",
+  "prompt": "Corgi dog pleading whimper, medium-high whine with a small sniff, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_pug_whimper",
+  "group": "dogs",
+  "node_id": "LZ1ESbIvFSCPQgmG9qrV",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_pug_whimper",
+  "prompt": "Pug dog sad snuffly whimper, low nasal whine with a little snort, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_dalmatian_whimper",
+  "group": "dogs",
+  "node_id": "bLhjUkP2aJ6EHM0ui8MN",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_dalmatian_whimper",
+  "prompt": "Dalmatian dog sad whimper, medium soft whine with a sigh, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_celebrate_01",
+  "group": "dogs",
+  "node_id": "PBawqUwG58XlFW0eRmu5",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_celebrate",
+  "prompt": "Small dog single high happy yip, bright and squeaky, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 1
+ },
+ {
+  "id": "sfx_dog_celebrate_02",
+  "group": "dogs",
+  "node_id": "JryASQCqPbliA1T0etVQ",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_celebrate",
+  "prompt": "Small dog quick double yip, excited and playful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_celebrate_03",
+  "group": "dogs",
+  "node_id": "qDrO4ls67mOI9xBhuUwH",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_celebrate",
+  "prompt": "Happy dog short burst of fast excited panting, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_celebrate_04",
+  "group": "dogs",
+  "node_id": "xhdeNVagCkCIf4pEkHjH",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_celebrate",
+  "prompt": "Dog playful growl, soft rumbly mock growl ending in a huff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_celebrate_05",
+  "group": "dogs",
+  "node_id": "gT5AWA30WJlrLiSwzmmw",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_celebrate",
+  "prompt": "Dog short joyful howl, rising and wavering, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_dog_celebrate_06",
+  "group": "dogs",
+  "node_id": "EAr6kSN4vwod5vIGSYrp",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_celebrate",
+  "prompt": "Dog excited squeaky whine with a little sneeze, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_zoomies_runoff",
+  "group": "dogs",
+  "node_id": "m8x0PczTNvQFEVzoziip",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_zoomies_runoff",
+  "prompt": "Small dog paws scrabbling away fast on the ground, quick light patter receding with a happy yip, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_dog_vanish",
+  "group": "dogs",
+  "node_id": "qPjHFDYMNPNK3WjyBkEv",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_dog_vanish",
+  "prompt": "Soft magical sparkle poof, twinkling chime shimmer rising and fading, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_kennel_bark_01",
+  "group": "dogs",
+  "node_id": "E2oJB9splReF5dvqgiCD",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_kennel_bark",
+  "prompt": "Distant small dog bark in an open backyard, light and happy, soft outdoor reflections, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.4,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_kennel_bark_02",
+  "group": "dogs",
+  "node_id": "P5bgwuyaSbnDVzdbum2i",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_kennel_bark",
+  "prompt": "Distant medium dog double bark across a yard, cheerful, outdoor air, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1,
+   "prompt_influence": 0.4,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_kennel_bark_03",
+  "group": "dogs",
+  "node_id": "4dLZ8564iJDqG6pXBMbd",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_kennel_bark",
+  "prompt": "Faraway little dog yip and playful huff, outdoor backyard, soft, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.4,
+   "loop": false
+  },
+  "est": 2
+ },
+ {
+  "id": "sfx_kennel_bark_04",
+  "group": "dogs",
+  "node_id": "ulRmtktf68G2jw3ymKLI",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_kennel_bark",
+  "prompt": "Distant dog short happy howl in a backyard, airy outdoor space, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.4,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_kennel_jukebox",
+  "group": "dogs",
+  "node_id": "7Icz0xnjVmq5XN643koz",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "ui",
+  "bus": "ui",
+  "manifestId": "sfx_kennel_jukebox",
+  "prompt": "Old jukebox coin drop, mechanical clunk and a short vinyl needle crackle, warm, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.6,
+   "loop": false
+  },
+  "est": 3
+ },
+ {
+  "id": "sfx_kennel_golden_reveal",
+  "group": "dogs",
+  "node_id": "vbOhHNy6luyWjiIbAswz",
+  "takes": 1,
+  "loop": false,
+  "nodeLoop": false,
+  "folder": "sfx",
+  "bus": "sfx",
+  "manifestId": "sfx_kennel_golden_reveal",
+  "prompt": "Rising harp sweep into a bright bell shimmer and a soft choir-like pad swell, joyful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+  "settings": {
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5,
+   "loop": false
+  },
+  "est": 5
+ }
+]

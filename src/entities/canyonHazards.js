@@ -85,8 +85,8 @@ export class YarnAvalanche extends CoconutRoller {
       const b=this.balls[i];b.s-=this.speed*dt;this.track.toWorld(b.s,b.u,0,b.m.position);b.m.position.y=this.track.heightAt(b.s)+this.radius;b.m.rotation.x-=this.speed*dt/this.radius;
       const distance=b.m.position.distanceTo(p.pos.clone().setY(p.pos.y+.5));let remove=b.s<this.until;
       if(!p.dead&&distance<this.radius+.45){
-        if(p.biteT>=.1&&p.biteT<=.75){remove=true;audio.play('chompHit',1,{pos:b.m.position});if(this.reward!==false&&!session.collectedCoconuts.has(b.id)){session.collectedCoconuts.add(b.id);this.game.tickets.spawnFlying(...b.m.position.toArray(),1,'coconut');}}
-        else if(p.vel.y<0&&p.pos.y>b.m.position.y+.1){remove=true;p.bounce(TUNING.STOMP_BOUNCE);audio.play('squash',1,{pos:b.m.position});}
+        if(p.biteT>=.1&&p.biteT<=.75){remove=true;audio.play('sfx_nobu_bite_hit',1,{pos:b.m.position});if(this.reward!==false&&!session.collectedCoconuts.has(b.id)){session.collectedCoconuts.add(b.id);this.game.tickets.spawnFlying(...b.m.position.toArray(),1,'coconut');}}
+        else if(p.vel.y<0&&p.pos.y>b.m.position.y+.1){remove=true;p.bounce(TUNING.STOMP_BOUNCE);audio.play('sfx_enemy_squash',1,{pos:b.m.position});}
         else p.hurt('flat',b.m.position.x,b.m.position.z);
       }
       if(remove){this.stage.scene.remove(b.m);this.balls.splice(i,1);}

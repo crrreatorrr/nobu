@@ -17,7 +17,7 @@ test('whirlpool pulls through actual world push vectors and hurts only grounded 
  player.pos.copy(track.toWorld(30,1,-.98));game.session.deathsAtCp=5;player.pushX=player.pushZ=0;w.update(.1);const helped=Math.hypot(player.pushX,player.pushZ);game.session.trial=true;player.pushX=player.pushZ=0;w.update(.1);expect(helped/Math.hypot(player.pushX,player.pushZ)).toBeCloseTo(.85);stage.dispose();
 });
 test('outflow uses track-local bank strip and one velocity push, with a full .8s visible/audio warning despite remote updates',()=>{
- const{stage,player,track,add}=setup(),out=add(new Outflow(stage,track,30,{side:'left',push:4.2,period:2.2}));player.body.u=-2;player.pos.copy(track.toWorld(30,-2,-.98));stage.time=1.4;out.update(.1);expect(out.stateAt(1.4).tell).toBe(true);expect(out.spray.visible).toBe(true);expect(audio.play).toHaveBeenCalledWith('gurgle',.5);expect(player.pushX).toBeUndefined();
+ const{stage,player,track,add}=setup(),out=add(new Outflow(stage,track,30,{side:'left',push:4.2,period:2.2}));player.body.u=-2;player.pos.copy(track.toWorld(30,-2,-.98));stage.time=1.4;out.update(.1);expect(out.stateAt(1.4).tell).toBe(true);expect(out.spray.visible).toBe(true);expect(audio.play).toHaveBeenCalledWith('sfx_world_outflow_gurgle',.5);expect(player.pushX).toBeUndefined();
  stage.time=2.2;out.update(.01);const right=track.right(30,new THREE.Vector3());expect(player.pushX).toBeCloseTo(right.x*4.2);expect(player.pushZ).toBeCloseTo(right.z*4.2);
  player.pushX=player.pushZ=0;player.body.u=3;out.update(.5);expect(player.pushX).toBe(0);player.body.u=-2;player.body.s=34;out.update(.1);expect(player.pushX).toBe(0);expect(out.stateAt(.99).on).toBe(false);stage.dispose();
 });

@@ -116,7 +116,9 @@ async function checkFile(e, rel) {
 }
 
 const jobs = [], pending = [];
-for (const e of manifest.sounds) {
+// Music timing lives in the nested `music` block (AUDIO_SPEC §9); checkFile reads it flat.
+for (const raw of manifest.sounds) {
+  const e = { ...raw, ...(raw.music || {}) };
   if (ONLY && !e.id.startsWith(ONLY)) continue;
   if (e.status === 'synth') continue;
   for (const rel of e.files) {

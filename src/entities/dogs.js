@@ -129,7 +129,7 @@ export class ConedDog extends Entity {
     this.coneT = 0;
     this.cone.position.set(this.pos.x, this.pos.y + this.h * 0.8, this.pos.z);
     this.coneV.set(rand(-2, 2), 9, rand(-2, 2));
-    audio.play('conePop', 1, { pos: this.pos });
+    audio.play('sfx_cone_pop', 1, { pos: this.pos });
     // The barks and the celebration run on the update timeline (_rescueSounds), so they pause with the game.
     this.cues = 0;
     audio.play('sfx_dog_celebrate', this.voice.pitch, { entity: this, variant: this.voice.celebrate });

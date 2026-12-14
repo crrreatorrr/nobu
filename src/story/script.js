@@ -2,16 +2,16 @@
 // Nobu speaks too: short, warm, a little mechanical. Sprotos are minds, not machines.
 
 export const SPEAKERS = {
-  queen: { name: 'THE PUMP QUEEN', portrait: 'portrait_queen', blip: 'blip' },
-  mask: { name: 'SPROTO MASK', portrait: 'sproto_mask', blip: 'blip' },
-  nobu: { name: 'NOBU', portrait: 'nobu_head', blip: 'blip' },
-  titan: { name: 'ROOMBA TITAN', portrait: 'portrait_titan', blip: 'blipLow' },
-  bird: { name: 'MECHA BIRD', portrait: 'portrait_bird', blip: 'blip' },
-  cat: { name: 'THE BIG CAT', portrait: 'portrait_cat', blip: 'blipLow' },
-  cone: { name: 'THE EVIL CONE', portrait: 'portrait_cone', blip: 'blipLow' },
+  queen: { name: 'THE PUMP QUEEN', portrait: 'portrait_queen', blip: 'ui_dialog_blip' },
+  mask: { name: 'SPROTO MASK', portrait: 'sproto_mask', blip: 'ui_dialog_blip' },
+  nobu: { name: 'NOBU', portrait: 'nobu_head', blip: 'ui_dialog_blip' },
+  titan: { name: 'ROOMBA TITAN', portrait: 'portrait_titan', blip: 'ui_dialog_blip_low' },
+  bird: { name: 'MECHA BIRD', portrait: 'portrait_bird', blip: 'ui_dialog_blip' },
+  cat: { name: 'THE BIG CAT', portrait: 'portrait_cat', blip: 'ui_dialog_blip_low' },
+  cone: { name: 'THE EVIL CONE', portrait: 'portrait_cone', blip: 'ui_dialog_blip_low' },
   // Unnamed. One line, once. Never a creator.
-  voice: { name: '', portrait: null, blip: 'blipLow' },
-  narrator: { name: '', portrait: null, blip: 'blip' },
+  voice: { name: '', portrait: null, blip: 'ui_dialog_blip_low' },
+  narrator: { name: '', portrait: null, blip: 'ui_dialog_blip' },
 };
 
 // Mid-fight sting on the first Evil Cone fight. A banner, so the arena does not pause.

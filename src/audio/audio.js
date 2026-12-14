@@ -53,18 +53,45 @@ function synthSong(name) {
   return (e.legacySong || []).find((k) => k in SONGS) || null;
 }
 const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend', 'click'];
+// A context the browser stopped: 'suspended', or iOS 'interrupted' (a call, Siri, the lock screen).
+const STOPPED = new Set(['suspended', 'interrupted']);
+/** At most one resume() request per this many ms outside a visibility change: never a resume loop. */
+const RESUME_GAP_MS = 250;
+/** Tab hidden: fade out, then suspend; on return resume and fade in (AUDIO_SPEC §9). */
+const HIDE_FADE_S = 0.05;
+const SHOW_FADE_S = 0.15;
+/** Slider position (linear 0..1, what the save stores) → gain: the v² curve of AUDIO_SPEC §9. */
+const curve = (v) => v * v;
+const wallMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
 const warned = new Set();
 const warnOnce = (msg) => {
   if (warned.has(msg)) return;
   warned.add(msg);
   try { if (import.meta.env?.DEV) console.warn('[audio] ' + msg); } catch { /* no env */ }
 };
+/** Audio failures by kind. Each kind is logged once (with its first error) and counted after that. */
+const failures = new Map();
+function report(kind, err) {
+  const n = (failures.get(kind) || 0) + 1;
+  failures.set(kind, n);
+  if (n === 1) try { console.warn(`[audio] ${kind} failed; later ${kind} errors are only counted`, err); } catch { /* no console */ }
+}
+/** Ramp an AudioParam (or a plain test fake) to v. */
+function rampTo(param, v, now, seconds) {
+  if (!param) return;
+  if (param.linearRampToValueAtTime) {
+    param.cancelScheduledValues?.(now);
+    param.setValueAtTime?.(param.value, now);
+    param.linearRampToValueAtTime(v, now + seconds);
+  } else param.value = v;
+}
 
 class AudioEngine {
   constructor() {
     this.ctx = null;
-    this.musicVol = 0.6;
-    this.sfxVol = 0.8;
+    this.masterVol = 1;
+    this.musicVol = 0.77; // slider positions on the v² curve (gain 0.6), as in save.js
+    this.sfxVol = 0.89; // gain 0.8
     this.ambVol = 0.7;
     this.song = null;
     this.songName = null;
@@ -76,104 +103,250 @@ class AudioEngine {
     this.x = null;
     this._director = null;
     this._game = null;
+    // Output stage, owned here: [engine limiter → engine mute] or [synth limiter → _mute] → _out (master
+    // volume) → _fade (hidden-tab fade) → destination. Nothing else connects to ctx.destination.
+    this._mute = null;
+    this._out = null;
+    this._fade = null;
+    // Robustness state (see unlock and setHidden).
+    this._hidden = false;          // the tab is hidden (setHidden)
+    this._hiddenSuspend = false;   // setHidden(true) suspended the context (or will) and owes it a resume
+    this._suspendTimer = null;     // the suspend that follows the hidden fade
+    this._resumeAt = -Infinity;    // wall ms of the last resume() request
+    this._unlockTarget = null;     // where the gesture listeners are (installUnlock)
+    this._padDown = false;         // a gamepad button is held (button-poll unlock)
+    this._needsGesture = false;    // a pad press could not start audio: the page shows a hint
+    /** Called with true/false when the "press a key or click for sound" hint should show or hide. */
+    this.onNeedsGesture = null;
+    this._wallNow = wallMs;        // injectable for tests
   }
 
   /** The registered music director (dev log access). */
   get director() { return this._director; }
-  set director(d) { this.setDirector(d); }
 
-  // Must be called from a user gesture: the context is created only while the page has transient
-  // user activation (installUnlock calls this inside the gesture). Otherwise it only resumes.
+  /** True while a gamepad press could not start audio (the browser wants a key, click or tap). */
+  get needsGesture() { return this._needsGesture; }
+
+  /**
+   * Call from a user gesture. Creates the context (and the sample engine) when the page has user
+   * activation, rebuilds one the browser closed, and asks a stopped context to resume (at most once
+   * per 250 ms). The gesture listeners call this; so does the rAF loop in game.js on any key or pad
+   * button, and the engine tick's gamepad poll.
+   */
   unlock() {
-    if (!this.ctx) {
-      if (typeof window === 'undefined') return;
-      if (typeof navigator !== 'undefined' && navigator.userActivation && navigator.userActivation.isActive === false) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      this.ctx = new AC();
-      const c = this.ctx;
-      try {
-        // Builds the bus graph and sets this.master (the limiter), this.musicGain and this.sfxGain
-        // (the synth trims, 0.5 and 1.0, feeding the music and sfx buses).
-        this.x = new SampleEngine(c, this);
-      } catch (err) {
-        console.warn('[audio] sample engine unavailable, synth only', err);
-        this.x = null;
-        this.master = c.createDynamicsCompressor();
-        this.master.threshold.value = -6;
-        this.master.ratio.value = 8;
-        this.master.connect(c.destination);
-        this.musicGain = c.createGain();
-        this.musicGain.gain.value = this.musicVol * 0.5;
-        this.musicGain.connect(this.master);
-        this.sfxGain = c.createGain();
-        this.sfxGain.gain.value = this.sfxVol;
-        this.sfxGain.connect(this.master);
-      }
+    if (this.ctx?.state === 'closed') this._dropContext();
+    if (!this.ctx) this._create();
+    const c = this.ctx;
+    if (c && !this._hidden && c.state && c.state !== 'running') this._resume();
+    this._gestureHint(false);
+  }
+
+  _create() {
+    if (typeof window === 'undefined') return;
+    // Transient activation, or sticky activation (a pad press after any earlier click or key:
+    // Chrome lets that context start; Safari starts it suspended and the next gesture resumes it).
+    const ua = typeof navigator !== 'undefined' ? navigator.userActivation : null;
+    if (ua && ua.isActive === false && !ua.hasBeenActive) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    let c;
+    try { c = new AC(); } catch (err) { report('AudioContext (running silent)', err); return; }
+    this.ctx = c;
+    // iOS: the ring/silent switch is respected. 'ambient' respects it and mixes with other apps;
+    // 'playback' would ignore it, so it is never used.
+    try { const s = navigator.audioSession; if (s && s.type === 'auto') s.type = 'ambient'; } catch { /* older Safari */ }
+    try {
+      this._fade = c.createGain();
+      this._fade.connect(c.destination);
+      this._out = c.createGain();
+      this._out.gain.value = curve(this.masterVol);
+      this._out.connect(this._fade);
+    } catch (err) { report('output stage', err); this._fade = this._out = null; }
+    try {
+      // Builds the bus graph and sets this.master (the limiter), this.musicGain and this.sfxGain
+      // (the synth trims, 0.5 and 1.0, feeding the music and sfx buses).
+      this.x = new SampleEngine(c, this);
+      this._routeEngineOutput(c);
+    } catch (err) {
+      report('sample engine (synth only)', err);
+      this.x = null;
+      try { this._synthGraph(c); } catch (e) { report('synth graph (running silent)', e); }
+    }
+    try {
       // white noise buffer
       const len = c.sampleRate;
       this.noise = c.createBuffer(1, len, c.sampleRate);
       const d = this.noise.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      if (this.song) {
-        const s = this.song;
-        s.startTime = s.nextTime = s.transportAnchor = c.currentTime + 0.05;
-        s.transportTime = 0; s.step = 0;
-      }
-      this._schedTimer = setInterval(() => this._schedule(), 25);
-      this.setVolumes(this.musicVol, this.sfxVol, this.ambVol);
-      this.setMuted(this.muted);
-      if (this.x && this._director) this._bindDirector();
+    } catch (err) { report('noise buffer', err); this.noise = null; }
+    if (this.song) {
+      const s = this.song;
+      s.startTime = s.nextTime = s.transportAnchor = c.currentTime + 0.05;
+      s.transportTime = 0; s.step = 0;
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume?.()?.catch?.(() => {});
+    // The sequencer runs on a timer: an error there must not reach window.onerror (the crash guard).
+    this._schedTimer = setInterval(() => { try { this._schedule(); } catch (err) { report('sequencer', err); } }, 25);
+    this.setVolumes(this.musicVol, this.sfxVol, this.ambVol, this.masterVol);
+    this.setMuted(this.muted);
+    if (this.x && this._director) this._bindDirector();
   }
 
-  /** Capture listeners that unlock inside the gesture itself; they remove themselves once audio runs. */
+  /**
+   * The engine's limiter and mute gain end at ctx.destination; send them through the output stage
+   * instead. Uses engine.setOutput(node) when the engine has it, else re-points engine.masterGain.
+   */
+  _routeEngineOutput(c) {
+    const x = this.x, out = this._out;
+    if (!x || !out) return;
+    if (typeof x.setOutput === 'function') { x.setOutput(out); return; }
+    const m = x.masterGain;
+    if (!m?.connect) return;
+    try { m.disconnect(c.destination); } catch { try { m.disconnect(); } catch { /* not connected */ } }
+    m.connect(out);
+  }
+
+  /** The graph without the sample engine: limiter → mute → the output stage, and the two synth trims. */
+  _synthGraph(c) {
+    this.master = c.createDynamicsCompressor();
+    // AUDIO_SPEC §9 limiter, the same as the engine's: −6 dB, knee 0, ratio 8, 3 ms / 250 ms.
+    this.master.threshold.value = -6;
+    this.master.ratio.value = 8;
+    for (const [k, v] of [['knee', 0], ['attack', 0.003], ['release', 0.25]]) if (this.master[k]) this.master[k].value = v;
+    this._mute = c.createGain();
+    this.master.connect(this._mute);
+    this._mute.connect(this._out || c.destination);
+    this.musicGain = c.createGain();
+    this.musicGain.gain.value = curve(this.musicVol) * 0.5;
+    this.musicGain.connect(this.master);
+    this.sfxGain = c.createGain();
+    this.sfxGain.gain.value = curve(this.sfxVol);
+    this.sfxGain.connect(this.master);
+  }
+
+  /** Forgets a context the browser closed (e.g. handed back from the hub) so the next gesture builds a new one. */
+  _dropContext() {
+    clearInterval(this._schedTimer);
+    clearTimeout(this._suspendTimer);
+    this._schedTimer = this._suspendTimer = null;
+    this.ctx = null; this.x = null; this._directorBound = false;
+    this._mute = this._out = this._fade = null;
+    this.master = this.musicGain = this.sfxGain = null;
+    this._hiddenSuspend = false;
+  }
+
+  /** One resume() request; `force` (a visibility change) skips the rate limit. Rejections are swallowed. */
+  _resume(force = false) {
+    const c = this.ctx;
+    if (!c?.resume || !STOPPED.has(c.state)) return;
+    const now = this._wallNow();
+    if (!force && now - this._resumeAt < RESUME_GAP_MS) return;
+    this._resumeAt = now;
+    let p;
+    try { p = c.resume(); } catch (err) { report('resume', err); return; }
+    p?.catch?.(() => {});
+  }
+
+  /**
+   * Capture listeners that unlock inside the gesture itself. They stay for the life of the page:
+   * after an iOS interruption or a lock screen, the next gesture resumes the context.
+   */
   installUnlock(target = typeof window !== 'undefined' ? window : null) {
     if (!target?.addEventListener || this._unlockTarget) return;
-    const handler = () => {
-      this.unlock();
-      if (this.ctx?.state === 'running') {
-        for (const type of UNLOCK_EVENTS) target.removeEventListener(type, handler, true);
-        this._unlockTarget = null;
-      }
-    };
     this._unlockTarget = target;
-    for (const type of UNLOCK_EVENTS) target.addEventListener(type, handler, true);
+    this._unlockHandler ??= () => this.unlock();
+    for (const type of UNLOCK_EVENTS) target.addEventListener(type, this._unlockHandler, true);
   }
 
-  // A hidden tab stops making sound: the context is suspended (music and its clock freeze) and
-  // resumed when the tab is shown again, only if it was this call that suspended it.
+  /**
+   * Gamepad-only players: a pad button press tries to unlock (engine tick). Browsers that do not
+   * count a pad press as activation leave audio off; then the hint asks for a key, click or tap.
+   */
+  _pollPads() {
+    const c = this.ctx;
+    if (this._hidden || (c && c.state === 'running')) { this._padDown = false; this._gestureHint(false); return; }
+    let down = false;
+    try {
+      const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+      for (const pad of pads || []) if (pad?.buttons?.some((b) => b?.pressed)) { down = true; break; }
+    } catch { /* no gamepad access */ }
+    const pressed = down && !this._padDown;
+    this._padDown = down;
+    if (!pressed) return;
+    this.unlock();
+    const now = this.ctx;
+    if (!now || now.state !== 'running') this._gestureHint(true);
+  }
+
+  _gestureHint(on) {
+    if (this._needsGesture === on) return;
+    this._needsGesture = on;
+    try { this.onNeedsGesture?.(on); } catch (err) { report('gesture hint', err); }
+  }
+
+  // A hidden tab stops making sound: a 50 ms fade, then the context is suspended (music and its
+  // clock freeze) and streamed music pauses. On return the context is resumed if this suspended it,
+  // or if iOS stopped it ('interrupted'), and fades in over 150 ms. One never running is left alone.
   setHidden(hidden) {
+    hidden = !!hidden;
+    const c = this.ctx;
+    if (hidden === this._hidden && !c) return;
+    this._hidden = hidden;
+    clearTimeout(this._suspendTimer);
+    this._suspendTimer = null;
+    if (hidden) {
+      if (!c) return;
+      const running = c.state === 'running';
+      if (running) this._hiddenSuspend = true;
+      const stop = () => {
+        this._suspendTimer = null;
+        if (running && this.ctx === c && this._hidden) c.suspend?.()?.catch?.(() => {});
+        try { this.x?.setHidden(true); } catch (err) { report('engine setHidden', err); }
+      };
+      if (running && this._fade) {
+        rampTo(this._fade.gain, 0, c.currentTime, HIDE_FADE_S);
+        this._suspendTimer = setTimeout(() => { try { stop(); } catch (err) { report('setHidden', err); } }, HIDE_FADE_S * 1000 + 10);
+      } else stop();
+      return;
+    }
+    if (!c) return;
+    if (this._hiddenSuspend) {
+      this._hiddenSuspend = false;
+      if (STOPPED.has(c.state)) this._resume(true);
+    } else if (c.state === 'interrupted') this._resume(true);
+    if (this._fade) {
+      const g = this._fade.gain, now = c.currentTime;
+      g.cancelScheduledValues?.(now);
+      g.setValueAtTime?.(0, now);
+      rampTo(g, 1, now, SHOW_FADE_S);
+    }
+    try { this.x?.setHidden(false); } catch (err) { report('engine setHidden', err); }
+  }
+
+  /**
+   * Slider positions, linear 0..1 (as saved); the gains follow the v² curve. UI and voice follow the
+   * sound-effects slider. Master is the output stage, separate from Mute all. Ramps, no click.
+   */
+  setVolumes(music, sfx, ambience = this.ambVol, master = this.masterVol) {
+    const unit = (v, d) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d);
+    this.musicVol = unit(music, this.musicVol); this.sfxVol = unit(sfx, this.sfxVol);
+    this.ambVol = unit(ambience, this.ambVol); this.masterVol = unit(master, this.masterVol);
     const c = this.ctx;
     if (!c) return;
-    if (hidden) {
-      if (c.state !== 'running') return;
-      this._hiddenSuspend = true;
-      c.suspend?.()?.catch?.(() => {});
-    } else if (this._hiddenSuspend) {
-      this._hiddenSuspend = false;
-      if (c.state === 'suspended') c.resume?.()?.catch?.(() => {});
-    }
-    try { this.x?.setHidden(hidden); } catch (err) { warnOnce('setHidden: ' + err); }
+    const ramp = (param, v) => (param?.setTargetAtTime ? param.setTargetAtTime(v, c.currentTime, 0.03) : param && (param.value = v));
+    ramp(this._out?.gain, curve(this.masterVol));
+    if (this.x) { this.x.setVolumes(curve(this.musicVol), curve(this.sfxVol), curve(this.ambVol)); return; }
+    if (!this.musicGain?.gain) return;
+    ramp(this.musicGain.gain, curve(this.musicVol) * 0.5);
+    ramp(this.sfxGain.gain, curve(this.sfxVol));
   }
 
-  /** Slider values, linear 0..1. UI and voice follow the sound-effects slider. Ramps, no click. */
-  setVolumes(music, sfx, ambience = this.ambVol) {
-    const unit = (v, d) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d);
-    this.musicVol = unit(music, this.musicVol); this.sfxVol = unit(sfx, this.sfxVol); this.ambVol = unit(ambience, this.ambVol);
-    if (this.x) { this.x.setVolumes(this.musicVol, this.sfxVol, this.ambVol); return; }
-    const c = this.ctx;
-    if (!c || !this.musicGain?.gain) return;
-    const ramp = (param, v) => (param.setTargetAtTime ? param.setTargetAtTime(v, c.currentTime, 0.03) : (param.value = v));
-    ramp(this.musicGain.gain, this.musicVol * 0.5);
-    ramp(this.sfxGain.gain, this.sfxVol);
-  }
-
-  /** Mute all: master to 0 and no new one-shots. */
+  /** Mute all: silence (synth, samples and streamed music) and no new one-shots or loops. The master slider is kept. */
   setMuted(muted) {
     this.muted = !!muted;
-    this.x?.setMuted(this.muted);
+    if (this.x) { this.x.setMuted(this.muted); return; }
+    const g = this._mute?.gain, c = this.ctx;
+    if (!g || !c) return;
+    if (g.setTargetAtTime) g.setTargetAtTime(this.muted ? 0 : 1, c.currentTime, 0.03); else g.value = this.muted ? 0 : 1;
   }
 
   get now() { return this.ctx ? this.ctx.currentTime : 0; }
@@ -231,37 +404,43 @@ class AudioEngine {
    * legacy name itself, or the entry's `fallback`) plays, or nothing. Never throws, never awaits.
    */
   play(name, p = 1, opts = DEFAULT_SOUND) {
-    if (!this.ctx || this.muted) return;
+    const c = this.ctx;
+    if (!c || this.muted) return;
+    // A stopped context would queue every sound and fire them all at once on resume.
+    if (c.state && c.state !== 'running') return;
     const x = this.x;
-    if (!x) {
-      // No sample engine (tests, or a browser without one): the synth, exactly as before.
-      if (RECIPES.has(name)) { this._synth(name, p, opts); return; }
-      const recipe = fallbackRecipe(MANIFEST.get(name));
-      if (recipe) this._synth(recipe, p, opts);
-      else if (!MANIFEST.has(name)) warnOnce('unknown sound ' + name);
-      return;
+    if (x) {
+      let synthRan = false;
+      try {
+        const r = resolve(name, { bossKey: x.context.bossKey, variant: typeof opts?.variant === 'string' ? opts.variant : undefined });
+        if (!r) { warnOnce('unknown sound ' + name); return; }
+        if (r.entry && x.ready(r.id)) { x.play(r, p, opts); return; }
+        if (r.entry) x.want(r.id); // lazy decode: the next call gets the sample
+        const recipe = RECIPES.has(name) ? name : r.synth;
+        if (!recipe || !RECIPES.has(recipe)) return;
+        x.synthVoice(r, opts, VOLUME_AWARE.has(recipe), () => { synthRan = true; this._synth(recipe, p, opts); });
+        return;
+      } catch (err) {
+        report('engine play', err);
+        if (synthRan) return; // the recipe itself failed: do not run it twice
+        // otherwise the engine failed: the bare synth recipe below still sounds
+      }
     }
-    try {
-      const r = resolve(name, { bossKey: x.context.bossKey, variant: typeof opts?.variant === 'string' ? opts.variant : undefined });
-      if (!r) { warnOnce('unknown sound ' + name); return; }
-      if (r.entry && x.ready(r.id)) { x.play(r, p, opts); return; }
-      if (r.entry) x.want(r.id); // lazy decode: the next call gets the sample
-      const recipe = RECIPES.has(name) ? name : r.synth;
-      if (!recipe || !RECIPES.has(recipe)) return;
-      x.synthVoice(r, opts, VOLUME_AWARE.has(recipe), () => this._synth(recipe, p, opts));
-    } catch (err) {
-      warnOnce('play ' + name + ': ' + err);
-    }
+    // No sample engine (tests, a browser without one, or an engine error): the synth, exactly as before.
+    if (RECIPES.has(name)) { this._synth(name, p, opts); return; }
+    const recipe = fallbackRecipe(MANIFEST.get(name));
+    if (recipe) this._synth(recipe, p, opts);
+    else if (!MANIFEST.has(name)) warnOnce('unknown sound ' + name);
   }
 
   /** Keep-alive for a looping emitter (call every frame). True while a sample loop is playing. */
   loop(id, opts = {}) {
     if (!this.x || this.muted) return false;
-    try { return this.x.loop(id, opts); } catch (err) { warnOnce('loop ' + id + ': ' + err); return false; }
+    return !!this.x.loop(id, opts);
   }
 
   stopLoop(key, fade = 0.2) {
-    try { this.x?.stopLoop(key, fade); } catch (err) { warnOnce('stopLoop: ' + err); }
+    this.x?.stopLoop(key, fade);
   }
 
   // The 70 recipes. The prop effects explosion/whirr/roll accept local volume without touching shared gain.
@@ -438,7 +617,7 @@ class AudioEngine {
     if (this.songMuted) {
       // A new song: the sequencer is audible again until the director hands over to a sample track.
       this.songMuted = false;
-      try { this.x?.music.synthFade(1, 0.05); } catch { /* the synth still plays */ }
+      try { this.x?.music.synthFade(1, 0.05); } catch (err) { report('deck.synthFade', err); }
     }
     // A manifest music id (e.g. 'mus_kennel') runs the transport on its synth song: its
     // `fallback: "synth:<song>"` or its first `legacySong`. songName stays the requested name.
@@ -463,10 +642,11 @@ class AudioEngine {
   }
 
   _notifyDirector(name) {
-    try { this._director?.request(name); } catch (err) { warnOnce('director.request: ' + err); }
+    try { this._director?.request(name); } catch (err) { report('director.request', err); }
   }
 
-  // Musical seconds from the first bar, independent of the game's pause/update loop.
+  // Musical seconds from the first bar, independent of the game's pause/update loop (legacy,
+  // read-only: gameplay is moving off it, AUDIO_SPEC §2 rule 4).
   musicTime(name = this.songName) {
     const s = this.song;
     if (!this.ctx || !s || name !== this.songName) return null;
@@ -484,7 +664,7 @@ class AudioEngine {
     }
     this.rate = r;
     if (time !== null) this._alignMusicStep(scheduledThrough + 1e-6);
-    try { this.x?.music.setRate(r); } catch (err) { warnOnce('deck.setRate: ' + err); }
+    try { this.x?.music.setRate(r); } catch (err) { report('deck.setRate', err); }
   }
 
   _alignMusicStep(notBefore = this.now) {
@@ -556,12 +736,15 @@ class AudioEngine {
    */
   attach(game, save) {
     this._game = game;
-    this.x?.attach(game);
+    try { this.x?.attach(game); } catch (err) { report('engine attach', err); }
     if (save) {
+      // Runs inside save's listener loop too: it must never throw there.
       const apply = () => {
-        const d = save.data || {};
-        this.setVolumes(d.musicVol, d.sfxVol, d.ambVol ?? this.ambVol);
-        this.setMuted(d.muted === true);
+        try {
+          const d = save.data || {};
+          this.setVolumes(d.musicVol, d.sfxVol, d.ambVol ?? this.ambVol, d.masterVol ?? this.masterVol);
+          this.setMuted(d.muted === true);
+        } catch (err) { report('settings', err); }
       };
       apply();
       this._saveUnsub?.();
@@ -578,12 +761,13 @@ class AudioEngine {
     this._raf = requestAnimationFrame(tick);
   }
 
-  /** One engine frame. Audio never throws into gameplay: errors are logged once. */
+  /** One engine frame. Audio never throws into gameplay: errors are logged once per kind. */
   _tick(dt) {
     const game = this._game;
+    try { this._pollPads(); } catch (err) { report('gamepad unlock', err); }
     if (!this.x) return;
-    try { this.x.frame(dt, game); } catch (err) { warnOnce('engine frame: ' + (err?.stack || err)); }
-    try { if (this._directorBound) this._director?.update?.(dt, game); } catch (err) { warnOnce('director.update: ' + (err?.stack || err)); }
+    try { this.x.frame(dt, game); } catch (err) { report('engine frame', err); }
+    try { if (this._directorBound) this._director?.update?.(dt, game); } catch (err) { report('director.update', err); }
   }
 
   /** Registers the music director. It is bound to the engine once the engine exists. */
@@ -597,13 +781,41 @@ class AudioEngine {
     try {
       this._director.bind?.(this.x, this);
       this._directorBound = true;
-    } catch (err) { warnOnce('director.bind: ' + err); }
+    } catch (err) { report('director.bind', err); }
   }
 
+  /** Voices, bytes, scopes and the deck (engine), plus `errors`: failures counted by kind. */
   stats() {
-    if (this.x) return this.x.stats();
-    return { voices: { sfx: 0, ui: 0, voice: 0, loops: 0, spots: 0 }, decodedBytes: 0, fetchedBytes: 0, scopes: [], deck: null };
+    let engine = null;
+    try { engine = this.x?.stats() ?? null; } catch (err) { report('engine stats', err); }
+    return { ...(engine || EMPTY_STATS()), errors: Object.fromEntries(failures) };
   }
+}
+
+const EMPTY_STATS = () => ({ voices: { sfx: 0, ui: 0, voice: 0, loops: 0, spots: 0 }, decodedBytes: 0, fetchedBytes: 0, scopes: [], deck: null });
+
+// Audio never throws into gameplay. Every public method gameplay calls is wrapped: an error is
+// counted, logged once per method (report) and the call returns the safe value below. setRate
+// still throws for a rate that is not positive (the transport contract, §6.1).
+const SAFE = {
+  play: undefined, loop: false, stopLoop: undefined,
+  playMusic: null, stopMusic: undefined, musicTime: null, setRate: undefined,
+  setVolumes: undefined, setMuted: undefined,
+  unlock: undefined, installUnlock: undefined, setHidden: undefined,
+  attach: undefined, setDirector: undefined, stats: EMPTY_STATS,
+};
+for (const [name, safe] of Object.entries(SAFE)) {
+  const method = AudioEngine.prototype[name];
+  const guarded = {
+    [name](...args) {
+      if (name === 'setRate' && !(args[0] > 0)) return method.apply(this, args);
+      try { return method.apply(this, args); } catch (err) {
+        report(name, err);
+        return typeof safe === 'function' ? safe() : safe;
+      }
+    },
+  }[name];
+  Object.defineProperty(AudioEngine.prototype, name, { value: guarded, writable: true, configurable: true });
 }
 
 export const audio = new AudioEngine();

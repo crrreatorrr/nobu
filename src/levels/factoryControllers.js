@@ -24,7 +24,7 @@ export class ReversingFactoryBelt extends Entity {
     this.lamp.scale.setScalar(1 + .25 * Math.sin(this.phase * 24));
     if (this.warning && (this.player.body.s ?? 0) >= 136 && (this.player.body.s ?? 0) <= 174) {
       this.beepT -= dt;
-      if (this.beepT <= 0) { audio.play('beep', this.phase % .4 < .2 ? 1 : .65); this.beepT = .2; }
+      if (this.beepT <= 0) { audio.play('sfx_world_alarm_beep', this.phase % .4 < .2 ? 1 : .65); this.beepT = .2; }
     } else this.beepT = 0;
   }
   onRespawn() { this.span.conveyor.z = 4; this.direction = 1; this.phase = 0; this.warning = false; this.lamp.visible = false; }
@@ -33,7 +33,7 @@ export class ReversingFactoryBelt extends Entity {
 export function scopeFactoryRoller(roller, rugs) {
   roller.press = () => {
     if (!roller.markBroken()) return;
-    roller.hide(); audio.play('switch');
+    roller.hide(); audio.play('sfx_prop_switch');
     roller.fx.burst(roller.pos.x,roller.pos.y+.5,roller.pos.z,{count:14,colors:[0x3ec46d,0xffffff,0x2a6ad0],speed:4,floor:roller.pos.y});
     for (const rug of rugs) if (!rug.broken) rug.rollUp();
   };

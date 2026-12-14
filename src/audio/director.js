@@ -8,39 +8,21 @@
 // Importing this file has no side effect besides registering the director with audio.setDirector?.().
 // It never fetches, never creates an AudioContext and never touches the DOM at import time.
 import { audio } from './audio.js';
+import { SOUNDS } from './manifest.js';
 
 // ---------------------------------------------------------------------------------------------
 // Tables
 
-// Music metadata, as in src/audio/sound_manifest.json (bpm, bars, clockLocked). The deck's Track.meta
-// wins when the engine supplies it; this copy is only used before a track exists (the clock-locked
-// start offset) and for the "both tracks have a bpm" transition rule. Bars are the measured whole bars
-// of each file (some loops are 29 or 31 bars), never an assumed 32.
-export const MUSIC_META = {
-  mus_title: { bpm: 118, bars: 31 },
-  mus_map: { bpm: 100, bars: 24 },
-  mus_kennel: { bpm: 92, bars: 20 },
-  mus_cutscene: { bpm: 96, bars: 16 },
-  mus_victory: { bpm: 124, bars: 23 },
-  mus_level1: { bpm: 132, bars: 32 },
-  mus_level2: { bpm: 154, bars: 31 },
-  mus_level3: { bpm: 126, bars: 32 },
-  mus_level4: { bpm: 112, bars: 31 },
-  mus_level5: { bpm: 128, bars: 31, clockLocked: true },
-  mus_level6: { bpm: 136, bars: 31 },
-  mus_ride: { bpm: 140, bars: 31 },
-  mus_cave: { bpm: 96, bars: 24 },
-  mus_boss_bird_p1: { bpm: 146, bars: 32 },
-  mus_boss_bird_p2: { bpm: 146, bars: 32 },
-  mus_boss_cat_p1: { bpm: 150, bars: 32 },
-  mus_boss_cat_p2: { bpm: 150, bars: 31 },
-  mus_boss_cone_p1: { bpm: 158, bars: 32 },
-  mus_boss_cone_p2: { bpm: 158, bars: 31 },
-  mus_boss_titan_p1: { bpm: 140, bars: 32 },
-  mus_boss_titan_p2: { bpm: 140, bars: 29 },
-  mus_boss_queen_p1: { bpm: 132, bars: 32 },
-  mus_boss_queen_p2: { bpm: 132, bars: 32 },
-};
+// Music metadata comes straight from each manifest entry's §9 `music` block (bpm, beatsPerBar, bars,
+// loopSeconds) plus its `clockLocked` flag (manifest.js): there is no second copy to drift. Bars are the measured whole bars of
+// each file (31, 29, 24, 23 or 20 for some loops; Level 5 is 31 bars = 58.125 s), never an assumed 32.
+// The deck's Track.meta (built from the same entry) wins when the engine supplies it.
+export const MUSIC_META = Object.freeze(Object.fromEntries(SOUNDS
+  .filter((e) => e.bus === 'music' && e.loop && e.music?.bpm > 0)
+  .map((e) => [e.id, Object.freeze({
+    bpm: e.music.bpm, bars: e.music.bars, beatsPerBar: e.music.beatsPerBar || 4,
+    loopSeconds: e.music.loopSeconds > 0 ? e.music.loopSeconds : null, clockLocked: !!e.clockLocked,
+  })])));
 
 export function trackMeta(id, track = null) {
   const m = track?.meta || MUSIC_META[id];
@@ -49,6 +31,23 @@ export function trackMeta(id, track = null) {
   const bars = m.bars > 0 ? Math.round(m.bars) : null;
   const loopSeconds = m.loopSeconds > 0 ? m.loopSeconds : bars ? bars * 60 * beatsPerBar / m.bpm : null;
   return { bpm: m.bpm, beatsPerBar, bars, loopSeconds, clockLocked: !!m.clockLocked };
+}
+
+// The next bar (or beat) line of a looping track, in context time. `pos` is the song position at
+// context time `after` (seconds from bar 1, wrapped or not) and `rate` the track's playback rate
+// (legacy rate × semitone factor: invincibility ×1.35, gauntlet ×1.08, +1 st ×1.0595), so a line
+// `d` song seconds away is `d / rate` context seconds away. The position is taken modulo the loop:
+// when the loop seam comes before the next line (a trailing part bar, or a loop that wraps during
+// the wait), the seam is the boundary, because the seam is bar 1 again. A track scheduled to start
+// later (pos < 0) has its first line at its start.
+export function nextLine(meta, pos, rate, unit = 'bar', after = 0) {
+  if (!meta || !(meta.bpm > 0) || !(rate > 0) || !Number.isFinite(pos)) return null;
+  const len = (60 / meta.bpm) * (unit === 'bar' ? meta.beatsPerBar || 4 : 1);
+  const L = meta.loopSeconds > 0 ? meta.loopSeconds : 0;
+  const p = L && pos >= 0 ? pos % L : pos;
+  let b = Math.ceil(p / len - 1e-9) * len;
+  if (L && p >= 0 && b > L - 1e-6) b = L;
+  return after + (b - p) / rate;
 }
 
 // The manifest's `legacySong` defaults (§6.2, last row). `boss:<key>` means that boss's stage plan.
@@ -73,10 +72,12 @@ export const BOSS_PLANS = {
   titan: { stages: [P1, P1_UP, P2] },
   queen: { stages: [P1, P1_UP, P2, P2_UP], sweep: { 4: 2.5 } },
 };
+// The resolved steps, built once: planStep() runs every frame of a fight and must not allocate.
+const PLAN_STEPS = Object.fromEntries(Object.entries(BOSS_PLANS).map(([key, plan]) => [key,
+  plan.stages.map((s) => Object.freeze({ id: `mus_boss_${key}_${s.part}`, semitones: s.semitones, highShelfDb: s.highShelfDb }))]));
 export function planStep(key, stage) {
-  const plan = BOSS_PLANS[key] || BOSS_PLANS.bird;
-  const s = plan.stages[Math.max(0, Math.min(plan.stages.length, stage | 0 || 1) - 1)];
-  return { id: `mus_boss_${BOSS_PLANS[key] ? key : 'bird'}_${s.part}`, semitones: s.semitones, highShelfDb: s.highShelfDb };
+  const steps = PLAN_STEPS[key] || PLAN_STEPS.bird;
+  return steps[Math.max(0, Math.min(steps.length, stage | 0 || 1) - 1)];
 }
 
 export const ARENA_BOSS = { boss1: 'bird', boss2: 'cat', boss3: 'cone', boss4: 'titan', boss5: 'queen' };
@@ -104,7 +105,7 @@ const STAGE_STATES = new Set(['play', 'pause', 'wardrobe', 'complete']);
 // Ducks (§3). `db: 0` releases a key, so the filter-only low-health request uses a hair of gain.
 const DUCK = {
   pause: { db: -8, lowpassHz: 900, attack: 0.15, release: 0.3 },
-  pause_ambience: { db: -60, attack: 0.15, release: 0.3, bus: 'ambience' },
+  pause_ambience: { db: -10, attack: 0.15, release: 0.3, bus: 'ambience' }, // §9
   dialogue: { db: -6, attack: 0.03, release: 0.3 },
   dying: { db: -10, lowpassHz: 2000, attack: 0.2, release: 0.6 },
   // A maskless Nobu can spend a whole fight at one hit from death, so this stays gentle (4 kHz, not
@@ -112,6 +113,9 @@ const DUCK = {
   low_health: { db: -1.5, lowpassHz: 4000, attack: 0.5, release: 0.4 },
   boss_intro: { db: -18, attack: 0.4, release: 0.4 },
   ult: { db: -3, attack: 0.3, release: 0.3 },
+  // The boss's last hit is open (final stage, hp 1, vulnerable): the music thins over a slow 1.5 s
+  // so the killing blow lands in near-silence. Released if the window closes or Nobu dies.
+  last_hit: { db: -6, lowpassHz: 5000, attack: 1.5, release: 0.5 },
 };
 const EVOLVE = { db: -10, from: 8000, to: 500, dur: 1.9, release: 0.3 };
 const MOODS = {
@@ -119,56 +123,104 @@ const MOODS = {
   frenzy: { semitones: 1, highShelfDb: 3 },
   void: { lowpassHz: 2500 },
 };
+const NO_MOOD = {};
+const FLAT_TONE = { semitones: 0, highShelfDb: 0, lowpassHz: 20000, gainDb: 0 };
 const LOW_HEALTH_ENTER = 0.4;
 const HEARTBEAT = 'sfx_boss_heartbeat_loop';
+// The heartbeat's −8 dB (§9) is the manifest entry's gainDb; the loop itself plays at volume 1.
+const HEARTBEAT_OPTS = { key: 'low_health', volume: 1 };
 const SPOT_GAP = [4, 12];
+const SPOT_OPTS = { minDist: 10, maxDist: 30 };
 const TITLE_BOOT_DELAY = 3;
 const LOG_MAX = 50;
+const AUDIO_LOG_MAX = 1000;
+// §9 music timing: the next bar at least 0.1 s ahead, the next beat when that bar is more than
+// 2.5 s away; a boss's track change (p1 → p2) crossfades over 0.4 s carrying the play offset.
+const LEAD = 0.1;
+const MAX_BAR_WAIT = 2.5;
+const BOSS_XFADE = 0.4;
+// The clock-locked track follows the game's MarketClock: a drift over 30 ms held for 3 frames
+// re-locks it on the next bar with a short equal-power crossfade.
+const LOCK_DRIFT = 0.03;
+const LOCK_FRAMES = 3;
+const LOCK_XFADE = 0.12;
+// §9 final-blow near-silence, passed to engine.hush (its defaults are the same values).
+const HUSH = { holdMs: 220, keep: ['boss', 'boss_voice'], musicDb: -30, ambienceDb: -30, sfxDb: -12, attack: 0.01, release: 0.3 };
+const HUSH_CUES = 0.26; // the boss voice and stg_boss_defeated, with the bosses' own defeat cue
+const mod = (x, L) => ((x % L) + L) % L;
 
 // ---------------------------------------------------------------------------------------------
 // Snapshot: everything the director reads from the game, as plain values.
 
-export function snapshot(game, synth = audio) {
+function blankSnapshot() {
+  return {
+    state: null, held: false, talking: false, themeKey: null, themeMusic: null, bedZone: null, sessionPhase: null,
+    def: { gauntlet: false, bossKey: null, bonus: false },
+    remix: false, rush: false, trial: false, dying: false,
+    boss: null, mask: 0, guardCharges: 0, invincibleT: 0,
+    clockT: null, clockRate: 1,
+    legacy: { name: null, rate: 1 },
+    // spare nested objects, reused every frame (boss is either null or _boss)
+    _boss: { ref: null, key: null, phase: 1, stages: 3, hp: 0, vulnerable: false, active: false, defeated: false,
+      evolving: null, ultReady: false, ulting: false, musicMood: null, pos: null },
+    _ev: { ref: null, n: 0, t: 0, burst: false },
+    _themeRaw: undefined,
+  };
+}
+
+// Fills `out` (a new object when omitted). The director passes the same object every frame, so a
+// frame allocates nothing here.
+export function snapshot(game, synth = audio, out = blankSnapshot()) {
   const s = game?.session || null;
   const stage = s?.stage || game?.stage || null;
   const boss = s?.boss || null;
-  const body = game?.player?.body;
+  const player = game?.player;
+  const body = player?.body;
   let bedZone = null;
   const zones = stage?.bedZones;
   if (Array.isArray(zones) && zones.length) {
     // Nobu's track position: physics keeps body.s current; project the position if it is missing.
-    const pos = game?.player?.pos;
+    const pos = player?.pos;
     let at = Number.isFinite(body?.s) ? body.s : null;
     if (at === null && pos && stage?.track?.project) at = stage.track.project(pos.x, pos.z)?.s ?? null;
     const y = pos?.y;
     if (at !== null) {
-      bedZone = zones.find((z) => at >= z.s0 && at <= z.s1
-        && (z.y0 == null || !(y < z.y0)) && (z.y1 == null || !(y > z.y1)))?.bed || null;
+      for (let i = 0; i < zones.length; i++) {
+        const z = zones[i];
+        if (at >= z.s0 && at <= z.s1 && (z.y0 == null || !(y < z.y0)) && (z.y1 == null || !(y > z.y1))) { bedZone = z.bed || null; break; }
+      }
     }
   }
-  const ev = boss?.evolving;
-  return {
-    state: game?.state ?? null,
-    held: !!game?.held,
-    talking: !!game?.ui?.talking,
-    themeKey: stage?.themeKey != null ? String(stage.themeKey) : null,
-    themeMusic: stage?.gauntletInfo?.music || stage?.theme?.music || null,
-    bedZone,
-    sessionPhase: s?.phase ?? null,
-    def: { gauntlet: !!s?.def?.gauntlet, bossKey: s?.def?.bossKey ?? null, bonus: !!s?.def?.bonus },
-    remix: !!(stage?.remix || (s?.remix && s?.phase !== 'boss')),
-    rush: !!s?.rush, trial: !!s?.trial, dying: !!s?.dying,
-    boss: boss ? {
-      ref: boss, key: boss.key || s?.def?.bossKey || null, phase: boss.phase | 0 || 1, stages: boss.stages | 0 || 3,
-      active: !!boss.active, defeated: !!boss.defeated,
-      evolving: ev ? { ref: ev, n: ev.n, t: ev.t || 0, burst: !!ev.burst } : null,
-      ultReady: !!boss.ultReady, ulting: !!boss.ulting, musicMood: boss.musicMood || null, pos: boss.pos || null,
-    } : null,
-    mask: s?.mask ?? 0,
-    guardCharges: game?.player?.guardCharges ?? 0,
-    invincibleT: s?.invincibleT ?? 0,
-    legacy: { name: synth?.songName ?? null, rate: synth?.rate ?? 1 },
-  };
+  out.state = game?.state ?? null;
+  out.held = !!game?.held;
+  out.talking = !!game?.ui?.talking;
+  const raw = stage?.themeKey;
+  if (raw !== out._themeRaw) { out._themeRaw = raw; out.themeKey = raw != null ? String(raw) : null; }
+  out.themeMusic = stage?.gauntletInfo?.music || stage?.theme?.music || null;
+  out.bedZone = bedZone;
+  out.sessionPhase = s?.phase ?? null;
+  const def = s?.def;
+  out.def.gauntlet = !!def?.gauntlet; out.def.bossKey = def?.bossKey ?? null; out.def.bonus = !!def?.bonus;
+  out.remix = !!(stage?.remix || (s?.remix && s?.phase !== 'boss'));
+  out.rush = !!s?.rush; out.trial = !!s?.trial; out.dying = !!s?.dying;
+  if (boss) {
+    const b = out._boss;
+    b.ref = boss; b.key = boss.key || def?.bossKey || null;
+    b.phase = boss.phase | 0 || 1; b.stages = boss.stages | 0 || 3;
+    b.hp = Number.isFinite(boss.hp) ? boss.hp : 0; b.vulnerable = !!boss.vulnerable;
+    b.active = !!boss.active; b.defeated = !!boss.defeated;
+    const ev = boss.evolving;
+    if (ev) { const e = out._ev; e.ref = ev; e.n = ev.n; e.t = ev.t || 0; e.burst = !!ev.burst; b.evolving = e; } else b.evolving = null;
+    b.ultReady = !!boss.ultReady; b.ulting = !!boss.ulting; b.musicMood = boss.musicMood || null; b.pos = boss.pos || null;
+    out.boss = b;
+  } else out.boss = null;
+  out.mask = s?.mask ?? 0;
+  out.guardCharges = player?.guardCharges ?? 0;
+  out.invincibleT = s?.invincibleT ?? 0;
+  const clock = stage?.marketClock;
+  out.clockT = Number.isFinite(clock?.t) ? clock.t : null; out.clockRate = clock?.rate > 0 ? clock.rate : 1;
+  out.legacy.name = synth?.songName ?? null; out.legacy.rate = synth?.rate ?? 1;
+  return out;
 }
 
 // §6.2: a legacy request in context → target. First match wins.
@@ -197,19 +249,18 @@ export function resolveRequest(name, snap = {}) {
 }
 
 // §7: the bed for this frame. undefined = leave the bed as it is (loading and other transient states).
-export function bedFor(snap) {
+// Fills `out` (a new object when omitted), so the per-frame call allocates nothing.
+function setBedOut(out, id, spot, gainDb, lowpassHz) { out.id = id; out.spot = spot; out.gainDb = gainDb; out.lowpassHz = lowpassHz; return out; }
+export function bedFor(snap, out = {}) {
   const st = snap.state;
-  if (NO_BED_STATES.has(st)) return { id: null };
-  if (MENU_BEDS[st]) return { id: MENU_BEDS[st].bed, spot: MENU_BEDS[st].spot, gainDb: 0, lowpassHz: null };
+  if (NO_BED_STATES.has(st)) return setBedOut(out, null, null, 0, null);
+  const menu = MENU_BEDS[st];
+  if (menu) return setBedOut(out, menu.bed, menu.spot, 0, null);
   if (!STAGE_STATES.has(st) || snap.themeKey == null) return undefined;
   const t = THEME_BEDS[snap.themeKey];
-  if (!t) return { id: null };
-  return {
-    id: snap.bedZone || t.bed,
-    spot: st === 'complete' ? null : t.spot || null,
-    gainDb: (snap.remix ? -3 : 0) + (st === 'complete' ? -8 : 0),
-    lowpassHz: snap.remix ? 3000 : null,
-  };
+  if (!t) return setBedOut(out, null, null, 0, null);
+  return setBedOut(out, snap.bedZone || t.bed, st === 'complete' ? null : t.spot || null,
+    (snap.remix ? -3 : 0) + (st === 'complete' ? -8 : 0), snap.remix ? 3000 : null);
 }
 
 // §9: the active scopes. null = keep the current list.
@@ -245,18 +296,31 @@ export class MusicDirector {
     this._silenceDue = false;
     this._game = null;
     this._resolvedBlind = false;
+    this._snapBuf = blankSnapshot();
+    this._bedBuf = {};
+    this.faults = 0;
+    this._faultLogged = false;
     // boss
     this.bossRef = null; this.bossKey = null; this.bossStage = 1;
     this.seenAlive = null; this.defeatRef = null;
-    this.evolveRef = null; this.evolveOn = false; this.burstRef = null;
-    this.mood = null; this.toneKey = '';
+    this.evolveRef = null; this.burstRef = null; this._evolveHz = undefined;
+    this._evolveDuck = { db: EVOLVE.db, lowpassHz: EVOLVE.from, attack: 0.05, release: EVOLVE.release };
+    this.mood = null;
+    this._pfKey = null; this._pfPhase = 0; // the boss stage whose next stream was prefetched
     this.lowSince = null; this.low = false;
     this.hushUntil = -Infinity;
+    this.lockHold = -Infinity; this.driftFrames = 0; // clock-locked track re-lock
+    this._audioLog = undefined;
     this.timers = [];
     this.mods = new Set();
+    // music tone (deck.setTone): the applied values, and a change held back until a bar line
+    this.tone = { set: false, semitones: 0, highShelfDb: 0, lowpassHz: 20000, gainDb: 0 };
+    this._toneWant = { semitones: 0, highShelfDb: 0, lowpassHz: 20000, gainDb: 0 };
+    this.toneAt = -Infinity; this.toneRamp = 0.3;
     // ambience, scopes
-    this.bedKey = undefined; this.spotT = null;
-    this.scopesKey = undefined; this.titleSince = null; this.bootOk = false;
+    this.bed = { set: false, id: null, gainDb: 0, lowpassHz: null };
+    this.spotT = null;
+    this.scopesKey = undefined; this._scopeSig = null; this.titleSince = null; this.bootOk = false;
     this.themeKey = undefined; this.prefetched = new Set();
     this.rate = 1;
   }
@@ -264,26 +328,46 @@ export class MusicDirector {
   now() { return this._nowFn ? this._nowFn() : (this.engine?.now ?? this.synth?.now ?? 0); }
   get deck() { return this.engine?.music || null; }
 
+  // Audio is never authoritative (AUDIO_SPEC §1): nothing the director does may throw into the
+  // game. Every entry point is guarded; the first fault is logged (console and the transition log),
+  // later ones are only counted.
+  _fault(where, err) {
+    this.faults++;
+    if (this._faultLogged) return;
+    this._faultLogged = true;
+    try { this._log(this.state, this.state, `fault in ${where}: ${err?.message || err}`); } catch { /* logging must not throw */ }
+    try { console.warn(`[music director] ${where} failed; further faults are counted only`, err); } catch { /* no console */ }
+  }
+
   // ---- registration (audio.setDirector → bind; audio.unlock creates the engine → bind again)
   bind(engine, synth) {
+    try { this._bind(engine, synth); } catch (err) { this._fault('bind', err); }
+  }
+
+  _bind(engine, synth) {
     if (synth) this.synth = synth;
     const fresh = !!engine && engine !== this.engine;
     this.engine = engine || null;
     if (!fresh) return;
-    this.bedKey = undefined; this.scopesKey = undefined; this.toneKey = ''; this.mods.clear();
+    this.bed.set = false; this.scopesKey = undefined; this._scopeSig = null; this.mods.clear();
+    this.tone.set = false; this.toneAt = -Infinity; this.prefetched.clear(); this._pfKey = null;
     this.trackId = null; this.pending = null; this.synthOn = true; this.muteAt = Infinity;
     this.rate = this.synth?.rate ?? 1;
     this.deck?.setRate?.(this.rate);
-    // A request made before the engine existed (title music before unlock), or the clock-locked
-    // Level 5 track after unlock re-anchored the transport: (re)start it now.
-    if (this.reqName !== undefined) this._enter(resolveRequest(this.reqName, this._snap()), this._snap(), { force: true, why: 'bind' });
+    // A request made before the engine existed (title music before unlock): start it now. A
+    // clock-locked track starts at the MarketClock's position.
+    if (this.reqName !== undefined) { const snap = this._snap(); this._enter(resolveRequest(this.reqName, snap), snap, { force: true, why: 'bind' }); }
   }
 
   // The game comes from update(); before the first engine frame, from audio.attach(game).
-  _snap() { return snapshot(this._game || this.synth?._game || null, this.synth || audio); }
+  _snap() { return snapshot(this._game || this.synth?._game || null, this.synth || audio, this._snapBuf); }
 
   // ---- the legacy transport calls this after playMusic(name) / stopMusic()
   request(name) {
+    try { this._request(name); } catch (err) { this._fault('request', err); }
+  }
+
+  _request(name) {
     name = name ?? null;
     const changed = name !== this.reqName;
     this.reqName = name;
@@ -377,7 +461,7 @@ export class MusicDirector {
     const audible = !!cur && this.trackId === cur.id;
     let track;
     if (meta?.clockLocked) {
-      const { at, offset } = this._lockedStart(id, opts.legacy);
+      const { at, offset } = this._lockedStart(id);
       if (cur) deck.fadeOut?.(cur, { at: now, fade: 0.25 });
       track = deck.start(id, { at, offset, fadeIn: 0.02 });
       this._log(this.state, this.state, `locked ${id} offset ${offset.toFixed(3)}`);
@@ -391,8 +475,9 @@ export class MusicDirector {
     } else if (opts.handover) {
       track = deck.crossfade(id, { at: now, dur: 1 });
     } else if (audible && cur.id !== id && trackMeta(cur.id, cur) && meta) {
-      const at = this._boundary(cur, now);
-      deck.fadeOut?.(cur, { at: at - 0.25, fade: 0.25 });
+      // §9: the old track's next bar; it fades over up to 0.25 s ending on that line
+      const at = this._boundary(cur, now), fade = Math.min(0.25, at - now);
+      deck.fadeOut?.(cur, { at: at - fade, fade });
       track = deck.start(id, { at, fadeIn: 0.02 });
     } else {
       track = deck.crossfade(id, { at: now, dur: 1.5 });
@@ -403,26 +488,70 @@ export class MusicDirector {
     return track;
   }
 
-  // The old track's next bar if it is at most 2 s away, else its next beat. Searched from now + 0.25
-  // so the old track always gets its full 0.25 s fade ending on the boundary.
+  // §9: the old track's next bar at least 0.1 s ahead, or its next beat when that bar is more than
+  // 2.5 s away.
   _boundary(cur, now) {
-    const deck = this.deck, after = now + 0.25;
-    let at = deck.nextBoundary?.(cur, 'bar', after);
-    if (!(at >= after) || at - now > 2) at = deck.nextBoundary?.(cur, 'beat', after);
+    const after = now + LEAD;
+    let at = this._line(cur, 'bar', after);
+    if (!(at >= after) || at - now > MAX_BAR_WAIT) at = this._line(cur, 'beat', after);
     return at >= after ? at : after;
   }
 
-  // §6.2 clock-locked tracks: the transport is the clock. Started with the transport when it has not
-  // begun yet, otherwise at now + 0.05 at the transport's musical position then (mod the loop).
-  _lockedStart(id, legacy = 'level5') {
-    const synth = this.synth || audio, now = this.now();
+  // Song position (seconds from bar 1, unwrapped) of a deck track at context time t.
+  _pos(cur, t) {
+    const deck = this.deck;
+    let pos = typeof deck?.posAt === 'function' ? deck.posAt(cur, t) : NaN;
+    if (!Number.isFinite(pos) && Number.isFinite(cur.startAt)) pos = (cur.offset || 0) + (t - cur.startAt) * (cur.rate > 0 ? cur.rate : this._factor());
+    return pos;
+  }
+
+  // A bar/beat line of `cur` from its real loop length (the decoded loop the engine reports in
+  // Track.meta, else the manifest's bars, bpm and loopSeconds), its song position and its playback
+  // rate (legacy rate × semitones), wrap-aware (nextLine).
+  _line(cur, unit, after) {
+    const meta = trackMeta(cur.id, cur);
+    const rate = cur.rate > 0 ? cur.rate : this._factor();
+    const at = nextLine(meta, this._pos(cur, after), rate, unit, after);
+    return at ?? this.deck.nextBoundary?.(cur, unit, after) ?? null;
+  }
+
+  _factor() {
+    const f = this.deck?.factor;
+    return f > 0 ? f : (this.rate || 1) * Math.pow(2, (this.tone.semitones || 0) / 12);
+  }
+
+  // Clock-locked tracks follow the game's MarketClock (rule 4: music follows game time, never the
+  // reverse): started at now + 0.05 at the clock's position then, mod the loop. Without a clock (the
+  // jukebox) the track starts from bar 1.
+  _lockedStart(id) {
+    const now = this.now(), snap = this._snapBuf;
     const loop = trackMeta(id)?.loopSeconds || 60;
-    const mt = synth.musicTime?.(legacy);
-    const start = synth.song?.startTime;
-    if (mt == null) return { at: now + 0.05, offset: 0 };
-    if (Number.isFinite(start) && start > now + 0.005) return { at: start, offset: 0 };
-    const at = now + 0.05, rate = synth.rate || 1;
-    return { at, offset: (((mt + 0.05 * rate) % loop) + loop) % loop };
+    this.lockHold = now + 0.05 + 0.25; this.driftFrames = 0;
+    if (snap.clockT == null) return { at: now + 0.05, offset: 0 };
+    return { at: now + 0.05, offset: mod(snap.clockT + 0.05 * snap.clockRate, loop) };
+  }
+
+  // Keeps the clock-locked track on the clock. The drift is measured on unpaused play frames only,
+  // because the clock stands still while the world does (pause, hidden tab, hitstop) and the music
+  // does not; once it is over 30 ms for 3 frames in a row, the track re-locks at its next bar with a
+  // short equal-power crossfade into itself at the clock's position then. Never a hard jump.
+  _keepLock(snap, now) {
+    const deck = this.deck, cur = deck?.current;
+    const meta = cur && this.trackId === cur.id ? trackMeta(cur.id, cur) : null;
+    if (!meta?.clockLocked || snap.clockT == null || snap.state !== 'play' || snap.held || now < this.lockHold) { this.driftFrames = 0; return; }
+    const L = meta.loopSeconds, rate = cur.rate > 0 ? cur.rate : this._factor();
+    const pos = this._pos(cur, now);
+    if (!(L > 0) || !Number.isFinite(pos)) return;
+    let d = mod(pos - snap.clockT, L);
+    if (d > L / 2) d -= L;
+    if (Math.abs(d / rate) <= LOCK_DRIFT) { this.driftFrames = 0; return; }
+    if (++this.driftFrames < LOCK_FRAMES) return;
+    const at = this._boundary(cur, now);
+    const offset = mod(snap.clockT + (at - now) * snap.clockRate, L);
+    deck.crossfade(cur.id, { at, dur: LOCK_XFADE, offset });
+    this.trackId = cur.id;
+    this.lockHold = at + LOCK_XFADE + 0.1; this.driftFrames = 0;
+    this._log(this.state, this.state, `relock ${cur.id}: drift ${Math.round(d / rate * 1000)} ms, offset ${offset.toFixed(3)} at ${at.toFixed(3)}`);
   }
 
   _fadeDeck(fade) {
@@ -453,57 +582,87 @@ export class MusicDirector {
     const step = planStep(key, this.bossStage);
     this._mod('boss_intro', false);
     this._playTrack(step.id, { fight: true, restart: true });
+    this.toneAt = -Infinity;
     this._applyTone(snap, 0.02);
   }
 
   _adoptBoss(b) {
     if (this.bossRef === b.ref) return;
-    this.bossRef = b.ref; this.evolveRef = null; this.burstRef = null; this.mood = null;
+    this.bossRef = b.ref; this.evolveRef = null; this.burstRef = null; this.mood = null; this._pfKey = null;
     if (!b.defeated) this.seenAlive = b.ref;
   }
 
+  // A stage change. The same track (p1 → p1 +1st, queen p2 → p2 +1st) keeps playing and only its
+  // key changes: on the evolve burst (`hit`), or on the next bar line after a respawn. A different
+  // track (p1 → p2, or back after a respawn) comes in on the old track's next bar with a 0.4 s
+  // equal-power crossfade, carrying the play offset modulo the new loop (§9), and the new stage's
+  // tone starts on that line. The same stream is never started twice.
   _switchStage(stage, snap, how) {
     this.bossStage = stage;
     const step = planStep(this.bossKey, stage);
-    this._log('boss_stage', 'boss_stage', `stage ${stage} ${step.id}${step.semitones ? ' +1st' : ''} (${how})`);
-    if (how === 'hit') this._playTrack(step.id, { hit: true, restart: true });
-    else {
-      const deck = this.deck, cur = deck?.current;
-      if (cur && this.trackId === cur.id && this.engine?.ready?.(step.id) !== false && this.engine?.has?.(step.id) !== false) {
-        const at = this._boundary(cur, this.now());
-        deck.fadeOut?.(cur, { at: at - 0.25, fade: 0.25 });
-        deck.start(step.id, { at, fadeIn: 0.02 });
-        this.trackId = step.id;
-      } else this._playTrack(step.id, { restart: true });
+    const deck = this.deck, cur = deck?.current, now = this.now();
+    const audible = !!cur && this.trackId === cur.id;
+    const tag = `stage ${stage} ${step.id}${step.semitones ? ' +1st' : ''}`;
+    if (audible && cur.id === step.id) {
+      const at = how === 'hit' ? now : this._boundary(cur, now);
+      this._log('boss_stage', 'boss_stage', `${tag} (${how}: tone at ${at.toFixed(3)})`);
+      this._toneFrom(at, 0.02, snap);
+      return;
     }
-    this._applyTone(snap, how === 'hit' ? 0.02 : 0.3);
+    const ready = this.engine?.ready?.(step.id) !== false && this.engine?.has?.(step.id) !== false;
+    if (audible && ready && trackMeta(cur.id, cur)) {
+      const at = this._boundary(cur, now);
+      const L1 = trackMeta(cur.id, cur).loopSeconds, L2 = trackMeta(step.id)?.loopSeconds;
+      let pos = this._pos(cur, at);
+      if (!Number.isFinite(pos)) pos = 0;
+      if (L1 > 0) pos = mod(pos, L1);
+      const offset = L2 > 0 ? mod(pos, L2) : 0;
+      deck.crossfade(step.id, { at, dur: BOSS_XFADE, offset });
+      this.trackId = step.id;
+      this._log('boss_stage', 'boss_stage', `${tag} (${how}: bar at ${at.toFixed(3)}, offset ${offset.toFixed(3)})`);
+      this._toneFrom(at, 0.02, snap);
+      return;
+    }
+    this._log('boss_stage', 'boss_stage', `${tag} (${how}: not audible yet)`);
+    this._playTrack(step.id, { restart: true });
+    this._toneFrom(now, 0.3, snap);
+  }
+
+  // The stage's tone applies from context time `at` (held back until then, so the old track keeps
+  // its own key and tempo up to the bar line it was quantised to).
+  _toneFrom(at, ramp, snap) {
+    this.toneAt = at; this.toneRamp = ramp;
+    if (this.now() >= at) { this._applyTone(snap, ramp); this.toneRamp = 0.3; }
   }
 
   _tone(snap) {
     const step = planStep(this.bossKey, this.bossStage);
-    const b = snap.boss, mood = MOODS[b?.musicMood] || {};
+    const b = snap.boss, mood = MOODS[b?.musicMood] || NO_MOOD;
     const ultHold = !!(b && b.ultReady && b.active && !b.ulting);
-    return {
-      semitones: step.semitones + (mood.semitones || 0),
-      highShelfDb: step.highShelfDb + (mood.highShelfDb || 0) + (ultHold ? -3 : 0),
-      lowpassHz: mood.lowpassHz || 20000,
-      gainDb: mood.gainDb || 0,
-    };
+    const t = this._toneWant;
+    t.semitones = step.semitones + (mood.semitones || 0);
+    t.highShelfDb = step.highShelfDb + (mood.highShelfDb || 0) + (ultHold ? -3 : 0);
+    t.lowpassHz = mood.lowpassHz || 20000;
+    t.gainDb = mood.gainDb || 0;
+    return t;
   }
 
   _applyTone(snap, ramp = 0.3) {
     if (!this.deck) return;
-    const tone = this._tone(snap);
-    const key = JSON.stringify(tone);
-    if (key === this.toneKey) return;
-    this.toneKey = key;
-    this.deck.setTone?.(tone, ramp);
+    this._setTone(this._tone(snap), ramp);
+  }
+
+  _setTone(t, ramp) {
+    const cur = this.tone;
+    if (cur.set && cur.semitones === t.semitones && cur.highShelfDb === t.highShelfDb && cur.lowpassHz === t.lowpassHz && cur.gainDb === t.gainDb) return;
+    cur.set = true; cur.semitones = t.semitones; cur.highShelfDb = t.highShelfDb; cur.lowpassHz = t.lowpassHz; cur.gainDb = t.gainDb;
+    this.deck.setTone?.({ semitones: t.semitones, highShelfDb: t.highShelfDb, lowpassHz: t.lowpassHz, gainDb: t.gainDb }, ramp);
   }
 
   _resetTone() {
-    if (!this.deck || this.toneKey === '' || this.toneKey === 'flat') return;
-    this.toneKey = 'flat';
-    this.deck.setTone?.({ semitones: 0, lowpassHz: 20000, highShelfDb: 0, gainDb: 0 }, 0.3);
+    this.toneAt = -Infinity;
+    if (!this.deck || !this.tone.set) return;
+    this._setTone(FLAT_TONE, 0.3);
   }
 
   _defeat(snap) {
@@ -513,14 +672,15 @@ export class MusicDirector {
     this.state = 'boss_defeat';
     this._log(prev, 'boss_defeat', `final blow ${b.key}`);
     this._lowHealth(false);
-    this._mod('evolve', false); this._mod('ult', false);
-    this.engine?.hush?.(260, { keep: ['boss', 'boss_voice'] });
-    this.hushUntil = now + 0.26;
+    this._mod('evolve', false); this._mod('ult', false); this._mod('last_hit', false);
+    // §9 near-silence: music and ambience −30 dB, other sfx −12 dB, 10 ms in, 220 ms held, 300 ms out
+    this.engine?.hush?.(HUSH.holdMs, { keep: HUSH.keep, musicDb: HUSH.musicDb, ambienceDb: HUSH.ambienceDb, sfxDb: HUSH.sfxDb, attack: HUSH.attack, release: HUSH.release });
+    this.hushUntil = now + HUSH.attack + HUSH.holdMs / 1000;
     if (this.engine) this._fadeDeck(0.08);
     const pos = b.pos ? { x: b.pos.x, y: b.pos.y, z: b.pos.z } : undefined;
     const key = b.key || this.bossKey || 'bird';
     const ref = b.ref;
-    this._at(now + 0.26, () => {
+    this._at(now + HUSH_CUES, () => {
       this._play('bossRoar', pos ? { pos } : {});
       this._play('stg_boss_defeated', {});
     });
@@ -556,6 +716,7 @@ export class MusicDirector {
   }
 
   _lowHealth(on) {
+    if (!on) this.lowSince = null;
     if (on === this.low) return;
     this.low = on;
     this._mod('low_health', on);
@@ -563,29 +724,40 @@ export class MusicDirector {
   }
 
   _log(from, to, why) {
-    this.log.push({ t: Math.round(this.now() * 1000) / 1000, from, to, why });
+    const t = Math.round(this.now() * 1000) / 1000;
+    this.log.push({ t, from, to, why });
     if (this.log.length > LOG_MAX) this.log.splice(0, this.log.length - LOG_MAX);
+    // §9 debugging: ?audiolog=1 keeps the transitions in window.__audioLog as { t, from, to, reason }
+    if (this._audioLog === undefined) this._audioLog = audioLogOn();
+    if (this._audioLog) {
+      const out = window.__audioLog || (window.__audioLog = []);
+      out.push({ t, from, to, reason: why });
+      if (out.length > AUDIO_LOG_MAX) out.splice(0, out.length - AUDIO_LOG_MAX);
+    }
   }
 
-  // ---- per frame
+  // ---- per frame. Allocation-free in steady state: the snapshot, bed and tone objects are reused,
+  // and engine calls happen only on changes (the heartbeat keep-alive reuses one options object).
   update(dt, game) {
-    if (game) this._game = game;
-    if (!this.synth) this.synth = audio;
-    devHook(this);
-    const snap = this._snap();
-    if (this._resolvedBlind && this._game && this.reqName !== undefined) {
-      this._resolvedBlind = false;
-      this._enter(resolveRequest(this.reqName, snap), snap, { why: 're-resolve' });
-    }
-    this.tick(dt, snap);
+    try {
+      if (game) this._game = game;
+      if (!this.synth) this.synth = audio;
+      devHook(this);
+      const snap = this._snap();
+      if (this._resolvedBlind && this._game && this.reqName !== undefined) {
+        this._resolvedBlind = false;
+        this._enter(resolveRequest(this.reqName, snap), snap, { why: 're-resolve' });
+      }
+      this.tick(dt, snap);
+    } catch (err) { this._fault('update', err); }
   }
 
   tick(dt, snap) {
     const engine = this.engine, now = this.now();
-    // timers (final-blow follow-ups)
-    if (this.timers.length) {
-      const due = this.timers.filter((x) => x.t <= now);
-      if (due.length) { this.timers = this.timers.filter((x) => x.t > now); for (const x of due) x.fn(); }
+    // timers (final-blow follow-ups), in place
+    for (let i = 0; i < this.timers.length;) {
+      const x = this.timers[i];
+      if (x.t <= now) { this.timers.splice(i, 1); x.fn(); } else i++;
     }
     // legacy rate (gauntlet 1.08, invincible 1.35) reaches the deck
     const rate = this.synth?.rate ?? 1;
@@ -607,10 +779,30 @@ export class MusicDirector {
       this._log(this.state, this.state, `ready ${id}${handover ? ' (handover)' : ''}`);
       this._startNow(id, { ...opts, handover: handover && !opts.fight && !opts.hit && !trackMeta(id)?.clockLocked });
     }
+    this._keepLock(snap, now);
+    this._checkDead();
     const wantMuted = !this.synthOn && now >= this.muteAt;
     if (this.synth && this.synth.songMuted !== wantMuted) this.synth.songMuted = wantMuted;
     this._ambience(snap, dt);
     this._scopes(snap, now);
+  }
+
+  // A dead stream never leaves silence: when the track the director made audible failed (the engine
+  // marks a rejected el.play(), an error or a stall as state 'failed') or is gone from the deck, the
+  // synth comes back at once (songMuted false, trim faded up). The next request tries samples again.
+  _checkDead() {
+    if (!this.trackId) return;
+    const cur = this.deck?.current;
+    if (cur && cur.id === this.trackId && cur.state !== 'failed' && cur.state !== 'stopped') return;
+    this._log(this.state, this.state, `dead stream ${this.trackId}${cur?.state ? ` (${cur.state})` : ''}: synth`);
+    if (cur && cur.id === this.trackId) this.deck.fadeOut?.(cur, { at: this.now(), fade: 0.05 });
+    this.trackId = null;
+    this._wantSynth(true);
+  }
+
+  _clearBossMods() {
+    this._lowHealth(false); this._mod('evolve', false); this._mod('ult', false); this._mod('last_hit', false);
+    this._evolveHz = undefined;
   }
 
   _poll(snap, dt, now) {
@@ -632,19 +824,29 @@ export class MusicDirector {
     this._mod('dying', snap.dying);
 
     const b = snap.boss;
-    if (!b || snap.sessionPhase !== 'boss') { this._lowHealth(false); this._mod('evolve', false); this._mod('ult', false); return; }
+    if (!b || snap.sessionPhase !== 'boss') { this._clearBossMods(); return; }
     if (this.bossRef !== b.ref) this._adoptBoss(b);
     if (!b.defeated) this.seenAlive = b.ref;
     else if (this.seenAlive === b.ref && this.defeatRef !== b.ref) this._defeat(snap);
-    if (b.phase >= b.stages - 1) this._prefetch(`mus_boss_${b.key}_p2`);
+    // the next stage's stream, one stage ahead (the queen needs p2 at stage 3 of 4)
+    const key = this.bossKey || b.key;
+    if (b.phase < b.stages && (key !== this._pfKey || b.phase !== this._pfPhase)) {
+      this._pfKey = key; this._pfPhase = b.phase;
+      this._prefetch(planStep(key, b.phase + 1).id);
+    }
 
-    // low health (§6.4)
-    const low = b.active && !b.defeated && !snap.dying && snap.mask === 0 && !(snap.guardCharges > 0) && !(snap.invincibleT > 0);
+    // Only in live, unpaused play: the heartbeat and the thinned music never outlive the fight
+    // (defeat, death, pause, cutscene, leaving the arena all clear them).
+    const live = snap.state === 'play' && !snap.held && b.active && !b.defeated && !snap.dying;
+    // low health (§6.4): 0.4 s to enter, leaves at once
+    const low = live && snap.mask === 0 && !(snap.guardCharges > 0) && !(snap.invincibleT > 0);
     if (low) {
       if (this.lowSince === null) this.lowSince = now;
       if (!this.low && now - this.lowSince >= LOW_HEALTH_ENTER - 1e-9) this._lowHealth(true);
-    } else { this.lowSince = null; this._lowHealth(false); }
-    if (this.low) this.engine?.loop?.(HEARTBEAT, { key: 'low_health', volume: 0.6 });
+    } else this._lowHealth(false);
+    if (this.low) this.engine?.loop?.(HEARTBEAT, HEARTBEAT_OPTS);
+    // the last hit is open: near-silence builds before the final blow
+    this._mod('last_hit', live && b.vulnerable && b.hp === 1 && b.phase >= b.stages);
 
     if (this.state !== 'boss_stage') return;
     // stage change (§6.5 step 3)
@@ -656,7 +858,8 @@ export class MusicDirector {
       if (this.evolveRef !== ev.ref) { this.evolveRef = ev.ref; this._log('boss_stage', 'boss_stage', `evolve → ${ev.n}`); }
       if (this._evolveHz === undefined || Math.abs(hz - this._evolveHz) / this._evolveHz > 0.02 || !this.mods.has('evolve')) {
         this._evolveHz = hz;
-        this._mod('evolve', true, { db: EVOLVE.db, lowpassHz: hz, attack: 0.05, release: EVOLVE.release });
+        this._evolveDuck.lowpassHz = hz;
+        this._mod('evolve', true, this._evolveDuck);
       }
     } else if (ev && ev.burst && this.burstRef !== ev.ref) {
       this.burstRef = ev.ref;
@@ -675,7 +878,7 @@ export class MusicDirector {
       this._log('boss_stage', 'boss_stage', `mood ${b.musicMood || 'none'}`);
       this.mood = b.musicMood;
     }
-    this._applyTone(snap);
+    if (now >= this.toneAt) { this._applyTone(snap, this.toneRamp); this.toneRamp = 0.3; }
   }
 
   _prefetch(id) {
@@ -687,12 +890,12 @@ export class MusicDirector {
 
   _ambience(snap, dt) {
     const engine = this.engine;
-    const bed = bedFor(snap);
+    const bed = bedFor(snap, this._bedBuf);
     if (bed !== undefined) {
-      const key = `${bed.id}|${bed.gainDb || 0}|${bed.lowpassHz || 0}`;
-      if (key !== this.bedKey) {
-        this.bedKey = key;
-        engine.setBed?.(bed.id, { fade: 1.5, gainDb: bed.gainDb || 0, lowpassHz: bed.lowpassHz ?? null });
+      const cur = this.bed, gainDb = bed.gainDb || 0, lowpassHz = bed.lowpassHz ?? null;
+      if (!cur.set || cur.id !== bed.id || cur.gainDb !== gainDb || cur.lowpassHz !== lowpassHz) {
+        cur.set = true; cur.id = bed.id; cur.gainDb = gainDb; cur.lowpassHz = lowpassHz;
+        engine.setBed?.(bed.id, { fade: 1.5, gainDb, lowpassHz });
       }
     }
     // spot sweeteners: one every 4–12 s, frozen while paused
@@ -702,7 +905,7 @@ export class MusicDirector {
     if (this.spotT === null) this.spotT = this._gap();
     this.spotT -= dt;
     if (this.spotT <= 0) {
-      engine.spot?.(spot, { minDist: 10, maxDist: 30 });
+      engine.spot?.(spot, SPOT_OPTS);
       this.spotT = this._gap();
     }
   }
@@ -712,6 +915,11 @@ export class MusicDirector {
   _scopes(snap, now) {
     if (snap.state === 'title') { if (this.titleSince === null) this.titleSince = now; if (now - this.titleSince >= TITLE_BOOT_DELAY) this.bootOk = true; }
     else if (snap.state && snap.state !== 'loading') this.bootOk = true;
+    // scopesFor allocates its list, so it runs only when one of its inputs changed
+    const sig = this._scopeSigBuf || (this._scopeSigBuf = { state: undefined, theme: undefined, boss: undefined, boot: undefined });
+    const bossKey = snap.boss?.key || snap.def?.bossKey || null;
+    if (this._scopeSig === sig && sig.state === snap.state && sig.theme === snap.themeKey && sig.boss === bossKey && sig.boot === this.bootOk) return;
+    this._scopeSig = sig; sig.state = snap.state; sig.theme = snap.themeKey; sig.boss = bossKey; sig.boot = this.bootOk;
     const list = scopesFor(snap, this.bootOk);
     if (!list) return;
     const key = list.join(',');
@@ -720,6 +928,10 @@ export class MusicDirector {
     const p = this.engine.useScopes?.(list);
     p?.catch?.(() => {});
   }
+}
+
+function audioLogOn() {
+  try { return typeof window !== 'undefined' && new URLSearchParams(window.location?.search || '').get('audiolog') === '1'; } catch { return false; }
 }
 
 // Dev only (§10 browser playtest): window.__nobu.audio = audio, and audio.director for the log.

@@ -374,9 +374,9 @@ export class PumpQueen extends Boss {
     } else if (s === 'pump') this.pendingPump = false;
     if (s === 'pump' && this.state === 'pump') {
       this.pumpPulseT = 0;
-      audio.play('charge');
+      audio.play('sfx_boss_queen_pump');
     }
-    if (s === 'fomo') audio.play('charge', 1.5);
+    if (s === 'fomo') audio.play('sfx_boss_charge', 1.5);
     if (s === 'airdrop') {
       this.cue('sfx_boss_queen_airdrop');
       const targets = this.arena.pillars
@@ -624,7 +624,7 @@ export class PumpQueen extends Boss {
     this.safeChimeT -= dt;
     if (this.safeChimeT <= 0) {
       this.safeChimeT = 0.65;
-      audio.play('chime');
+      audio.play('sfx_boss_queen_liquidation');
     }
   }
   refreshBox() {

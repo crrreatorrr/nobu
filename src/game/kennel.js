@@ -13,11 +13,11 @@ export class Kennel {
     this.yard = new KennelYard(game, save.data, LEVELS);
     this.status = kennelStatus(save.data, LEVELS);
     audio.playMusic('mus_kennel'); // the Kennel's own theme, not whatever was playing before
-    if (this.status.unlocks.includes('golden') && !save.data.kennel.goldenSeen) { this.mode = 'golden'; if (this.yard.mask) this.yard.mask.visible = true; audio.play('kennel'); }
+    if (this.status.unlocks.includes('golden') && !save.data.kennel.goldenSeen) { this.mode = 'golden'; if (this.yard.mask) this.yard.mask.visible = true; audio.play('sfx_kennel_golden_reveal'); }
     this.draw();
   }
   _modeSound(mode) {
-    if (mode === 'sniffer') audio.play('sniff');
+    if (mode === 'sniffer') audio.play('sfx_nobu_idle_sniff');
     else if (mode === 'jukebox') audio.play('sfx_kennel_jukebox');
   }
   get options() { return this.status.unlocks.filter((id) => id !== 'golden'); }
@@ -40,7 +40,7 @@ export class Kennel {
     if (this.mode === 'jukebox') audio.playMusic(choice);
     else if (this.mode === 'buddy' || this.mode === 'fur') {
       save.data.kennel[this.mode === 'fur' ? 'tint' : 'buddy'] = choice === 'none' ? null : choice;
-      save.write(); audio.play('menu'); this.draw();
+      save.write(); audio.play('ui_move'); this.draw();
     } else if (this.mode === 'golden') this.closeMode();
   }
   update(dt, input) {
@@ -52,11 +52,11 @@ export class Kennel {
       else { this.dispose(); this.game.toMap('kennel'); }
       return;
     }
-    if (this.mode !== 'golden' && (input.pressed('bark') || input.pressed('sniffer')) && this.status.unlocks.includes('sniffer')) { this.mode = 'sniffer'; audio.play('sniff'); this.draw(); return; }
+    if (this.mode !== 'golden' && (input.pressed('bark') || input.pressed('sniffer')) && this.status.unlocks.includes('sniffer')) { this.mode = 'sniffer'; audio.play('sfx_nobu_idle_sniff'); this.draw(); return; }
     const delta = (input.pressed('right') || input.pressed('down') ? 1 : 0) - (input.pressed('left') || input.pressed('up') ? 1 : 0);
     if (delta) {
       const n = this.mode === 'main' ? this.options.length : this.choices().length;
-      if (n) { const key = this.mode === 'main' ? 'cursor' : 'choice'; this[key] = (this[key] + delta + n) % n; audio.play('menu'); this.draw(); }
+      if (n) { const key = this.mode === 'main' ? 'cursor' : 'choice'; this[key] = (this[key] + delta + n) % n; audio.play('ui_move'); this.draw(); }
     }
     if (input.confirmPressed() || input.pressed('jump')) this.activate();
   }

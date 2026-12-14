@@ -318,7 +318,7 @@ export class RoombaTitan extends Boss {
             THREE.MathUtils.clamp(this.player.pos.z, -11.8, 11.8)
           )
       );
-      this.cue('roll', 0.7);
+      this.cue('sfx_boss_titan_leg_land', 0.7);
     }
     if (s === 'swarm') this.cue('sfx_world_alarm_beep');
   }

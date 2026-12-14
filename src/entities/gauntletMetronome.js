@@ -9,7 +9,7 @@ export class GauntletMetronome extends Entity {
   }
   for(const[clock,e]of groups){
    const cycle=e.on+e.off,t=clock.t+e.phase,beat=Math.floor(t/cycle),on=((t%cycle)+cycle)%cycle<e.on;
-   if(e.distToPlayer()<18&&on&&this.last.get(clock)!==beat){this.last.set(clock,beat);audio.play('tick',1,{volume:.35,pos:e.pos});}
+   if(e.distToPlayer()<18&&on&&this.last.get(clock)!==beat){this.last.set(clock,beat);audio.play('sfx_world_metronome_tick',1,{volume:.35,pos:e.pos});}
   }
  }
  onRespawn(){this.last.clear();}

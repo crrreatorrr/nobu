@@ -67,7 +67,7 @@ it('does not show a retired Perfect banner or sound after the inner rain delay',
  const {game,s}=goalFixture();const done=s.reachGoal();await vi.advanceTimersByTimeAsync(900);
  game.toMap(6);game.ui.banner.mockClear();audio.play.mockClear();await vi.runAllTimersAsync();await done;
  expect(game.ui.banner).not.toHaveBeenCalledWith('PERFECT!',expect.anything(),expect.anything());
- expect(audio.play).not.toHaveBeenCalledWith('oneUp');
+ expect(audio.play).not.toHaveBeenCalledWith('sfx_pickup_1up');
  expect(save.data.beaten[6]).not.toBe(true);expect(game.state).toBe('map');
 });
 

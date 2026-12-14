@@ -363,7 +363,7 @@ export class UI {
     this.popup.classList.add('show');
     this.popupT = tutorialSeconds(this.popupQueue?.length || 0);
     this.popupAge = 0;
-    audio.play('select');
+    audio.play('ui_confirm');
   }
   /** Drops waiting tutorials without marking them seen (death, level end, leaving the level). Pausing keeps them. */
   clearTutorialQueue({ current = false } = {}) {

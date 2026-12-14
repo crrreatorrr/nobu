@@ -91,7 +91,7 @@ export class TicketSystem {
           tk.taken = true;
           tk.seq = this.game.session.nextSeq();
           this.game.session.addTickets(1, tk.source);
-          audio.play('ticket');
+          audio.play('sfx_pickup_ticket');
           this.game.fx.sparkle(tk.x, tk.y, tk.z, { count: 4, color: 0xffe066, size: 0.4, speed: 2 });
           continue;
         }
@@ -123,7 +123,7 @@ export class TicketSystem {
           f.m.visible = false;
           this.flying.splice(i, 1);
           this.game.session.addTickets(1, f.source);
-          audio.play('ticket');
+          audio.play('sfx_pickup_ticket');
           continue;
         }
       }

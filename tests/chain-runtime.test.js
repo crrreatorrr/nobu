@@ -43,9 +43,9 @@ it('keeps excluded Freeze Pack break pitch normal while countable backpacks use 
   const { Backpack } = await import('../src/entities/breakables.js');
   const pack = { countable:false,session:{chainSoundPitch:2},markBroken:()=>true,hide(){},pos:new THREE.Vector3(),fx:{burst(){},puff(){}},game:{tickets:{spawnFlying(){}}},tickets:1 };
   Backpack.prototype.break.call(pack);
-  expect(audio.play).toHaveBeenLastCalledWith('break',1);
+  expect(audio.play).toHaveBeenLastCalledWith('sfx_break_backpack',1);
   pack.countable=true;Backpack.prototype.break.call(pack);
-  expect(audio.play).toHaveBeenLastCalledWith('break',2);
+  expect(audio.play).toHaveBeenLastCalledWith('sfx_break_backpack',2);
 });
 it('partial Zipped Backpack bites refresh the active chain and do not count as a break', async () => {
   const { ZippedBackpack } = await import('../src/entities/breakables.js');

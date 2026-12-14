@@ -81,8 +81,9 @@ describe('account isolation', () => {
     expect(save.data.lastLevel).toBe(1);
     expect(save.data.loadout.slots.head).toBe(null);
     expect(save.data.kennel).toMatchObject({ seen: 0, buddy: null, tint: null });
-    // Settings belong to this browser, whoever plays.
-    expect(save.data.musicVol).toBe(0.2);
+    // Settings belong to this browser, whoever plays. (A save from before the v² curve stored the
+    // gain 0.2, so it is now the slider position with the same gain.)
+    expect(save.data.musicVol).toBeCloseTo(Math.sqrt(0.2), 12);
     expect(save.data.rumble).toBe(false);
   });
 
@@ -252,7 +253,7 @@ describe('legacy keys', () => {
     save.load();
     expect(save.data.beaten).toEqual({ 1: true });
     expect(save.data.tickets).toBe(44);
-    expect(save.data.sfxVol).toBe(0.3);
+    expect(save.data.sfxVol).toBeCloseTo(Math.sqrt(0.3), 12); // pre-v² gain, same loudness
 
     await save.attach(cloudFor(saves, 'p1'), 'p1');
     expect(save.data.beaten).toEqual({});
@@ -274,7 +275,8 @@ describe('legacy keys', () => {
   it('seeds this browser settings and wallet once, then leaves them alone', () => {
     localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 3, tickets: 12, lives: 2, musicVol: 0.1, godMode: true }));
     save.load();
-    expect(save.data).toMatchObject({ tickets: 12, lives: 2, musicVol: 0.1, godMode: true });
+    expect(save.data).toMatchObject({ tickets: 12, lives: 2, godMode: true });
+    expect(save.data.musicVol).toBeCloseTo(Math.sqrt(0.1), 12); // pre-v² gain, same loudness
     save.data.tickets = 5;
     save.data.musicVol = 0.9;
     save.write();

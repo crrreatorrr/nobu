@@ -454,7 +454,7 @@ export class Game {
     this.ui.trialTime(null); this.ui.hideHud(); this.ui.bossHide(); this.ui.clearScreen();
     this.state = 'kennel';
     this.kennel = new Kennel(this, KENNEL_TEXT);
-    if (mode === 'sniffer' && this.kennel.mode !== 'golden' && this.kennel.status.unlocks.includes('sniffer')) { this.kennel.mode = 'sniffer'; audio.play('sniff'); this.kennel.draw(); }
+    if (mode === 'sniffer' && this.kennel.mode !== 'golden' && this.kennel.status.unlocks.includes('sniffer')) { this.kennel.mode = 'sniffer'; audio.play('sfx_nobu_idle_sniff'); this.kennel.draw(); }
     this.ui.fade(0);
     return true;
   }
@@ -532,8 +532,8 @@ export class Game {
   updateTitle() {
     const items = this._titleItems();
     if (this.titleSel >= items.length) this.titleSel = items.length - 1;
-    if (input.pressed('up') || input.pressed('left')) { this.titleSel = (this.titleSel + items.length - 1) % items.length; audio.play('menu'); this._drawTitleMenu(); }
-    if (input.pressed('down') || input.pressed('right')) { this.titleSel = (this.titleSel + 1) % items.length; audio.play('menu'); this._drawTitleMenu(); }
+    if (input.pressed('up') || input.pressed('left')) { this.titleSel = (this.titleSel + items.length - 1) % items.length; audio.play('ui_move'); this._drawTitleMenu(); }
+    if (input.pressed('down') || input.pressed('right')) { this.titleSel = (this.titleSel + 1) % items.length; audio.play('ui_move'); this._drawTitleMenu(); }
     if (input.confirmPressed() || input.pressed('bite')) {
       this._titleActivate(items[this.titleSel]);
       return; // pad Start is confirm as well as pause: it must not also leave the menu
@@ -545,7 +545,7 @@ export class Game {
     audio.unlock();
     if (it.id === 'new' && save.hasProgress()) { this.showTrail('overwrite'); return; }
     if (it.id === 'settings') { this.showTrail('settings'); return; }
-    audio.play('select');
+    audio.play('ui_confirm');
     if (it.id === 'new') {
       this._startNewAdventure();
     } else if (it.id === 'wardrobe') {
@@ -600,7 +600,7 @@ export class Game {
     const capEl = this.ui.screen.querySelector('.cut-caption');
     capEl.style.opacity = 0;
     requestAnimationFrame(() => { if (current()) { capEl.style.transition = 'opacity 0.3s'; capEl.style.opacity = 1; } });
-    if (p.speaker) audio.play(p.speaker.includes('CONE') ? 'blipLow' : 'blip');
+    if (p.speaker) audio.play(p.speaker.includes('CONE') ? 'ui_dialog_blip_low' : 'ui_dialog_blip');
   }
 
   updateCutscene(dt) {
@@ -838,19 +838,19 @@ export class Game {
     if (action === 'less' || input.pressed('left') || input.pressed('down')) {
       if (this.exAmount > TICKETS_PER_VERSE) {
         this.exAmount -= TICKETS_PER_VERSE;
-        audio.play('menu');
+        audio.play('ui_move');
         this._drawMap();
       }
     }
     if (action === 'more' || input.pressed('right') || input.pressed('up')) {
       if (this.exAmount + TICKETS_PER_VERSE <= max) {
         this.exAmount += TICKETS_PER_VERSE;
-        audio.play('menu');
+        audio.play('ui_move');
         this._drawMap();
       }
     }
     if ((action === 'confirm' || input.confirmPressed() || input.pressed('bite')) && this.exAmount >= TICKETS_PER_VERSE && this.exAmount % TICKETS_PER_VERSE === 0 && this.exAmount <= max && view.reach === 'ready' && view.inSession) {
-      audio.play('select');
+      audio.play('ui_confirm');
       this._confirmExchange();
     }
   }
@@ -901,25 +901,25 @@ export class Game {
 
   updateMap() {
     if (this.exchangeOpen) { this.updateExchange(); return; }
-    if (input.pressed('wardrobe')) { audio.play('select'); this.openWardrobe('map'); return; }
+    if (input.pressed('wardrobe')) { audio.play('ui_confirm'); this.openWardrobe('map'); return; }
     const d = save.data;
     if (input.pressed('remix') && remixAvailable(d, levelDef(this.mapSel))) {
-      this.mapRemix = !this.mapRemix; audio.play('menu'); this._drawMap(); return;
+      this.mapRemix = !this.mapRemix; audio.play('ui_move'); this._drawMap(); return;
     }
     const open = MAP_ORDER.filter((n) => isOpen(n, d));
     const i = open.indexOf(this.mapSel);
-    if (input.pressed('right') || input.pressed('up')) { if (i < open.length - 1) { this.mapSel = open[i + 1]; audio.play('menu'); this._drawMap(); } }
-    if (input.pressed('left') || input.pressed('down')) { if (i > 0) { this.mapSel = open[i - 1]; audio.play('menu'); this._drawMap(); } }
-    if (input.pressed('exchange')) { audio.play('select'); this.openExchange(); return; }
-    if (input.pressed('hub')) { audio.play('select'); this.exitToHub(); return; }
+    if (input.pressed('right') || input.pressed('up')) { if (i < open.length - 1) { this.mapSel = open[i + 1]; audio.play('ui_move'); this._drawMap(); } }
+    if (input.pressed('left') || input.pressed('down')) { if (i > 0) { this.mapSel = open[i - 1]; audio.play('ui_move'); this._drawMap(); } }
+    if (input.pressed('exchange')) { audio.play('ui_confirm'); this.openExchange(); return; }
+    if (input.pressed('hub')) { audio.play('ui_confirm'); this.exitToHub(); return; }
     if (input.pressed('sniffer') && kennelStatus(d, LEVELS).unlocks.includes('sniffer')) { this.openKennel('sniffer'); return; }
     if (input.pressed('gauntlet')) {
       const def = hostGauntlet(this.mapSel);
-      if (!this.mapRemix && def && isOpen(def.id, d)) { audio.play('select'); this.startLevel(def.id); }
+      if (!this.mapRemix && def && isOpen(def.id, d)) { audio.play('ui_confirm'); this.startLevel(def.id); }
       return; // RB also maps to bite: consume it before ordinary-level confirmation.
     }
-    if (input.confirmPressed() || input.pressed('bite')) { audio.play('select'); if (levelDef(this.mapSel).meta && !levelDef(this.mapSel).rush) this.openKennel(); else this.startLevel(this.mapSel, { remix: !!this.mapRemix }); return; }
-    else if (!this.mapRemix && input.pressed('trial') && levelDef(this.mapSel).trial && save.beatenOf(this.mapSel)) { audio.play('select'); this.startLevel(this.mapSel, { trial: true }); }
+    if (input.confirmPressed() || input.pressed('bite')) { audio.play('ui_confirm'); if (levelDef(this.mapSel).meta && !levelDef(this.mapSel).rush) this.openKennel(); else this.startLevel(this.mapSel, { remix: !!this.mapRemix }); return; }
+    else if (!this.mapRemix && input.pressed('trial') && levelDef(this.mapSel).trial && save.beatenOf(this.mapSel)) { audio.play('ui_confirm'); this.startLevel(this.mapSel, { trial: true }); }
     // Esc / B: the map's menu (MAIN MENU, hub, CONTROLLER SETTINGS, FULL SCREEN). Pad Start plays (confirm, above).
     if (input.pressed('pause') || input.pressed('back')) this.openSystemMenu('map');
   }
@@ -973,7 +973,7 @@ export class Game {
   updatePlay(dt) {
     const s = this.session;
     if (!s) return;
-    if (input.pressed('god')) { this.toggleGod(); audio.play('select'); }
+    if (input.pressed('god')) { this.toggleGod(); audio.play('ui_confirm'); }
     // Start pauses; so does losing the pad mid-level, so Nobu never runs on without the player.
     // While the loading screen is up the pause menu would open hidden under it: the press waits and
     // the menu opens as soon as the level shows.
@@ -1020,7 +1020,7 @@ export class Game {
       if (k >= 1) {
         f.stage.scene.remove(f.m);
         this.flyingMasks.splice(i, 1);
-        audio.play('mask');
+        audio.play('sfx_pickup_mask');
         if (!this.player.dead) this.session.setMask(this.session.mask + 1);
       }
     }
@@ -1091,7 +1091,7 @@ export class Game {
     const step = input.pressed('up') || input.pressed('left') ? -1 : input.pressed('down') || input.pressed('right') ? 1 : 0;
     if (step) {
       this.pauseExitSel = (this.pauseExitSel + step + items.length) % items.length;
-      audio.play('menu'); this._drawPauseExit();
+      audio.play('ui_move'); this._drawPauseExit();
     }
     if (input.pressed('back') || (input.pressed('pause') && !input.confirmPressed())) { this._pauseExitActivate({id:'back'}); return; }
     if (input.confirmPressed() || input.pressed('bite')) this._pauseExitActivate(items[this.pauseExitSel]);
@@ -1169,21 +1169,21 @@ export class Game {
     if(document.activeElement?.matches('summary') && input.confirmPressed()) {
       const details = document.activeElement.parentElement; details.open = !details.open; return;
     }
-    if (input.pressed('up') || input.pressed('left')) { this.pauseSel = (this.pauseSel + items.length - 1) % items.length; audio.play('menu'); this._drawPause(); }
-    if (input.pressed('down') || input.pressed('right')) { this.pauseSel = (this.pauseSel + 1) % items.length; audio.play('menu'); this._drawPause(); }
+    if (input.pressed('up') || input.pressed('left')) { this.pauseSel = (this.pauseSel + items.length - 1) % items.length; audio.play('ui_move'); this._drawPause(); }
+    if (input.pressed('down') || input.pressed('right')) { this.pauseSel = (this.pauseSel + 1) % items.length; audio.play('ui_move'); this._drawPause(); }
     if (input.pressed('pause') || input.pressed('back')) { this.closePause(); return; }
     if (input.confirmPressed() || input.pressed('bite')) this._pauseActivate(it);
   }
 
   _pauseActivate(it) {
     if (it.id === 'resume') this.closePause();
-    else if (it.id === 'moves') { this.pauseMoves = true; audio.play('menu'); this._drawMoves(); }
+    else if (it.id === 'moves') { this.pauseMoves = true; audio.play('ui_move'); this._drawMoves(); }
     else if (it.id === 'wardrobe') this.openWardrobe('pause');
     else if (it.id === 'settings') this.showTrail('settings');
     else if (it.id === 'leave') { this.pauseExitSel = 0; this._drawPauseExit(); }
     else if (it.id === 'controls') this.openControls(() => { if (this.state === 'pause') this._drawPause(); });
     else if (it.id === 'fullscreen') this._toggleFullscreen();
-    else if (it.id === 'feedback') { audio.play('select'); this.feedback?.open(); }
+    else if (it.id === 'feedback') { audio.play('ui_confirm'); this.feedback?.open(); }
 
   }
 
@@ -1255,7 +1255,7 @@ export class Game {
     this.loadout.equip(slot, next);
     this.player.applyGear({ refill: false });
     this._dressTitleNobuGear();
-    audio.play('menu');
+    audio.play('ui_move');
     this._drawWardrobe();
   }
 
@@ -1272,8 +1272,8 @@ export class Game {
       this.titleMask.rotation.y = Math.sin(this.titleIdle * 1.3) * 0.3;
     }
     const n = VISIBLE_SLOTS.length;
-    if (input.pressed('up')) { this.wardSlot = (this.wardSlot + n - 1) % n; audio.play('menu'); this._drawWardrobe(); }
-    if (input.pressed('down')) { this.wardSlot = (this.wardSlot + 1) % n; audio.play('menu'); this._drawWardrobe(); }
+    if (input.pressed('up')) { this.wardSlot = (this.wardSlot + n - 1) % n; audio.play('ui_move'); this._drawWardrobe(); }
+    if (input.pressed('down')) { this.wardSlot = (this.wardSlot + 1) % n; audio.play('ui_move'); this._drawWardrobe(); }
     if (input.pressed('left')) this._cycleWardrobe(-1);
     if (input.pressed('right')) this._cycleWardrobe(1);
     if (input.pressed('pause') || input.pressed('back') || input.confirmPressed() || input.pressed('bite')) this.closeWardrobe();
@@ -1459,7 +1459,7 @@ export class Game {
     if (ready && this.completeNext) {
       const { n, bonus } = this.completeNext;
       this.completeNext = null;
-      audio.play('select');
+      audio.play('ui_confirm');
       if (bonus) { this.ui.screen.style.background = ''; this.toMap(n); return; }
       this.ui.screen.style.background = '';
       this.ui.setScreen(`<div class="map-bg" style="background-image:url('${Assets.url('level_map')}');filter:brightness(0.5)"></div>`);
@@ -1505,15 +1505,15 @@ export class Game {
   updateGameOver(dt) {
     this.goT += dt;
     const n = this._gameOverItems().length;
-    if (input.pressed('up')) { this.goSel = (this.goSel + n - 1) % n; audio.play('menu'); this._drawGameOver(); }
-    if (input.pressed('down')) { this.goSel = (this.goSel + 1) % n; audio.play('menu'); this._drawGameOver(); }
+    if (input.pressed('up')) { this.goSel = (this.goSel + n - 1) % n; audio.play('ui_move'); this._drawGameOver(); }
+    if (input.pressed('down')) { this.goSel = (this.goSel + 1) % n; audio.play('ui_move'); this._drawGameOver(); }
     if (this.goT > 0.8 && (input.confirmPressed() || input.pressed('bite'))) this._gameOverActivate(this._gameOverItems()[this.goSel]);
   }
   _gameOverActivate(it) {
     if (it.id === 'settings') { this.showTrail('settings'); return; }
     if (it.id === 'controls') { this.openControls(() => { if (this.state === 'gameover') this._drawGameOver(); }); return; }
     if (it.id === 'fullscreen') { this._toggleFullscreen(); return; }
-    audio.play('select');
+    audio.play('ui_confirm');
     const lvl = this.session?.level || save.data.lastLevel || 1;
     save.data.lives = START_LIVES;
     save.write();
