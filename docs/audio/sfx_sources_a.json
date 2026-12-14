@@ -453,5 +453,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_boss_cone_vortex_loop": {
+    "generation_id": "cHhRAvvpaL9nfDaupkA7",
+    "node_id": "A770O2Z5PFVvedbJ5cO4",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Swirling suction vortex, whooshing spiral wind with a deep vacuum drone, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_boss_cone_rugpull": {
+    "generation_id": "LebjCIixeVvd2AFfCse1",
+    "node_id": "87D4nFtXk99lnDrzCw2K",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Large rug yanked violently, ripping cloth whoosh with tiles clattering, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_smog_tide": {
+    "generation_id": "GQXAwsuKIbR5FIcMKMR0",
+    "node_id": "ZoODePIJShCWxrY7UJlK",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Thick toxic smog rolling in, low hissing rumble with gurgling bubbles, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_overheat": {
+    "generation_id": "8vpcuih0djVzvYTDlvrj",
+    "node_id": "BT7qTYyOlYrqBTQpWVwC",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Overheating machine, steam venting hiss with sputtering pops and a warning whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_cone_clone": {
+    "generation_id": "Bm99QaLSW5DzMlqLMhz6",
+    "node_id": "MpUUikWqZ42pEOMoZwjZ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Shimmering split, warbly phaser whoosh doubling into echoes, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
