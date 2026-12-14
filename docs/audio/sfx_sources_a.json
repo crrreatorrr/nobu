@@ -648,5 +648,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_boss_titan_leg_land": {
+    "generation_id": "fWx8LNpK9fe9zCoc1XKg",
+    "node_id": "sx1NxNUquKhInuzY7xsZ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy wooden table leg crashing onto the floor, deep woody thud, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_titan_lights_out": {
+    "generation_id": "HweWZ4bWCoLf4706E0WU",
+    "node_id": "pG9iloRcRlPjPf05o8Kd",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Power cut, heavy electrical switch clunk with a descending hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_queen_defeat": {
+    "generation_id": "qhDaNJ8U3WgD6SQOQxNJ",
+    "node_id": "UvT98AMjpQNpRnWoU40N",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 4,
+    "prompt": "Giant balloon deflating slowly, long descending rubbery squeal ending in a metal crown clatter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_queen_ult_charge": {
+    "generation_id": "XDQ0BVhAJCbIT1ZIaKlw",
+    "node_id": "2so8UJmbYh21WoK8JVhs",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Huge energy pump-up, rising pulsing synth swell with a crowd roar, intense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_queen_ult_release": {
+    "generation_id": "GwM3LYW2f17KjW8dsyMs",
+    "node_id": "AHBCj3ZT02jGZ3gIjTpI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Massive crash release, booming impact with shattering glass and a falling synth dive, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
