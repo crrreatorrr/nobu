@@ -9,7 +9,6 @@ import { arenaImpact, paintBossMaterial } from './arenaArt.js';
 import { autoRig, sstep, chain, segDist, blendPose } from './autorig.js';
 import { Chaser } from '../entities/chaser.js';
 import { toon } from '../player/nobuPrims.js';
-import { audio } from '../audio/audio.js';
 import { textTexture } from '../entities/fx.js';
 import { damp, rand, clamp, pick } from '../core/util.js';
 import { TUNING } from '../player/player.js';
@@ -341,6 +340,7 @@ export class BigCatBoss extends Boss {
     const p = this.player;
     const toP = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
     this.vulnerable = false;
+    this.musicMood = this.state === 'frenzy' ? 'frenzy' : null; // the director pushes the music up during NINE LIVES
     this.size.h = this.state === 'dizzy' ? 1.8 : 3.0; // Lying flat: easy to land on.
     if (this.powers.update(dt)) return;
     switch (this.state) {
@@ -357,7 +357,7 @@ export class BigCatBoss extends Boss {
         const tele = this.tele(0.55 / this.sp);
         this.rig.pose('swipeUp', dt, Math.min(1, this.stateT / tele));
         this.faceTo(p.pos, dt, 8);
-        if (this.stateT > tele) { this.setState('swipe'); audio.play('whoosh'); this.swiped = false; }
+        if (this.stateT > tele) { this.setState('swipe'); this.cue('sfx_boss_cat_swipe'); this.swiped = false; }
         break;
       }
       case 'swipe': {
@@ -383,7 +383,8 @@ export class BigCatBoss extends Boss {
           const dir = dirTo(this.pos, p.pos);
           const mouth = this.pos.clone().addScaledVector(this.fwd, 2.4); mouth.y = 1.8;
           for (let i = 0; i < n; i++) this.proj.hairball(mouth, rotY(dir, (i - (n - 1) / 2) * 0.32), 6.5 + this.phase * 0.8, this.pos.y);
-          audio.play('meow');
+          this.cue('sfx_boss_cat_hairball');
+          this.cue('vo_boss_cat_meow');
         }
         if (this.stateT > 1.3) this.finishAttack();
         break;
@@ -393,7 +394,7 @@ export class BigCatBoss extends Boss {
         const beat = this.tele((this.firstPounce ? 0.95 : 0.55) / this.sp);
         const n = 3 - Math.floor(this.stateT / beat);
         // no numbers: the hunting crouch winds up (lower, faster butt wiggle, ears back) until it springs
-        if (n !== this.lastN && n > 0) { this.lastN = n; if (n === 3) audio.play('hiss'); }
+        if (n !== this.lastN && n > 0) { this.lastN = n; if (n === 3) this.cue('vo_boss_cat_hiss'); }
         this.rig.pose('crouch', dt, Math.min(1, this.stateT / (beat * 3)));
         this.faceTo(p.pos, dt, 8);
         if (n >= 2) this.target.set(clamp(p.pos.x, -10.5, 10.5), this.pos.y, clamp(p.pos.z, -10.5, 10.5));
@@ -405,7 +406,7 @@ export class BigCatBoss extends Boss {
           this.leapFrom.copy(this.pos);
           this.powers.startLeap(this.leapFrom, this.target, .75 / this.sp);
           this.setState('leap');
-          audio.play('pounce');
+          this.cue('sfx_boss_cat_pounce');
         }
         break;
       }
@@ -418,7 +419,7 @@ export class BigCatBoss extends Boss {
         this.powers.sampleLeap(this.stateT, this.pos, k >= 1);
         if (k >= 1) {
           this.marker.visible = false;
-          audio.play('stomp');
+          this.cue('sfx_boss_cat_land');
           this.game.camera.shake(0.8, 0.45);
           arenaImpact(this.stage, this.pos.x, this.pos.y + 0.8, this.pos.z, 4.8, 0xffcf99);
           this.fx.ring(this.pos.x, this.pos.y, this.pos.z, { color: 0xf0d0a0, radius: 2.4 });
@@ -428,9 +429,9 @@ export class BigCatBoss extends Boss {
           if (this.phase >= 2) this.proj.shockwave(this.pos.x, this.pos.y, this.pos.z, 7 + this.phase, 8);
           this.pouncesLeft--;
           this.landT = 0.25;
-          if (hit) { this.finishAttack(); audio.play('laugh'); }
+          if (hit) { this.finishAttack(); this.cue('vo_boss_cat_laugh'); }
           else if (this.pouncesLeft > 0) { this.firstPounce = false; this.lastN = 0; this.setState('countdown'); }
-          else { this.setState('dizzy'); audio.play('dizzy'); }
+          else { this.setState('dizzy'); this.cue('sfx_dizzy'); }
         }
         break;
       }
@@ -441,7 +442,7 @@ export class BigCatBoss extends Boss {
         if (!this.hinted) { this.hinted = true; this.game.ui.banner('DIZZY!', 'Jump on its head or bite it!', 2); }
         if (this.landT > 0) { this.landT -= dt; this.rig.pose('land', dt, 1); } else this.rig.pose('dizzy', dt);
         const dur = this.W * (this.powers.catnipT > 0 ? 2 : 1) + (this.longDizzy ? 1.2 : 0) + (this.wallBonus ? .6 : 0); // Old 2.8 / 2.4 / 2.0, plus unchanged ultimate bonus.
-        if (this.stateT > dur) { this.longDizzy = false; this.wallBonus = false; this.finishAttack(); audio.play('hiss'); }
+        if (this.stateT > dur) { this.longDizzy = false; this.wallBonus = false; this.finishAttack(); this.cue('vo_boss_cat_hiss'); }
         break;
       }
       case 'angry': {
@@ -449,7 +450,7 @@ export class BigCatBoss extends Boss {
         this.rig.pose('yowl', dt);
         if (this.stateT > 0.25 && !this.did) {
           this.did = true;
-          audio.play('yowl');
+          this.cue('vo_boss_cat_yowl');
           this.game.camera.shake(0.5, 0.4);
           if (this.raging) {
             this.fx.shock(this.pos.x, this.pos.y, this.pos.z, { radius: 7, color: 0xffa060, life: 0.55 });
@@ -468,7 +469,7 @@ export class BigCatBoss extends Boss {
         this.faceTo(p.pos, dt, 6);
         if (this.stateT > wind && !this.did) {
           this.did = true;
-          audio.play('whoosh');
+          this.cue('sfx_boss_cat_swipe');
           const n = this.phase === 3 ? 2 : 1;
           const dir = dirTo(this.pos, p.pos);
           for (let i = 0; i < n; i++) {
@@ -491,12 +492,12 @@ export class BigCatBoss extends Boss {
         this.faceTo(p.pos, dt, local < rise ? 6 : 0);
         if (local < rise) {
           this.rig.pose('rear', dt, local / rise);
-          if (local < dt * 1.5) audio.play('hiss');
+          if (local < dt * 1.5) this.cue('vo_boss_cat_hiss');
         } else {
           this.rig.pose('slam', dt);
           if (this.shots <= idx) {
             this.shots = idx + 1;
-            audio.play('stomp');
+            this.cue('sfx_boss_cat_land');
             this.game.camera.shake(0.45, 0.3);
             this.fx.ring(this.pos.x + this.fwd.x * 2, this.pos.y, this.pos.z + this.fwd.z * 2, { color: 0xf0d0a0, radius: 1.8, count: 10 });
             const dir = dirTo(this.pos, p.pos);
@@ -515,7 +516,7 @@ export class BigCatBoss extends Boss {
         if (this.stateT < tele) {
           this.rig.pose('crouch', dt);
           this.faceTo(p.pos, dt, 6);
-          if (!this.did) { this.did = true; audio.play('hiss'); }
+          if (!this.did) { this.did = true; this.cue('vo_boss_cat_hiss'); }
           this.marker.visible = true;
           this.marker.position.set(this.pos.x, this.pos.y + 0.06, this.pos.z);
           this.marker.scale.setScalar(2.0 + Math.sin(this.stateT * 20) * 0.08);
@@ -525,7 +526,7 @@ export class BigCatBoss extends Boss {
           this.rig.pose('spin', dt);
           this.yaw += w * dt;
           this.rig.root.rotation.y = this.yaw;
-          if (this.shots === 0 || this.stateT - tele > this.shots * 0.4) { this.shots++; audio.play('whoosh'); }
+          if (this.shots === 0 || this.stateT - tele > this.shots * 0.4) { this.shots++; this.cue('sfx_boss_cat_swipe'); }
           // the tail sweeps a ring around the cat at ankle height
           const tailA = this.yaw + Math.PI;
           const rel = new THREE.Vector3(p.pos.x - this.pos.x, 0, p.pos.z - this.pos.z);
@@ -545,7 +546,7 @@ export class BigCatBoss extends Boss {
       case 'frenzy': {
         // NINE LIVES FRENZY: struts to the middle, powers up yowling, then chains lightning pounces;
         // every landing throws a shockwave and a ring of hairballs. Ends flat out dizzy (longer than usual).
-        if (!this.did) { this.did = true; this.beginUlt(); this.frenzyLeft = this.phase === 3 ? 5 : 4; audio.play('yowl'); }
+        if (!this.did) { this.did = true; this.beginUlt(); this.frenzyLeft = this.phase === 3 ? 5 : 4; this.musicMood = 'frenzy'; this.cue('vo_boss_cat_yowl'); this.cue('sfx_boss_cat_ult_charge'); }
         if (this.fz === 'charge') {
           const charge = this.tele(1.3);
           const toC = new THREE.Vector3(-this.pos.x, 0, -this.pos.z);
@@ -553,7 +554,7 @@ export class BigCatBoss extends Boss {
           this.faceTo(p.pos, dt, 6);
           this.rig.pose('yowl', dt);
           this.powerUp(dt, Math.min(1, this.stateT / charge), 0xff5ad0, 2.2, this.pos.y);
-          if (this.stateT > charge) { this.clearGlow(); this.fz = 'aim'; this.fzT = 0; audio.play('bossRoar'); this.game.camera.shake(0.5, 0.4); }
+          if (this.stateT > charge) { this.clearGlow(); this.fz = 'aim'; this.fzT = 0; this.cue('sfx_boss_cat_ult_release'); this.roar(); this.game.camera.shake(0.5, 0.4); }
         } else if (this.fz === 'aim') {
           this.fzT += dt;
           if (this.fzT < 0.25) this.target.set(clamp(p.pos.x, -10.5, 10.5), this.pos.y, clamp(p.pos.z, -10.5, 10.5));
@@ -562,7 +563,7 @@ export class BigCatBoss extends Boss {
           this.marker.visible = true;
           this.marker.position.set(this.target.x, this.pos.y + 0.06, this.target.z);
           this.marker.scale.setScalar(1 + Math.sin(this.fzT * 30) * 0.08);
-          if (this.fzT > this.tele(0.5 / this.sp)) { this.fz = 'leap'; this.fzT = 0; this.leapFrom.copy(this.pos); this.powers.startLeap(this.leapFrom, this.target, .55 / this.sp, 4); audio.play('pounce'); }
+          if (this.fzT > this.tele(0.5 / this.sp)) { this.fz = 'leap'; this.fzT = 0; this.leapFrom.copy(this.pos); this.powers.startLeap(this.leapFrom, this.target, .55 / this.sp, 4); this.cue('sfx_boss_cat_pounce'); }
         } else if (this.fz === 'leap') {
           this.fzT += dt;
           const k = Math.min(1, this.fzT / (0.55 / this.sp));
@@ -572,7 +573,7 @@ export class BigCatBoss extends Boss {
           this.powers.sampleLeap(this.fzT, this.pos, k >= 1);
           if (k >= 1) {
             this.marker.visible = false;
-            audio.play('stomp');
+            this.cue('sfx_boss_cat_land');
             this.game.camera.shake(0.7, 0.35);
             this.fx.ring(this.pos.x, this.pos.y, this.pos.z, { color: 0xffb0e0, radius: 2.6 });
             if (!p.dead && Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 2.4 && p.pos.y < this.pos.y + 1.6) p.hurt('flat', this.pos.x, this.pos.z);
@@ -584,7 +585,7 @@ export class BigCatBoss extends Boss {
             if (this.phase === 3 && this.frenzyLeft === 1) this.powers.ghost();
             this.frenzyLeft--;
             if (this.frenzyLeft > 0) { this.fz = 'aim'; this.fzT = 0; }
-            else { this.endUlt(); this.longDizzy = true; this.landT = 0.3; this.setState('dizzy'); audio.play('dizzy'); }
+            else { this.endUlt(); this.longDizzy = true; this.landT = 0.3; this.setState('dizzy'); this.cue('sfx_dizzy'); }
           }
         }
         break;
@@ -600,7 +601,7 @@ export class BigCatBoss extends Boss {
           this.lane.rotation.y = Math.atan2(this.dashTo.x - this.pos.x, this.dashTo.z - this.pos.z);
           this.lane.scale.set(1, 1, len);
           this.lane.material.opacity = 0.8 + Math.sin(this.stateT * 25) * 0.2;
-          if (this.stateT > this.tele(0.5 / this.sp)) { this.dashState = 'go'; this.stateT = 0; this.dashFrom = this.pos.clone(); audio.play('pounce'); }
+          if (this.stateT > this.tele(0.5 / this.sp)) { this.dashState = 'go'; this.stateT = 0; this.dashFrom = this.pos.clone(); this.cue('sfx_boss_cat_pounce'); }
         } else {
           this.lane.visible = false;
           const dir = this.dashTo.clone().sub(this.pos).setY(0);
@@ -611,11 +612,11 @@ export class BigCatBoss extends Boss {
           if (dir.length() <= step) {
             this.pos.copy(this.dashTo);
             this.dashesLeft--;
-            audio.play('stomp');
+            this.cue('sfx_boss_cat_land');
             this.game.camera.shake(0.3, 0.2);
             this.fx.ring(this.pos.x, this.pos.y, this.pos.z, { color: 0xf0d0a0, radius: 2 });
             if (this.dashesLeft > 0) this._nextDash();
-            else { this.landT = 0.25; this.setState('dizzy'); audio.play('dizzy'); }
+            else { this.landT = 0.25; this.setState('dizzy'); this.cue('sfx_dizzy'); }
           } else this.pos.addScaledVector(dir.normalize(), step);
         }
         break;
@@ -644,7 +645,7 @@ export class BigCatBoss extends Boss {
     if (a === 'dot' || a === 'table') this.powers.begin(a);
     else if (a === 'pounce') { this.setState('countdown'); this.lastN = 0; this.firstPounce = true; this.pouncesLeft = this.phase; }
     else if (a === 'cough') { this.setState('cough'); this.coughed = false; }
-    else if (a === 'zoomies') { this.setState('zoomies'); this.dashesLeft = 3; audio.play('yowl'); this._nextDash(); }
+    else if (a === 'zoomies') { this.setState('zoomies'); this.dashesLeft = 3; this.cue('vo_boss_cat_yowl'); this._nextDash(); }
     else this.setState(a);
   }
   chooseAttack(toP) {
@@ -689,6 +690,7 @@ export class BigCatBoss extends Boss {
     if (['countdown', 'stalk', 'leap', 'swipe', 'zoomies', 'tailspin', 'claws', 'yarn', 'frenzy'].includes(this.state)) p.hurt('angel', this.pos.x, this.pos.z);
   }
   onHit() {
+    this.cue('vo_boss_cat_hurt');
     if (this.phase === 3) this.powers.ghost();
     this.powers.dot.visible = false; this.wallBonus = false; this.longDizzy = false;
     this.raging = this.phase !== this.lastPhase;
@@ -714,6 +716,9 @@ export class BigCatBoss extends Boss {
   damage(p) { const hit = super.damage(p); if (this.defeated) this.powers.reset(); return hit; }
   defeatAnim(dt) {
     this.defT = (this.defT || 0) + dt;
+    this.musicMood = null;
+    // rolls onto its back with a thud (after the final-blow silence)
+    if (this.defT >= 0.26 && this.defT - dt < 0.26) { this.defeatCued = true; this.cue('sfx_boss_cat_defeat'); }
     this.marker.visible = false;
     this.lane.visible = false;
     this.rig.setCount(0);

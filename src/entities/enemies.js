@@ -170,6 +170,11 @@ export class Enemy extends Entity {
     this.pos.z = this.home.z + v.z * this.off;
     this.facing = Math.atan2(v.x * this.dir, v.z * this.dir);
     this.followGround();
+    // Footsteps while walking a patrol. Rollers and hover bots have their own loops instead.
+    if (this.patrolSteps !== false && speed > 0) {
+      this.stepT = (this.stepT ?? Math.random() * 0.4) - dt;
+      if (this.stepT <= 0) { this.stepT = Math.max(0.22, 1.2 / Math.max(1, speed * this.movementMultiplier)); audio.play('sfx_enemy_step', 1, { pos: this.pos, volume: 0.55 }); }
+    }
   }
 
   // Stick to sloped track ground while walking.
@@ -179,7 +184,7 @@ export class Enemy extends Entity {
     if (gy > -Infinity && Math.abs(gy - this.pos.y) < 1.4) this.pos.y = gy;
   }
 
-  knock(from) {
+  knock(from, sound = 'sfx_enemy_knock') {
     if (!this.alive) return;
     this.state = 'knocked';
     this.stateT = 0;
@@ -188,7 +193,7 @@ export class Enemy extends Entity {
     const dx = this.pos.x - (from ? from.x : p.x), dz = this.pos.z - (from ? from.z : p.z);
     const d = Math.hypot(dx, dz) || 1;
     this.knockV.set((dx / d) * 14, 9, (dz / d) * 14);
-    audio.play('knock');
+    audio.play(sound, 1, { pos: this.pos });
     this.fx.sparkle(this.pos.x, this.pos.y + 0.8, this.pos.z, { count: 6, color: 0xffffff, size: 0.6, speed: 3 });
     this.game.session.onEnemyDefeated(this);
     killFeedback(this.game);
@@ -200,13 +205,13 @@ export class Enemy extends Entity {
     this.stateT = 0;
     this.interactive = false;
     this.game.session.onEnemyDefeated(this);
-    audio.play('squash', this.game.session.chainSoundPitch ?? 1);
+    audio.play('sfx_enemy_squash', this.game.session.chainSoundPitch ?? 1, { pos: this.pos });
     killFeedback(this.game);
   }
 
   onBite(p) {
     if (!this.alive) return;
-    if (this.spiky) { p.hurt('puff', this.pos.x, this.pos.z); return; }
+    if (this.spiky) { audio.play('sfx_enemy_broccoli_grumble', 1.15, { pos: this.pos }); p.hurt('puff', this.pos.x, this.pos.z); return; }
     this.knock(p.pos);
   }
   onSlide(p) { this.onBite(p); }
@@ -304,12 +309,16 @@ export class Broccoli extends Enemy {
   behave(dt) {
     const p = this.player;
     const toP = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
+    // the broccoli mutters now and then when Nobu is close
+    this.grumbleT = (this.grumbleT ?? 2 + Math.random() * 4) - dt;
+    if (this.grumbleT <= 0) { this.grumbleT = 4 + Math.random() * 4; if (toP < 10 && !p.dead) audio.play('sfx_enemy_broccoli_grumble', 0.9 + Math.random() * 0.2, { pos: this.pos }); }
     if (this.variant === 'cone') {
       // Cone trooper: walks slowly; near Nobu raises the cone (telegraph), then slams it down in front.
       if (this.attack < 0) {
         if (this.opts.range) this.patrol(dt, this.speed * 0.6);
         if (toP < 2.6 && !p.dead) {
           this.attack = 0;
+          audio.play('sfx_enemy_trooper_raise', 1, { pos: this.pos });
           this.facing = Math.atan2(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
         }
         this.vetCone.position.y = 1.65 + Math.sin(this.t * 4) * 0.05;
@@ -330,7 +339,7 @@ export class Broccoli extends Enemy {
             this.hitDone = true;
             const fx = this.pos.x + Math.sin(this.facing) * 1.1, fz = this.pos.z + Math.cos(this.facing) * 1.1;
             if (!p.dead && Math.hypot(p.pos.x - fx, p.pos.z - fz) < 1.05 && p.pos.y < this.pos.y + 1.4) p.hurt('cone', this.pos.x, this.pos.z);
-            audio.play('stomp');
+            audio.play('sfx_impact_heavy', 1, { pos: { x: fx, y: this.pos.y, z: fz } });
             this.fx.puff(fx, this.pos.y, fz, { count: 5, size: 0.35, color: 0xffffff, speed: 2 });
           }
         } else if (a > 1.6) {
@@ -367,6 +376,7 @@ export class Broccoli extends Enemy {
 
 // ---------------- Squirrel (hopper) ----------------
 export class Squirrel extends Enemy {
+  patrolSteps = false; // hops: no patrol footsteps
   constructor(stage, x, y, z, opts = {}) {
     super(stage, x, y, z, opts);
     const { s1, torusTail, box } = geos();
@@ -395,7 +405,7 @@ export class Squirrel extends Enemy {
   }
   behave(dt) {
     this.hopTimer -= dt;
-    if (this.yOff <= 0 && this.hopTimer <= 0) { this.vy = this.opts.hop ?? 8.5; this.hopTimer = this.opts.hopEvery ?? 1.1; }
+    if (this.yOff <= 0 && this.hopTimer <= 0) { this.vy = this.opts.hop ?? 8.5; this.hopTimer = this.opts.hopEvery ?? 1.1; audio.play('sfx_enemy_squirrel_hop', 1, { pos: this.pos }); }
     if (this.yOff > 0 || this.vy > 0) {
       this.vy -= 26 * dt;
       this.yOff = Math.max(0, this.yOff + this.vy * dt);
@@ -455,6 +465,7 @@ export class ConeDrone extends Enemy {
     }
     this.pos.y = this.home.y + this.hoverY + Math.sin(this.t * 3) * 0.35;
     this.prop.rotation.y += dt * 30;
+    audio.loop?.('sfx_enemy_drone_loop', { key: this, entity: this });
     const p = this.player.pos;
     this.facing = Math.atan2(p.x - this.pos.x, p.z - this.pos.z);
     if (this.glbWrap) { this.glbWrap.rotation.z = Math.sin(this.t * 2.2) * 0.12; this.glbWrap.rotation.x = Math.sin(this.t * 1.7) * 0.08; }
@@ -465,6 +476,7 @@ export class ConeDrone extends Enemy {
 
 // ---------------- Vacuum Bot (fast patroller) ----------------
 export class Vacuum extends Enemy {
+  patrolSteps = false; // rolls (its own loop): no patrol footsteps
   constructor(stage, x, y, z, opts = {}) {
     super(stage, x, y, z, opts);
     const { cyl, s1, box } = geos();
@@ -488,6 +500,7 @@ export class Vacuum extends Enemy {
   behave(dt) {
     this.patrol(dt, this.speed);
     this.brush.rotation.y += dt * 20;
+    audio.loop?.('sfx_enemy_vacuum_loop', { key: this, entity: this });
     this.model.position.y = Math.abs(Math.sin(this.t * 20)) * 0.03;
     if (this.glbWrap) { this.glbWrap.rotation.z = Math.sin(this.t * 30) * 0.03; this.glbWrap.rotation.x = 0.06; }
   }
@@ -495,6 +508,7 @@ export class Vacuum extends Enemy {
 
 // ---------------- Bandit Mouse (scurrying patroller) ----------------
 export class Mouse extends Enemy {
+  patrolSteps = false; // scurries: no patrol footsteps
   constructor(stage, x, y, z, opts = {}) {
     super(stage, x, y, z, opts);
     const { s1, cyl, torusTail } = geos();
@@ -520,6 +534,8 @@ export class Mouse extends Enemy {
   }
   behave(dt) {
     this.patrol(dt, this.speed);
+    // a scurry each time it turns around
+    if (this.dir !== this.scurryDir) { this.scurryDir = this.dir; audio.play('sfx_enemy_mouse_scurry', 1, { pos: this.pos }); }
     const w = Math.sin(this.t * 22);
     this.legs[0].rotation.x = w * 0.8; this.legs[1].rotation.x = -w * 0.8;
     this.model.position.y = Math.abs(w) * 0.05;
@@ -530,6 +546,7 @@ export class Mouse extends Enemy {
 // ---------------- Yarn Ball (rolling hazard) ----------------
 let yarnTex;
 export class YarnBall extends Enemy {
+  patrolSteps = false; // rolls (its own loop): no patrol footsteps
   constructor(stage, x, y, z, opts = {}) {
     super(stage, x, y, z, opts);
     yarnTex ||= canvasTex(128, 128, (g) => {
@@ -552,6 +569,7 @@ export class YarnBall extends Enemy {
     this.patrol(dt, this.speed);
     const moved = this.off - before;
     this.ball.rotation.x += Math.abs(moved) / this.r;
+    if (Math.abs(moved) > 1e-4) audio.loop?.('sfx_enemy_yarn_roll_loop', { key: this, entity: this });
   }
 }
 
@@ -638,14 +656,14 @@ export class PillBot extends Enemy {
       this.pill.rotation.set(0, 0, Math.sin(this.t * 5) * 0.06);
       this.pill.position.y = 0.95 + Math.abs(w) * 0.04;
       if (d < 6.5 && this.cool <= 0 && !p.dead && Math.abs(p.pos.y - this.pos.y) < 2) {
-        this.mode = 'windup'; this.modeT = 0;
+        this.mode = 'windup'; this.modeT = 0; audio.play('sfx_enemy_pillbot_windup', 1, { pos: this.pos });
         this.facing = Math.atan2(dx, dz);
         this.tumbleDir.set(dx / d, 0, dz / d);
       }
     } else if (this.mode === 'windup') {
       // telegraph: wobble and lean back
       this.pill.rotation.set(-0.35 + Math.sin(this.modeT * 40) * 0.08, 0, 0);
-      if (this.modeT > 0.5) { this.mode = 'tumble'; this.modeT = 0; audio.play('roll'); }
+      if (this.modeT > 0.5) { this.mode = 'tumble'; this.modeT = 0; audio.play('sfx_enemy_pillbot_tumble', 1, { pos: this.pos }); }
     } else if (this.mode === 'tumble') {
       const sp = 6.5 * this.movementMultiplier;
       this.pos.x += this.tumbleDir.x * sp * dt;
@@ -691,7 +709,7 @@ export class PillBot extends Enemy {
       { m: w, v: new THREE.Vector3(dx / d * 6 + dz / d * 3, 9, dz / d * 6 - dx / d * 3) },
     ];
     this.halfT = 0;
-    this.knock(from);
+    this.knock(from, 'sfx_enemy_pillbot_split');
     this.obj.visible = false;
     this.fx.burst(base.x, base.y, base.z, { count: 10, colors: [0xffffff, 0xd8f0e8], size: 0.08, speed: 4, floor: this.pos.y });
   }
@@ -767,7 +785,7 @@ export class PumpPill extends PillBot {
         this.pos.y = g; this.vy = 0; this.vx = 0; this.vz = 0;
         this.pill.rotation.set(0, 0, 0);
         this.squashT = 0.2;
-        audio.play('boing');
+        audio.play('sfx_enemy_pumppill_land', 1, { pos: this.pos });
         this.fx.dust(this.pos.x, g, this.pos.z, { count: 3, size: 0.3, color: 0xd8f0d8 });
         if (this.mode === 'air') {
           this.pump++;
@@ -777,7 +795,7 @@ export class PumpPill extends PillBot {
         this.mode = this.pump >= this.maxPump ? 'graduate' : 'wait';
         this.modeT = 0;
         this.hopWait = rand(0.35, 0.6);
-        if (this.mode === 'graduate') { audio.play('charge'); this.setTag('DUMP!', '#ff5050'); }
+        if (this.mode === 'graduate') { audio.play('sfx_enemy_pumppill_graduate', 1, { pos: this.pos }); this.setTag('DUMP!', '#ff5050'); }
       }
     } else if (this.mode === 'wait') {
       this.facing = Math.atan2(dx, dz);
@@ -788,7 +806,7 @@ export class PumpPill extends PillBot {
         this.vx = (dx / d) * sp; this.vz = (dz / d) * sp;
         this.vy = 7.5;
         this.mode = 'air'; this.modeT = 0;
-        audio.play('jump');
+        audio.play('sfx_enemy_pumppill_hop', 1, { pos: this.pos });
       }
     } else if (this.mode === 'graduate') {
       // the chart goes vertical... then the rug: blink, shake, boom
@@ -811,8 +829,7 @@ export class PumpPill extends PillBot {
     const p = this.player;
     this.fx.explosion(this.pos.x, this.pos.y, this.pos.z, { radius: 2.4, color: 0x7dff8a });
     this.fx.shock(this.pos.x, this.pos.y, this.pos.z, { radius: 3, color: 0xff4040, life: 0.5 });
-    audio.play('explosion');
-    audio.play('rugDeath');
+    audio.play('sfx_enemy_pumppill_dump', 1, { pos: this.pos });
     this.game.camera.shake(0.35, 0.3);
     if (!p.dead && Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 2.4 && Math.abs(p.pos.y - this.pos.y) < 2) p.hurt('rug', this.pos.x, this.pos.z);
     this.state = 'gone';
@@ -886,7 +903,7 @@ export class LidKnight extends Broccoli {
     this.shield.rotation.x = Math.sin(this.t * 3) * 0.05 + this.shieldKick * 0.5;
   }
   _clang(p, up = 0) {
-    audio.play('clang');
+    audio.play('sfx_enemy_lid_clang', 1, { pos: this.pos });
     this.shieldKick = 1;
     const sp = this.shield.getWorldPosition(new THREE.Vector3());
     this.fx.burst(sp.x, sp.y, sp.z, { count: 7, colors: [0xffffff, 0xffe680], speed: 4, size: 0.08, floor: this.pos.y });
@@ -902,7 +919,7 @@ export class LidKnight extends Broccoli {
     // the lid goes flying, then so does the knight
     const sp = this.shield.getWorldPosition(new THREE.Vector3());
     this.fx.burst(sp.x, sp.y, sp.z, { count: 10, colors: [0xc4ccd8, 0xffffff, 0x5a6272], speed: 6, size: 0.14, floor: this.pos.y });
-    audio.play('clang');
+    audio.play('sfx_enemy_lid_clang', 1, { pos: this.pos });
     this.knock(p.pos);
   }
 }
@@ -966,23 +983,24 @@ export class Shellback extends Enemy {
       // on its back: legs paddling helplessly; wobbles hard just before it rights itself
       this.flipT += dt;
       const late = this.flipT > 3.2;
+      if (late && this.flipT - dt <= 3.2) audio.play('sfx_enemy_shell_wobble', 1, { pos: this.pos });
       this.body.rotation.x = damp(this.body.rotation.x, Math.PI, 14, dt);
       this.body.position.y = damp(this.body.position.y, 0.75, 14, dt);
       this.body.rotation.z = Math.sin(this.t * (late ? 22 : 6)) * (late ? 0.25 : 0.08);
       this.legs.forEach((l, i) => (l.rotation.x = Math.sin(this.t * 18 + i) * 0.8));
       this.head.position.z = 0.6;
-      if (this.flipT > 4.2) { this.mode = 'walk'; audio.play('flipOver'); this.fx.puff(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 4, size: 0.35, color: 0xeeeeee, speed: 2 }); }
+      if (this.flipT > 4.2) { this.mode = 'walk'; audio.play('sfx_enemy_shell_flip', 1, { pos: this.pos }); this.fx.puff(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 4, size: 0.35, color: 0xeeeeee, speed: 2 }); }
     }
   }
   flip() {
     this.mode = 'flipped';
     this.flipT = 0;
-    audio.play('flipOver');
+    audio.play('sfx_enemy_shell_flip', 1, { pos: this.pos });
     this.fx.puff(this.pos.x, this.pos.y + 0.4, this.pos.z, { count: 5, size: 0.35, color: 0xffffff, speed: 2.5 });
     this.game.ui.tutorial('shellback');
   }
   _bonk(p) {
-    audio.play('clang');
+    audio.play('sfx_enemy_lid_clang', 1, { pos: this.pos });
     const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = Math.hypot(dx, dz) || 1;
     p.vel.x = (dx / d) * 6.5; p.vel.z = (dz / d) * 6.5;
     if (p.mode === 'slide') p._endSlide?.();
@@ -993,7 +1011,7 @@ export class Shellback extends Enemy {
   onSlide(p) { this.onBite(p); }
   onStomp(p) {
     if (!this.alive) return;
-    if (this.mode === 'flipped') { p.bounce(TUNING.STOMP_BOUNCE * 1.35); this.flipT = Math.min(this.flipT, 2); audio.play('boing'); return; }
+    if (this.mode === 'flipped') { p.bounce(TUNING.STOMP_BOUNCE * 1.35); this.flipT = Math.min(this.flipT, 2); audio.play('sfx_prop_boing', 1, { pos: this.pos }); return; }
     this.flip(p);
     p.bounce(TUNING.STOMP_BOUNCE * 1.15);
   }

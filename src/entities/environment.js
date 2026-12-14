@@ -60,7 +60,7 @@ export class RisingHazard extends Entity {
     this.onRespawn();
   }
   armWith(sw) { this.switchEntity = sw; return this; }
-  start() { if (this.state !== 'armed' || this.still) return; this.state = 'rising'; audio.play('suck'); this.game.ui.banner(ENVIRONMENT_TEXT.rising, '', 2); }
+  start() { if (this.state !== 'armed' || this.still) return; this.state = 'rising'; audio.play('sfx_world_water_rise_start', 1, { pos: this.player.pos }); this.game.ui.banner(ENVIRONMENT_TEXT.rising, '', 2); }
   onRespawn() { this.y = this.y0; this.state = this.still ? 'done' : 'armed'; this.soundT = 0; if (this.mesh) this.mesh.position.y = this.y; }
   update(dt) {
     const p = this.player, s = p.body.s ?? 0;
@@ -80,8 +80,15 @@ export class RisingHazard extends Entity {
       this.y = Math.min(this.y1, this.y + rate * dt);
       if (s >= this.d0 && s <= this.d1 && p.pos.y < this.track.heightAt(s) + this.y && !p.dead) p.die('fall');
       this.soundT -= dt;
-      if (this.soundT <= 0 && s >= this.d0 - 15 && s <= this.d1 + 15) { audio.play('roll', .25); this.soundT = .6; }
-    } else if (this.state === 'draining') { this.y = Math.max(this.y0, this.y - rate * 3 * dt); if (this.y === this.y0) this.state = 'done'; }
+      if (s >= this.d0 - 15 && s <= this.d1 + 15) {
+        // the water front, level with the flood, at the point of the flooded stretch nearest Nobu
+        const fs = Math.max(this.d0, Math.min(this.d1, s)), front = this.track.toWorld(fs, 0, 0, this._front ||= new THREE.Vector3());
+        front.y = this.track.heightAt(fs) + this.y;
+        if (!audio.loop?.('sfx_world_water_rise_loop', { key: this, pos: front }) && this.soundT <= 0) { audio.play('roll', .25); this.soundT = .6; }
+      }
+    } else if (this.state === 'draining') {
+      audio.stopLoop?.(this, 0.6);
+      this.y = Math.max(this.y0, this.y - rate * 3 * dt); if (this.y === this.y0) this.state = 'done'; }
     this.mesh.position.y = this.y;
     for (const e of this.emitters) e.emitter.y = e.baseY + this.y;
     if (this.mesh.material.uniforms?.uTime) this.mesh.material.uniforms.uTime.value += dt;

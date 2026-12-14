@@ -65,7 +65,7 @@ export class SpinDrum extends Entity {
     const p = this.player, opts = this.opts;
     for (let i = 0; i < this.parts.length; i++) {
       const part = this.parts[i];
-      if (dt > 0 && part.crumble && part.state === 'idle' && p.body.grounded && p.body.ground === part.solid) { part.state = 'shake'; part.t = 0; audio.play('roll'); }
+      if (dt > 0 && part.crumble && part.state === 'idle' && p.body.grounded && p.body.ground === part.solid) { part.state = 'shake'; part.t = 0; audio.play('sfx_prop_crumble_shake', 1, { pos: part.point }); }
       if (part.state === 'shake') {
         part.t += dt;
         if (part.t >= 0.55) { part.state = 'fall'; part.t = 0; }
@@ -94,7 +94,9 @@ export class SpinDrum extends Entity {
   update(dt) {
     const turn = Math.floor(this.t / this.opts.period);
     this.t += dt;
-    if (Math.floor(this.t / this.opts.period) > turn) audio.play('whirr', 1, DRUM_SOUND);
+    // the drum's motor loops while near; the old per-turn whirr is the fallback
+    const motor = this.distToPlayer() < 30 && !!audio.loop?.('sfx_world_spin_drum_loop', { key: this, entity: this });
+    if (!motor && Math.floor(this.t / this.opts.period) > turn) audio.play('whirr', 1, { ...DRUM_SOUND, pos: this.pos });
     this._place(dt);
   }
   onRespawn() {
@@ -135,9 +137,9 @@ export class Toaster extends Entity {
       this.popT = 0;
       const p = this.player;
       if (p.body.grounded && p.body.ground === this.solid && !p.dead) p.bounce(this.power, { allowCut: false });
-      audio.play('boing');
+      audio.play('sfx_world_toaster_pop', 1, { pos: this.pos });
       if (this.skin === 'valve') this.fx?.puff?.(this.pos.x, this.pos.y + 1, this.pos.z, { color: 0xffffff, count: 12, speed: 4 });
-    } else if (this.cycle.tick > oldTick) audio.play('tick');
+    } else if (this.cycle.tick > oldTick) audio.play('sfx_prop_timed_tick', 1, { pos: this.pos });
     this.glow.material.emissiveIntensity = this.cycle.glow * 2;
     const hop = Math.max(0, 2 - (this.popT - 0.3) ** 2 * (2 / 0.09));
     for (const slice of this.toast) slice.position.y = 0.85 + hop;
@@ -185,14 +187,14 @@ export class RugPull extends Entity {
     this.t += dt; this.front = this.d0 + this.speed * this.t;
     let falling = false;
     for (const part of this.tiles) {
-      if (part.state === 'idle' && this.front + this.speed * 0.25 >= part.end) { part.state = 'tell'; audio.play('roll'); }
+      if (part.state === 'idle' && this.front + this.speed * 0.25 >= part.end) { part.state = 'tell'; audio.play('sfx_prop_rug_pull', 1, { pos: part.home }); }
       if (part.state === 'tell') {
         const warning = Math.max(0, Math.min(1, (this.front + this.speed * 0.25 - part.end) / (this.speed * 0.25)));
         part.mesh.rotation.x = warning * Math.PI / 12;
         if (this.front >= part.end) {
           part.state = 'fall'; part.t = 0;
           this.fx?.puff?.(part.home.x, part.home.y, part.home.z, { count: 4, color: 0xd8c0a0, speed: 2 });
-          audio.play('whoosh');
+          audio.play('sfx_prop_rug_pull', 0.9, { pos: part.home, volume: 0.6 });
         }
       }
       if (part.state === 'fall') {
@@ -259,10 +261,13 @@ export class Zipline extends Entity {
   update(dt) {
     this.blockGrabT = Math.max(0, this.blockGrabT - dt);
     const p = this.player;
+    if (this.zipLoop && p.hang?.line !== this) { this.zipLoop = false; audio.stopLoop?.('nobu_zip', 0.15); }
     if (p.hang?.line === this) {
       this.pulley.position.copy(this._delta).multiplyScalar(p.hang.t);
       this.rollT -= dt;
-      if (this.rollT <= 0) { this.rollT += 0.25; audio.play('roll', 1, ZIP_SOUND); }
+      // a 2D loop while Nobu rides the line (key nobu_zip); the old rolling ticks are the fallback
+      this.zipLoop = !!audio.loop?.('sfx_world_zipline_loop', { key: 'nobu_zip' });
+      if (this.rollT <= 0) { this.rollT += 0.25; if (!this.zipLoop) audio.play('roll', 1, ZIP_SOUND); }
       return;
     }
     if (p.hang || p.mode !== 'normal' || p.dead || p.frozen || p.ride || this.blockGrabT > 0 || p.biteT < 0.05 || p.biteT > 0.3) return;
@@ -276,7 +281,7 @@ export class Zipline extends Entity {
     p.body.grounded = false; p.body.ground = null; p.vel.set(0, 0, 0);
     p.airDashT = 0; this.rollT = 0.25;
     this.pulley.position.copy(this._delta).multiplyScalar(t);
-    audio.play('zip');
+    audio.play('sfx_prop_zip', 1, { pos: p.pos });
   }
   onRespawn() {
     if (this.player.hang?.line === this) this.player.hang = null;

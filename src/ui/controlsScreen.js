@@ -54,7 +54,7 @@ export class ControlsScreen {
     this.msg = '';
     // Keyboard keys come straight from keydown, before the game's key map sees them.
     this.input.captureKey = (code) => { if (this.listening) this.listening.code = code; };
-    this.audio?.play?.('menu');
+    this.audio?.play?.('ui_move');
     this.draw();
   }
 
@@ -73,12 +73,12 @@ export class ControlsScreen {
     const res = bind(next, device, action, slot, value);
     if (!res.ok) {
       const why = res.reason === 'reserved' ? `${label} is reserved` : res.reason === 'conflict' ? `${label} is the last ${device === 'keys' ? 'key' : 'button'} of ${actionLabel(res.with).toUpperCase()}` : 'Not bound';
-      this.audio?.play?.('hurt');
+      this.audio?.play?.('ui_error');
       this.stopListening(why);
       return res;
     }
     this._apply(next);
-    this.audio?.play?.('select');
+    this.audio?.play?.('ui_confirm');
     this.stopListening(res.swapped ? `${label}: ${actionLabel(action).toUpperCase()} · swapped with ${actionLabel(res.swapped).toUpperCase()}` : `${label}: ${actionLabel(action).toUpperCase()}`);
     return res;
   }
@@ -110,7 +110,7 @@ export class ControlsScreen {
     if (!unbind(next, device, r.action, slot)) { this.msg = slot === 0 ? 'The first slot cannot be empty' : 'Nothing to clear'; this.draw(); return false; }
     this._apply(next);
     this.msg = 'Cleared';
-    this.audio?.play?.('menu');
+    this.audio?.play?.('ui_move');
     this.draw();
     return true;
   }
@@ -119,7 +119,7 @@ export class ControlsScreen {
     this.save.data.rumble = this.save.data.rumble === false;
     this.save.write();
     if (this.save.data.rumble) this.input.rumble?.(220, 0.6, 0.8); // a sample, like the pause menu's RUMBLE
-    this.audio?.play?.('menu');
+    this.audio?.play?.('ui_move');
     this.draw();
   }
 
@@ -127,14 +127,14 @@ export class ControlsScreen {
     const next = clone(this.controls);
     setDeadzone(next, next.leftDeadzone + dir * DEADZONE_STEP);
     this._apply(next);
-    this.audio?.play?.('menu');
+    this.audio?.play?.('ui_move');
     this.draw();
   }
 
   reset() {
     this._apply(defaultControls());
     this.msg = 'Controls reset to defaults';
-    this.audio?.play?.('select');
+    this.audio?.play?.('ui_confirm');
     this.draw();
   }
 
@@ -149,7 +149,7 @@ export class ControlsScreen {
     this.closed = true;
     this.input.captureKey = null;
     this.ui.clearModal();
-    this.audio?.play?.('menu');
+    this.audio?.play?.('ui_back');
     this.onClose?.();
   }
 
@@ -179,11 +179,11 @@ export class ControlsScreen {
       return;
     }
     const n = this.rows.length;
-    if (up || down) { this.row = (this.row + (down ? 1 : -1) + n) % n; this.msg = ''; this.audio?.play?.('menu'); this.draw(); }
+    if (up || down) { this.row = (this.row + (down ? 1 : -1) + n) % n; this.msg = ''; this.audio?.play?.('ui_move'); this.draw(); }
     const r = this.rows[this.row];
     if (left || right) {
       const d = right ? 1 : -1;
-      if (r.kind === 'bind') { this.col = (this.col + d + COLS.length) % COLS.length; this.audio?.play?.('menu'); this.draw(); }
+      if (r.kind === 'bind') { this.col = (this.col + d + COLS.length) % COLS.length; this.audio?.play?.('ui_move'); this.draw(); }
       else if (r.kind === 'deadzone') this.nudgeDeadzone(d);
       else if (r.kind === 'vibration') this.toggleVibration();
     }

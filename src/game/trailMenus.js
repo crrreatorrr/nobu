@@ -55,21 +55,44 @@ export function notebook(title, body, note = '') {
     '</footer></section>'
   );
 }
+// A slider tick on the bus being set, so the new level is what you hear (throttled to 80 ms).
+let lastTick = 0;
+const TICK_BUS = { masterVol: 'ui', musicVol: 'music', sfxVol: 'sfx', ambVol: 'ambience' };
+function sliderTick(key) {
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (now - lastTick < 80) return;
+  lastTick = now;
+  audio.play('ui_slider_tick', 1, { bus: TICK_BUS[key] });
+}
 function settingsRows(g, category) {
   if (category === 'Audio')
     return [
-      ['musicVol', 'Music'],
-      ['sfxVol', 'Sound effects'],
-    ].map(([key, label]) => ({
-      id: key,
-      label,
-      value: Math.round(save.data[key] * 100) + '%',
-      range: { min: 0, max: 100, step: 10, value: Math.round(save.data[key] * 100) },
-      set(value) {
-        updateOption(key, value / 100);
-        audio.setVolumes(save.data.musicVol, save.data.sfxVol);
-      },
-    }));
+      ...[
+        ['masterVol', 'Master'],
+        ['musicVol', 'Music'],
+        ['sfxVol', 'Sound effects'],
+        ['ambVol', 'Ambience'],
+      ].map(([key, label]) => ({
+        id: key,
+        label,
+        value: Math.round((save.data[key] ?? 1) * 100) + '%',
+        range: { min: 0, max: 100, step: 10, value: Math.round((save.data[key] ?? 1) * 100) },
+        set(value) {
+          updateOption(key, value / 100);
+          audio.setVolumes(save.data.musicVol, save.data.sfxVol, save.data.ambVol, save.data.masterVol);
+          sliderTick(key);
+        },
+      })),
+      action(
+        'mute',
+        'Mute all',
+        () => {
+          updateOption('muted', !save.data.muted);
+          audio.setMuted(save.data.muted);
+        },
+        { value: toggleText(save.data.muted) },
+      ),
+    ];
   if (category === 'Display')
     return [
       action(
@@ -414,7 +437,7 @@ export const TRAIL_METHODS = {
     if (!it || it.locked || it.range) return;
     if (this.trail.page === 'junction') this.junctionFocus = it.id;
     audio.unlock();
-    audio.play('menu');
+    audio.play(it.id === 'back' ? 'ui_back' : 'menu');
     input.clear();
     const page = this.trail;
     it.run();
@@ -439,6 +462,7 @@ export const TRAIL_METHODS = {
         }
     }
     if ((input.pressed('pause') && !input.confirmPressed()) || input.pressed('back')) {
+      audio.play('ui_back');
       this.backTrail();
       return;
     }
@@ -454,6 +478,7 @@ export const TRAIL_METHODS = {
       return;
     }
     if ((dir || side) && controls.length) {
+      audio.play('ui_move');
       controls[(Math.max(0, curr) + (dir || side) + controls.length) % controls.length].focus();
       return;
     }

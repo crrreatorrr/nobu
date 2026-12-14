@@ -26,11 +26,11 @@ it('renders real DOM counts and board silhouettes before stamps, then final type
 it('plays each count tick and stamp once, final oneUp once, with no delayed callbacks after skip',()=>{
  const {screen,stats,plan}=fixture(), play=vi.spyOn(audio,'play').mockImplementation(()=>{});
  soundTally(screen,plan,0,plan.duration);
- expect(play.mock.calls.filter(c=>c[0]==='ticket')).toHaveLength(1);
- expect(play.mock.calls.filter(c=>c[0]==='blip')).toHaveLength(6);
- expect(play.mock.calls.filter(c=>c[0]==='stamp')).toHaveLength(2);
- expect(play.mock.calls.filter(c=>c[0]==='oneUp')).toHaveLength(1);
- expect(play.mock.calls.filter(c=>c[0]==='chainUp')).toHaveLength(1);
+ expect(play.mock.calls.filter(c=>c[0]==='sfx_pickup_ticket')).toHaveLength(1);
+ expect(play.mock.calls.filter(c=>c[0]==='ui_tally_tick')).toHaveLength(6);
+ expect(play.mock.calls.filter(c=>c[0]==='ui_tally_stamp')).toHaveLength(2);
+ expect(play.mock.calls.filter(c=>c[0]==='sfx_pickup_1up')).toHaveLength(1);
+ expect(play.mock.calls.filter(c=>c[0]==='ui_chain_up')).toHaveLength(1);
  const count=play.mock.calls.length; soundTally(screen,plan,plan.duration,plan.duration+1); expect(play).toHaveBeenCalledTimes(count);
  play.mockClear(); drawTally(screen,plan,plan.duration,stats); expect(play).not.toHaveBeenCalled();
 });

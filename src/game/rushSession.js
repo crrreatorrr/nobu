@@ -116,6 +116,10 @@ export class RushSession extends Session {
     g.ui.fade(0, 0);
     await g.ui.hideLoading();
     if (!this._alive(epoch)) return;
+    // The same intro hit as Session.startBoss (SOUND_ARCHITECTURE.md §6.5 step 1).
+    audio.play('bossRoar');
+    audio.play('stg_boss_intro');
+    audio.play('sfx_boss_intro_impact');
     await this.boss.intro?.();
     if (!this._alive(epoch)) return;
     // Timers run behind the pause menu (Session._resumed): the dialogue waits for the player.
@@ -140,6 +144,7 @@ export class RushSession extends Session {
   async onBossPhase(boss, phase) {
     const epoch = this._epoch, g = this.game;
     if (!this._alive(epoch) || boss !== this.boss || this.dying) return;
+    audio.play('sfx_boss_phase_riser');
     this.busy = true;
     boss.active = false;
     this.projectiles.clear();

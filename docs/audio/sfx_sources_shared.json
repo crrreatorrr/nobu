@@ -1,0 +1,7 @@
+{
+  "sfx_boss_heartbeat_loop": {
+    "status": "existing",
+    "gainDb": -8,
+    "source": { "tool": "elevenlabs", "model": "eleven_text_to_sound_v3", "flow": "3jOmPvrjWMphsQEldbTm", "generation_id": "VfVqy8tEsrfw2vbMkFPX", "pack": "audio-overhaul/shared-pack", "pack_id": "sfx_heartbeat_loop", "note": "Shared generic pack heartbeat (re-cut with a 0.8 s crossfade); 0 credits to nobu (logged under phase0)." }
+  }
+}

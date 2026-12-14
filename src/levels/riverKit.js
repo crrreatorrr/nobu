@@ -16,6 +16,7 @@ export function installRiverKit(k,game,stage){
   if(falls.some(([a,b],i)=>a<d0||b>d1||b<=a||(i>0&&a<falls[i-1][1])))throw Error('Invalid raft falls');
   const span={d0,d1,cfg,falls,boost,floors:[]};cfg.boost=boost;
   let start=d0;for(const [a,b] of [...falls,[d1,d1]]){if(a>start){k.water(start,a,{w:cfg.w,y:cfg.y,color:cfg.color});const floor=k.track.ground(start,a,{u:0,w:cfg.w,dy:cfg.y+.02,visible:false,style:'platform'});floor.raftSpan=span;span.floors.push(floor);}start=b;}
+  for(const[a,b]of falls)k.sound?.('sfx_world_waterfall_loop',0,cfg.y,(a+b)/2); // each raft drop roars
   stage.raftSpans.push(span);stage.raftSpans.sort((a,b)=>a.d0-b.d0);
   if(!stage.raftController)stage.raftController=stage.add(new RaftController(stage,k.track));stage.raftController.addSpan(span);for(const fall of falls)stage.add(new PityLily(stage,k.track,span,fall));return span;
  };

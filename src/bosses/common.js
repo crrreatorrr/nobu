@@ -213,7 +213,7 @@ export class Projectiles {
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set(x, y + 0.25, z);
     addOutline(mesh, G.ringHull);
-    audio.play('stomp');
+    audio.play('sfx_boss_shockwave', 1, { pos: { x, y, z } });
     return this._add({ kind: 'wave', mesh, vel: new THREE.Vector3(), life: maxR / speed, r: 0.2, speed, R: 0.3, cx: x, cz: z, groundY: y, death: 'angel', grace });
   }
 
@@ -229,7 +229,7 @@ export class Projectiles {
     mesh.lookAt(pos.clone().add(dir));
     mesh.scale.setScalar(MISSILE_SCALE);
     addOutline(mesh, G.rocketHull);
-    audio.play('missile');
+    audio.play('sfx_boss_missile', 1, { pos });
     return this._add({ kind: 'missile', mesh, flame, vel: dir.clone().normalize().multiplyScalar(speed), speed, turn, life, r: 0.42, death: 'puff', groundY, biteable: true, t: 0 });
   }
 
@@ -278,7 +278,7 @@ export class Projectiles {
     line.position.y = -0.46;
     mesh.add(line);
     mesh.userData.groundLine = line;
-    audio.play('slash');
+    audio.play('sfx_boss_claw_wave', 1, { pos });
     return this._add({ kind: 'claw', mesh, vel: d.multiplyScalar(speed), dir: d.clone(), life, r: 1.2, groundY, death: 'angel' });
   }
 
@@ -397,7 +397,7 @@ export class Projectiles {
           pr.mesh.position.y = pr.groundY + 0.8 + (1 - f) * 13;
           if (f >= 1 && !pr.landed) {
             pr.landed = true;
-            audio.play('stomp');
+            audio.play('sfx_impact_heavy', 1, { pos: pr.mesh.position });
             this.game.camera.shake(0.25, 0.2);
             this.game.fx.puff(pr.mesh.position.x, pr.groundY + 0.2, pr.mesh.position.z, { count: 6, size: 0.5, color: 0xe8e0ff, speed: 3 });
             const d = Math.hypot(p.pos.x - pr.mesh.position.x, p.pos.z - pr.mesh.position.z);
@@ -427,7 +427,7 @@ export class Projectiles {
         }
         if (biting && pr.mesh.position.distanceTo(_bite.set(p.pos.x + p.forward.x * 0.75, p.pos.y + 0.75, p.pos.z + p.forward.z * 0.75)) < 1.1 * biteMult) {
           this.game.fx.explosion(pr.mesh.position.x, pr.mesh.position.y - 0.5, pr.mesh.position.z, { radius: 1.2 });
-          audio.play('chompHit');
+          audio.play('sfx_nobu_bite_hit', 1, { pos: pr.mesh.position });
           pr.life = 0;
         } else if (pc.distanceTo(pr.mesh.position) < pr.r + 0.38 || pr.mesh.position.y < pr.groundY + 0.25 || pr.life <= 0) {
           if (pr.coned) { if (pc.distanceTo(pr.mesh.position) < 0.7) p.cone(3); }
@@ -440,7 +440,7 @@ export class Projectiles {
         m.addScaledVector(pr.vel, dt);
         if (m.y < pr.groundY + 0.52) {
           m.y = pr.groundY + 0.52;
-          if (pr.vel.y < -2) audio.play('knock');
+          if (pr.vel.y < -2) audio.play('sfx_enemy_knock', 1, { pos: m });
           pr.vel.y = Math.abs(pr.vel.y) * 0.45;
           pr.vel.x *= 0.7; pr.vel.z *= 0.7;
           pr.landed = true;
@@ -474,7 +474,7 @@ export class Projectiles {
         let bounced = false;
         if (Math.abs(m.x) > pr.bound) { m.x = Math.sign(m.x) * pr.bound; pr.vel.x *= -1; bounced = true; }
         if (Math.abs(m.z) > pr.bound) { m.z = Math.sign(m.z) * pr.bound; pr.vel.z *= -1; bounced = true; }
-        if (bounced) { audio.play('boing'); this.game.fx.dust(m.x, pr.groundY, m.z, { count: 4, size: 0.4, color: 0xf0d0a0, speed: 2 }); }
+        if (bounced) { audio.play('sfx_prop_boing', 1, { pos: m }); this.game.fx.dust(m.x, pr.groundY, m.z, { count: 4, size: 0.4, color: 0xf0d0a0, speed: 2 }); }
         // roll: spin around the axis perpendicular to travel
         const sp = pr.vel.length();
         const axis = _axis.set(pr.vel.z, 0, -pr.vel.x).normalize();
@@ -509,7 +509,7 @@ export class Projectiles {
           const bc = _bite.set(p.pos.x + f.x * 0.75, p.pos.y + 0.75, p.pos.z + f.z * 0.75);
           if (bc.distanceTo(pr.mesh.position) < 1.1 * biteMult) {
             this.game.fx.burst(pr.mesh.position.x, pr.mesh.position.y, pr.mesh.position.z, { count: 8, colors: [0xc8742a, 0xa85a20], size: 0.12 });
-            audio.play('chompHit');
+            audio.play('sfx_nobu_bite_hit', 1, { pos: pr.mesh.position });
             pr.life = 0;
           }
         }
@@ -544,7 +544,7 @@ export class Projectiles {
   _boom(at, radius, groundY) {
     const p = this.game.player;
     this.game.fx.explosion(at.x, Math.max(groundY, at.y - 0.6), at.z, { radius });
-    audio.play('explosion');
+    audio.play('sfx_explosion', 1, { pos: at });
     this.game.camera.shake(0.35, 0.3);
     const d = Math.hypot(p.pos.x - at.x, p.pos.z - at.z);
     if (!p.dead && d < radius && Math.abs(p.pos.y + 0.6 - at.y) < radius + 0.6) p.hurt('puff', at.x, at.z);
@@ -622,6 +622,8 @@ function slashTexture() {
 }
 
 // ---------- Boss base ----------
+/** Each boss's signature voice (manifest `legacyResolvers.bossRoar`). */
+export const BOSS_VOICE = Object.freeze({ bird: 'vo_boss_bird_screech', cat: 'vo_boss_cat_yowl', cone: 'vo_boss_cone_roar', titan: 'vo_boss_titan_voice', queen: 'vo_boss_queen_laugh' });
 export class Boss extends Entity {
   constructor(stage, x, y, z, { name, portrait, key }) {
     super(stage, x, y, z);
@@ -647,6 +649,7 @@ export class Boss extends Entity {
     this.meshes = [];
     // rechargeable ultimate: the SPECIAL gauge fills over time (faster each phase, and a bit with every hit)
     this.charge = 0;
+    this.musicMood = null; // read by the music director (dark, frenzy, void, crash; null = normal)
     this.chargeTimes = ULT_CHARGE.slice(); // Old [0, 26, 20, 15], seconds per phase.
     this.ulting = false;
     // evolution: every new stage the boss transforms (cinematic + new parts + aura) and hits harder and faster
@@ -694,7 +697,7 @@ export class Boss extends Entity {
     this.clearChain();
     return new Promise((resolve) => {
       this.evolving = { n, t: 0, resolve, burst: false };
-      audio.play('charge');
+      this.cue('sfx_boss_evolve_charge');
       const c = this.stageColors[n] || 0xffd23f;
       this.pillar ||= new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 24, 24, 1, true), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
       this.pillar.material.color.setHex(c);
@@ -733,8 +736,8 @@ export class Boss extends Entity {
         this.fx.flash(p.x, p.y + 1.5, p.z, { size: 9, color: 0xffffff, life: 0.35 });
         this.fx.sparkle(p.x, p.y + 1.5, p.z, { count: 30, color: c, size: 0.9, speed: 9 });
         this.game.camera.shake(0.9, 0.7);
-        audio.play('explosion');
-        audio.play('bossRoar');
+        this.cue('sfx_boss_evolve_burst');
+        this.roar();
       }
       // springy settle into the new size; the pillar fades
       const k = Math.min(1, (E.t - CHARGE) / (END - CHARGE));
@@ -783,6 +786,14 @@ export class Boss extends Entity {
 
   get ultReady() { return this.charge >= 1 && !this.ulting; }
 
+  // ---------- sound ----------
+  /** A boss one-shot placed at the boss (3D). Pass opts.entity instead for long sounds that should follow it. */
+  cue(id, p = 1, opts = {}) { audio.play(id, p, opts.entity ? opts : { pos: this.pos, ...opts }); }
+  /** The boss's signature voice (what the legacy `bossRoar` resolves to for this boss). */
+  roar(p = 1) { this.cue(BOSS_VOICE[this.key] ?? 'bossRoar', p); }
+  /** Keeps a boss loop alive this frame (no-op until the sample engine has it). */
+  hum(id, key = this, opts = {}) { return audio.loop?.(id, { key, entity: this, ...opts }) ?? false; }
+
   // call when the ultimate starts / ends
   beginUlt() { this.clearChain(); this.ulting = true; }
   endUlt() { this.ulting = false; this.charge = 0; }
@@ -830,7 +841,7 @@ export class Boss extends Entity {
     this.hitCool = 0.6;
     this.flashT = 0.5;
     this.vulnerable = false;
-    audio.play('bossHit');
+    this.cue('sfx_boss_hit');
     this.game.camera.shake(0.6, 0.4);
     this.game.hitFeedback?.('bossHit');
     this.fx.sparkle(this.pos.x, this.pos.y + 1.5, this.pos.z, { count: 18, color: 0xffffff, size: 0.9, speed: 6 });
@@ -857,6 +868,7 @@ export class Boss extends Entity {
     this.flashT = 0;
     this.ulting = false;
     this.charge = 0;
+    this.musicMood = null;
     this.evolving = null;
     if (this.pillar) this.stage.scene.remove(this.pillar);
     this.setStageLook(phase);
@@ -879,7 +891,7 @@ export class Boss extends Entity {
     // the ultimate recharges silently: no gauge on screen, the boss's own shimmer is the only tell
     if (this.active && !this.defeated && !this.ulting && this.charge < 1) {
       this.charge = Math.min(1, this.charge + dt / this.chargeTimes[Math.min(this.stages, this.phase)]);
-      if (this.charge >= 1) audio.play('charge');
+      if (this.charge >= 1) audio.play('sfx_boss_ult_ready');
     }
     this.stageAura(dt);
     // gauge full: a warning shimmer until the boss gets the chance to unleash it

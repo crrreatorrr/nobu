@@ -72,9 +72,12 @@ describe('save v3 migration', () => {
       trials: { 1: { best: 51.23456, ms: 51235, medal: 'gold', at: 123, deaths: 2, freezeMs: 3000, pid: 'p' } } };
     load(prior);
     for (const key of ['lives', 'tickets', 'seenIntro', 'finished', 'lastLevel', 'tutorials', 'nobuModel',
-      'pixelated', 'godMode', 'loadout', 'bonus', 'colorBones', 'musicVol', 'sfxVol', 'trials']) {
+      'pixelated', 'godMode', 'loadout', 'bonus', 'colorBones', 'trials']) {
       expect(save.data[key], key).toEqual(key === 'trials' ? { 1: { ...prior.trials[1], layout: 1, godUsed: false, bestEligibleMs: 51235 } } : prior[key]);
     }
+    // Linear gains from before the v² curve become the slider positions with the same gain.
+    expect(save.data.musicVol).toBeCloseTo(Math.sqrt(prior.musicVol), 12);
+    expect(save.data.sfxVol).toBeCloseTo(Math.sqrt(prior.sfxVol), 12);
   });
 
   it('retains the v1 crisp-rendering migration and never mutates its input', () => {
@@ -221,9 +224,53 @@ describe('volume settings', () => {
   });
 
   it('keeps volumes in range and falls back to the defaults for a value that is not a number', () => {
-    load({ v: 3, musicVol: 0.3, sfxVol: 0 });
+    load({ v: 3, volCurve: 2, musicVol: 0.3, sfxVol: 0 });
     expect(save.data).toMatchObject({ musicVol: 0.3, sfxVol: 0 });
-    load({ v: 3, musicVol: 'loud', sfxVol: null });
-    expect(save.data).toMatchObject({ musicVol: 0.6, sfxVol: 0.8 });
+    load({ v: 3, volCurve: 2, musicVol: 'loud', sfxVol: null });
+    expect(save.data).toMatchObject({ musicVol: 0.77, sfxVol: 0.89 });
+  });
+
+  it('gives old saves and old settings the Ambience and Mute defaults', () => {
+    load({ v: 2, unlocked: 2, volCurve: 2, musicVol: 0.3, sfxVol: 0.5 });
+    expect(save.data).toMatchObject({ masterVol: 1, musicVol: 0.3, sfxVol: 0.5, ambVol: 0.7, muted: false });
+    localStorage.clear();
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ volCurve: 2, musicVol: 0.4, sfxVol: 0.9, rumble: false }));
+    save.load();
+    expect(save.data).toMatchObject({ masterVol: 1, musicVol: 0.4, sfxVol: 0.9, ambVol: 0.7, muted: false, rumble: false });
+  });
+
+  it('converts linear volumes from before the v² curve once, keeping the same gain', () => {
+    localStorage.clear();
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ musicVol: 0.36, sfxVol: 0.64 }));
+    save.load();
+    expect(save.data.musicVol).toBeCloseTo(0.6, 12);
+    expect(save.data.sfxVol).toBeCloseTo(0.8, 12);
+    expect(save.data.volCurve).toBe(2);
+    save.write();
+    save.load(); // the stored record now carries volCurve: 2, so a second load converts nothing
+    expect(save.data.musicVol).toBeCloseTo(0.6, 12);
+    expect(save.data.sfxVol).toBeCloseTo(0.8, 12);
+  });
+
+  it('clamps Master and Ambience like the other volumes and keeps Mute only for an explicit true', () => {
+    load({ v: 3, masterVol: 3, ambVol: 9, muted: 'yes' });
+    expect(save.data).toMatchObject({ masterVol: 1, ambVol: 1, muted: false });
+    load({ v: 3, masterVol: -1, ambVol: -2, muted: 1 });
+    expect(save.data).toMatchObject({ masterVol: 0, ambVol: 0, muted: false });
+    load({ v: 3, masterVol: null, ambVol: 'quiet', muted: true });
+    expect(save.data).toMatchObject({ masterVol: 1, ambVol: 0.7, muted: true });
+  });
+
+  it('persists every audio setting through the settings record, and New Game keeps them', () => {
+    localStorage.clear();
+    save.load();
+    Object.assign(save.data, { masterVol: 0.4, musicVol: 0.1, sfxVol: 0.2, ambVol: 0.3, muted: true });
+    save.write();
+    expect(JSON.parse(localStorage.getItem(SETTINGS_KEY))).toMatchObject({ masterVol: 0.4, musicVol: 0.1, sfxVol: 0.2, ambVol: 0.3, muted: true });
+    save.load();
+    expect(save.data).toMatchObject({ masterVol: 0.4, musicVol: 0.1, sfxVol: 0.2, ambVol: 0.3, muted: true });
+    save.reset();
+    save.load();
+    expect(save.data).toMatchObject({ masterVol: 0.4, musicVol: 0.1, sfxVol: 0.2, ambVol: 0.3, muted: true });
   });
 });

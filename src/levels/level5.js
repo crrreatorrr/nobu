@@ -70,6 +70,7 @@ export function buildLevel5(game,stage,tickets,{corrections=true,sealed=true,dec
  stage.timedPatterns.push(pipelineBidPattern({corrections}),...pipelineLiquidationPatterns());
  const moonProtection=buildPipelineMoon(stage,track,k),{ledge:moon,hidden}=moonProtection;
  stage.add(new PipelineAtmosphere(stage,flood));
+ k.soundLine('sfx_world_drain_hum_loop',0,2,284,332); // the chimney pipe hums around Nobu
  if(decor){
   const candles=new THREE.Group(),bodyGeo=new THREE.BoxGeometry(1,1,1),wickGeo=new THREE.BoxGeometry(.04,.2,.04);
   const colors=[0x4ade80,0xff4a5a].map(color=>new THREE.MeshBasicMaterial({color})),wickMaterial=new THREE.MeshBasicMaterial({color:0xdce5e3});stage.scene.add(candles);

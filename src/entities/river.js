@@ -19,7 +19,9 @@ export class Whirlpool extends Entity {
  }
  update(dt){
   this.foam.rotation.z-=dt*.6*(this.track.mirror?-1:1);const p=this.player,dx=this.pos.x-p.pos.x,dz=this.pos.z-p.pos.z,dist=Math.hypot(dx,dz),near=dist<this.r+2;
-  if(near&&!this.entered)audio.play('suck',.45);this.entered=near;
+  // the vortex loops while in earshot; the synth suck on entering is its fallback
+  const looping=this.distToPlayer()<30&&!!audio.loop?.('sfx_world_whirlpool_loop',{key:this,entity:this});
+  if(near&&!this.entered&&!looping)audio.play('suck',.45);this.entered=near;
   const water=surfaceY(this.track,p.body.s??this.d);if(dist<this.r&&p.pos.y<water+2&&!p.dead&&!p.frozen){const force=this.pull*raftHelp(this.session).force*clamp(1.4-dist/this.r,.3,1.2);if(dist>.001)addPush(p,dx/dist*force,dz/dist*force);if(dist<this.kill&&p.body.grounded&&Math.abs(p.pos.y-water)<.3)p.hurt('whirl');}
   this.emit-=dt;if(near&&this.emit<=0){this.emit=.5;this.fx?.dust?.(this.pos.x,this.pos.y,this.pos.z,{count:1,size:.3,color:0x9a8aa8,speed:.5,life:.5});}
  }
@@ -34,7 +36,7 @@ export class Outflow extends Entity {
  stateAt(time){const t=time+this.phase,tau=((t%this.period)+this.period)%this.period;return{on:tau<this.period*.45-1e-9,tell:tau+1e-9>=this.period-.8,cycle:Math.floor(t/this.period),tau};}
  update(dt){
   const state=this.stateAt(this.stage.time||0),p=this.player,near=this.distToPlayer()<18;this.spray.visible=state.on||state.tell;this.spray.scale.setScalar(state.on?1:.3);this.pipe.material.emissive.setHex(state.tell?0x224c3c:0);
-  if(state.tell&&this.told!==state.cycle){this.told=state.cycle;if(near)audio.play('gurgle',.5);}
+  if(state.tell&&this.told!==state.cycle){this.told=state.cycle;if(near)audio.play('sfx_world_outflow_gurgle',.5);}
   const s=p.body.s??0,u=p.body.u??0,inStrip=this.side==='left'?u>=this.bank&&u<=this.bank+this.width:u<=this.bank&&u>=this.bank-this.width;
   if(state.on&&Math.abs(s-this.d)<=this.len/2&&inStrip&&p.pos.y<surfaceY(this.track,s)+2.4&&!p.dead&&!p.frozen){const right=this.track.right(this.d,new THREE.Vector3()),sign=this.side==='left'?1:-1,force=this.push*raftHelp(this.session).force;addPush(p,right.x*sign*force,right.z*sign*force);}
   this.emit-=dt;if(near&&this.emit<=0&&(state.on||state.tell)){this.emit=state.on?.08:.25;this.fx?.dust?.(this.pos.x,this.pos.y,this.pos.z,{count:1,size:state.on?.3:.15,color:0xd9f2e7,speed:state.on?3:.4,life:.5});}
@@ -48,7 +50,8 @@ export class Slick extends Entity {
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();this.surface=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x4a3a5a,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));this.obj.add(this.surface);this.dispose=ownRiverRoot(stage,this.obj);
  }
  update(dt){const p=this.player,s=p.body.s??0,u=p.body.u??0;this.surface.material.opacity=.68+Math.sin((this.stage.time||0)*1.2)*.07;if(p.ride?.meshKind==='raft'&&s>=this.d0&&s<=this.d1&&Math.abs(u-this.x)<=this.w/2&&p.pos.y<surfaceY(this.track,s)+.65){p.ride.slick=.25;p.ride.slickFresh=true;}
-  this.loop-=dt;if(this.loop<=0&&this.distToPlayer()<8){this.loop=1.4;audio.play('sizzle',.2);}
+  const near=this.distToPlayer()<14,looping=near&&!!audio.loop?.('sfx_world_slick_sizzle_loop',{key:this,entity:this});
+  this.loop-=dt;if(!looping&&this.loop<=0&&this.distToPlayer()<8){this.loop=1.4;audio.play('sizzle',.2);}
  }
 }
 export class DriftLog extends Hazard {

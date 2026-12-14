@@ -1,0 +1,2823 @@
+{
+ "ui_move": {
+  "node_id": "Kl85Zz3NGXs826FKwAr0",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_confirm": {
+  "node_id": "OPVnV9BiDlgUFZBgVnLf",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_back": {
+  "node_id": "15nfmqe60YGy5k0IuHRZ",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_pause_open": {
+  "node_id": "5AkEbM3LXQV4eR2CIy7c",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "ui_pause_close": {
+  "node_id": "BdSfpT17PEIeXYTLAEaH",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_error": {
+  "node_id": "UrTgPTED38PwxuuKv7KI",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_dialog_advance": {
+  "node_id": "K9uvhR91g62IsNrBKygN",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_cutscene_panel": {
+  "node_id": "YE6KT1EFdt7AH8XPomSJ",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "ui_tally_tick": {
+  "node_id": "j4OXkRdG2GYqIhOELLQ4",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_tally_stamp": {
+  "node_id": "z4dFem49HG0iRQc4KCR9",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_chain_up": {
+  "node_id": "wkH0gqJsQlOTOgNswykD",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "ui_banner": {
+  "node_id": "aMfidIh6QYrBlIGB8V40",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "ui_exchange_ok": {
+  "node_id": "jshFHJHKgb3PDnHzOWsC",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "ui_slider_tick": {
+  "node_id": "XcdcETyEeE4a9Rsit5rg",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_trial_tick": {
+  "node_id": "xt96EDUVHdSvBvxbr4X3",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "ui_unlock": {
+  "node_id": "LfkYHjvH00snkEHsgQBq",
+  "group": "ui",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_nobu_step_grass_01": {
+  "node_id": "chemNz9o4cigAwFqQeFk",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_grass_02": {
+  "node_id": "SKrc466N28GAAdfTrt7K",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_grass_03": {
+  "node_id": "FnHcaRH0tZ4jfcNFpWnd",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_grass_04": {
+  "node_id": "VnnXKiRRnVUy6AA7p1GX",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_wood_01": {
+  "node_id": "WKcBF6Dzt1BPDHAnvVF3",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_wood_02": {
+  "node_id": "E6xZGzT6daGdcQbqrgVE",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_wood_03": {
+  "node_id": "z7lc8zAPlkp01zWhEa5H",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_wood_04": {
+  "node_id": "5xE6KEOeTXjrwzYykbm2",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_sand_01": {
+  "node_id": "1T7YBBLWw4ct6FrOi3K7",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_sand_02": {
+  "node_id": "gOz5YGTyF6Fou7ksbYX7",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_sand_03": {
+  "node_id": "tW2abrqLnxl7vV69QoVn",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_sand_04": {
+  "node_id": "gjizkOMhWIMyCkLpaNPP",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_metal_01": {
+  "node_id": "ORD5Bm0JFACfcCzekV76",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_metal_02": {
+  "node_id": "MTWyRjmWYgBiSoWV291Q",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_metal_03": {
+  "node_id": "aFTXMaW7dV2akYXgoegR",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_metal_04": {
+  "node_id": "ipODZvRHPb2jbTF382Qk",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_tile_01": {
+  "node_id": "UjNIgjzRu8uMf7Nw7ocH",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_tile_02": {
+  "node_id": "mERNKV35ny7iLdmeVdPc",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_tile_03": {
+  "node_id": "THpe6GitgjrXOwGKTBzc",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_tile_04": {
+  "node_id": "dCya7io89N2H5zi8Cnx3",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_rock_01": {
+  "node_id": "Smi5H8HXlMJD7LqqRCug",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_rock_02": {
+  "node_id": "v5WPrEptU80YgTNjNkT7",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_rock_03": {
+  "node_id": "wks3sS7FPlrI6yMFXSh5",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_rock_04": {
+  "node_id": "xMviozWKwEjigCQtOhnV",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_grating_01": {
+  "node_id": "SPsGuIIJXOJ0cRQa3ZpJ",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_grating_02": {
+  "node_id": "FkWdWcmVu0LknyFz0OUw",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_grating_03": {
+  "node_id": "TLaaImnrfbq70d05HEnA",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_grating_04": {
+  "node_id": "XKtqKrY5BXDbGRwd7MjI",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_carpet_01": {
+  "node_id": "ejSBWnEoHtdTV1G4MmTL",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_carpet_02": {
+  "node_id": "kZPrLJCH5z0sK8ZAooP2",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_carpet_03": {
+  "node_id": "YIltGJK3McYqVef3G5dT",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_step_carpet_04": {
+  "node_id": "2NIOuw4riCWr4bFYigGR",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_jump_01": {
+  "node_id": "2hJwYhWYQgWWyaKT9zKv",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_jump_02": {
+  "node_id": "HTE38RPRptFjYZJpacWN",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_jump_03": {
+  "node_id": "sNegxusLjBYMgWNGnDV2",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_jump_double": {
+  "node_id": "qo0wuLbKscecNPRJVqM7",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_jump_long": {
+  "node_id": "jgqD8CSVRAuuCohO4GgR",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.9,
+  "loop": false
+ },
+ "sfx_nobu_moon_charge": {
+  "node_id": "Nk7Gt8ZcvYVlrdvkmB97",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_nobu_moon_launch": {
+  "node_id": "blPkHIOUFrOAxqxgPUe9",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_nobu_glide_loop": {
+  "node_id": "0PewnfYk0rn27jQsBrmX",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_nobu_land_soft": {
+  "node_id": "hTYn4rWg7u08nzHrh0rr",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_land_01": {
+  "node_id": "xZUNyxmzqgFhGXWAWlde",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_land_02": {
+  "node_id": "pto5yrfkcBpF94bkNA6z",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_land_03": {
+  "node_id": "Oz4ouRZptBLECekgA1nm",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_land_hard": {
+  "node_id": "SMDvlXT70vPbcSIjKSW0",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_nobu_splash": {
+  "node_id": "FFfCXLKZfVLBOkX9qGgW",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_nobu_bite": {
+  "node_id": "WMrGhq9fy3M1EitWTfzk",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_bite_hit_01": {
+  "node_id": "IkzTdnFwicSPI4mXtIBh",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_bite_hit_02": {
+  "node_id": "ScDYTaF8zXeYbgPMZMbQ",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_bite_hit_03": {
+  "node_id": "qhBmxUXicCProTcwyTvk",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_bite_miss": {
+  "node_id": "zfbdOBW79KIXpsX5CCKR",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_slide_start": {
+  "node_id": "IhD1Px6avjEPG7Z6d6K5",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_slide_end": {
+  "node_id": "beycFdrVj2ZtgEes7xD9",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_dust_dash": {
+  "node_id": "ZDyfOKKeNHhlML7mekGv",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_nobu_zoomies_arm": {
+  "node_id": "Gon1w3WR5vFw47Q4rHwf",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_nobu_zoomies_loop": {
+  "node_id": "dfe9FHeWBkVGvL5tWCpG",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_nobu_flop_windup": {
+  "node_id": "cB2YOWnQheGt9f7nKeYl",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_nobu_flop_whistle": {
+  "node_id": "EnS3f6faDAPTogIx4d8f",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_nobu_flop_impact": {
+  "node_id": "YagDMnCUgBE9WFNVodNP",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_nobu_bark_01": {
+  "node_id": "wNjKlOlngKFE18qQoSqg",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_bark_02": {
+  "node_id": "143VtOW8pXeU4P8c8A0a",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_bark_03": {
+  "node_id": "RBK2UChsqIXHHmeGxeL1",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_bark_04": {
+  "node_id": "42ikXV5iD22DN4RsS8Iv",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_bark_spell": {
+  "node_id": "Jf1oq4nGncMj2l6f19ri",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_nobu_air_dash": {
+  "node_id": "2GIMQoNnTaSNwZnSBcsl",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_hurt_01": {
+  "node_id": "yBh0i5h498E8PeCjdjQi",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_hurt_02": {
+  "node_id": "tcGnh2xROOgjdOojKtOV",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_hurt_03": {
+  "node_id": "skPg12qJh7OkgrWSey7r",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_nobu_death": {
+  "node_id": "YEVTgQ8WuiZ4wGFm9fe5",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_nobu_death_angel": {
+  "node_id": "oB2O7VrMYIZwdEZVCZE5",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_nobu_death_cone": {
+  "node_id": "zei0mbYlk7MWE1PeltL6",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_nobu_death_flat": {
+  "node_id": "iUrD5fNWw4AwDFSNrvcI",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_death_fall": {
+  "node_id": "dO9gY6P1yVqP6KlnlEDm",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_nobu_death_rug": {
+  "node_id": "PsJfSY4QhY4nD9bnLUdO",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_nobu_respawn": {
+  "node_id": "vLbYUe3vDrjbGioGd5XL",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_nobu_pant_loop_01": {
+  "node_id": "6AAMKid96jf5y7rc753I",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_nobu_pant_loop_02": {
+  "node_id": "H1rXpNhJsVjxC2QCpZhQ",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_nobu_pant_loop_03": {
+  "node_id": "Rhn1CU4CEEaFaIbDOCLe",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_nobu_idle_scratch": {
+  "node_id": "54kNdZDmt04reFCIUcot",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_nobu_idle_yawn": {
+  "node_id": "ArMiWBTZf2cns9yPL4fM",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_nobu_idle_tail_snaps": {
+  "node_id": "AgWAk2mUHFODJWsqksQn",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_nobu_idle_sniff": {
+  "node_id": "aFPqVjefdUpIWbv0lwG4",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_nobu_victory_bark": {
+  "node_id": "G0gfqNAMqt7MY8dHmeTc",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_nobu_raft_paddle": {
+  "node_id": "n0SFopfyAI4Si22njSxF",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_nobu_vacuum_ride_loop": {
+  "node_id": "5LFpWFnUcse52rhnd6Xq",
+  "group": "nobu",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_dog_shiba_bark_01": {
+  "node_id": "jpYK14VtC32wn2lEMAFh",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_dog_shiba_bark_02": {
+  "node_id": "7ivwWkgsHeo8yeCqqH7r",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.9,
+  "loop": false
+ },
+ "sfx_dog_shiba_bark_03": {
+  "node_id": "KkRzzEbxISEcPx9nbr5n",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_dog_shiba_bark_04": {
+  "node_id": "nRGCOM2r60KdVG0xNinT",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_shiba_bark_05": {
+  "node_id": "l3mv6Fs5pLmoVrUdzgLJ",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_corgi_bark_01": {
+  "node_id": "Uf0KQif2Ku0LBx6KtU0o",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_dog_corgi_bark_02": {
+  "node_id": "ebW24wjoQEcBtrJBnuSS",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.9,
+  "loop": false
+ },
+ "sfx_dog_corgi_bark_03": {
+  "node_id": "rJHaXwU8qa0SAVylDJkq",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_dog_corgi_bark_04": {
+  "node_id": "avdzZWcSr57oiOtyWU0D",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_corgi_bark_05": {
+  "node_id": "DKkOUqlnaSd0CkmENXgm",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_pug_bark_01": {
+  "node_id": "rDPQVMz8TrcRdKY66mxn",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_dog_pug_bark_02": {
+  "node_id": "ayXrGTeSIDDH7nNRZEOy",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.9,
+  "loop": false
+ },
+ "sfx_dog_pug_bark_03": {
+  "node_id": "IeFwHhlwNRGU5qNXqZT2",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_dog_pug_bark_04": {
+  "node_id": "reVtzmJITRFlvn5FvI4n",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_pug_bark_05": {
+  "node_id": "e6UxIA7cj4yVVktX5c32",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_dalmatian_bark_01": {
+  "node_id": "6ikldvIREUdmtRw7h8iT",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_dog_dalmatian_bark_02": {
+  "node_id": "t0cPuRHAV514v4l1T0fN",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.9,
+  "loop": false
+ },
+ "sfx_dog_dalmatian_bark_03": {
+  "node_id": "WOn7acc05bHjFuhUvZSj",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_dog_dalmatian_bark_04": {
+  "node_id": "SxceV6a0dBp6YhJTL5Yh",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_dalmatian_bark_05": {
+  "node_id": "HgqC5Buf6AmCcOuaQLXB",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_shiba_whimper": {
+  "node_id": "fmhU1sQoFGVZQpxLBQwB",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_corgi_whimper": {
+  "node_id": "U2zhOsbZUIx9YbuLLGni",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_pug_whimper": {
+  "node_id": "LZ1ESbIvFSCPQgmG9qrV",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_dalmatian_whimper": {
+  "node_id": "bLhjUkP2aJ6EHM0ui8MN",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_celebrate_01": {
+  "node_id": "PBawqUwG58XlFW0eRmu5",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_dog_celebrate_02": {
+  "node_id": "JryASQCqPbliA1T0etVQ",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_dog_celebrate_03": {
+  "node_id": "qDrO4ls67mOI9xBhuUwH",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_celebrate_04": {
+  "node_id": "xhdeNVagCkCIf4pEkHjH",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_celebrate_05": {
+  "node_id": "gT5AWA30WJlrLiSwzmmw",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_dog_celebrate_06": {
+  "node_id": "EAr6kSN4vwod5vIGSYrp",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_zoomies_runoff": {
+  "node_id": "m8x0PczTNvQFEVzoziip",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dog_vanish": {
+  "node_id": "qPjHFDYMNPNK3WjyBkEv",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_kennel_bark_01": {
+  "node_id": "E2oJB9splReF5dvqgiCD",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_kennel_bark_02": {
+  "node_id": "P5bgwuyaSbnDVzdbum2i",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_kennel_bark_03": {
+  "node_id": "4dLZ8564iJDqG6pXBMbd",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_kennel_bark_04": {
+  "node_id": "ulRmtktf68G2jw3ymKLI",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_kennel_jukebox": {
+  "node_id": "7Icz0xnjVmq5XN643koz",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_kennel_golden_reveal": {
+  "node_id": "vbOhHNy6luyWjiIbAswz",
+  "group": "dogs",
+  "takes": 1,
+  "duration_seconds": 2.5,
+  "loop": false
+ },
+ "sfx_pickup_ticket_01": {
+  "node_id": "Z7AO7GkfHpGUzdAtqtiy",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_pickup_ticket_02": {
+  "node_id": "PjT0pk5T7iPvf9XiLcJG",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_pickup_ticket_03": {
+  "node_id": "XlaMwyfdoXMyjHOPWrL9",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_pickup_ticket_burst": {
+  "node_id": "xipX1AWQYpT9XPSRXn5h",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_pickup_bone": {
+  "node_id": "yGKUNG8usl8ZEYHZubIc",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_pickup_1up": {
+  "node_id": "fURy0w0nTC9jKr1XXPsG",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_pickup_mask": {
+  "node_id": "7gCyz8LIClAHpq5UiD0C",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_mask_lost": {
+  "node_id": "FvAandmXAjFC0a5wrm4G",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_pickup_invincible": {
+  "node_id": "fVlSXOwXughGkt6nLo0y",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_invincible_end": {
+  "node_id": "uKflfUm2jVfmyigsKnmm",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_pickup_checkpoint": {
+  "node_id": "S1It1c22pdYvW8BEhTkQ",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_checkpoint_lost": {
+  "node_id": "H2rJO6I6FSyJwdQ91eQz",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_pickup_polaroid": {
+  "node_id": "rb3EbA1U5SxqycTWtz8Q",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_pickup_secret": {
+  "node_id": "A4ylfU6E5GvvwLA4det7",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_pickup_freeze": {
+  "node_id": "beFbKjt3Mz6kI2QbR0jt",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_pickup_chime": {
+  "node_id": "U9ZVLXXE7tWnH2Oe0ZoW",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_break_backpack_01": {
+  "node_id": "5vax4hxx1mO8WfO0My13",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_break_backpack_02": {
+  "node_id": "GG4MgzH7a151ZAvMUkNW",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_break_backpack_03": {
+  "node_id": "bTLdxk6Vb6LKYQOS48IM",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_break_rock": {
+  "node_id": "sdF4JLcJIgsPq8bGFDpx",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_break_sphere": {
+  "node_id": "bbCVyqYSgxiWybJAbBPY",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_cone_pop": {
+  "node_id": "VMJUuEwAECe6nyWgu3fv",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_prop_boing_01": {
+  "node_id": "feGDU0OgCzi5RqvDthMF",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_prop_boing_02": {
+  "node_id": "rmNbYVQg4gcr6CfhCGON",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_prop_switch": {
+  "node_id": "nNu4QvUk6vOsBpWJvAIY",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_prop_clang": {
+  "node_id": "ADUodhFlViSmVkISuGrH",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_prop_gate_open": {
+  "node_id": "5ftaVM3mdwn8O5dcxHlj",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_prop_bonk": {
+  "node_id": "Hko4TGSyAlujc0q6QsMJ",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_prop_zip": {
+  "node_id": "uie1rwcpz1KISus2OfPI",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_prop_crumble_shake": {
+  "node_id": "S2z45EIZED8nVNBum3AG",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_prop_crumble_fall": {
+  "node_id": "2Dg32Bwv0ldPkzgJR8zV",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_prop_platform_appear": {
+  "node_id": "BRjENo17GutKJhDhAd0T",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_prop_moving_platform_loop": {
+  "node_id": "1UCEBzB0qtzEqJH8s9w4",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_prop_lily_sink": {
+  "node_id": "qOql3J7RiCyjdvUt0zpE",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_prop_flip_plank": {
+  "node_id": "hK0RkQM9a3M0arrNtPuB",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_prop_rope_bridge": {
+  "node_id": "BEhgmUP0x1FIvgWlLdjO",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_prop_rug_pull": {
+  "node_id": "4p6EoJkN5P4MWlmOhb6m",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_prop_pump_stone": {
+  "node_id": "O2MG5eu16CGEZzTeNDeX",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_prop_timed_tick": {
+  "node_id": "lndjatp9WTGkXdv2ckfl",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_explosion_01": {
+  "node_id": "mLAuZWBjelWxfo9aabHw",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_explosion_02": {
+  "node_id": "VDBthFRgN4KcrZDFQsaJ",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_explosion_03": {
+  "node_id": "q1l27iNIRAdEG5dl8W70",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_ride_crash": {
+  "node_id": "y5vYvPZrXWvgiG6XUmUy",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_whoosh_01": {
+  "node_id": "26ScwiwxcV7yrBCGidAg",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_whoosh_02": {
+  "node_id": "cbisM4I4otvURP9Kcla6",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_whoosh_03": {
+  "node_id": "oqWmjgZ0GDJCYkuHFdkr",
+  "group": "pickups_props",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_enemy_knock_01": {
+  "node_id": "FOSadNo5zs27GSmcg5cn",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_enemy_knock_02": {
+  "node_id": "mYtc0Ba9DYypieTqKuge",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_enemy_knock_03": {
+  "node_id": "xRNjWDnKmc4EwurvQWXr",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_enemy_squash_01": {
+  "node_id": "5TdQ3W0KS7JcnEgAbtot",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_enemy_squash_02": {
+  "node_id": "VMwoBvIG6H5iGHhAANps",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_enemy_squash_03": {
+  "node_id": "c0sdb3iUFTLOZjJM4WS5",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_impact_heavy_01": {
+  "node_id": "4FCrDnXJDbVi8ACgA8qd",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_impact_heavy_02": {
+  "node_id": "c3zaHgkgbdT24DJvfHnE",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_impact_heavy_03": {
+  "node_id": "FgQPdn3kq7tepGbYw1Ci",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_enemy_step_01": {
+  "node_id": "yH9qRx5ZoEbGOILYBNgw",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_enemy_step_02": {
+  "node_id": "cpNSzbDAHE17zF5N4Q3V",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_enemy_broccoli_grumble": {
+  "node_id": "UEZMydyE4g7aFhSN5eC1",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_enemy_trooper_raise": {
+  "node_id": "8qgrG9TOb98Z6NcRREna",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_enemy_squirrel_hop": {
+  "node_id": "NbxWIYQIwZC7HWqIaOWx",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_enemy_drone_loop": {
+  "node_id": "cSAcvZz8vHgpYALXhFih",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_enemy_vacuum_loop": {
+  "node_id": "LlKXYSsioJNK8S4h9m4h",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_enemy_mouse_scurry": {
+  "node_id": "ScgNlzLUMYvSedWgUJox",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_enemy_yarn_roll_loop": {
+  "node_id": "tGg3kl3Vn21ghUwdLlu0",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_enemy_coconut_roll_loop": {
+  "node_id": "JcPO0wGsumQcN4bYDxBj",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_enemy_pillbot_windup": {
+  "node_id": "Bmmgexn55d6mZAMAItqX",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_enemy_pillbot_tumble": {
+  "node_id": "25TWWDU3SGOLIiwMg63N",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_dizzy": {
+  "node_id": "LkdBS8coEV42rAcCbBk8",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_enemy_pillbot_split": {
+  "node_id": "oVBdAVSIABMmeO98XnVO",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_enemy_pumppill_hop": {
+  "node_id": "0zDKP08mUpo0AdRqWvx0",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_enemy_pumppill_land": {
+  "node_id": "QQ5L6XbnEgcuA2CAiOKX",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_enemy_pumppill_graduate": {
+  "node_id": "wCyKpuJcFIjs1sb2mTC2",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_enemy_pumppill_dump": {
+  "node_id": "N58EkOzOCP0QGHDpqNoA",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_enemy_lid_clang": {
+  "node_id": "oyra28Nmr7lbD2IvNLoY",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_enemy_shell_flip": {
+  "node_id": "kYlftOiouiJn7ZBbEDRc",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_enemy_shell_wobble": {
+  "node_id": "P0fClegip5tSbTqZqnOR",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_enemy_dustbunny_drop": {
+  "node_id": "HQHKff1HQFTetG9MLiPN",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_enemy_tntcat_fuse": {
+  "node_id": "TxGVmcHiAhQw5cTqIozq",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_enemy_tntcat_pounce": {
+  "node_id": "rVn1lCJyMUw1SI5Jg3Ch",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_chaser_cat_paw_01": {
+  "node_id": "shyZxqhvKOMfXRW99oSr",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_chaser_cat_paw_02": {
+  "node_id": "7A1dRTumwVN4RJfhTdmQ",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_chaser_smog_wall_loop": {
+  "node_id": "uI9uL90MnPcKh6tIFKK5",
+  "group": "enemies",
+  "takes": 1,
+  "duration_seconds": 6,
+  "loop": true
+ },
+ "sfx_world_steam_loop": {
+  "node_id": "TQQO4LRWN00GCr7uA9Ox",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 5,
+  "loop": true
+ },
+ "sfx_world_steam_burst": {
+  "node_id": "nXaIyDm1VZMPlSdA3JIO",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_world_vat_bubble_loop": {
+  "node_id": "BTYM7feSIa2qF60vepu9",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 5,
+  "loop": true
+ },
+ "sfx_world_fan_loop": {
+  "node_id": "QbEcML2mjoiS2pajgg9j",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_world_conveyor_loop": {
+  "node_id": "neijSVyjpDIdKqFc7fH2",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 5,
+  "loop": true
+ },
+ "sfx_world_alarm_beep": {
+  "node_id": "0xlXDMwFtM7YEHu0JHK0",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_world_crusher_rise": {
+  "node_id": "1VZYaOupw84WiFeSPeQS",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_world_crusher_slam_01": {
+  "node_id": "IGV2dlYJfCbp58FxKN4J",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_world_crusher_slam_02": {
+  "node_id": "iMUDbK4agiAIXG7OjYX0",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_world_hammer_swing": {
+  "node_id": "gruahOV9fzlNfRCXMooM",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_world_spin_drum_loop": {
+  "node_id": "vUTQAhiNpTWUBlJgQOHo",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 5,
+  "loop": true
+ },
+ "sfx_world_toaster_pop": {
+  "node_id": "5Y76j3L3lLWiisa2cW3m",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 0.6,
+  "loop": false
+ },
+ "sfx_world_iron_hiss": {
+  "node_id": "QAlgKKsprfaH2H0wjSQg",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_world_zipline_loop": {
+  "node_id": "pAujzEVKYI2Somg92ShG",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_world_water_rise_start": {
+  "node_id": "nKOFmQf4HB11diVwdB2M",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_world_water_rise_loop": {
+  "node_id": "DFHnjWEbtq2IER2lIHhR",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 6,
+  "loop": true
+ },
+ "sfx_world_whirlpool_loop": {
+  "node_id": "f4tRBRA7azK0wXVrXP15",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 5,
+  "loop": true
+ },
+ "sfx_world_outflow_gurgle": {
+  "node_id": "cVcjzFgZsSkIiUwIAIka",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_world_slick_sizzle_loop": {
+  "node_id": "nkuE9ggoi1dpIm1kwZ3Z",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_world_river_loop": {
+  "node_id": "bigZ2cc5lBxoRMKRathZ",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 8,
+  "loop": true
+ },
+ "sfx_world_waterfall_loop": {
+  "node_id": "OSPscySfixAzxpP1Co0I",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 8,
+  "loop": true
+ },
+ "sfx_world_raft_fall": {
+  "node_id": "MqYKnEy3neFTtZRxHs3U",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_world_pond_loop": {
+  "node_id": "9HJMbzxCGQ3QzUFQE5YC",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 6,
+  "loop": true
+ },
+ "sfx_world_post_topple": {
+  "node_id": "uZUE8VRUAu53uZcKWw9e",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_world_market_rise": {
+  "node_id": "LWN2bngaxq7NJ4RuOfot",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_world_market_fall": {
+  "node_id": "IQhocAilzE1PCGYMtfDo",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_world_shutter": {
+  "node_id": "oCE7nYwHTDlgyXrQg4eQ",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_world_metronome_tick": {
+  "node_id": "zOt7d8oqrUDDKCPf3luX",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_world_glowworm_chime": {
+  "node_id": "N8KZOT4rFGaRO0ZuaK1s",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_world_glowworm_fade": {
+  "node_id": "ldmpigGkJJDibSEXrfVV",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_world_motor_start": {
+  "node_id": "xpNB10I4SFpVpQp4yRq8",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_world_drain_hum_loop": {
+  "node_id": "nJsMRdVLfkg7tCep1wyI",
+  "group": "world",
+  "takes": 1,
+  "duration_seconds": 6,
+  "loop": true
+ },
+ "sfx_boss_hit_01": {
+  "node_id": "5hEu2sFxbXa67SM5VDYh",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_hit_02": {
+  "node_id": "yBG8MoAftmHfVg5c60Wb",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_hit_03": {
+  "node_id": "TfcNNyPrGefGxDjnQKuq",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_phase_riser": {
+  "node_id": "fLqZmT8nJKCQ73ud7eUW",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.5,
+  "loop": false
+ },
+ "sfx_boss_evolve_charge": {
+  "node_id": "WbxUIL1Reqz0stH5Sd78",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_evolve_burst": {
+  "node_id": "0tmwdPOyZfPBOpEPKEI2",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_ult_ready": {
+  "node_id": "fpzdjKxaAVjhdprsZQ0u",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_heartbeat_loop": {
+  "node_id": "TNXk3cJVcQTr6T7gugvG",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_boss_death_explosion": {
+  "node_id": "qqaKvvikwbohzcu39l3e",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 3.0,
+  "loop": false
+ },
+ "sfx_boss_intro_impact": {
+  "node_id": "7mCUGIG0HGz50AgOx4k9",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_shockwave_01": {
+  "node_id": "WZmDrKZyfRmcPU8rczFL",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_shockwave_02": {
+  "node_id": "EsdyC9YXHQIZfWs2Jb95",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_missile": {
+  "node_id": "B5EhcL7eKOt2kOOPe8pm",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_claw_wave": {
+  "node_id": "I59WvXlkftHeUS133Egw",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_boss_charge": {
+  "node_id": "yvcEqv6qaHjNiFcVKNqB",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_laser": {
+  "node_id": "FNxucpmfda7WQanesORe",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_shoot_01": {
+  "node_id": "8E2I6n7F8hxbzQzIRU9B",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_boss_shoot_02": {
+  "node_id": "aFrQMaGGt0M8wk8t2uOq",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_boss_shoot_03": {
+  "node_id": "qiuANa2CRpwcK0DINSfA",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "vo_boss_bird_screech_01": {
+  "node_id": "TyT0yCRpHFDTiyWop3ZN",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "vo_boss_bird_screech_02": {
+  "node_id": "dp0OTWbHEdVouNt2Hxwx",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "vo_boss_bird_screech_03": {
+  "node_id": "jDWInjKHDTBEfvx3HvfA",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "vo_boss_bird_hurt_01": {
+  "node_id": "VbxhZgyXe2PQLjgllcUo",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "vo_boss_bird_hurt_02": {
+  "node_id": "wBrNselddjVmDYjI9l6R",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_boss_bird_wings_loop": {
+  "node_id": "C7alvXGYgtNdzeDZYHnc",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_boss_bird_dive": {
+  "node_id": "U6rFXIKFZKR8bZocAX6I",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_bird_dive_slam": {
+  "node_id": "8dZ2cgWUmi8XumDlDlF5",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_bird_gust": {
+  "node_id": "Ikig3NNy8ipPX2rmNGId",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_bird_peck": {
+  "node_id": "4NjzJf9fvsTPSBFaX9eS",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.5,
+  "loop": false
+ },
+ "sfx_boss_bird_cage_rattle": {
+  "node_id": "UL8ivWEtfrsSsUEo1LTj",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_bird_crash_land": {
+  "node_id": "F19GK9hkiwt4HsdLApfQ",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_bird_ult_charge": {
+  "node_id": "R8f7gg6R3lhxV7i9qn74",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_bird_ult_release": {
+  "node_id": "3BskxLnrZRwihqyS3zyR",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_bird_defeat": {
+  "node_id": "j3y2k4JPFSQd2qRD1uiI",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.5,
+  "loop": false
+ },
+ "vo_boss_cat_yowl_01": {
+  "node_id": "BDegrFQAJD0hUx4fA2x0",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "vo_boss_cat_yowl_02": {
+  "node_id": "rTpSDtP5sL4q6IhJec4U",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "vo_boss_cat_yowl_03": {
+  "node_id": "bWcZTHCJpOIMiOrMyOZ3",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "vo_boss_cat_hiss": {
+  "node_id": "TEcC6znuQFA0wRoZcBp7",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "vo_boss_cat_meow": {
+  "node_id": "3Ux4BlBZ4VLovpfi04zN",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "vo_boss_cat_laugh": {
+  "node_id": "XYkFy8WnZ6aNsxkTh2i1",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "vo_boss_cat_hurt_01": {
+  "node_id": "Owf1P4SQqdKCvYsSQLsi",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "vo_boss_cat_hurt_02": {
+  "node_id": "Jxzt4bIyjKX6wjTp8daG",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_boss_cat_swipe": {
+  "node_id": "oLclUJPEeunpDn4pkwPG",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_boss_cat_hairball": {
+  "node_id": "imeFzprGOUVoTYDj0xuF",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_cat_pounce": {
+  "node_id": "4T3jJZaYRUTzDgb2wnPk",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_boss_cat_land_01": {
+  "node_id": "0fkUYJb44rWd3oDjqHBt",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_cat_land_02": {
+  "node_id": "WqHnXermCC67WaAUvQn0",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_cat_laser_dot": {
+  "node_id": "7wfk1lYKTaWziM3wqsH3",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_cat_table_drop": {
+  "node_id": "fT6fvmHiddjXelinzwpr",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_cat_catnip": {
+  "node_id": "UbUjwM6pNo3PBN0GzdF7",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_cat_ult_charge": {
+  "node_id": "OhLvpG0kYUBNStTZMnKI",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_cat_ult_release": {
+  "node_id": "YW2SDyAZhCSogW5Pt1Js",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_cat_defeat": {
+  "node_id": "QxZM8Ix6vL9InMoGDJqg",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "vo_boss_cone_laugh_01": {
+  "node_id": "eoVc9yh2CBXJmfubZljX",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "vo_boss_cone_laugh_02": {
+  "node_id": "IFW0Fj9ToUkqypBIbbnm",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "vo_boss_cone_laugh_03": {
+  "node_id": "VrihFy980BO44SOYtOsW",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "vo_boss_cone_roar": {
+  "node_id": "jBOiOgXDILQnZAzAa0p6",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "vo_boss_cone_hurt_01": {
+  "node_id": "fpRKYLkxHwNBVX5Bkaj6",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "vo_boss_cone_hurt_02": {
+  "node_id": "TN0LWLZrqUovQNhVhO13",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_boss_cone_rise": {
+  "node_id": "PruGwlfrnOGgFj92Epnl",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_cone_rim_slam": {
+  "node_id": "eYpteQt2oMer8pBVKFLF",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_cone_vortex_loop": {
+  "node_id": "A770O2Z5PFVvedbJ5cO4",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 4,
+  "loop": true
+ },
+ "sfx_boss_cone_rugpull": {
+  "node_id": "87D4nFtXk99lnDrzCw2K",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_cone_smog_tide": {
+  "node_id": "ZoODePIJShCWxrY7UJlK",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_cone_overheat": {
+  "node_id": "BT7qTYyOlYrqBTQpWVwC",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_cone_clone": {
+  "node_id": "MpUUikWqZ42pEOMoZwjZ",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_cone_ult_charge": {
+  "node_id": "UKdSTbxwAfCdsjVnFkDy",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_cone_ult_release": {
+  "node_id": "G0OlmmulcVkTsPcDuAnV",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_cone_defeat": {
+  "node_id": "M1YcpgLF0n9w74oODj43",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.5,
+  "loop": false
+ },
+ "vo_boss_titan_voice_01": {
+  "node_id": "l6RLaxsyO9bPseN2l843",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "vo_boss_titan_voice_02": {
+  "node_id": "VGhOR8YIgWYnx1JGETNx",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "vo_boss_titan_voice_03": {
+  "node_id": "rcygHcHbwrJ1xZ4IwtBb",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "vo_boss_titan_hurt_01": {
+  "node_id": "S4r9zFzQu6hvWVj4e6yt",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "vo_boss_titan_hurt_02": {
+  "node_id": "5uHG81QtlDa8LagfcyZF",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_boss_titan_motor_loop": {
+  "node_id": "H1Px9Gf3VMb9THWrmQlx",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 5,
+  "loop": true
+ },
+ "sfx_boss_titan_scan": {
+  "node_id": "PcRFodxJp1xIQN2awUiL",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_titan_charge_rev": {
+  "node_id": "XmWwUrYHPQRy0F5Br6rb",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_titan_wall_hit": {
+  "node_id": "VEL7T9VJCttFkB1eleXL",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_titan_stun": {
+  "node_id": "kRqw48KZhadHQocioRjZ",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_titan_cable_whip": {
+  "node_id": "SNzOUzSkVi0lC4WSLG1w",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_boss_titan_suction": {
+  "node_id": "AIl20SQoUQVhFNC8bYUi",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_titan_leg_land": {
+  "node_id": "sx1NxNUquKhInuzY7xsZ",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_titan_lights_out": {
+  "node_id": "pG9iloRcRlPjPf05o8Kd",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_titan_ult_charge": {
+  "node_id": "LIyHuEsWRkvkRHBQLLqn",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_titan_ult_release": {
+  "node_id": "DswBeeFa8Avh9AQc7vEZ",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_titan_defeat": {
+  "node_id": "qEN5NQk3gaNAKGM2D9xS",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.5,
+  "loop": false
+ },
+ "vo_boss_queen_laugh_01": {
+  "node_id": "DMo4EwQvAtdYXX7Xt3n6",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "vo_boss_queen_laugh_02": {
+  "node_id": "ybJeBBSeZvZWMveO9Rp1",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "vo_boss_queen_laugh_03": {
+  "node_id": "o30sKVYJNS6MEDcUTtsm",
+  "group": "bosses",
+  "takes": 2,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "vo_boss_queen_hurt_01": {
+  "node_id": "3huFKjsFDeJIbIozPlC8",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "vo_boss_queen_hurt_02": {
+  "node_id": "tAQbmFKvAXV8oBOlRDJf",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_boss_queen_chant": {
+  "node_id": "JIkevM9JECqLkEIC5enP",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_queen_mint": {
+  "node_id": "bQlIiFzU7gWs41GsqG8h",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_boss_queen_pump": {
+  "node_id": "rAigdAkSTtgVJoWBFSwQ",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_queen_dump_slam": {
+  "node_id": "7ULqFmnznIQrnRzK0NwO",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.2,
+  "loop": false
+ },
+ "sfx_boss_queen_fomo_beam": {
+  "node_id": "dPc6Mx98UzOT5ogxPcvS",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_queen_airdrop": {
+  "node_id": "EC04RhqZrabCBhfZlZpl",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_queen_crash_siren": {
+  "node_id": "14oQ5J8mxUBRhukgDXQF",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_queen_liquidation": {
+  "node_id": "aoR2H0Tok0Syp07vWhNW",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.8,
+  "loop": false
+ },
+ "sfx_boss_queen_pillar_rise": {
+  "node_id": "TwvOQoCZooRpnuWEFyqj",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_queen_pillar_fall": {
+  "node_id": "1mekGE3SjeNbZYCa9ToQ",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_boss_queen_wake": {
+  "node_id": "ELXbYtuzweHSH27lELuW",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_boss_queen_bubble_pop": {
+  "node_id": "t1fRPdoOUROymv1yGicj",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 0.7,
+  "loop": false
+ },
+ "sfx_boss_queen_ult_charge": {
+  "node_id": "2so8UJmbYh21WoK8JVhs",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_queen_ult_release": {
+  "node_id": "AHBCj3ZT02jGZ3gIjTpI",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.0,
+  "loop": false
+ },
+ "sfx_boss_queen_defeat": {
+  "node_id": "UvT98AMjpQNpRnWoU40N",
+  "group": "bosses",
+  "takes": 1,
+  "duration_seconds": 2.5,
+  "loop": false
+ },
+ "amb_map": {
+  "node_id": "l8NnpupG4oYrNR8T7tRW",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_kennel": {
+  "node_id": "aik7MaVFhlWZBe51Ks42",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_jungle": {
+  "node_id": "ouJwzUCYcb1GflpLYHH4",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_jungle_hollow": {
+  "node_id": "nIcoxUhzBOx1QstSgE9B",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_house": {
+  "node_id": "hOl1Pb7rC8KZfnH5tI6u",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_canyon": {
+  "node_id": "mV8ZMHFNZasOpDKQ0YGi",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_cave": {
+  "node_id": "2H1h8BE8n0KIW3itXAYB",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_factory": {
+  "node_id": "mVOZyyrrJYymoGgYjRkV",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_laundry": {
+  "node_id": "3ySikoPvjQBk0z6NcUyB",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_laundry_basement": {
+  "node_id": "cReMKUXGejtTglpm9RwO",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_river": {
+  "node_id": "mpyRTuN6tyTlA5FelhgE",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_pipeline": {
+  "node_id": "Vd99yOWCBh9MGnIdUBRc",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_arena_cliff": {
+  "node_id": "aREFlqWaF3nNRsqPDVuy",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_arena_litterbox": {
+  "node_id": "BMZ0u0yZVSKaeCBApcur",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_arena_throne": {
+  "node_id": "mvryulUreTuCSwOtI3Nv",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_arena_livingroom": {
+  "node_id": "XrnaoxTNYs882DXvzHIQ",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "amb_arena_candle": {
+  "node_id": "LWQTU0aMZaXXABOBTaaA",
+  "group": "ambience",
+  "takes": 2,
+  "duration_seconds": 30,
+  "loop": true
+ },
+ "sfx_amb_jungle_bird_01": {
+  "node_id": "njIBDf5QMBwQQeOUZsw6",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_jungle_bird_02": {
+  "node_id": "qF5RAvjRrEiH84zhgrzT",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_jungle_bird_03": {
+  "node_id": "XsuP1R3MJytz10lXS3F6",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_jungle_bird_04": {
+  "node_id": "WNQFRLBMJLIB4VyH2KUc",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_amb_canyon_hawk_01": {
+  "node_id": "7mxgJPrtrFMMc7iU6vL9",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_canyon_hawk_02": {
+  "node_id": "TLxGgWZYMLOtWxFX5GOA",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_cave_drip_01": {
+  "node_id": "gBFok1Os2t9swHW2HA6T",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_cave_drip_02": {
+  "node_id": "IJWaSJ0ygtzrjH9wkzas",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_cave_drip_03": {
+  "node_id": "e2XrwBpkg60KiC1BygV7",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_cave_drip_04": {
+  "node_id": "ht0Yqx2bHVOARTwlRVMp",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_amb_factory_clank_01": {
+  "node_id": "xTEeV6xve4naCRzAllv5",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_factory_clank_02": {
+  "node_id": "emMXrAUa2IH60b3Wwg86",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_factory_clank_03": {
+  "node_id": "vhCNUqD3NpCRV9lNo13i",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_laundry_buzz_01": {
+  "node_id": "QpkmVwMKDmq0vmR9OQWQ",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_laundry_buzz_02": {
+  "node_id": "Gb4baZXLo5tPalCymUn7",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_river_frog_01": {
+  "node_id": "txgaPfj8Gp0YeconYzSS",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_river_frog_02": {
+  "node_id": "4CJOIDo8y9vOvTIBrUG8",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_river_frog_03": {
+  "node_id": "0B15Zxrnm0rbBbnHBZ8C",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_pipeline_bell_01": {
+  "node_id": "gh4QgkVGU8EqklybSapi",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_amb_pipeline_bell_02": {
+  "node_id": "ZS1woNWDJU2F4nNFeYXi",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_amb_pipeline_bell_03": {
+  "node_id": "Bh9A5sEcrA33d6dM2fcI",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_amb_house_spot_01": {
+  "node_id": "tpC4xKGWkgo1JAwaDrZn",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_amb_house_spot_02": {
+  "node_id": "YhulwDblVzzKhC2yHtkJ",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_amb_kennel_chime_01": {
+  "node_id": "MvFnIvRoUyLc65dKv744",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.5,
+  "loop": false
+ },
+ "sfx_amb_kennel_chime_02": {
+  "node_id": "RPE2cmB2kfGskOvXbtte",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_map_gull_01": {
+  "node_id": "9X9jc01nKw1pWrkSNpDP",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ },
+ "sfx_amb_map_gull_02": {
+  "node_id": "LNC0yM2m9SQqJllnrMlr",
+  "group": "ambience",
+  "takes": 1,
+  "duration_seconds": 1.0,
+  "loop": false
+ }
+}

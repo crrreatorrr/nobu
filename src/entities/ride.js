@@ -59,7 +59,7 @@ export class Hazard extends Entity {
     if (this.dead) return;
     this.dead = true;
     this.obj.visible = false;
-    audio.play('break');
+    audio.play('sfx_ride_crash');
     this.fx.burst(this.pos.x, this.pos.y + 0.4, this.pos.z, { count: 14, colors: this.colors || [0xffffff], speed: 5, size: 0.16, floor: this.pos.y });
   }
   onTouch(p) { this.hit(p); }

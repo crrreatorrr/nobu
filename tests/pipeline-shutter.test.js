@@ -37,7 +37,7 @@ it.each([-.25,0,.25])('opens Bid only after real Blink and moving Slider landing
  for(const support of shutter.supports){land(f,support,offset);expect(shutter.contacts.has(support)).toBe(true);}
  expect(shutter.open).toBe(true);expect(shutter.solids.every(s=>!s.enabled)).toBe(true);
  const before=audio.play.mock.calls.length;land(f,shutter.supports[1],offset);expect(audio.play.mock.calls.length).toBeGreaterThanOrEqual(before);
- expect(audio.play.mock.calls.filter(([key])=>key==='chime')).toHaveLength(2);
+ expect(audio.play.mock.calls.filter(([key])=>key==='sfx_world_shutter')).toHaveLength(2);
 });
 it('retains the missing-moving-ref negative control from the original intended-route failure',()=>{
  const f=build(),shutter=door(f),slider=shutter.supports[1];slider.solid.ref=null;

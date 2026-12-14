@@ -55,8 +55,8 @@ export class PipelineShutter extends Entity {
  contact(support){
   const body=this.player?.body;
   if(!this.current()||this.open||!this.supports.includes(support)||this.contacts.has(support)||!support.solid.enabled||!body?.grounded||body.ground!==support.solid||Math.abs(this.player.pos.y-support.solid.max.y)>=.03)return false;
-  this.contacts.add(support);this.paint();audio.play('chime');
-  if(this.contacts.size===this.supports.length){this.open=true;for(const solid of this.solids)solid.enabled=false;audio.play('clang');}
+  this.contacts.add(support);this.paint();audio.play('sfx_world_shutter',1,{pos:support.pos??this.pos});
+  if(this.contacts.size===this.supports.length){this.open=true;for(const solid of this.solids)solid.enabled=false;audio.play('sfx_prop_clang',1,{pos:this.pos});}
   return true;
  }
  paint(){for(let i=0;i<this.supports.length;i++){const color=this.contacts.has(this.supports[i])?0x5aff8a:0xff6a72;this.lights[i].material.color.setHex(color);this.markers[i].material.color.setHex(color);}}

@@ -78,7 +78,7 @@ export class RiverLoop extends Entity {
       p.setRide(null); this.stage.raftController?.dismount({ hop: false });
       p.spawnAt(to, d.track.yaw(facingD)); p.frozen = true;
       const pr = d.track.project(to.x, to.z); p.body.s = pr.s; p.body.u = pr.u;
-      game.camera.snap(p); audio.play('whoosh');
+      game.camera.snap(p); audio.play('sfx_whoosh');
       await game.ui.fade(0, .25);
     } finally {
       if (d.epoch === epoch && !session.disposed && !this.stage.disposed && game.session === session && game.stage === this.stage) { d.busy = false; if (!p.dead) p.frozen = false; }

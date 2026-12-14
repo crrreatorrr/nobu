@@ -116,7 +116,7 @@ export class Glowworm extends Entity {
       for (const n of this.nests) {
         if (this.t - n.used > 6 && this.pos.distanceTo(n.pos) < 4.5 && this.energy < 0.95) {
           n.used = this.t; this.energy = 1; this.warned = false;
-          audio.play('chime');
+          audio.play('sfx_world_glowworm_chime', 1, { pos: this.pos });
           this.fx.sparkle(this.pos.x, this.pos.y, this.pos.z, { count: 14, color: GREEN, size: 0.5 });
         }
       }
@@ -127,7 +127,7 @@ export class Glowworm extends Entity {
         (this.from ||= new THREE.Vector3()).copy(this.pos);
         this.state = 'fly';
         this.flyT = 0;
-        audio.play('fade');
+        audio.play('sfx_world_glowworm_fade', 1, { pos: this.pos });
       }
     } else if (this.state === 'fly') {
       this.flyT += dt / 1.6;
@@ -140,7 +140,7 @@ export class Glowworm extends Entity {
       this.pos.set(this.target.x, this.target.y + 1.0 + Math.sin(this.t * 2.2) * 0.12, this.target.z);
       if (!p.dead && p.pos.distanceTo(this.pos) < 2.4) {
         this.state = 'follow'; this.energy = 1; this.warned = false;
-        audio.play('chime');
+        audio.play('sfx_world_glowworm_chime', 1, { pos: this.pos });
         this.fx.sparkle(this.pos.x, this.pos.y, this.pos.z, { count: 20, color: GREEN, size: 0.6 });
       }
     }

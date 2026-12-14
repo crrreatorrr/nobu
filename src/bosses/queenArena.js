@@ -201,7 +201,7 @@ export class QueenArena extends Entity {
         this.pillars[(outer.index + 6) % 12]
       ]
     };
-    audio.play('blipLow');
+    audio.play('blipLow', 1, { pos: inner.pos });
   }
   beginLiquidation(player) {
     this.safe = this.nearest(player.pos, { outer: true });
@@ -235,14 +235,16 @@ export class QueenArena extends Entity {
     if (this.crash) this.crash.elapsed += dt;
     if (this.liquidation) this.liquidation.elapsed += dt;
     if (this.ultimate) this.ultimate.elapsed += dt;
+    const near = this.phase < 4 ? this.nearest(player.pos) : null;
     for (const p of this.pillars) {
       let height = this.phase >= 4 ? 1.5 : 1 + 2 * Math.sin(w * this.clock + p.angle);
       const rising = Math.cos(w * (this.clock + 0.5) + p.angle) >= 0;
       let color = rising ? 0x4aff8a : 0xff3a4a,
         glow = 0,
         bounded = false;
-      if (this.phase < 4 && p.rising !== undefined && rising !== p.rising && this.nearest(player.pos) === p)
-        audio.play(rising ? 'tick' : 'blipLow');
+      // every candle ticks as it turns; the one under Nobu is the loudest
+      if (this.phase < 4 && p.rising !== undefined && rising !== p.rising)
+        audio.play(rising ? 'sfx_boss_queen_pillar_rise' : 'sfx_boss_queen_pillar_fall', 1, { pos: p.pos, volume: p === near ? 1 : 0.45 });
       p.rising = rising;
       const c = this.crash;
       if (c?.pillars.includes(p)) {

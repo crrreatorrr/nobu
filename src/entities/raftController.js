@@ -21,11 +21,11 @@ export class RaftController extends Entity {
   p.setRide({...span.cfg,mesh:'raft',raftSpan:span});if(!p.ride)return;
   p.ride.raftSpan=span;p.ride.speedK=speedK;p.ride.speed=span.cfg.speed*raftHelp(this.session).speed;
   if(p.ride.meshKind==='raft')this.mountedMesh=p.ride.mesh;
-  this.current=span;this.cameraTo(true);audio.play('splash');this.syncBoats();
+  this.current=span;this.cameraTo(true);audio.play('sfx_nobu_splash');this.syncBoats();
  }
  dismount({hop=true}={}){
   if(!this.current)return;this.current=null;this.player.setRide(null);if(hop)this.player.vel.y=7.5;
-  this.cameraTo(false);audio.play('splash');this.syncBoats();
+  this.cameraTo(false);audio.play('sfx_nobu_splash');this.syncBoats();
  }
  syncBoats(){for(const b of this.boats){b.moored.visible=this.current!==b.span;b.beached.visible=this.current!==b.span&&(this.player.body.s??0)>=b.span.d1;}}
  restoreAtCheckpoint(pos){
@@ -55,7 +55,7 @@ export class RaftController extends Entity {
   }
   const fall=this.current&&raftFallAt(this.current,distance);
   const camera=this.game.camera;
-  if(fall&&this.lastFall!==fall)this.fallHold={remaining:.3,y:camera?.trackY??p.pos.y};
+  if(fall&&this.lastFall!==fall){this.fallHold={remaining:.3,y:camera?.trackY??p.pos.y};audio.play('sfx_world_raft_fall',1,{pos:p.pos});}
   this.lastFall=fall;
   if(this.fallHold&&camera){const opts={...camera.opts,track:this.track};if(this.fallHold.remaining>0){opts.holdY=this.fallHold.y;this.fallHold.remaining-=dt;}else{delete opts.holdY;this.fallHold=null;}camera.setMode('track',opts);}
   this.syncBoats();

@@ -87,8 +87,14 @@ function fresh() {
     colorBones: {},          // colored bones found: { red: true, blue: true }
     playthrough: 0,          // NEW GAMEs started; story progress of an older playthrough never returns
     v: 3,
-    musicVol: 0.6,
-    sfxVol: 0.8,
+    masterVol: 1,            // Master (separate from Mute all)
+    // Slider positions on the v² curve (AUDIO_SPEC §9): gain = vol². 0.77 and 0.89 keep the old
+    // linear defaults' loudness (0.6 and 0.8 gain).
+    musicVol: 0.77,
+    sfxVol: 0.89,
+    volCurve: 2,             // stored volumes are slider positions (v²); older saves stored linear gains
+    ambVol: 0.7,             // ambience beds and spots
+    muted: false,            // Mute all
     rumble: true,            // gamepad rumble (pause menu)
   };
 }
@@ -259,8 +265,12 @@ function sanitize(d) {
   d.lifeLine = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(finite(d.lifeLine, 0))));
   d.lastLevel = finite(d.lastLevel, 1);
   // A gain: anything outside 0..1 (a damaged save) would blast or invert the mix.
+  d.masterVol = Math.min(1, Math.max(0, finite(d.masterVol, f.masterVol)));
   d.musicVol = Math.min(1, Math.max(0, finite(d.musicVol, f.musicVol)));
   d.sfxVol = Math.min(1, Math.max(0, finite(d.sfxVol, f.sfxVol)));
+  d.ambVol = Math.min(1, Math.max(0, finite(d.ambVol, f.ambVol)));
+  d.volCurve = 2;
+  d.muted = d.muted === true;
   d.rumble = d.rumble !== false;
   d.nobuModel = d.nobuModel === 'classic' ? 'classic' : 'glb';
   d.pixelated = d.pixelated === true;
@@ -272,10 +282,21 @@ function sanitize(d) {
   return d;
 }
 
+// Saves written before the v² volume curve stored linear gains. Store the slider position that
+// gives the same gain (√gain), once, so an existing player's mix does not get quieter.
+function linearVolumesToCurve(src) {
+  if (src.volCurve === 2) return;
+  for (const k of ['musicVol', 'sfxVol']) {
+    if (Number.isFinite(src[k])) src[k] = Math.sqrt(Math.min(1, Math.max(0, src[k])));
+  }
+  src.volCurve = 2;
+}
+
 /** Any stored or in-memory save (any version, any owner's part) as a whole sanitized save. Never throws. */
 function readWhole(raw) {
   try {
     const src = isObj(raw) ? clone(raw) : {};
+    linearVolumesToCurve(src);
     return sanitize({ ...fresh(), ...migrateSave(src) });
   } catch {
     return sanitize(fresh());
@@ -289,7 +310,7 @@ const STORY_FIELDS = ['unlocked', 'open', 'beaten', 'bones', 'bestDogs', 'boneBo
   'chainBadges', 'remix', 'kennel', 'bonus', 'colorBones', 'secretSeen', 'seenIntro', 'finished', 'seenCh2', 'heardVoice', 'tutorials'];
 // Trial and mastery records are permanent: NEW GAME keeps them.
 const MASTERY_FIELDS = ['trials', 'trialsClassic', 'bossMedals', 'perfect', 'rush', 'gauntlets'];
-const SETTINGS_FIELDS = ['musicVol', 'sfxVol', 'rumble', 'nobuModel', 'pixelated', 'godMode', 'reduceMenuMotion'];
+const SETTINGS_FIELDS = ['masterVol', 'musicVol', 'sfxVol', 'ambVol', 'volCurve', 'muted', 'rumble', 'nobuModel', 'pixelated', 'godMode', 'reduceMenuMotion'];
 
 /** The progress part of a sanitized save. The Kennel's buddy and fur are a look, kept locally. */
 function pickProgress(d) {

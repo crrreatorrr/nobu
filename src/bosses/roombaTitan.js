@@ -246,7 +246,7 @@ export class RoombaTitan extends Boss {
     );
     this.stage.scene.add(this.scan);
     this.scan.visible = true;
-    audio.play('whirr', 0.65);
+    this.cue('sfx_boss_titan_scan');
     return new Promise((resolve) => {
       this.introResolve = resolve;
     });
@@ -301,11 +301,12 @@ export class RoombaTitan extends Boss {
     if (s === 'charge' || s === 'recharge') {
       this._laneThrough(this.player.pos);
       this.waitStock = this.phase >= 3 && !this.arena?.stocked;
-      audio.play('whirr');
+      this.cue('sfx_boss_titan_charge_rev', 1, { entity: this });
     }
     if (s === 'ultimate') {
       this.beginUlt();
       this.debrisT = 0;
+      this.cue('sfx_boss_titan_ult_charge', 1, { entity: this });
     }
     if (s === 'stomp') {
       this.legTargets = Array.from(
@@ -317,9 +318,9 @@ export class RoombaTitan extends Boss {
             THREE.MathUtils.clamp(this.player.pos.z, -11.8, 11.8)
           )
       );
-      audio.play('roll', 0.7);
+      this.cue('sfx_boss_titan_leg_land', 0.7);
     }
-    if (s === 'swarm') audio.play('beep');
+    if (s === 'swarm') this.cue('sfx_world_alarm_beep');
   }
   afterAttack() {
     this.nextAction();
@@ -349,7 +350,7 @@ export class RoombaTitan extends Boss {
     this.vulnerable = true;
     this.stunFor = duration;
     this.stars.visible = true;
-    audio.play('bonk');
+    this.cue('sfx_boss_titan_stun');
     this.fx.sparkle(this.pos.x, 1.8, this.pos.z, { count: 12, color: 0xfff19a });
   }
   _wallHit() {
@@ -364,7 +365,7 @@ export class RoombaTitan extends Boss {
     arenaImpact(this.stage, this.pos.x + this.chargeDir.x * this.radius, .7,
       this.pos.z + this.chargeDir.z * this.radius, 3.8, 0xffc369);
     this.game.camera.shake(0.5, 0.25);
-    audio.play('bonk');
+    this.cue('sfx_boss_titan_wall_hit');
     if (this.phase < 3) {
       if (this.chainQ?.[0] === 'recharge') {
         this.endAttack();
@@ -430,6 +431,8 @@ export class RoombaTitan extends Boss {
   ai(dt) {
     const p = this.player;
     this.attackT += dt;
+    this.musicMood = this.arena?.darkT > 0 ? 'dark' : null; // lights out: the music goes dark until they return
+    this.hum('sfx_boss_titan_motor_loop');
     this.stars.visible = this.state === 'stunned';
     this.button.material.emissive.setHex(this.vulnerable ? 0xff5050 : 0x550000);
     this.button.scale.setScalar(this.vulnerable ? 1 + Math.sin(this.stateT * 16) * 0.1 : 1);
@@ -519,7 +522,7 @@ export class RoombaTitan extends Boss {
           { life }
         );
         this.cableLife = life;
-        audio.play('zip');
+        this.cue('sfx_boss_titan_cable_whip');
       }
       if (this.did && this.phase >= 3 && !this.backCable && t >= this.tell + this.cableLife) {
         this.backCable = true;
@@ -532,7 +535,7 @@ export class RoombaTitan extends Boss {
     } else if (s === 'swarm') {
       if (this.shots < 3 && t >= this.shots * 0.18) {
         this.shots++;
-        audio.play('beep');
+        this.cue('sfx_world_alarm_beep');
       }
       this.button.position.y = 1.65 + (t < 0.6 ? 0.2 : 0);
       if (t >= 0.6) {
@@ -543,6 +546,7 @@ export class RoombaTitan extends Boss {
     } else if (s === 'suction') {
       this.dustBag.scale.setScalar(t < this.tell ? 0.7 : 1 + Math.min(1, (t - this.tell) / 2.6) * 0.3);
       if (t >= this.tell) {
+        if (!this.did) { this.did = true; this.cue('sfx_boss_titan_suction', 1, { entity: this }); }
         const d = pullToward(this, 2.8 + 0.5 * this.phase, dt);
         if (d < this.radius + 0.4 && p.pos.y < 2) p.hurt('puff', this.pos.x, this.pos.z);
       }
@@ -555,6 +559,7 @@ export class RoombaTitan extends Boss {
           r: 1.2,
           delay: this.tell,
           onLand: () => {
+            audio.play('sfx_boss_titan_leg_land', 1, { pos: target });
             arenaImpact(this.stage, target.x, .8, target.z, 3.6, 0xffdaa3);
             if (this.active && !this.defeated && this.phase === 3) this.arena.addLeg(target.x, target.z);
           }
@@ -574,6 +579,7 @@ export class RoombaTitan extends Boss {
         this.ledRing.material.color.setHSL((t * 2) % 1, 1, 0.7);
       } else if (t < 7.6) {
         const u = t - 1.6;
+        if (u - dt < 0) this.cue('sfx_boss_titan_ult_release', 1, { entity: this });
         this.arena?.setWalls(13 - 3.25 * Math.min(1, u / 1.5));
         this.rig.rotation.y += dt * 8;
         this.debrisT -= dt;
@@ -621,7 +627,7 @@ export class RoombaTitan extends Boss {
       return;
     }
     p.bounce(TUNING.STOMP_BOUNCE);
-    audio.play('clang');
+    this.cue('sfx_prop_clang');
     if (!this.flopHint) {
       this.flopHint = true;
       this.game.ui.banner(TITAN_FLOP_HINT, '', 2);
@@ -652,10 +658,10 @@ export class RoombaTitan extends Boss {
       );
   }
   onBite() {
-    audio.play('clang');
+    this.cue('sfx_prop_clang');
   }
   onSlide() {
-    audio.play('clang');
+    this.cue('sfx_prop_clang');
   }
   onBark() {
     if (this.phase >= 2 && this.state === 'suction' && this.stateT >= this.tell) this.stun(0.8);
@@ -665,6 +671,7 @@ export class RoombaTitan extends Boss {
       this.stun();
   }
   onHit() {
+    this.cue('vo_boss_titan_hurt');
     this.lane.visible = false;
     if (!this.defeated) this.stun(0.5);
   }
@@ -689,7 +696,7 @@ export class RoombaTitan extends Boss {
         this.scan.visible = false;
         const resolve = this.introResolve;
         this.introResolve = null;
-        audio.play('bossRoar', 0.6);
+        this.roar();
         resolve();
       }
     }
@@ -704,6 +711,9 @@ export class RoombaTitan extends Boss {
   }
   defeatAnim(dt) {
     this.defeatT = (this.defeatT || 0) + dt;
+    this.musicMood = null;
+    // the LEDs fade and the motor winds down (after the final-blow silence)
+    if (this.defeatT >= 0.26 && this.defeatT - dt < 0.26) { this.defeatCued = true; this.cue('sfx_boss_titan_defeat'); }
     if (!this.defeatProps) {
       this.killMinions();
       this.lane.visible = false;

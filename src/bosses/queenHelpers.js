@@ -192,7 +192,7 @@ export class QueenAirdrop extends Entity {
     this.visible = false;
     this.obj.visible = false;
     this.marker.visible = false;
-    audio.play('stomp');
+    audio.play('sfx_impact_heavy', 1, { pos: this.pos });
     this.disposeResources();
   }
   onRespawn() {

@@ -30,7 +30,7 @@ export function hitSessionChain(session, entity) {
   if (hit.n >= 2) g.ui.chain?.(hit.n);
   if (hit.punch) {
     g.camera.shake(hit.n === 5 ? 0.12 : 0.2, hit.n === 5 ? 0.12 : 0.15);
-    audio.play('chainUp');
+    audio.play('ui_chain_up');
   }
   if (hit.sphere) {
     const p = g.player, at = p.pos.clone();

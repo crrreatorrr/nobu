@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { Entity } from './entity.js';
 import { Assets } from '../art/assets.js';
 import { selectedBuddy } from '../game/kennelData.js';
+import { audio } from '../audio/audio.js';
+import { dogVoice } from './dogVoice.js';
+
+const idleBarkGap = () => 25 + Math.random() * 20;
 
 export class Buddy extends Entity {
   constructor(stage, breed) {
@@ -16,6 +20,8 @@ export class Buddy extends Entity {
     const clips = this.visual.userData?.clips || [];
     const walk = clips.findIndex((clip) => /walk/i.test(clip.name));
     this.mixer = Assets.animate(this.visual, Math.max(0, walk), 1);
+    this.voice = dogVoice(`buddy:${breed}`, breed);
+    this.barkIn = idleBarkGap(); this.replyT = -1; this.lastBarkT = 1; this.barkN = 0;
     this.snap();
   }
   target() {
@@ -35,6 +41,19 @@ export class Buddy extends Entity {
     this.pos.lerp(target, 1 - Math.exp(-6 * Math.max(0, dt)));
     this.obj.position.copy(this.pos); this.obj.rotation.y = this.player.facing;
     this.mixer?.update(dt);
+    this._barks(dt);
+  }
+  // A breed bark now and then while Nobu idles, and a reply 0.4 s after Nobu barks (§8.4).
+  _barks(dt) {
+    const p = this.player, barkT = p.barkT ?? 1;
+    if (barkT < this.lastBarkT) this.replyT = 0.4;
+    this.lastBarkT = barkT;
+    if (this.replyT >= 0 && (this.replyT -= dt) < 0) this._bark();
+    if ((p.idleTime || 0) > 0.5) { if ((this.barkIn -= dt) <= 0) { this._bark(); this.barkIn = idleBarkGap(); } }
+  }
+  _bark() {
+    const v = this.voice;
+    audio.play(v.bark, v.pitch, { entity: this, variant: v.barks[this.barkN++ % 2] });
   }
 }
 export function addBuddy(session, data, registry) {

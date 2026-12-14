@@ -24,13 +24,13 @@ describe('Bird powers use actual boss states and projectiles',()=>{
   it.each([1,2,3])('perch stage%s rolls its exact coconut count after full individual tells',phase=>{
     const f=fixture(phase),calls=vi.spyOn(f.proj,'coconut');f.b.beginAttack('perch');f.b.pos.copy(f.b.perchPoint);
     const tell=f.b.tele(.5);step(f,tell-.02);expect(calls).not.toHaveBeenCalled();step(f,.021);expect(calls).toHaveBeenCalledTimes(1);
-    until(f,()=>f.b.state!=='perch');expect(calls).toHaveBeenCalledTimes(phase+2);expect(calls.mock.calls.every(c=>c[2].speed===6*f.b.sp)).toBe(true);expect(audio.play).toHaveBeenCalledWith('peck');
+    until(f,()=>f.b.state!=='perch');expect(calls).toHaveBeenCalledTimes(phase+2);expect(calls.mock.calls.every(c=>c[2].speed===6*f.b.sp)).toBe(true);expect(audio.play).toHaveBeenCalledWith('sfx_boss_bird_peck');
   });
   it('locks the cage shadow before the .35s fall and lets the maximum trap finish before a chained aim tell',()=>{
     const f=fixture(3);f.b.startChain(['cage','aim']);const drop=f.b.cageDrop,tell=f.b.tele(.9);
     f.p.pos.x=3;step(f,tell-.02);expect(drop.mesh.position.x).toBe(3);
     step(f,.03);const locked=drop.mesh.position.x;f.p.pos.x=8;step(f,.01);expect(drop.mesh.position.x).toBe(locked);expect(drop.delay-tell).toBeCloseTo(.35);
-    f.p.pos.set(locked,0,drop.mesh.position.z);until(f,()=>drop.landed);expect(f.p.trap).toHaveBeenCalledWith(1.2);expect(audio.play).toHaveBeenCalledWith('cageRattle');
+    f.p.pos.set(locked,0,drop.mesh.position.z);until(f,()=>drop.landed);expect(f.p.trap).toHaveBeenCalledWith(1.2);expect(audio.play).toHaveBeenCalledWith('sfx_boss_bird_cage_rattle');
     while(f.b.stateT<tell+.35+1.2-.02)step(f);expect(f.b.state).toBe('cage');until(f,()=>f.b.state==='aim');expect(f.b.stateT).toBe(0);
     expect(f.b.marker.visible).toBe(true);step(f,f.b.tele(.85)-.01);expect(f.b.state).toBe('aim');step(f,.02);expect(f.b.state).toBe('dive');
   });

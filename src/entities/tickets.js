@@ -63,6 +63,7 @@ export class TicketSystem {
   }
 
   spawnFlying(x, y, z, n, source) {
+    if (n > 1) audio.play('sfx_pickup_ticket_burst', 1, { pos: { x, y, z } });
     for (let i = 0; i < n; i++) {
       const m = this.flyPool.find((f) => !f.visible);
       if (!m) { this.game.session.addTickets(1, source); continue; }
@@ -90,7 +91,7 @@ export class TicketSystem {
           tk.taken = true;
           tk.seq = this.game.session.nextSeq();
           this.game.session.addTickets(1, tk.source);
-          audio.play('ticket');
+          audio.play('sfx_pickup_ticket');
           this.game.fx.sparkle(tk.x, tk.y, tk.z, { count: 4, color: 0xffe066, size: 0.4, speed: 2 });
           continue;
         }
@@ -122,7 +123,7 @@ export class TicketSystem {
           f.m.visible = false;
           this.flying.splice(i, 1);
           this.game.session.addTickets(1, f.source);
-          audio.play('ticket');
+          audio.play('sfx_pickup_ticket');
           continue;
         }
       }

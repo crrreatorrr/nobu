@@ -50,7 +50,7 @@ export const MENU_METHODS = {
 
   openSystemMenu(kind) {
     this.sysMenu = { kind, sel: 0 };
-    audio.play('menu');
+    audio.play('ui_move');
     this._drawSysMenu();
   },
 
@@ -72,10 +72,10 @@ export const MENU_METHODS = {
   updateSysMenu() {
     const items = this._sysItems();
     const n = items.length;
-    if (input.pressed('up')) { this.sysMenu.sel = (this.sysMenu.sel + n - 1) % n; audio.play('menu'); this._drawSysMenu(); }
-    if (input.pressed('down')) { this.sysMenu.sel = (this.sysMenu.sel + 1) % n; audio.play('menu'); this._drawSysMenu(); }
+    if (input.pressed('up')) { this.sysMenu.sel = (this.sysMenu.sel + n - 1) % n; audio.play('ui_move'); this._drawSysMenu(); }
+    if (input.pressed('down')) { this.sysMenu.sel = (this.sysMenu.sel + 1) % n; audio.play('ui_move'); this._drawSysMenu(); }
     if (input.confirmPressed() || input.pressed('bite')) { this._sysActivate(items[this.sysMenu.sel]); return; }
-    if (input.pressed('pause') || input.pressed('back')) { audio.play('menu'); this.closeSystemMenu(); }
+    if (input.pressed('pause') || input.pressed('back')) { audio.play('ui_back'); this.closeSystemMenu(); }
   },
 
   _sysActivate(it) {
@@ -87,10 +87,10 @@ export const MENU_METHODS = {
       this.trail.parentSystem = parentSystem;
       return;
     }
-    if (it.id === 'resume') { audio.play('menu'); this.closeSystemMenu(); return; }
+    if (it.id === 'resume') { audio.play('ui_back'); this.closeSystemMenu(); return; }
     if (it.id === 'controls') { this.openControls(() => this._drawSysMenu()); return; }
     if (it.id === 'fullscreen') { this._toggleFullscreen(); return; }
-    audio.play('select');
+    audio.play('ui_confirm');
     this.closeSystemMenu();
     if (kind === 'kennel') this.kennel?.dispose?.();
     if (kind === 'complete') this._leaveResults();
@@ -115,7 +115,7 @@ export const MENU_METHODS = {
   // ---------------- controller settings ----------------
   /** Opens CONTROLLER SETTINGS over the current menu; `back` redraws that menu when it closes. */
   openControls(back) {
-    audio.play('select');
+    audio.play('ui_confirm');
     this.controlsScreen = new ControlsScreen({
       ui: this.ui, input, save, audio,
       onClose: () => { this.controlsScreen = null; input.clear(); back?.(); },
@@ -124,7 +124,7 @@ export const MENU_METHODS = {
 
   // ---------------- full screen ----------------
   _toggleFullscreen() {
-    audio.play('menu');
+    audio.play('ui_move');
     fullscreen.activate(); // the label redraws on fullscreenchange (Game.boot)
   },
 

@@ -8,7 +8,7 @@ export function armCanopySquirrel(enemy,at){
   if(state.mode==='active'){behave(dt);return;}
   if(state.mode==='armed'){
    if((enemy.player.body.s??0)<at)return;
-   state.mode='fall';enemy.visible=true;enemy.obj.visible=true;audio.play('whoosh');
+   state.mode='fall';enemy.visible=true;enemy.obj.visible=true;audio.play('sfx_enemy_dustbunny_drop',1,{pos:enemy.pos});
   }
   state.vy-=25*dt;enemy.pos.y+=state.vy*dt;
   if(enemy.pos.y<=enemy.home.y){enemy.pos.y=enemy.home.y;state.mode='active';enemy.interactive=true;enemy.fx.dust(enemy.pos.x,enemy.pos.y,enemy.pos.z,{count:6,size:.2});}

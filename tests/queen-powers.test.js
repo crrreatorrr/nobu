@@ -147,12 +147,12 @@ it('signals mint/pump/FOMO and all three Crash blips before the unchanged active
   boss.minions.push(stage.add(new QueenPill(stage,c,boss,{pump:3})));
   audio.play.mockClear();
   boss.beginAttack('pump');
-  expect(audio.play).toHaveBeenCalledWith('charge');
+  expect(audio.play).toHaveBeenCalledWith('sfx_boss_queen_pump');
   step(boss,.1);
   expect(game.fx.shock).toHaveBeenCalled();
   expect(boss.vulnerable).toBe(false);
   boss.beginAttack('fomo');
-  expect(audio.play).toHaveBeenCalledWith('charge',1.5);
+  expect(audio.play).toHaveBeenCalledWith('sfx_boss_charge',1.5);
   audio.play.mockClear();
   boss.beginAttack('crash');
   step(boss,boss.tell-.01);
@@ -161,7 +161,7 @@ it('signals mint/pump/FOMO and all three Crash blips before the unchanged active
   boss.beginAttack('liquidation');
   audio.play.mockClear();
   step(boss,.7);
-  expect(audio.play).toHaveBeenCalledWith('chime');
+  expect(audio.play).toHaveBeenCalledWith('sfx_boss_queen_liquidation');
 });
 it('builds exact16 moving candles and36ring tiles with no centre floor', () => {
   const { arena: a, stage } = fixture();

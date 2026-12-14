@@ -1,3 +1,5 @@
+import { audio } from '../audio/audio.js';
+
 export const MOON_JUMP = Object.freeze({ speed: 18.7, charge: 0.6, tap: 0.18 });
 
 export function cancelMoonCharge(player) {
@@ -38,6 +40,8 @@ export function advanceMoonCharge(player, dt, mag, input) {
     return true;
   }
   hold.time += dt;
+  // The crouch starts once the hold is longer than a tap: that is when the charge is audible.
+  if (hold.time >= MOON_JUMP.tap && !hold.crouched) { hold.crouched = true; audio.play('sfx_nobu_moon_charge'); }
   if (hold.time >= MOON_JUMP.tap) player.body.h = 0.8;
   if (hold.time >= MOON_JUMP.charge - 1e-9 && !hold.charged) {
     hold.charged = true;

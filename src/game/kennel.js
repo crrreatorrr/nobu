@@ -12,8 +12,13 @@ export class Kennel {
     this.game = game; this.copy = copy; this.mode = 'main'; this.cursor = 0; this.choice = 0;
     this.yard = new KennelYard(game, save.data, LEVELS);
     this.status = kennelStatus(save.data, LEVELS);
-    if (this.status.unlocks.includes('golden') && !save.data.kennel.goldenSeen) { this.mode = 'golden'; if (this.yard.mask) this.yard.mask.visible = true; audio.play('kennel'); }
+    audio.playMusic('mus_kennel'); // the Kennel's own theme, not whatever was playing before
+    if (this.status.unlocks.includes('golden') && !save.data.kennel.goldenSeen) { this.mode = 'golden'; if (this.yard.mask) this.yard.mask.visible = true; audio.play('sfx_kennel_golden_reveal'); }
     this.draw();
+  }
+  _modeSound(mode) {
+    if (mode === 'sniffer') audio.play('sfx_nobu_idle_sniff');
+    else if (mode === 'jukebox') audio.play('sfx_kennel_jukebox');
   }
   get options() { return this.status.unlocks.filter((id) => id !== 'golden'); }
   choices() {
@@ -24,18 +29,18 @@ export class Kennel {
     return [];
   }
   closeMode() {
-    if (this.mode === 'jukebox') audio.stopMusic();
+    if (this.mode === 'jukebox') { audio.stopMusic(); audio.playMusic('mus_kennel'); }
     if (this.mode === 'golden') { save.data.kennel.goldenSeen = true; save.write(); }
     if (this.yard.mask) this.yard.mask.visible = false;
     this.mode = 'main'; this.choice = 0; this.draw();
   }
   activate() {
-    if (this.mode === 'main') { const mode = this.options[this.cursor]; if (mode) { this.mode = mode; this.choice = 0; if (mode === 'sniffer') audio.play('sniff'); this.draw(); } return; }
+    if (this.mode === 'main') { const mode = this.options[this.cursor]; if (mode) { this.mode = mode; this.choice = 0; this._modeSound(mode); this.draw(); } return; }
     const choice = this.choices()[this.choice];
     if (this.mode === 'jukebox') audio.playMusic(choice);
     else if (this.mode === 'buddy' || this.mode === 'fur') {
       save.data.kennel[this.mode === 'fur' ? 'tint' : 'buddy'] = choice === 'none' ? null : choice;
-      save.write(); audio.play('menu'); this.draw();
+      save.write(); audio.play('ui_move'); this.draw();
     } else if (this.mode === 'golden') this.closeMode();
   }
   update(dt, input) {
@@ -47,11 +52,11 @@ export class Kennel {
       else { this.dispose(); this.game.toMap('kennel'); }
       return;
     }
-    if (this.mode !== 'golden' && (input.pressed('bark') || input.pressed('sniffer')) && this.status.unlocks.includes('sniffer')) { this.mode = 'sniffer'; audio.play('sniff'); this.draw(); return; }
+    if (this.mode !== 'golden' && (input.pressed('bark') || input.pressed('sniffer')) && this.status.unlocks.includes('sniffer')) { this.mode = 'sniffer'; audio.play('sfx_nobu_idle_sniff'); this.draw(); return; }
     const delta = (input.pressed('right') || input.pressed('down') ? 1 : 0) - (input.pressed('left') || input.pressed('up') ? 1 : 0);
     if (delta) {
       const n = this.mode === 'main' ? this.options.length : this.choices().length;
-      if (n) { const key = this.mode === 'main' ? 'cursor' : 'choice'; this[key] = (this[key] + delta + n) % n; audio.play('menu'); this.draw(); }
+      if (n) { const key = this.mode === 'main' ? 'cursor' : 'choice'; this[key] = (this[key] + delta + n) % n; audio.play('ui_move'); this.draw(); }
     }
     if (input.confirmPressed() || input.pressed('jump')) this.activate();
   }
@@ -77,7 +82,7 @@ export class Kennel {
       content = `<div class="sub-title">${esc(c.names[this.mode])}</div><div class="menu-item sel">◀ ${esc(c.labels?.[selected] || selected)} ▶${this.mode !== 'jukebox' && active === selected ? ' ✓' : ''}</div><div class="hint">${esc(this.mode === 'jukebox' ? c.play : c.choose)}</div>`;
     }
     this.game.ui.setScreen(`<div class="kennel-panel" style="position:absolute;left:3%;top:3%;max-width:45%;max-height:90vh;overflow:auto;background:#12051fcc;padding:18px;border-radius:12px"><div class="big-title">${esc(c.title)}</div><div class="hint">${esc(c.count(this.status.freed, this.status.total))}${this.yard.hidden ? ` · ${esc(c.more(this.yard.hidden))}` : ''}</div>${content}<div class="hint">${esc(this.mode === 'main' && c.mainControls ? c.mainControls : c.controls)}</div></div>`);
-    for (const button of this.game.ui.screen.querySelectorAll('[data-kennel]')) button.addEventListener('click', () => { this.mode = button.dataset.kennel; this.choice = 0; if (this.mode === 'sniffer') audio.play('sniff'); this.draw(); });
+    for (const button of this.game.ui.screen.querySelectorAll('[data-kennel]')) button.addEventListener('click', () => { this.mode = button.dataset.kennel; this.choice = 0; this._modeSound(this.mode); this.draw(); });
   }
   dispose() { if (this.disposed) return; this.disposed = true; audio.stopMusic(); this.yard.dispose(); }
 }

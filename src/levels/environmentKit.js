@@ -84,7 +84,7 @@ export class Detour extends Entity {
       if (this.epoch !== epoch || p.dead || (this.game.stage && this.game.stage !== this.stage)) return;
       p.spawnAt(to, this.track.yaw(facingD)); p.frozen = true;
       const projection = this.track.project(to.x,to.z,-1,this._travelProjection ||= {}); p.body.s = projection.s; p.body.u = projection.u;
-      this.game.camera.snap(p); audio.play('whoosh');
+      this.game.camera.snap(p); audio.play('sfx_whoosh');
       await this.game.ui.fade(0, .25);
     } finally { if (this.epoch === epoch) { p.frozen = false; this.busy = false; } }
   }
@@ -104,7 +104,7 @@ export class Detour extends Entity {
     if (this.busy || p.dead) return;
     const near = p.pos.distanceToSquared(this.pos) < 2.5;
     if (near && !this.wasNear && this.entry === 'pipe') {
-      if (this.session?.trial) audio.play('bonk'); else this.travel(this.startPos, this.entryD);
+      if (this.session?.trial) audio.play('sfx_prop_bonk'); else this.travel(this.startPos, this.entryD);
     }
     this.wasNear = near;
 

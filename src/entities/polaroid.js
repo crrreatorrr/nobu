@@ -26,14 +26,14 @@ export class Polaroid extends Entity {
     this.visual.position.y=.65+Math.sin(this.t*2)*.12;this.visual.rotation.y=this.t*.7;
     if(this.visible&&this.distToPlayer()<7){
       this.game.ui.tutorial?.('polaroid');
-      if(!this.available&&!this.greySeen){this.greySeen=true;audio.play('fade',1,{volume:.3});this.game.ui.banner(GAUNTLET_TEXT.polaroidGrey,GAUNTLET_TEXT.grey,1.8);}
+      if(!this.available&&!this.greySeen){this.greySeen=true;audio.play('sfx_checkpoint_lost',1,{volume:.3});this.game.ui.banner(GAUNTLET_TEXT.polaroidGrey,GAUNTLET_TEXT.grey,1.8);}
     }
   }
   onTouch(){
     this.update(0);if(!this.available)return false;
     const row=(save.data.gauntlets||={})[this.id]||={};row.found=row.polaroid=true;
     save.write();this.visible=this.obj.visible=false;this.available=false;
-    this.game.ui.banner(GAUNTLET_TEXT.polaroid,`${GAUNTLET_TEXT.polaroidFound} NOBU: ${GAUNTLET_TEXT.nobuGrab}`,2.4);audio.play('oneUp');return true;
+    this.game.ui.banner(GAUNTLET_TEXT.polaroid,`${GAUNTLET_TEXT.polaroidFound} NOBU: ${GAUNTLET_TEXT.nobuGrab}`,2.4);audio.play('sfx_pickup_polaroid');return true;
   }
 }
 export function installPolaroidHelper(k,stage){k.polaroid=(x,y,d,id)=>stage.add(new Polaroid(stage,...k.W(x,y,d).toArray(),{id}));return k;}

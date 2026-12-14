@@ -181,10 +181,10 @@ test('actual G3 ladder lands beside its perched pack and bites it without a plac
 const {audio}=await import('../src/audio/audio.js');
 test('gauntlet blink metronome follows the real shared clock, does not multiply sibling cues, and resets on retry',()=>{
  const{g,s}=fixture('g3'),metronome=s.entities.find(e=>e.constructor.name==='GauntletMetronome'),blink=s.timedBoxes.find(e=>e.kind==='blink').entity;
- g.player.pos.copy(blink.pos);audio.play.mockClear();metronome.update();metronome.update();expect(audio.play.mock.calls.filter(c=>c[0]==='tick')).toHaveLength(1);
- blink.clock.t=.95;metronome.update();expect(audio.play.mock.calls.filter(c=>c[0]==='tick')).toHaveLength(1);
- blink.clock.t=1.81;metronome.update();expect(audio.play.mock.calls.filter(c=>c[0]==='tick')).toHaveLength(2);
- metronome.onRespawn();blink.clock.reset();metronome.update();expect(audio.play.mock.calls.filter(c=>c[0]==='tick')).toHaveLength(3);
+ g.player.pos.copy(blink.pos);audio.play.mockClear();metronome.update();metronome.update();expect(audio.play.mock.calls.filter(c=>c[0]==='sfx_world_metronome_tick')).toHaveLength(1);
+ blink.clock.t=.95;metronome.update();expect(audio.play.mock.calls.filter(c=>c[0]==='sfx_world_metronome_tick')).toHaveLength(1);
+ blink.clock.t=1.81;metronome.update();expect(audio.play.mock.calls.filter(c=>c[0]==='sfx_world_metronome_tick')).toHaveLength(2);
+ metronome.onRespawn();blink.clock.reset();metronome.update();expect(audio.play.mock.calls.filter(c=>c[0]==='sfx_world_metronome_tick')).toHaveLength(3);
 });
 test('G3 Glide Drop uses actual earned Glide input and lands on the real Lunch receiver',async()=>{
  const{simJump}=await import('../src/levels/gauntletMath.js');const f=sessionFixture('g3'),p=actor(f),tr=f.s.track;

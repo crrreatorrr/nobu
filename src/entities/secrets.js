@@ -43,7 +43,7 @@ export class BarkRock extends Entity {
     if (Math.random() < dt * 1.5) this.fx.sparkle(this.pos.x + rand(-0.8, 0.8), this.pos.y + rand(0.4, 1.4), this.pos.z + rand(-0.8, 0.8), { count: 1, color: 0xffe680, size: 0.4, speed: 0.5, up: 1 });
   }
   _thunk(p) {
-    audio.play('knock');
+    audio.play('sfx_break_rock', 1, { pos: this.pos });
     const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = Math.hypot(dx, dz) || 1;
     p.vel.x = (dx / d) * 4; p.vel.z = (dz / d) * 4;
   }
@@ -57,8 +57,8 @@ export class BarkRock extends Entity {
     const p = this.pos;
     this.fx.burst(p.x, p.y + 0.9, p.z, { count: 22, colors: [0x8a7a6a, 0x6a5a4a, 0xa89888, 0xffd23f], speed: 6, size: 0.3, floor: p.y });
     this.fx.puff(p.x, p.y + 0.8, p.z, { count: 10, size: 0.8, color: 0xc8b8a8, speed: 3 });
-    audio.play('break');
-    audio.play('oneUp');
+    audio.play('sfx_break_rock', 1, { pos: this.pos });
+    audio.play('sfx_pickup_secret');
     this.game.camera.shake(0.3, 0.25);
     if (this.prize === 'oneup') {
       const u = new OneUp(this.stage, p.x, p.y + 0.2, p.z);
@@ -131,7 +131,7 @@ export class GoodBoyRoute extends Entity {
     if (this.revealed) return;
     this.revealed = true;
     this.t = 0;
-    audio.play('oneUp');
+    audio.play('sfx_pickup_secret');
     if (this.color) this.game.ui.banner(`${BONE_COLORS[this.color].name} BONE PATH!`, 'The bone you found opened it', 1.8);
     else this.game.ui.banner('GOOD BOY ROUTE!', 'No deaths yet: a secret path appears', 2);
   }
@@ -143,7 +143,7 @@ export class GoodBoyRoute extends Entity {
     this.plats.forEach((p, i) => {
       const k = Math.min(1, Math.max(0, (this.t - i * 0.3) / 0.45));
       if (k <= 0) return;
-      if (!p.mesh.visible) { p.mesh.visible = true; this.fx.sparkle(p.x, p.y, p.z, { count: 12, color: 0xffd23f, size: 0.6, speed: 3 }); audio.play('tick'); }
+      if (!p.mesh.visible) { p.mesh.visible = true; this.fx.sparkle(p.x, p.y, p.z, { count: 12, color: 0xffd23f, size: 0.6, speed: 3 }); audio.play('sfx_prop_timed_tick', 1, { pos: p }); }
       const e = 1 - Math.pow(1 - k, 3);
       p.mesh.position.y = p.y - 0.2 - (1 - e) * 2.5;
       p.mesh.scale.setScalar(0.3 + e * 0.7);
@@ -163,7 +163,7 @@ export class GoodBoyRoute extends Entity {
       this.paid = true;
       this.game.tickets.spawnFlying(last.x, last.y + 1, last.z, this.jackpot, 'jackpot');
       this.fx.sparkle(last.x, last.y + 0.8, last.z, { count: 24, color: 0xffd23f, size: 0.8, speed: 5 });
-      audio.play('checkpoint');
+      audio.play('sfx_pickup_checkpoint');
     }
   }
 }
