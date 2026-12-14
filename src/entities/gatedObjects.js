@@ -7,6 +7,7 @@ import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';
 import { updraft } from './updraft.js';
 import { canvasTex } from '../core/util.js';
+import { fitModel } from '../art/fitModel.js';
 import { checkpointHelpAllowed } from '../game/dda.js';
 
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -40,7 +41,8 @@ export class DustWall extends Entity {
   constructor(stage, x, y, z, { w = 3, h = 2.6, yaw = 0, gatedBox = null } = {}) {
     super(stage, x, y, z); this.kind = 'dustwall'; this.countable = false;
     this.gatedBox = gatedBox; this.broken = false; this.t = 0; this.moteT = 0; this.bonkT = 0;
-    this.obj.rotation.y = yaw; this.obj.add(mesh(w, h, 0.9, fuzzMaterial()));
+    this.obj.rotation.y = yaw;
+    this.obj.add(fitModel('model_dust_wall', w, h, 0.9) || mesh(w, h, 0.9, fuzzMaterial()));
     this.outline = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: 0xb0b0c0, transparent: true }));
     this.outline.scale.set(w + 0.03, h + 0.03, 0.93); this.outline.position.y = h / 2; this.obj.add(this.outline);
     this.solid = solid(stage, this.pos, w, h, 0.9, yaw, this);
@@ -84,6 +86,8 @@ export class MoonLedge extends StaticPlatform {
   constructor(stage, x, y, z, { w = 2.4, dd = 2.4, yaw = 0, gatedBox = null } = {}) {
     super(stage, x, y, z, { w, d: dd, h: 0.5, yaw, tint: 0xdfe8ff });
     this.kind = 'moonledge'; this.gatedBox = gatedBox; this.t = 0;
+    const glb = fitModel('model_moon_ledge', w, 0.5, dd);
+    if (glb) { glb.position.y = -0.5; this.mesh.visible = false; this.obj.add(glb); }
     this.dots = new THREE.Group(); this.obj.add(this.dots);
     for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(dotGeo, moonMat); const a = i * Math.PI / 3; m.position.set(Math.cos(a) * 0.8, 0.45, Math.sin(a) * 0.8); this.dots.add(m); }
   }
@@ -97,8 +101,13 @@ export class SmogVent extends Entity {
   constructor(stage, x, y, z, { lift = 6, yaw = 0, gatedBox = null } = {}) {
     super(stage, x, y, z); this.kind = 'smogvent'; this.countable = false; this.lift = lift;
     this.gatedBox = gatedBox; this.cleared = false; this.clearT = 0; this.t = 0;
-    this.obj.rotation.y = yaw; this.obj.add(mesh(1.54, 0.112, 1.54, ventMat));
-    for (let i = -2; i <= 2; i++) { const bar = mesh(0.084, 0.084, 1.33, ventBarsMat, 0.14); bar.position.x = i * 0.28; this.obj.add(bar); }
+    this.obj.rotation.y = yaw;
+    const grate = fitModel('model_smog_vent', 1.54, 0.112, 1.54);
+    if (grate) { this.obj.add(grate); this.fitSlope(grate, stage.track, yaw); }
+    else {
+      this.obj.add(mesh(1.54, 0.112, 1.54, ventMat));
+      for (let i = -2; i <= 2; i++) { const bar = mesh(0.084, 0.084, 1.33, ventBarsMat, 0.14); bar.position.x = i * 0.28; this.obj.add(bar); }
+    }
     this.smoke = new THREE.Group(); this.obj.add(this.smoke);
     smokeMap ||= canvasTex(64, 64, (ctx) => {
       ctx.fillStyle = '#ffffff';
@@ -107,6 +116,19 @@ export class SmogVent extends Entity {
     this.smokeMat = new THREE.MeshBasicMaterial({ map: smokeMap, color: 0x7a4a9a, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false });
     for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(smokeGeo, this.smokeMat); m.position.y = 0.5 + i * 0.3; m.rotation.y = i * 1.7; this.smoke.add(m); }
     this.setBox(1.54, 3.4, 1.54);
+  }
+  // A vent on a sloped track floor (level 4 rises 1 in 6 there) tilts its thin grate to the floor, or
+  // the uphill edge sinks out of sight. A vent on a platform stays level.
+  fitSlope(grate, track, yaw) {
+    if (!track?.project || !track.heightAt || !track.tangent) return;
+    const { s, u } = track.project(this.pos.x, this.pos.z);
+    const floor = track.groundAt?.(s, u)?.y ?? track.heightAt(s);
+    if (Math.abs(floor - this.pos.y) > 0.05) return;
+    const slope = (track.heightAt(s + 0.5) - track.heightAt(s - 0.5));
+    if (Math.abs(slope) < 0.01) return;
+    const up = new THREE.Vector3(0, 1, 0);
+    const forward = track.tangent(s, new THREE.Vector3()).setY(0).normalize().applyAxisAngle(up, -yaw);
+    grate.setRotationFromAxisAngle(up.clone().cross(forward).normalize(), -Math.atan(slope));
   }
   onTouch() { if (!this.cleared) this.game.ui.tutorial(this.player.abilities.bark ? 'smogvent' : 'smogventLocked'); }
   onBark() {

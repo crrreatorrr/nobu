@@ -2,6 +2,7 @@
 // The glow slowly fades; when it runs out Lumi flies ahead to the next glow nest and waits there as a
 // faint beacon, so Nobu has to cross the dark to fetch it. Passing a nest with Lumi tops the glow up.
 import * as THREE from 'three';
+import { Assets } from '../art/assets.js';
 import { Entity } from './entity.js';
 import { audio } from '../audio/audio.js';
 import { damp, rand } from '../core/util.js';
@@ -45,6 +46,22 @@ export class Glowworm extends Entity {
     this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: GREEN, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     this.halo.scale.setScalar(2.2);
     this.worm.add(this.halo);
+    // Lumi's GLB faces +x like the head segment. It glows from its own texture and ignores fog like the
+    // spheres, so it still reads as a light in the dark cave, while keeping a little shading for its round
+    // segments. The whole body wriggles instead of the separate segments.
+    const lumi = Assets.model('model_lumi', 0.34);
+    if (lumi) {
+      lumi.traverse((o) => {
+        if (!o.isMesh) return;
+        const map = o.material.map;
+        o.material = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.6, fog: false });
+      });
+      for (const seg of this.segs) seg.visible = false;
+      this.lumiBody = new THREE.Group();
+      this.lumiBody.position.set(-0.26, -0.17, 0);
+      this.lumiBody.add(lumi);
+      this.worm.add(this.lumiBody);
+    }
     this.obj.add(this.worm);
     this.light = new THREE.PointLight(0xe0ffb0, 0, 0, 1.6);
     stage.scene.add(this.light);
@@ -153,6 +170,7 @@ export class Glowworm extends Entity {
     this.halo.scale.setScalar((this.state === 'wait' ? 1.4 : 1.4 + this.energy * 1.4) * (0.9 + Math.sin(this.t * 6) * 0.1));
     // wiggle the body and face the way it is moving
     this.segs.forEach((s, i) => { s.position.y = Math.sin(this.t * 8 - i * 0.9) * 0.05; s.position.z = Math.sin(this.t * 5 - i * 0.7) * 0.04; });
+    if (this.lumiBody) { this.lumiBody.rotation.z = Math.sin(this.t * 8) * 0.12; this.lumiBody.rotation.y = Math.sin(this.t * 5) * 0.15; this.lumiBody.position.y = -0.17 + Math.sin(this.t * 8 - 0.9) * 0.04; }
     this.worm.rotation.y = Math.atan2(-(p.pos.z - this.pos.z), p.pos.x - this.pos.x) + Math.PI;
     for (const n of this.nests) n.glow.material.opacity = 0.45 + Math.sin(this.t * 2 + n.d) * 0.15;
     this.obj.position.copy(this.pos);

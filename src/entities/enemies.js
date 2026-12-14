@@ -911,6 +911,8 @@ export class LidKnight extends Broccoli {
 // Upright: bites and slides bonk off the shell, touching it hurts. Jump on it (or flop) to flip it on its
 // back; flipped it's harmless, a bite or slide kicks it away, and it doubles as a springboard.
 let shellTex;
+// The procedural shell is 0.82 m tall and 1.24 m across; the GLB is a little narrower for its height.
+const SHELLBACK_GLB_HEIGHT = 1.05;
 export class Shellback extends Enemy {
   constructor(stage, x, y, z, opts = {}) {
     super(stage, x, y, z, { shadow: 1.3, ...opts });
@@ -947,6 +949,20 @@ export class Shellback extends Enemy {
       this.body.add(l); this.legs.push(l);
     }
     this.body.add(part(s1, skin, 0, 0.26, -0.78, 0.09, 0.07, 0.14));
+    // The GLB keeps the same moving parts as separate nodes (head with its cone, four legs pivoting at the
+    // hip), so the walk and flip animation below drive it unchanged. Its nodes live in the model's unit
+    // space, so the head's travel is divided by the model's height.
+    this.headZ = 0.78; this.headK = 1; this.flipLift = 0.75;
+    const glb = Assets.model('model_shellback', SHELLBACK_GLB_HEIGHT);
+    const head = glb?.getObjectByName('shellback_head');
+    const legs = ['leg_FR', 'leg_FL', 'leg_BR', 'leg_BL'].map((n) => glb?.getObjectByName(n));
+    if (head && legs.every(Boolean)) {
+      for (const c of this.body.children) c.visible = false;
+      this.body.add(glb);
+      this.head = head; this.legs = legs; this.glb = glb;
+      this.headZ = head.position.z; this.headK = 1 / SHELLBACK_GLB_HEIGHT;
+      this.flipLift = SHELLBACK_GLB_HEIGHT * 0.95;
+    }
     this.setBox(1.25, 0.95, 1.25);
     this.speed = opts.speed ?? 1.0;
     this.mode = 'walk';
@@ -958,7 +974,7 @@ export class Shellback extends Enemy {
       if (this.opts.range !== 0) this.patrol(dt, this.speed);
       const w = Math.sin(this.t * 7);
       this.legs.forEach((l, i) => (l.rotation.x = (i % 2 ? w : -w) * 0.5));
-      this.head.position.z = 0.78 + Math.sin(this.t * 3.5) * 0.04;
+      this.head.position.z = this.headZ + Math.sin(this.t * 3.5) * 0.04 * this.headK;
       this.body.rotation.z = Math.sin(this.t * 7) * 0.04;
       this.body.position.y = damp(this.body.position.y, 0, 12, dt);
       this.body.rotation.x = damp(this.body.rotation.x, 0, 10, dt);
@@ -967,10 +983,10 @@ export class Shellback extends Enemy {
       this.flipT += dt;
       const late = this.flipT > 3.2;
       this.body.rotation.x = damp(this.body.rotation.x, Math.PI, 14, dt);
-      this.body.position.y = damp(this.body.position.y, 0.75, 14, dt);
+      this.body.position.y = damp(this.body.position.y, this.flipLift, 14, dt);
       this.body.rotation.z = Math.sin(this.t * (late ? 22 : 6)) * (late ? 0.25 : 0.08);
       this.legs.forEach((l, i) => (l.rotation.x = Math.sin(this.t * 18 + i) * 0.8));
-      this.head.position.z = 0.6;
+      this.head.position.z = this.headZ - 0.18 * this.headK;
       if (this.flipT > 4.2) { this.mode = 'walk'; audio.play('flipOver'); this.fx.puff(this.pos.x, this.pos.y + 0.2, this.pos.z, { count: 4, size: 0.35, color: 0xeeeeee, speed: 2 }); }
     }
   }

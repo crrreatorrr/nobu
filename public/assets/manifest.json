@@ -1338,6 +1338,90 @@
       "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 2.9k tris, red nose front +Z",
       "jobId": "01a2733a-4ed0-7a9a-9c29-8fde5b65e0af",
       "prompt": "Concept (GPT Image 2.6, nobu style refs): a clown collar: a thick round white frilly pleated ruff ring with a shiny round red clown-nose ball attached at the front, seen from a slight front 3/4 angle from above so the round opening of the ring is visible. Solid closed chunky shapes, the frills are thick rounded pleats."
+    },
+    "model_dust_wall": {
+      "file": "models/dust_wall.glb",
+      "usedFor": "Level 4 Dust Wall (gatedObjects.js fits it to each wall box).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 2k tris",
+      "jobId": "01a2733f-264b-79bc-aca3-0e3fee5554ca",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): a Dust Wall: a wide upright rectangular slab of compacted grey house dust and lint, about 3 wide, 2.6 tall and 0.9 thick, with a soft rounded top edge, clumped fluffy fur-like grey texture with a few lint bits and a stray thread, bulging and lumpy but clearly a wall that blocks the way, 3/4 front view from slightly above."
+    },
+    "model_moon_ledge": {
+      "file": "models/moon_ledge.glb",
+      "usedFor": "Moon Ledge platforms (gatedObjects.js fits it to the ledge box).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 2k tris, levelled",
+      "jobId": "01a2733f-2a4b-7220-91f7-679d0664977e",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): a Moon Ledge platform: a thick square slab of pale blue-white (#dfe8ff) moon rock, about five times wider than it is thick, perfectly flat walkable top with a few shallow round craters, slightly bevelled edges with a soft pale-blue glowing rim, a smooth flat underside, 3/4 front view from slightly above."
+    },
+    "model_smog_vent": {
+      "file": "models/smog_vent.glb",
+      "usedFor": "Level 4 Smog Vent grate (gatedObjects.js).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 1.8k tris",
+      "jobId": "01a2733f-2f6e-7451-a328-560e058f577f",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): a Smog Vent floor grate: a flat square chunky metal frame, very low and thin (about fourteen times wider than it is tall), dark gunmetal grey with a purple tint, five thick parallel round bars spanning the opening, dark purple-black gaps between the bars, a few rivets on the frame, no smoke. Top 3/4 view from above."
+    },
+    "model_zipline_post": {
+      "file": "models/zipline_post.glb",
+      "usedFor": "Zipline anchor posts (props2.js).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 0.6k tris (cropped from the zipline kit concept)",
+      "jobId": "01a2733f-32ff-72eb-86c4-057865284d01",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs; parts cropped apart before 3D): (1) left: a tall square wooden clothesline post, warm brown wood with a chunky metal hook near the top, about eight times taller than wide; (2) middle: a small round metal pulley wheel with a red grip handle hanging below it; (3) right: a single hanging striped sock, red and white stripes, with a wooden clothes peg on its top."
+    },
+    "model_zipline_pulley": {
+      "file": "models/zipline_pulley.glb",
+      "usedFor": "Zipline pulley handle (props2.js).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, 0.7k tris (cropped from the zipline kit concept)",
+      "jobId": "01a2733f-36d8-723f-835b-e4b3ef30642a",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs; parts cropped apart before 3D): (1) left: a tall square wooden clothesline post, warm brown wood with a chunky metal hook near the top, about eight times taller than wide; (2) middle: a small round metal pulley wheel with a red grip handle hanging below it; (3) right: a single hanging striped sock, red and white stripes, with a wooden clothes peg on its top."
+    },
+    "model_zipline_sock": {
+      "file": "models/zipline_sock.glb",
+      "usedFor": "Windsock on the zipline start post (props2.js).",
+      "model": "Tripo P2 via Higgsfield tripo_p2_image_to_3d (Tripo credits ran out), matte, delight; cleaned in headless Blender, 0.7k tris (cropped from the zipline kit concept)",
+      "jobId": "9fdae6b9-c4cc-4e82-bc16-53a7678bd180",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs; parts cropped apart before 3D): (1) left: a tall square wooden clothesline post, warm brown wood with a chunky metal hook near the top, about eight times taller than wide; (2) middle: a small round metal pulley wheel with a red grip handle hanging below it; (3) right: a single hanging striped sock, red and white stripes, with a wooden clothes peg on its top."
+    },
+    "model_spin_drum_hub": {
+      "file": "models/spin_drum_hub.glb",
+      "usedFor": "Level 4 Spin Drum hub (props2.js).",
+      "model": "Tripo P2 via Higgsfield tripo_p2_image_to_3d (Tripo credits ran out), matte, delight; cleaned in headless Blender, 1.8k tris (cropped from the spin drum kit concept)",
+      "jobId": "d2404019-b4ba-44d5-b2a8-8c3263e3137b",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs; parts cropped apart before 3D): (1) left: a Spin Drum hub: a short fat chrome and white washing-machine drum cylinder lying on its side (round faces to the front and back), with a round porthole-like cap and bolts on its front face and a light blue rim; (2) right: one square chunky platform tile, white and light blue with chrome edges and puffy white soap-suds bubbles along its rim, perfectly flat walkable top, about four times wider than it is thick."
+    },
+    "model_spin_drum_platform": {
+      "file": "models/spin_drum_platform.glb",
+      "usedFor": "Level 4 Spin Drum platforms (props2.js).",
+      "model": "Tripo P2 via Higgsfield tripo_p2_image_to_3d (Tripo credits ran out), matte, delight; cleaned in headless Blender, 1.2k tris (cropped from the spin drum kit concept)",
+      "jobId": "f5c367f5-8f1c-4434-8961-b2817af7fc00",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs; parts cropped apart before 3D): (1) left: a Spin Drum hub: a short fat chrome and white washing-machine drum cylinder lying on its side (round faces to the front and back), with a round porthole-like cap and bolts on its front face and a light blue rim; (2) right: one square chunky platform tile, white and light blue with chrome edges and puffy white soap-suds bubbles along its rim, perfectly flat walkable top, about four times wider than it is thick."
+    },
+    "model_toaster_body": {
+      "file": "models/toaster_body.glb",
+      "usedFor": "Level 4 Toaster launcher body (props2.js).",
+      "model": "Tripo P2 via Higgsfield tripo_p2_image_to_3d (Tripo credits ran out), matte, delight; cleaned in headless Blender, 2.2k tris (cropped from the toaster concept)",
+      "jobId": "21bd0bd5-1506-48d2-8176-a6abba2a26fb",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs; parts cropped apart before 3D): (1) left: a giant chunky chrome kitchen toaster body, wide rounded box shape (about 1.6 wide, 1 tall, 1.2 deep), pale silver-blue (#d8dde6) with a black push lever on its side and a small dial, two empty bread slots on top glowing warm orange inside; (2) right: one single thick slice of golden-brown toast standing upright on its bottom edge, puffy crust, nothing else."
+    },
+    "model_toaster_toast": {
+      "file": "models/toaster_toast.glb",
+      "usedFor": "Level 4 Toaster: the toast that pops up (props2.js).",
+      "model": "Tripo P2 via Higgsfield tripo_p2_image_to_3d (Tripo credits ran out), matte, delight; cleaned in headless Blender, 0.8k tris (cropped from the toaster concept)",
+      "jobId": "00291e21-a319-4214-be98-95138ea57f18",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs; parts cropped apart before 3D): (1) left: a giant chunky chrome kitchen toaster body, wide rounded box shape (about 1.6 wide, 1 tall, 1.2 deep), pale silver-blue (#d8dde6) with a black push lever on its side and a small dial, two empty bread slots on top glowing warm orange inside; (2) right: one single thick slice of golden-brown toast standing upright on its bottom edge, puffy crust, nothing else."
+    },
+    "model_shellback": {
+      "file": "models/shellback.glb",
+      "usedFor": "Shellback enemy (enemies.js animates the legs and head nodes).",
+      "model": "Tripo P2 (smart_mesh Nexus-v2.0-20260801), matte, delight; cleaned in headless Blender, multiview, 6.9k tris, front +Z; shellback_body, shellback_head and leg_FL/FR/BL/BR are separate nodes",
+      "jobId": "01a2733b-0183-7e40-9d64-017f9acc8adf",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): the Shellback enemy: a grumpy cartoon tortoise with a tall domed shell covered in a clear hexagon pattern (olive and moss green with darker hexagon outlines), a cream rim around the bottom of the shell, a round green head sticking out at the front with angry eyes, wearing a lavender plastic vet cone (cone of shame, like the cone in the reference) around its neck as a collar, four stubby round green legs clearly separate and visible under the shell, a tiny tail."
+    },
+    "model_lumi": {
+      "file": "models/lumi.glb",
+      "usedFor": "Lumi the glowworm, Glowworm Grotto bonus stage (glowworm.js).",
+      "model": "Tripo P2 via Higgsfield tripo_p2_image_to_3d (Tripo credits ran out), matte, delight; cleaned in headless Blender, 2.9k tris, head faces +X (glowworm.js)",
+      "jobId": "89f1f447-817b-463e-8bdf-a0a0cbd9c976",
+      "prompt": "Concept (GPT Image 2.6, nobu style refs): Lumi, a small pale glowworm NPC: a short soft caterpillar-like body of exactly four round plump segments in a straight horizontal row, getting slightly smaller toward the tail, softly glowing and fading from mint green (#8affc8) at the head to pale cream-white (#d8f0e8) at the tail, a round head segment at the front with two big gentle dark eyes with white highlights and a tiny closed smile, no legs, no antennae, gentle and friendly."
     }
   }
 }

@@ -5,6 +5,7 @@ import { platformMesh } from './props.js';
 import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';
 import { Assets } from '../art/assets.js';
+import { fitModel } from '../art/fitModel.js';
 import { PROP_TEXT } from '../story/script.js';
 import { HANG } from '../player/hang.js';
 import { drumPos, drumSpeed, toasterCycle } from './propsTiming.js';
@@ -38,14 +39,24 @@ export class SpinDrum extends Entity {
     this.track = track; this.opts = opts; this.t = 0;
     this.interactive = false; this.alwaysActive = true;
     if (import.meta.env.DEV && drumSpeed(opts.r, opts.period) > 3.4) console.warn('[spinDrum] tangential speed exceeds 3.4 m/s');
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.7, 16), toon(0xd8dde6));
-    hub.rotation.z = Math.PI / 2;
-    this.obj.add(hub);
-    const glass = new THREE.Mesh(new THREE.CircleGeometry(0.49, 20), new THREE.MeshBasicMaterial({ color: 0x9ad8ef, transparent: true, opacity: 0.4 }));
-    glass.rotation.y = Math.PI / 2; glass.position.x = 0.36; this.obj.add(glass);
+    // The hub GLB is a washing-machine drum with its porthole on +z; a quarter turn puts it on +x.
+    const hubGlb = fitModel('model_spin_drum_hub', 0.7, 1.16, 1.16, { yaw: Math.PI / 2 });
+    if (hubGlb) {
+      hubGlb.position.y = -0.58; this.obj.add(hubGlb);
+    } else {
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.7, 16), toon(0xd8dde6));
+      hub.rotation.z = Math.PI / 2;
+      this.obj.add(hub);
+      const glass = new THREE.Mesh(new THREE.CircleGeometry(0.49, 20), new THREE.MeshBasicMaterial({ color: 0x9ad8ef, transparent: true, opacity: 0.4 }));
+      glass.rotation.y = Math.PI / 2; glass.position.x = 0.36; this.obj.add(glass);
+    }
     this.parts = [];
     for (let i = 0; i < opts.n; i++) {
-      const body = new THREE.Group(), mesh = propPlatform(stage, opts.w, 0.4, opts.dd);
+      const body = new THREE.Group();
+      // The crumble shake turns `mesh`, so the GLB sits in a group in its place.
+      const glb = fitModel('model_spin_drum_platform', opts.w, 0.4, opts.dd);
+      const mesh = glb || propPlatform(stage, opts.w, 0.4, opts.dd);
+      if (glb) glb.children[0].position.y -= 0.2;
       mesh.position.y = -0.2; body.add(mesh); this.obj.add(body);
       for (const side of [-1, 1]) {
         const runner = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, opts.dd * 0.9), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
@@ -115,13 +126,32 @@ export class Toaster extends Entity {
     // Keep the local pop phase running when the stage culls distant geometry.
     this.interactive = false; this.alwaysActive = true;
     this.obj.rotation.y = yaw;
-    const body = new THREE.Mesh(toasterBody, toon(skin === 'valve' ? 0xc8a040 : 0xd8dde6));
-    body.position.y = 0.5; this.obj.add(body);
+    // The toaster GLB's slots run along its x; a quarter turn lines them up with the slices.
+    const bodyGlb = skin === 'valve' ? null : fitModel('model_toaster_body', 1.6, 1, 1.2, { yaw: Math.PI / 2 });
+    if (bodyGlb) this.obj.add(bodyGlb);
+    else {
+      const body = new THREE.Mesh(toasterBody, toon(skin === 'valve' ? 0xc8a040 : 0xd8dde6));
+      body.position.y = 0.5; this.obj.add(body);
+    }
     this.glow = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.04, 0.85), new THREE.MeshStandardMaterial({ color: 0x26180e, emissive: 0xff6a18, emissiveIntensity: 0 }));
     this.glow.position.y = 1.02; this.obj.add(this.glow);
+    // On the GLB the glow slab would float over the rounded top, so the body itself glows for the tell.
+    this.glowMats = [];
+    if (bodyGlb) {
+      this.glow.visible = false;
+      bodyGlb.traverse((o) => {
+        if (!o.isMesh || !o.material.emissive) return;
+        o.material = o.material.clone(); o.material.emissive.setHex(0xff6a18); o.material.emissiveIntensity = 0;
+        this.glowMats.push(o.material);
+      });
+    }
     this.toast = [];
     if (skin !== 'valve') for (const side of [-1, 1]) {
-      const slice = new THREE.Mesh(toastSlice, toon(0xe8ba76));
+      // Centred like the box slice: fitModel puts the GLB's base at 0, so drop it half its height.
+      // The box slice is 0.42 thick; a real slice reads better thinner.
+      const glb = fitModel('model_toaster_toast', 0.2, 0.7, 0.75, { yaw: Math.PI / 2 });
+      if (glb) glb.children[0].position.y -= 0.35;
+      const slice = glb || new THREE.Mesh(toastSlice, toon(0xe8ba76));
       slice.position.set(side * 0.37, 0.85, 0); this.toast.push(slice); this.obj.add(slice);
     }
     const dim = {}; dimensions(1.6, 1.2, yaw, dim);
@@ -139,6 +169,7 @@ export class Toaster extends Entity {
       if (this.skin === 'valve') this.fx?.puff?.(this.pos.x, this.pos.y + 1, this.pos.z, { color: 0xffffff, count: 12, speed: 4 });
     } else if (this.cycle.tick > oldTick) audio.play('tick');
     this.glow.material.emissiveIntensity = this.cycle.glow * 2;
+    for (const m of this.glowMats) m.emissiveIntensity = this.cycle.glow * 0.7;
     const hop = Math.max(0, 2 - (this.popT - 0.3) ** 2 * (2 / 0.09));
     for (const slice of this.toast) slice.position.y = 0.85 + hop;
   }
@@ -243,15 +274,33 @@ export class Zipline extends Entity {
     const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), middle, end);
     this.obj.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.035, 5, false), toon(0x35383d)));
     const postGeometry = new THREE.BoxGeometry(0.14 * 1.6, 1.1 * 1.6, 0.14 * 1.6);
-    for (const endpoint of [new THREE.Vector3(), end]) {
+    // The post GLB's hook faces +z: turn each post's hook toward the cable.
+    const run = Math.atan2(end.x, end.z);
+    for (const [endpoint, yaw] of [[new THREE.Vector3(), run], [end, run + Math.PI]]) {
+      const glb = fitModel('model_zipline_post', null, 1.1 * 1.6, null);
+      if (glb) {
+        glb.position.copy(endpoint); glb.position.y -= 1.1 * 1.6; glb.rotation.y = yaw; this.obj.add(glb);
+        continue;
+      }
       const post = new THREE.Mesh(postGeometry, toon(0xc89058));
       post.position.copy(endpoint); post.position.y -= 0.55 * 1.6; this.obj.add(post);
     }
-    this.pulley = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.06, 6, 12), toon(0xe2bb42));
+    // The pulley GLB is a wheel (in its x-y plane) over a red grip; the wheel's centre rides the cable.
+    const pulleyGlb = fitModel('model_zipline_pulley', null, 0.75, null);
+    if (pulleyGlb) {
+      pulleyGlb.children[0].position.y -= 0.75 - 0.16;
+      pulleyGlb.rotation.y = Math.atan2(-end.z, end.x);
+    }
+    this.pulley = pulleyGlb || new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.06, 6, 12), toon(0xe2bb42));
     this.obj.add(this.pulley);
     // Primitive socks are also suitable for L4's clothesline skin.
     const sockGeometry = new THREE.BoxGeometry(0.18, 0.5, 0.09);
     for (let i = 1; i <= 4; i++) {
+      const glb = fitModel('model_zipline_sock', null, 0.6, null);
+      if (glb) {
+        curve.getPoint(i / 5, glb.position); glb.position.y -= 0.6; glb.rotation.y = run + (i % 2 ? 0.3 : -0.3); this.obj.add(glb);
+        continue;
+      }
       const sock = new THREE.Mesh(sockGeometry, toon(i % 2 ? 0xf0e9dc : 0x75a9c8));
       curve.getPoint(i / 5, sock.position); sock.position.y -= 0.27; this.obj.add(sock);
     }
