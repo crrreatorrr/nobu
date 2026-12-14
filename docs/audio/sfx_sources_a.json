@@ -583,5 +583,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_boss_titan_charge_rev": {
+    "generation_id": "mBzcNxeuMPiR5ikWnpXe",
+    "node_id": "XmWwUrYHPQRy0F5Br6rb",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Huge motor revving up, rising roaring whine with grinding gears, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_titan_wall_hit": {
+    "generation_id": "vdP1JGZCJBXpU17wV0lt",
+    "node_id": "VEL7T9VJCttFkB1eleXL",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Giant robot crashing into a wall, heavy plastic and metal crunch with a boom, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_titan_stun": {
+    "generation_id": "uEF8rMc7X6tTsQjSk2OV",
+    "node_id": "kRqw48KZhadHQocioRjZ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Robot short-circuiting, sparking zaps with a powering-down whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_titan_cable_whip": {
+    "generation_id": "ys2tnmzdimkArScPD6rg",
+    "node_id": "SNzOUzSkVi0lC4WSLG1w",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Power cable whipping through the air, fast whistling lash with a sharp crack, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_titan_suction": {
+    "generation_id": "gC9EnmeHcCc0OX2kN8Ye",
+    "node_id": "AIl20SQoUQVhFNC8bYUi",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Powerful vacuum suction, deep roaring inhale building into a rushing pull, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
