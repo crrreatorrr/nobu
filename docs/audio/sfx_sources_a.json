@@ -960,5 +960,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_boss_shoot_02": {
+    "generation_id": "8fTuHUPUvetHapmqYPgX",
+    "node_id": "aFrQMaGGt0M8wk8t2uOq",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick blaster shot, snappy pop with a short zip, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_shoot_03": {
+    "generation_id": "tzRl8XRCGlmypTfzz3vy",
+    "node_id": "qiuANa2CRpwcK0DINSfA",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small energy pellet shot, bright plinky zap with a fizzy tail, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "vo_boss_bird_screech_01": {
+    "generation_id": "GI0bVOJ7Wt8L9sRmNn0t",
+    "node_id": "TyT0yCRpHFDTiyWop3ZN",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Large robotic bird screech, metallic distorted squawk with a grinding servo whine, loud, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_bird_screech_02": {
+    "generation_id": "whAbt5YN0ZEbs76I2NlQ",
+    "node_id": "dp0OTWbHEdVouNt2Hxwx",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Mechanical bird cry, harsh rising electronic caw with a buzzy speaker crackle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_bird_screech_03": {
+    "generation_id": "DdJdbLo4HhB64zvTVdF9",
+    "node_id": "jDWInjKHDTBEfvx3HvfA",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Robot bird angry shriek, double squawk with a gear-grinding stutter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
