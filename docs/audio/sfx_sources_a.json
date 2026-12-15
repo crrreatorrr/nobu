@@ -1077,5 +1077,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "vo_boss_cat_yowl_03": {
+    "generation_id": "PlXGIxlVMVYnPaF2ZY7E",
+    "node_id": "bWcZTHCJpOIMiOrMyOZ3",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Giant cat battle cry, sharp rising meowl with a snarl, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_cat_hiss": {
+    "generation_id": "JwhzXwFdtkMu7zJGRSw7",
+    "node_id": "TEcC6znuQFA0wRoZcBp7",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Big cat aggressive hiss, sharp breathy spit, loud and close, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "vo_boss_cat_meow": {
+    "generation_id": "wUIWe3mIt5ootOchyD6L",
+    "node_id": "3Ux4BlBZ4VLovpfi04zN",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Large cat smug meow, deep drawn-out mrow, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_cat_laugh": {
+    "generation_id": "K2fpYzJrzyNflXpIyCcW",
+    "node_id": "XYkFy8WnZ6aNsxkTh2i1",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Big cat smug gloating purr-chuckle, rumbling purr with a short snicker, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_cat_hurt_01": {
+    "generation_id": "pFhLFg70DRWeO34fhqLC",
+    "node_id": "Owf1P4SQqdKCvYsSQLsi",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Big cat pained screech, short sharp mrrow cry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
