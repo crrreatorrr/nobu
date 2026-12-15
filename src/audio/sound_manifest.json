@@ -908,7 +908,52 @@
       ],
       "status": "new",
       "hook": "src/player/player.js:483 (_jump), :239 (zipline let go)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "ih0mJutQm9iWMkKUBvGd",
+        "credits": 3,
+        "take": 1,
+        "variants": [
+          {
+            "id": "sfx_nobu_jump_01",
+            "prompt": "Springy cartoon jump, quick rubbery upward boing with a soft paw push-off, light and bouncy, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "2hJwYhWYQgWWyaKT9zKv",
+            "generation_id": "ih0mJutQm9iWMkKUBvGd",
+            "credits": 1
+          },
+          {
+            "id": "sfx_nobu_jump_02",
+            "prompt": "Light cartoon hop, short airy springy twang with a paw scuff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "HTE38RPRptFjYZJpacWN",
+            "generation_id": "hUuu2AKKqNeeLmrt66H4",
+            "credits": 1
+          },
+          {
+            "id": "sfx_nobu_jump_03",
+            "prompt": "Bouncy jump, quick rising rubbery bwip with a small breathy huff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "sNegxusLjBYMgWNGnDV2",
+            "generation_id": "PhRn4FoqUDFbfCSgmyzj",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": "synth:jump"
     },
     {
@@ -951,7 +996,21 @@
       ],
       "status": "new",
       "hook": "src/player/player.js:497 (_airJump)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Quick airy flip whoosh with a bright springy twang, higher than a normal jump, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.6,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "qo0wuLbKscecNPRJVqM7",
+        "generation_id": "KvN8YR4dtrtASdYMzTAi",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:doubleJump",
       "pMode": "pitch",
       "pClamp": [
@@ -998,7 +1057,21 @@
       ],
       "status": "new",
       "hook": "src/player/player.js:359-367",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Long stretched springy leap, rubbery boing into a sustained airy whoosh, energetic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.9,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "jgqD8CSVRAuuCohO4GgR",
+        "generation_id": "QqFYM9maOFpmFKetLioC",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:jump"
     },
     {
@@ -1163,7 +1236,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/player.js:669-696 (_onLand)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Very soft padded dog landing, light muffled paw thump, gentle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.5,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "hTYn4rWg7u08nzHrh0rr",
+        "generation_id": "NJUua3hMEuZd8Gd0GH4k",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -1196,7 +1283,52 @@
       ],
       "status": "new",
       "hook": "src/player/player.js:691-692",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "6mN54liZiNjM9lvRXAfh",
+        "credits": 3,
+        "take": 1,
+        "variants": [
+          {
+            "id": "sfx_nobu_land_01",
+            "prompt": "Dog landing on four paws, solid padded thump with a short dusty scuff, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "xZUNyxmzqgFhGXWAWlde",
+            "generation_id": "6mN54liZiNjM9lvRXAfh",
+            "credits": 1
+          },
+          {
+            "id": "sfx_nobu_land_02",
+            "prompt": "Dog landing, firm soft thud with a quick paw slap, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "pto5yrfkcBpF94bkNA6z",
+            "generation_id": "6xIihKZwdPf2d3ZUprZh",
+            "credits": 1
+          },
+          {
+            "id": "sfx_nobu_land_03",
+            "prompt": "Four paws landing, padded double thump with a light scrape, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "Oz4ouRZptBLECekgA1nm",
+            "generation_id": "LmGt1iD0NeJfdm3mjSn7",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": "synth:land"
     },
     {
@@ -1238,7 +1370,21 @@
       ],
       "status": "new",
       "hook": "src/player/player.js:693",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Heavy dog landing, deep cartoon body thud with a dust burst and slight bounce, punchy low end, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.7,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "SMDvlXT70vPbcSIjKSW0",
+        "generation_id": "6iFHsLW8Br0pyfVjTmgK",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:land"
     },
     {
@@ -1311,7 +1457,21 @@
       ],
       "status": "new",
       "hook": "src/player/player.js:520 (_startBite)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Quick cartoon dog jaw snap, two sharp tooth clicks, crisp and snappy, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.5,
+          "prompt_influence": 0.7,
+          "loop": false
+        },
+        "node_id": "WMrGhq9fy3M1EitWTfzk",
+        "generation_id": "G0xtKwl56JZwepPsrNJT",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:bite"
     },
     {
@@ -1358,7 +1518,52 @@
       ],
       "status": "new",
       "hook": "src/player/player.js:718-720 (e.onBite); src/bosses/common.js:430,512; src/entities/props.js:467,687",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "bbYtcEJNSx6EpjQam9OY",
+        "credits": 3,
+        "take": 1,
+        "variants": [
+          {
+            "id": "sfx_nobu_bite_hit_01",
+            "prompt": "Chomp impact, teeth crunching into something firm with a punchy thwack, short and satisfying, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "IkzTdnFwicSPI4mXtIBh",
+            "generation_id": "bbYtcEJNSx6EpjQam9OY",
+            "credits": 1
+          },
+          {
+            "id": "sfx_nobu_bite_hit_02",
+            "prompt": "Bite hit, snappy crunchy chomp with a rubbery squeak, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "ScDYTaF8zXeYbgPMZMbQ",
+            "generation_id": "8vLEKayc3TsHVfnuxSfT",
+            "credits": 1
+          },
+          {
+            "id": "sfx_nobu_bite_hit_03",
+            "prompt": "Hard bite connect, sharp teeth clack into a dull punchy thump, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "qhBmxUXicCProTcwyTvk",
+            "generation_id": "galwmYyyKBe3XwODnghT",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": "synth:chompHit"
     },
     {
@@ -7762,7 +7967,52 @@
       ],
       "status": "new",
       "hook": "src/bosses/bigCat.js:452,548,556,647; src/entities/chaser.js:176",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "pPMxy25MzmrNPIDhRT9e",
+        "credits": 6,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_cat_yowl_01",
+            "prompt": "Huge angry cat yowl, long wavering screech with a growly edge, loud, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.5,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "BDegrFQAJD0hUx4fA2x0",
+            "generation_id": "pPMxy25MzmrNPIDhRT9e",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_cat_yowl_02",
+            "prompt": "Big cat menacing growl rising into a yowl, deep and rumbly, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.5,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "rTpSDtP5sL4q6IhJec4U",
+            "generation_id": "NTYNtM7eUex5NeQrz0yp",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_cat_yowl_03",
+            "prompt": "Giant cat battle cry, sharp rising meowl with a snarl, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "bWcZTHCJpOIMiOrMyOZ3",
+            "generation_id": "PlXGIxlVMVYnPaF2ZY7E",
+            "credits": 2
+          }
+        ]
+      },
       "fallback": "synth:yowl"
     },
     {
@@ -7791,7 +8041,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/bigCat.js:396,444,494,518; src/bosses/catPowers.js:26,196",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Big cat aggressive hiss, sharp breathy spit, loud and close, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.8,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "TEcC6znuQFA0wRoZcBp7",
+        "generation_id": "JwhzXwFdtkMu7zJGRSw7",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:hiss"
     },
     {
@@ -7820,7 +8084,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/bigCat.js:386; src/bosses/catPowers.js:127; src/entities/chaser.js:247",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Large cat smug meow, deep drawn-out mrow, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.8,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "3Ux4BlBZ4VLovpfi04zN",
+        "generation_id": "wUIWe3mIt5ootOchyD6L",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:meow",
       "pMode": "pitch",
       "pClamp": [
@@ -7853,7 +8131,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/bigCat.js:431",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Big cat smug gloating purr-chuckle, rumbling purr with a short snicker, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.2,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "XYkFy8WnZ6aNsxkTh2i1",
+        "generation_id": "K2fpYzJrzyNflXpIyCcW",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:laugh"
     },
     {
@@ -7881,7 +8173,40 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/bigCat.js:691",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "pFhLFg70DRWeO34fhqLC",
+        "credits": 2,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_cat_hurt_01",
+            "prompt": "Big cat pained screech, short sharp mrrow cry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.7,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "Owf1P4SQqdKCvYsSQLsi",
+            "generation_id": "pFhLFg70DRWeO34fhqLC",
+            "credits": 1
+          },
+          {
+            "id": "vo_boss_cat_hurt_02",
+            "prompt": "Big cat startled yelp, quick hissy squall, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.7,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "Jxzt4bIyjKX6wjTp8daG",
+            "generation_id": "1f5DysENI56OA2FInjGu",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": null
     },
     {
@@ -8348,7 +8673,52 @@
       ],
       "status": "new",
       "hook": "src/bosses/evilCone.js:332,361,445,506,567,593,723; src/entities/chaser.js:247",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "zIXGYelDjFvDEgQGuKpQ",
+        "credits": 7,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_cone_laugh_01",
+            "prompt": "Deep menacing cartoon laugh, booming hollow plastic resonance, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.5,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "eoVc9yh2CBXJmfubZljX",
+            "generation_id": "zIXGYelDjFvDEgQGuKpQ",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_cone_laugh_02",
+            "prompt": "Mocking nasal cackle, rapid ha-ha rhythm with a hollow echo, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "IFW0Fj9ToUkqypBIbbnm",
+            "generation_id": "uJLxOEHlPzNWbvx9vZc2",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_cone_laugh_03",
+            "prompt": "Slow sinister chuckle building to a booming laugh, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "VrihFy980BO44SOYtOsW",
+            "generation_id": "K0JMavrgmLXP8TenZBPz",
+            "credits": 3
+          }
+        ]
+      },
       "fallback": "synth:laugh"
     },
     {
@@ -8377,7 +8747,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/evilCone.js:332,723",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Huge distorted roar through a hollow plastic cone, booming megaphone growl, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "jBOiOgXDILQnZAzAa0p6",
+        "generation_id": "JHdFjxARhLheNHpSdovJ",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:bossRoar"
     },
     {
@@ -8407,7 +8791,40 @@
       ],
       "status": "new",
       "hook": "src/bosses/evilCone.js:873-875",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "pfydXIz68y53vptHxygs",
+        "credits": 2,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_cone_hurt_01",
+            "prompt": "Hollow plastic-sounding grunt of pain, short distorted ugh, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.7,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "fpRKYLkxHwNBVX5Bkaj6",
+            "generation_id": "pfydXIz68y53vptHxygs",
+            "credits": 1
+          },
+          {
+            "id": "vo_boss_cone_hurt_02",
+            "prompt": "Startled distorted yelp through a megaphone, short, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.7,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "TN0LWLZrqUovQNhVhO13",
+            "generation_id": "dvpktBkPGoPN12vml5Ae",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": "synth:bossRoar"
     },
     {
@@ -8885,7 +9302,52 @@
       ],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:692; src/game/session.js:774,870",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "X6E8ZUaJXUDWaVfVWZjT",
+        "credits": 6,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_titan_voice_01",
+            "prompt": "Deep robotic vocoder growl, wordless synthesized drone with a metallic buzz, menacing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.5,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "l6RLaxsyO9bPseN2l843",
+            "generation_id": "X6E8ZUaJXUDWaVfVWZjT",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_titan_voice_02",
+            "prompt": "Robot voice glitchy power-up groan, bitcrushed electronic warble, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "VGhOR8YIgWYnx1JGETNx",
+            "generation_id": "ftdVnP4wbLWZg61YIARj",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_titan_voice_03",
+            "prompt": "Mechanical robotic roar, layered synth growl with motor whine, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.5,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "rcygHcHbwrJ1xZ4IwtBb",
+            "generation_id": "NVKboThU7AhCDzYeYzgW",
+            "credits": 2
+          }
+        ]
+      },
       "fallback": "synth:bossRoar"
     },
     {
@@ -8913,7 +9375,40 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/roombaTitan.js:610 (onStomp)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "DssLrsJj1FTPD0ZWhQH2",
+        "credits": 2,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_titan_hurt_01",
+            "prompt": "Robot glitch cry, stuttering electronic error squeal with sparks, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.8,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "S4r9zFzQu6hvWVj4e6yt",
+            "generation_id": "DssLrsJj1FTPD0ZWhQH2",
+            "credits": 1
+          },
+          {
+            "id": "vo_boss_titan_hurt_02",
+            "prompt": "Malfunctioning robot groan, descending bitcrushed beep warble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.8,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "5uHG81QtlDa8LagfcyZF",
+            "generation_id": "XVwI83x6mZmyoXXZ9LNF",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": null
     },
     {
@@ -9447,7 +9942,52 @@
       ],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:359; src/game/session.js:774,870",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "KQ6QoPp0ysrb20dKPSlx",
+        "credits": 7,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_queen_laugh_01",
+            "prompt": "Haughty regal female cackle, high theatrical laugh with a ringing echo, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.5,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "DMo4EwQvAtdYXX7Xt3n6",
+            "generation_id": "KQ6QoPp0ysrb20dKPSlx",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_queen_laugh_02",
+            "prompt": "Smug royal giggle, short mocking titter, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "ybJeBBSeZvZWMveO9Rp1",
+            "generation_id": "ldNRAdzINsxhRUQJjnim",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_queen_laugh_03",
+            "prompt": "Grand sinister female laugh, rising to a triumphant shriek, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "o30sKVYJNS6MEDcUTtsm",
+            "generation_id": "JRvtulsXDLuWdMB71ukJ",
+            "credits": 3
+          }
+        ]
+      },
       "fallback": "synth:laugh"
     },
     {
@@ -9475,7 +10015,40 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:687",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "4ENZ0bgGboPO8Z3IN5Ww",
+        "credits": 2,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_queen_hurt_01",
+            "prompt": "Shocked royal female gasp, short offended yelp, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.7,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "3huFKjsFDeJIbIozPlC8",
+            "generation_id": "4ENZ0bgGboPO8Z3IN5Ww",
+            "credits": 1
+          },
+          {
+            "id": "vo_boss_queen_hurt_02",
+            "prompt": "Indignant female cry of pain, sharp ow-like squeal, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.7,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "tAQbmFKvAXV8oBOlRDJf",
+            "generation_id": "XktDFyOpGQ7qxF6gFc6a",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": null
     },
     {
