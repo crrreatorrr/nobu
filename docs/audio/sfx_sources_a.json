@@ -1337,5 +1337,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "vo_boss_queen_hurt_01": {
+    "generation_id": "4ENZ0bgGboPO8Z3IN5Ww",
+    "node_id": "3huFKjsFDeJIbIozPlC8",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Shocked royal female gasp, short offended yelp, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "vo_boss_queen_hurt_02": {
+    "generation_id": "XktDFyOpGQ7qxF6gFc6a",
+    "node_id": "tAQbmFKvAXV8oBOlRDJf",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Indignant female cry of pain, sharp ow-like squeal, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_jump_01": {
+    "generation_id": "ih0mJutQm9iWMkKUBvGd",
+    "node_id": "2hJwYhWYQgWWyaKT9zKv",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Springy cartoon jump, quick rubbery upward boing with a soft paw push-off, light and bouncy, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_jump_02": {
+    "generation_id": "hUuu2AKKqNeeLmrt66H4",
+    "node_id": "HTE38RPRptFjYZJpacWN",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Light cartoon hop, short airy springy twang with a paw scuff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_jump_03": {
+    "generation_id": "PhRn4FoqUDFbfCSgmyzj",
+    "node_id": "sNegxusLjBYMgWNGnDV2",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Bouncy jump, quick rising rubbery bwip with a small breathy huff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
