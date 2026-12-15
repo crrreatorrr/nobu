@@ -1272,5 +1272,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "vo_boss_titan_hurt_01": {
+    "generation_id": "DssLrsJj1FTPD0ZWhQH2",
+    "node_id": "S4r9zFzQu6hvWVj4e6yt",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Robot glitch cry, stuttering electronic error squeal with sparks, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "vo_boss_titan_hurt_02": {
+    "generation_id": "XVwI83x6mZmyoXXZ9LNF",
+    "node_id": "5uHG81QtlDa8LagfcyZF",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Malfunctioning robot groan, descending bitcrushed beep warble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "vo_boss_queen_laugh_01": {
+    "generation_id": "KQ6QoPp0ysrb20dKPSlx",
+    "node_id": "DMo4EwQvAtdYXX7Xt3n6",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Haughty regal female cackle, high theatrical laugh with a ringing echo, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_queen_laugh_02": {
+    "generation_id": "ldNRAdzINsxhRUQJjnim",
+    "node_id": "ybJeBBSeZvZWMveO9Rp1",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Smug royal giggle, short mocking titter, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_queen_laugh_03": {
+    "generation_id": "JRvtulsXDLuWdMB71ukJ",
+    "node_id": "o30sKVYJNS6MEDcUTtsm",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Grand sinister female laugh, rising to a triumphant shriek, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
