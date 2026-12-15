@@ -6856,7 +6856,40 @@
       ],
       "status": "new",
       "hook": "src/bosses/common.js:216,400; src/bosses/queenHelpers.js:195",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "P2qbOdAmh7gXbAx0S71P",
+        "credits": 4,
+        "take": 1,
+        "variants": [
+          {
+            "id": "sfx_boss_shockwave_01",
+            "prompt": "Ground shockwave, heavy thud spreading into a rolling rumble wave, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "WZmDrKZyfRmcPU8rczFL",
+            "generation_id": "P2qbOdAmh7gXbAx0S71P",
+            "credits": 2
+          },
+          {
+            "id": "sfx_boss_shockwave_02",
+            "prompt": "Floor shockwave ring, deep boom with a crackling dusty ripple travelling outward, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "EsdyC9YXHQIZfWs2Jb95",
+            "generation_id": "c0Pi8pEQghLIA3MSsYBD",
+            "credits": 2
+          }
+        ]
+      },
       "fallback": "synth:stomp"
     },
     {
@@ -6891,7 +6924,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/common.js:232",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Small cartoon missile launch, fizzy rocket hiss with a whistling flight, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.2,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "B5EhcL7eKOt2kOOPe8pm",
+        "generation_id": "SGr47FJdjf1hzEbdFzHT",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:missile"
     },
     {
@@ -6926,7 +6973,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/common.js:281",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Sharp energy slash, quick slicing swish with a metallic shing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.7,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "I59WvXlkftHeUS133Egw",
+        "generation_id": "9jHMtK5HSBaK91RIRu09",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:slash"
     },
     {
@@ -6961,7 +7022,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/mechaBird.js:452,488,503; src/bosses/evilCone.js:374,502,659; src/bosses/pumpQueen.js:367,369",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Short rising energy wind-up, whirring charge sweep ending in a click, tense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "yvcEqv6qaHjNiFcVKNqB",
+        "generation_id": "lxjz9a23g8lqA5hCHYSD",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:charge"
     },
     {
@@ -6996,7 +7071,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/mechaBird.js:512,606; src/bosses/evilCone.js:506,511; src/bosses/coneArena.js:159",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Sci-fi laser beam firing, buzzing electric zap with a sustained sizzling hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "FNxucpmfda7WQanesORe",
+        "generation_id": "DSx0x1w0pxNgfIufPDUG",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:laser"
     },
     {
@@ -7035,7 +7124,52 @@
       ],
       "status": "new",
       "hook": "src/bosses/mechaBird.js:434,616,622,645; src/bosses/evilCone.js:360,391,435,548,663",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "O4iZN8qY4KVmYhuQxrXe",
+        "credits": 3,
+        "take": 1,
+        "variants": [
+          {
+            "id": "sfx_boss_shoot_01",
+            "prompt": "Cartoon projectile shot, punchy pew with a quick airy fizz, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "8E2I6n7F8hxbzQzIRU9B",
+            "generation_id": "O4iZN8qY4KVmYhuQxrXe",
+            "credits": 1
+          },
+          {
+            "id": "sfx_boss_shoot_02",
+            "prompt": "Quick blaster shot, snappy pop with a short zip, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "aFrQMaGGt0M8wk8t2uOq",
+            "generation_id": "8fTuHUPUvetHapmqYPgX",
+            "credits": 1
+          },
+          {
+            "id": "sfx_boss_shoot_03",
+            "prompt": "Small energy pellet shot, bright plinky zap with a fizzy tail, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.5,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "qiuANa2CRpwcK0DINSfA",
+            "generation_id": "tzRl8XRCGlmypTfzz3vy",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": "synth:shoot"
     },
     {
@@ -7068,7 +7202,52 @@
       ],
       "status": "new",
       "hook": "src/bosses/mechaBird.js:239,252,310; src/game/session.js:774,870",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "GI0bVOJ7Wt8L9sRmNn0t",
+        "credits": 6,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_bird_screech_01",
+            "prompt": "Large robotic bird screech, metallic distorted squawk with a grinding servo whine, loud, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "TyT0yCRpHFDTiyWop3ZN",
+            "generation_id": "GI0bVOJ7Wt8L9sRmNn0t",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_bird_screech_02",
+            "prompt": "Mechanical bird cry, harsh rising electronic caw with a buzzy speaker crackle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "dp0OTWbHEdVouNt2Hxwx",
+            "generation_id": "whAbt5YN0ZEbs76I2NlQ",
+            "credits": 2
+          },
+          {
+            "id": "vo_boss_bird_screech_03",
+            "prompt": "Robot bird angry shriek, double squawk with a gear-grinding stutter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "jDWInjKHDTBEfvx3HvfA",
+            "generation_id": "DdJdbLo4HhB64zvTVdF9",
+            "credits": 2
+          }
+        ]
+      },
       "fallback": "synth:bossRoar"
     },
     {
@@ -7098,7 +7277,40 @@
       ],
       "status": "new",
       "hook": "src/bosses/mechaBird.js:666-667",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "dsvLzV2gF2bZKXQwTrJK",
+        "credits": 2,
+        "take": 1,
+        "variants": [
+          {
+            "id": "vo_boss_bird_hurt_01",
+            "prompt": "Robotic bird pained squawk, short glitchy cry with a sparking zap, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.7,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "VbxhZgyXe2PQLjgllcUo",
+            "generation_id": "dsvLzV2gF2bZKXQwTrJK",
+            "credits": 1
+          },
+          {
+            "id": "vo_boss_bird_hurt_02",
+            "prompt": "Mechanical bird yelp, sharp electronic squeak with a clanky rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.7,
+              "prompt_influence": 0.6,
+              "loop": false
+            },
+            "node_id": "wBrNselddjVmDYjI9l6R",
+            "generation_id": "CLrryM9LqKUE0jBuBstC",
+            "credits": 1
+          }
+        ]
+      },
       "fallback": "synth:bossRoar"
     },
     {
@@ -9331,7 +9543,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:468",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Coins minting, quick metallic stamp and a bubbly pop spawn, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.7,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "bQlIiFzU7gWs41GsqG8h",
+        "generation_id": "I839AdlRxNA8E1iV0FBa",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -9484,7 +9710,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:371",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Falling crate whistle descending into a wooden crash landing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "EC04RhqZrabCBhfZlZpl",
+        "generation_id": "k0Y5wT8YBoKv22cf2XXw",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -9513,7 +9753,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:294-297,408",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Wailing alarm siren, rising and falling electronic warning tone, urgent, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 2,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "14oQ5J8mxUBRhukgDXQF",
+        "generation_id": "LVh0P9QVm4wwblXVyao2",
+        "credits": 3,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:crashSiren"
     },
     {
@@ -9541,7 +9795,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:388,603-607",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Cash register bell ding with a sharp electronic ping, urgent, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.8,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "aoR2H0Tok0Syp07vWhNW",
+        "generation_id": "AfPozu69OiAQeMvytMFG",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:chime"
     },
     {
@@ -9569,7 +9837,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/queenArena.js:245",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Stone pillar rising, grinding rumble with a bright upward tone, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "TwvOQoCZooRpnuWEFyqj",
+        "generation_id": "7lIpXXm2FLO6ajyDwgu1",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:tick"
     },
     {
@@ -9597,7 +9879,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/queenArena.js:245",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Stone pillar sinking, grinding rumble with a low downward tone, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "1mekGE3SjeNbZYCa9ToQ",
+        "generation_id": "f5dvxoSGY38l0LfAFyV3",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:blipLow"
     },
     {
@@ -9623,7 +9919,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:555-565",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Heavy water wake surge, big splashy whoosh with a rolling rumble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "ELXbYtuzweHSH27lELuW",
+        "generation_id": "d7fi6ad2Jd1RWJDAGT2q",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -9651,7 +9961,21 @@
       ],
       "status": "new",
       "hook": "src/bosses/pumpQueen.js:641-649",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Large soap bubble shield popping, wet bright pop with a fizzy shimmer, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.7,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "t1fRPdoOUROymv1yGicj",
+        "generation_id": "4MxD7F8iKp48YFx1GIAb",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:conePop"
     },
     {
