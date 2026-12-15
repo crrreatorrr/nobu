@@ -895,5 +895,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_boss_missile": {
+    "generation_id": "SGr47FJdjf1hzEbdFzHT",
+    "node_id": "B5EhcL7eKOt2kOOPe8pm",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small cartoon missile launch, fizzy rocket hiss with a whistling flight, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_claw_wave": {
+    "generation_id": "9jHMtK5HSBaK91RIRu09",
+    "node_id": "I59WvXlkftHeUS133Egw",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Sharp energy slash, quick slicing swish with a metallic shing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_charge": {
+    "generation_id": "lxjz9a23g8lqA5hCHYSD",
+    "node_id": "yvcEqv6qaHjNiFcVKNqB",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Short rising energy wind-up, whirring charge sweep ending in a click, tense, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_laser": {
+    "generation_id": "DSx0x1w0pxNgfIufPDUG",
+    "node_id": "FNxucpmfda7WQanesORe",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Sci-fi laser beam firing, buzzing electric zap with a sustained sizzling hum, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_shoot_01": {
+    "generation_id": "O4iZN8qY4KVmYhuQxrXe",
+    "node_id": "8E2I6n7F8hxbzQzIRU9B",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cartoon projectile shot, punchy pew with a quick airy fizz, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
