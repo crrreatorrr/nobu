@@ -1467,5 +1467,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_land_03": {
+    "generation_id": "LmGt1iD0NeJfdm3mjSn7",
+    "node_id": "Oz4ouRZptBLECekgA1nm",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Four paws landing, padded double thump with a light scrape, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_land_hard": {
+    "generation_id": "6iFHsLW8Br0pyfVjTmgK",
+    "node_id": "SMDvlXT70vPbcSIjKSW0",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Heavy dog landing, deep cartoon body thud with a dust burst and slight bounce, punchy low end, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_bite": {
+    "generation_id": "G0xtKwl56JZwepPsrNJT",
+    "node_id": "WMrGhq9fy3M1EitWTfzk",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick cartoon dog jaw snap, two sharp tooth clicks, crisp and snappy, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_nobu_bite_hit_01": {
+    "generation_id": "bbYtcEJNSx6EpjQam9OY",
+    "node_id": "IkzTdnFwicSPI4mXtIBh",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Chomp impact, teeth crunching into something firm with a punchy thwack, short and satisfying, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_bite_hit_02": {
+    "generation_id": "8vLEKayc3TsHVfnuxSfT",
+    "node_id": "ScDYTaF8zXeYbgPMZMbQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Bite hit, snappy crunchy chomp with a rubbery squeak, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
