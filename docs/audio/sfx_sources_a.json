@@ -1207,5 +1207,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "vo_boss_cone_hurt_01": {
+    "generation_id": "pfydXIz68y53vptHxygs",
+    "node_id": "fpRKYLkxHwNBVX5Bkaj6",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Hollow plastic-sounding grunt of pain, short distorted ugh, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "vo_boss_cone_hurt_02": {
+    "generation_id": "dvpktBkPGoPN12vml5Ae",
+    "node_id": "TN0LWLZrqUovQNhVhO13",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Startled distorted yelp through a megaphone, short, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "vo_boss_titan_voice_01": {
+    "generation_id": "X6E8ZUaJXUDWaVfVWZjT",
+    "node_id": "l6RLaxsyO9bPseN2l843",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Deep robotic vocoder growl, wordless synthesized drone with a metallic buzz, menacing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_titan_voice_02": {
+    "generation_id": "ftdVnP4wbLWZg61YIARj",
+    "node_id": "VGhOR8YIgWYnx1JGETNx",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Robot voice glitchy power-up groan, bitcrushed electronic warble, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_titan_voice_03": {
+    "generation_id": "NVKboThU7AhCDzYeYzgW",
+    "node_id": "rcygHcHbwrJ1xZ4IwtBb",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Mechanical robotic roar, layered synth growl with motor whine, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
