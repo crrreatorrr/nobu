@@ -12,6 +12,8 @@ fs.mkdirSync(S+'/gen_c/reports',{recursive:true});
 for(const r of res){
   const it=q[r.id]; if(!it) { console.log('UNKNOWN',r.id); continue; }
   if(done[r.id]) { console.log('already done',r.id); continue; }
+  // A node refused before it started (429) has no generation and no charge: record nothing, so it stays queued.
+  if(!r.url && !r.generation_id){ const rf=S+'/gen_c/refused.json'; const rl=fs.existsSync(rf)?JSON.parse(fs.readFileSync(rf,'utf8')):[]; rl.push({id:r.id,error:r.error||'',at:new Date().toISOString()}); fs.writeFileSync(rf,JSON.stringify(rl,null,1)); console.log(r.id,'refused, not recorded:',r.error||''); continue; }
   const out=W+'/public/audio/'+it.folder;
   // ledger first (credits were charged regardless)
   const lg=spawnSync('node',[LG,'add','--game','nobu','--id',r.id,'--credits',String(r.credits),'--kind','sfx','--generation',r.generation_id||'','--flow',FLOW,'--seconds',String(it.settings?.duration_seconds??'')],{encoding:'utf8'});

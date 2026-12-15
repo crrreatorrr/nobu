@@ -1077,18 +1077,5 @@
       "prompt_influence": 0.5,
       "loop": false
     }
-  },
-  "vo_boss_cat_yowl_03": {
-    "generation_id": null,
-    "node_id": "bWcZTHCJpOIMiOrMyOZ3",
-    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
-    "model": "eleven_text_to_sound_v3",
-    "credits": 0,
-    "prompt": "Giant cat battle cry, sharp rising meowl with a snarl, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
-    "settings": {
-      "duration_seconds": 1.2,
-      "prompt_influence": 0.5,
-      "loop": false
-    }
   }
 }
