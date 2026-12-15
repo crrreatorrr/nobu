@@ -1142,5 +1142,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "vo_boss_cat_hurt_02": {
+    "generation_id": "1f5DysENI56OA2FInjGu",
+    "node_id": "Jxzt4bIyjKX6wjTp8daG",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Big cat startled yelp, quick hissy squall, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "vo_boss_cone_laugh_01": {
+    "generation_id": "zIXGYelDjFvDEgQGuKpQ",
+    "node_id": "eoVc9yh2CBXJmfubZljX",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Deep menacing cartoon laugh, booming hollow plastic resonance, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_cone_laugh_02": {
+    "generation_id": "uJLxOEHlPzNWbvx9vZc2",
+    "node_id": "IFW0Fj9ToUkqypBIbbnm",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Mocking nasal cackle, rapid ha-ha rhythm with a hollow echo, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_cone_laugh_03": {
+    "generation_id": "K0JMavrgmLXP8TenZBPz",
+    "node_id": "VrihFy980BO44SOYtOsW",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 3,
+    "prompt": "Slow sinister chuckle building to a booming laugh, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "vo_boss_cone_roar": {
+    "generation_id": "JHdFjxARhLheNHpSdovJ",
+    "node_id": "jBOiOgXDILQnZAzAa0p6",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Huge distorted roar through a hollow plastic cone, booming megaphone growl, wordless, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
