@@ -290,6 +290,11 @@ const generatedIds = new Set();
 function asGenerated(...ids) {
   for (const id of ids) { const e = MANIFEST.get(id); e._savedSource = e.source; e.source = { ...e.source, generation_id: 'test' }; generatedIds.add(id); }
 }
+// Pretends these entries were not generated yet, whatever the live manifest says, so the test
+// does not depend on how far generation has got.
+function asNotGenerated(...ids) {
+  for (const id of ids) { const e = MANIFEST.get(id); e._savedSource = e.source; e.source = {}; generatedIds.add(id); }
+}
 afterEach(() => {
   for (const id of generatedIds) { const e = MANIFEST.get(id); e.source = e._savedSource; delete e._savedSource; }
   generatedIds.clear();
@@ -298,8 +303,11 @@ afterEach(() => {
 describe('loading', () => {
   it('never fetches an entry whose files are not generated yet', async () => {
     const fetch = vi.fn(async () => ({ ok: false }));
+    const boot = [...MANIFEST.values()].filter((e) => e.status === 'new' && [e.scope, e.scopes].flat().includes('boot')).map((e) => e.id);
+    expect(boot).toContain('sfx_nobu_jump');
+    asNotGenerated(...boot);
     const y = new SampleEngine(ctx, audio, { fetch, ext: 'ogg' });
-    await y.useScopes(['boot']); // boot holds no generated files yet
+    await y.useScopes(['boot']); // every boot entry is marked not generated
     expect(fetch).not.toHaveBeenCalled();
     expect(y.has('sfx_nobu_jump')).toBe(false);
     y.want('sfx_nobu_jump');

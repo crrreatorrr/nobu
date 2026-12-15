@@ -1532,5 +1532,18 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_bite_hit_03": {
+    "generation_id": "galwmYyyKBe3XwODnghT",
+    "node_id": "qhBmxUXicCProTcwyTvk",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Hard bite connect, sharp teeth clack into a dull punchy thump, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
