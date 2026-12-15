@@ -830,5 +830,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_boss_queen_pillar_fall": {
+    "generation_id": "f5dvxoSGY38l0LfAFyV3",
+    "node_id": "1mekGE3SjeNbZYCa9ToQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Stone pillar sinking, grinding rumble with a low downward tone, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_queen_wake": {
+    "generation_id": "d7fi6ad2Jd1RWJDAGT2q",
+    "node_id": "ELXbYtuzweHSH27lELuW",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy water wake surge, big splashy whoosh with a rolling rumble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_boss_queen_bubble_pop": {
+    "generation_id": "4MxD7F8iKp48YFx1GIAb",
+    "node_id": "t1fRPdoOUROymv1yGicj",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Large soap bubble shield popping, wet bright pop with a fizzy shimmer, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_shockwave_01": {
+    "generation_id": "P2qbOdAmh7gXbAx0S71P",
+    "node_id": "WZmDrKZyfRmcPU8rczFL",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Ground shockwave, heavy thud spreading into a rolling rumble wave, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_boss_shockwave_02": {
+    "generation_id": "c0Pi8pEQghLIA3MSsYBD",
+    "node_id": "EsdyC9YXHQIZfWs2Jb95",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Floor shockwave ring, deep boom with a crackling dusty ripple travelling outward, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
