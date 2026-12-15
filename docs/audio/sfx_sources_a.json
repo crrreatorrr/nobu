@@ -1402,5 +1402,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_jump_double": {
+    "generation_id": "KvN8YR4dtrtASdYMzTAi",
+    "node_id": "qo0wuLbKscecNPRJVqM7",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick airy flip whoosh with a bright springy twang, higher than a normal jump, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_jump_long": {
+    "generation_id": "QqFYM9maOFpmFKetLioC",
+    "node_id": "jgqD8CSVRAuuCohO4GgR",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Long stretched springy leap, rubbery boing into a sustained airy whoosh, energetic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.9,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_land_soft": {
+    "generation_id": "NJUua3hMEuZd8Gd0GH4k",
+    "node_id": "hTYn4rWg7u08nzHrh0rr",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Very soft padded dog landing, light muffled paw thump, gentle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_land_01": {
+    "generation_id": "6mN54liZiNjM9lvRXAfh",
+    "node_id": "xZUNyxmzqgFhGXWAWlde",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog landing on four paws, solid padded thump with a short dusty scuff, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_land_02": {
+    "generation_id": "6xIihKZwdPf2d3ZUprZh",
+    "node_id": "pto5yrfkcBpF94bkNA6z",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog landing, firm soft thud with a quick paw slap, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
