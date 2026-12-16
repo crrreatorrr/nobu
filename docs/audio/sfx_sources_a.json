@@ -4223,5 +4223,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_impact_heavy_02": {
+    "generation_id": "bip1PCuA7reLc8eRbzyO",
+    "node_id": "c3zaHgkgbdT24DJvfHnE",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Big heavy stomp, low boomy thump with a rattling debris tail, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_impact_heavy_03": {
+    "generation_id": "Zdwis2ulZJHtRtmtBRk0",
+    "node_id": "FgQPdn3kq7tepGbYw1Ci",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Heavy wooden slam on the ground, solid knock with a dusty puff, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_step_01": {
+    "generation_id": "H3ed9DQ9rHaV61e3SLVJ",
+    "node_id": "yH9qRx5ZoEbGOILYBNgw",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Tiny cartoon creature footstep, light rubbery pat, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_step_02": {
+    "generation_id": "py9956d6tLSzVe0yX3CH",
+    "node_id": "cpNSzbDAHE17zF5N4Q3V",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small creature footstep, soft squishy tap, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_broccoli_grumble": {
+    "generation_id": "kf745NouMMcoqqAGrZAW",
+    "node_id": "UEZMydyE4g7aFhSN5eC1",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small grumpy vegetable creature grumble, squeaky leafy mutter, cartoonish, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
