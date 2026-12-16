@@ -4483,5 +4483,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_enemy_lid_clang": {
+    "generation_id": "CvEQarxFzxmRWw8yFj6h",
+    "node_id": "oyra28Nmr7lbD2IvNLoY",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Pot lid shield struck, bright tinny metal clang with a wobbly ring, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_shell_flip": {
+    "generation_id": "p3iL2d1v5sWU7YcCAv1s",
+    "node_id": "kYlftOiouiJn7ZBbEDRc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Hard shell flipping over, hollow clattery knock with a rocking wobble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_shell_wobble": {
+    "generation_id": "uoh4Bf8EB3uh6hYVxTpq",
+    "node_id": "P0fClegip5tSbTqZqnOR",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Hard shell rocking side to side, rhythmic hollow rattling knocks, getting faster, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_enemy_dustbunny_drop": {
+    "generation_id": "VtnRumOdfZVVASUdF8xs",
+    "node_id": "HQHKff1HQFTetG9MLiPN",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Fluffy dust ball dropping from above, soft poofy whoosh and a dusty puff landing, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_tntcat_fuse": {
+    "generation_id": "CdfcCLTMJVws5vhpjlR5",
+    "node_id": "TxGVmcHiAhQw5cTqIozq",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Burning fuse sizzling with a short electronic warning beep, tense, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
