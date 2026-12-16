@@ -2663,5 +2663,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_dalmatian_bark_01": {
+    "generation_id": "Z0DkhO01AGE08fyxCrUd",
+    "node_id": "6ikldvIREUdmtRw7h8iT",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dalmatian dog single clear happy bark, medium-deep and round, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_dalmatian_bark_02": {
+    "generation_id": "QWF9HvOrTt9aWVvLdEfP",
+    "node_id": "t0cPuRHAV514v4l1T0fN",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dalmatian dog bouncy double bark, warm and strong, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.9,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_dalmatian_bark_03": {
+    "generation_id": "IPBpZdx4C0Bwz65gYyyS",
+    "node_id": "WOn7acc05bHjFuhUvZSj",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dalmatian dog short joyful howl-bark, rising and clear, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_dalmatian_bark_04": {
+    "generation_id": "kONaDsYomJGTCg6p5VkG",
+    "node_id": "SxceV6a0dBp6YhJTL5Yh",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dalmatian dog playful bark followed by a happy huff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_dalmatian_bark_05": {
+    "generation_id": "PtXA3gdt5TTUoYpZodNO",
+    "node_id": "HgqC5Buf6AmCcOuaQLXB",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dalmatian dog excited three-bark sequence, medium pitch, energetic, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
