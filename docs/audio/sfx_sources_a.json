@@ -3898,5 +3898,70 @@
       "prompt_influence": 0.7,
       "loop": false
     }
+  },
+  "sfx_prop_zip": {
+    "generation_id": "jr2wPSjO2bC2mmUFMGyz",
+    "node_id": "uie1rwcpz1KISus2OfPI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick zipper pull, fast ratchety zip, short and crisp, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_prop_crumble_shake": {
+    "generation_id": "Dx80EmHLz2o1AdkGe9fl",
+    "node_id": "S2z45EIZED8nVNBum3AG",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Stone platform shaking and rattling, gritty rumble with small pebbles trickling, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_prop_crumble_fall": {
+    "generation_id": "gKhK5BerWkfzlbc3YfGS",
+    "node_id": "2Dg32Bwv0ldPkzgJR8zV",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Stone platform breaking loose and falling, crumbling crack and a falling rumble, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_prop_platform_appear": {
+    "generation_id": "1s2Y6PhIQ7z5PL8QS23I",
+    "node_id": "BRjENo17GutKJhDhAd0T",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Magical platforms popping into place, three quick rising pops with a sparkle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_prop_moving_platform_loop": {
+    "generation_id": "vVswxmRvVXZjSMMZ03C9",
+    "node_id": "1UCEBzB0qtzEqJH8s9w4",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Soft low mechanical hum with a gentle rolling whir, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
   }
 }
