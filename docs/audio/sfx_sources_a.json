@@ -3313,5 +3313,70 @@
       "prompt_influence": 0.4,
       "loop": false
     }
+  },
+  "amb_map": {
+    "generation_id": "vWkX8eP9YwUKmKrMkKOL",
+    "node_id": "l8NnpupG4oYrNR8T7tRW",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Gentle island seaside ambience, soft ocean waves rolling on a beach, light warm breeze, occasional distant gulls, calm and open, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_kennel": {
+    "generation_id": "urCqXJstSvADmb3ZPPDg",
+    "node_id": "aik7MaVFhlWZBe51Ks42",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Sunny suburban backyard ambience, chirping songbirds, soft breeze in leaves, gentle wind chimes, faint distant neighbourhood dogs, peaceful, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_jungle": {
+    "generation_id": "bCuiAUjrrh6sLh954vFO",
+    "node_id": "ouJwzUCYcb1GflpLYHH4",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Lush tropical jungle ambience, layered exotic bird calls, buzzing insects and cicadas, warm wind rustling palm fronds, distant trickling stream, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_jungle_hollow": {
+    "generation_id": "eYUmY1X05q1eg4XSvqBx",
+    "node_id": "nIcoxUhzBOx1QstSgE9B",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Hidden jungle grotto ambience, steady distant waterfall roar, dripping water, echoing cave-like reflections, soft bird calls from outside, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_house": {
+    "generation_id": "ozqKgMP3Ij2GJb6247ZA",
+    "node_id": "hOl1Pb7rC8KZfnH5tI6u",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Quiet house interior room tone, ticking wall clock, faint fridge hum, distant muffled television chatter, soft creaks, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
   }
 }
