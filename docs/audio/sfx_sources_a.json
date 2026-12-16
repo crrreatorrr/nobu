@@ -1675,5 +1675,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_bark_01": {
+    "generation_id": "x6YCklHDgBxESpMM6Iuj",
+    "node_id": "wNjKlOlngKFE18qQoSqg",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single loud Akita dog bark, deep and full chested, short sharp attack, punchy, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_bark_02": {
+    "generation_id": "nodKE6g8fqLiHbIeAO4R",
+    "node_id": "143VtOW8pXeU4P8c8A0a",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single big dog woof, slightly higher and brighter, short and forceful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_bark_03": {
+    "generation_id": "cEkNph6yLa8lWASIpRZa",
+    "node_id": "RBK2UChsqIXHHmeGxeL1",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Short powerful double-tone dog bark with a gruff edge, deep chest resonance, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_bark_04": {
+    "generation_id": "ZB4LKt5Iu9WttD8xj5dz",
+    "node_id": "42ikXV5iD22DN4RsS8Iv",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "One loud excited dog bark with a little upward lilt at the end, strong and clear, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_bark_spell": {
+    "generation_id": "MNEwLagDB03saBh0J4Pk",
+    "node_id": "Jf1oq4nGncMj2l6f19ri",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Deep dog bark blended with a shimmering magic burst, sparkling chime spray and airy boom, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
