@@ -2403,5 +2403,31 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_nobu_idle_yawn": {
+    "generation_id": "iIxRp64g4M2FMmZapuLy",
+    "node_id": "ArMiWBTZf2cns9yPL4fM",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dog big yawn, squeaky rising whine ending in a jaw click, sleepy and cute, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_nobu_idle_tail_snaps": {
+    "generation_id": "QZCfcaBmG8d33VgHvXIl",
+    "node_id": "AgWAk2mUHFODJWsqksQn",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Playful dog jaw snaps, three quick light teeth clicks with small huffs, cute, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
