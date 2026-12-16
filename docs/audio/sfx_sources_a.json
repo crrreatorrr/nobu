@@ -3703,5 +3703,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_pickup_secret": {
+    "generation_id": "hCU0O1rQaRSTgunP8fnz",
+    "node_id": "A4ylfU6E5GvvwLA4det7",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Mysterious secret discovered jingle, shimmering ascending harp run and a soft magical bell, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_pickup_freeze": {
+    "generation_id": "vev53LpUDk5q4z6639fS",
+    "node_id": "beFbKjt3Mz6kI2QbR0jt",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Icy crystal freeze, crisp crackling frost with a high glassy chime, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_pickup_chime": {
+    "generation_id": "VXAqinTs2y0vEPNCrYf3",
+    "node_id": "U9ZVLXXE7tWnH2Oe0ZoW",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Short bright sparkle chime, two quick bell tones with a soft shimmer tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_break_backpack_01": {
+    "generation_id": "T4e5RPJ0wrQTrXD9OL2M",
+    "node_id": "5vax4hxx1mO8WfO0My13",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cartoon canvas backpack bursting open, cloth rip with a hollow pop and scattered small items, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_break_backpack_02": {
+    "generation_id": "kJoeybSTXGhKpOASbPwR",
+    "node_id": "GG4MgzH7a151ZAvMUkNW",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small crate breaking, wooden snap and crunchy splinter scatter, punchy and short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
