@@ -4418,5 +4418,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_enemy_pillbot_split": {
+    "generation_id": "hhBz7K1LT4e6LKawDihf",
+    "node_id": "oVBdAVSIABMmeO98XnVO",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Plastic capsule popping open and splitting, hollow pop with a springy clatter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_pumppill_hop": {
+    "generation_id": "EWjDUSx1T8ERb4WRPzgU",
+    "node_id": "0zDKP08mUpo0AdRqWvx0",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small rubbery pill hopping, squeaky spring bounce, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_pumppill_land": {
+    "generation_id": "QYBtD8qRETLIznzS0alT",
+    "node_id": "QQ5L6XbnEgcuA2CAiOKX",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Rubbery pill landing, soft squishy plop with a little bounce, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_pumppill_graduate": {
+    "generation_id": "AAvfYt355579ZvjeivNc",
+    "node_id": "wCyKpuJcFIjs1sb2mTC2",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Balloon inflating quickly with a rising squeaky stretch and an airy whoosh, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_pumppill_dump": {
+    "generation_id": "hGDcrrtN1Zaxv1rpqsAW",
+    "node_id": "N58EkOzOCP0QGHDpqNoA",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Balloon deflating with a rude descending raspberry squeal ending in a small pop blast, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
