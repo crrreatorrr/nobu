@@ -4613,5 +4613,70 @@
       "prompt_influence": 0.4,
       "loop": true
     }
+  },
+  "sfx_world_steam_burst": {
+    "generation_id": "HXOg6K88mWeoI1VcanFb",
+    "node_id": "nXaIyDm1VZMPlSdA3JIO",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Sudden steam vent blast, sharp pressurised hiss burst fading quickly, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_world_vat_bubble_loop": {
+    "generation_id": "INMAr2TtQJc1P6COHDPY",
+    "node_id": "BTYM7feSIa2qF60vepu9",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 8,
+    "prompt": "Thick liquid bubbling in a vat, gloopy blorps and pops, steady, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 5,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_world_fan_loop": {
+    "generation_id": "X5dm9RJwOzPoKz66EhgK",
+    "node_id": "QbEcML2mjoiS2pajgg9j",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Large industrial fan spinning, steady whooshing blade hum with a low motor drone, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_world_conveyor_loop": {
+    "generation_id": "61GTumEqLuNaFLc4UC3u",
+    "node_id": "neijSVyjpDIdKqFc7fH2",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 8,
+    "prompt": "Conveyor belt running, rhythmic rattling rollers and a steady mechanical clatter, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 5,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_world_alarm_beep": {
+    "generation_id": "CNm0ny4ALfJ8RtBJCKF7",
+    "node_id": "0xlXDMwFtM7YEHu0JHK0",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Short electronic warning beep, two quick square-ish tones, alert, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
   }
 }
