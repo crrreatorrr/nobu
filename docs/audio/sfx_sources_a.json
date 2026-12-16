@@ -4158,5 +4158,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_enemy_knock_03": {
+    "generation_id": "EijYfX9hGK5I4auhNstv",
+    "node_id": "xRNjWDnKmc4EwurvQWXr",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cartoon punchy smack with a squeaky pop, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_squash_01": {
+    "generation_id": "M0D23lB7pF5cYW3peD1X",
+    "node_id": "5TdQ3W0KS7JcnEgAbtot",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cartoon stomp squash, squishy rubbery splat with a punchy thud, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_squash_02": {
+    "generation_id": "0rIJ95A3x74THKoLYYS9",
+    "node_id": "VMwoBvIG6H5iGHhAANps",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cartoon squish, flat squeaky squelch with a quick pop, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_squash_03": {
+    "generation_id": "Jtvqf367abXpcS6rijkw",
+    "node_id": "c0sdb3iUFTLOZjJM4WS5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cartoon enemy flattened, soft crunchy squash with a springy boing tail, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_impact_heavy_01": {
+    "generation_id": "9qr48q8QX9CbKR94RCoA",
+    "node_id": "4FCrDnXJDbVi8ACgA8qd",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Heavy cartoon ground slam, deep thud with a dusty crunch and a short rumble, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
