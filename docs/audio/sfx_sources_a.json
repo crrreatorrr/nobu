@@ -2325,5 +2325,57 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_air_dash": {
+    "generation_id": "lWJDzGAsaLdWfnsr9KB8",
+    "node_id": "2GIMQoNnTaSNwZnSBcsl",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Sharp quick air dash whoosh with a squeaky clown horn honk at the start, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_respawn": {
+    "generation_id": "wbypHbzfXpdmGsH2l5nh",
+    "node_id": "vLbYUe3vDrjbGioGd5XL",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Bright magical pop-in, quick sparkle shimmer and a soft springy boing, cheerful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_pant_loop_01": {
+    "generation_id": "xknjaUKQws3aLvgNy98Y",
+    "node_id": "6AAMKid96jf5y7rc753I",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Calm happy dog panting, soft steady rhythmic breaths, relaxed, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_nobu_pant_loop_03": {
+    "generation_id": "CmsHtW9nxa3Flesk7u67",
+    "node_id": "Rhn1CU4CEEaFaIbDOCLe",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Heavy tired dog panting, deep fast breaths with slight tongue lap, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
   }
 }
