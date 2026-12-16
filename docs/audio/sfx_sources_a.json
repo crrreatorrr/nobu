@@ -1610,5 +1610,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_nobu_death_angel": {
+    "generation_id": "H9Em4GrrBPkq0RrXj7jh",
+    "node_id": "oB2O7VrMYIZwdEZVCZE5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Gentle harp glissando rising upward with soft airy choir-like pad, short and light, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_nobu_death_cone": {
+    "generation_id": "Umz7WlB0FUjGl3CskwY5",
+    "node_id": "zei0mbYlk7MWE1PeltL6",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Hollow plastic traffic cone dropping onto something, bonk with a dull plastic wobble, cartoonish, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_death_flat": {
+    "generation_id": "MxFLWSBlxTres110F2Ez",
+    "node_id": "iUrD5fNWw4AwDFSNrvcI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cartoon flattening squish, sharp pancake splat with a rubbery squeak, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_death_fall": {
+    "generation_id": "QytqRVbeIMykhZKgaGBM",
+    "node_id": "dO9gY6P1yVqP6KlnlEDm",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Long descending cartoon falling whistle fading away into distance, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_death_rug": {
+    "generation_id": "Kaoy69xqGISiOQkg1n7d",
+    "node_id": "PsJfSY4QhY4nD9bnLUdO",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Fast cloth rug yank whoosh into a spinning twirl and a soft thump, cartoonish, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
