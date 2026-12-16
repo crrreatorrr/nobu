@@ -3638,5 +3638,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_pickup_invincible": {
+    "generation_id": "gRz9Q5meMGRjX69NEONK",
+    "node_id": "fVlSXOwXughGkt6nLo0y",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Powerful magical power-up, rising sparkling sweep into a big shimmering chord hit, energetic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_invincible_end": {
+    "generation_id": "cc0xu8N1K7lqsAG2ygKW",
+    "node_id": "uKflfUm2jVfmyigsKnmm",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Power-down shimmer, descending sparkling sweep fading out, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_pickup_checkpoint": {
+    "generation_id": "spfsVnp9x79IzHh3hDJV",
+    "node_id": "S1It1c22pdYvW8BEhTkQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Crunchy dog treat bag shake into a warm bright two-chord chime, happy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_checkpoint_lost": {
+    "generation_id": "cvYVdxw3aL0yuO6T0EoD",
+    "node_id": "H2rJO6I6FSyJwdQ91eQz",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Soft descending sad two-note chime with a gentle airy fade, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_pickup_polaroid": {
+    "generation_id": "WbSHBVnblFRYToindP3j",
+    "node_id": "rb3EbA1U5SxqycTWtz8Q",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Instant camera shutter click and whirring film eject, followed by a soft sparkle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
