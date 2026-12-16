@@ -1545,5 +1545,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_bite_miss": {
+    "generation_id": "tEs6QvaNXEE0p9Qb5E5D",
+    "node_id": "zfbdOBW79KIXpsX5CCKR",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Empty jaw snap on air, light clack with a tiny airy swish, short and dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_hurt_01": {
+    "generation_id": "vA3UHwVeyWb7ylbINSTv",
+    "node_id": "yBh0i5h498E8PeCjdjQi",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Short dog yelp of pain, high sharp yip, quick and cartoonish, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_hurt_02": {
+    "generation_id": "FnhEcsjd2wdbTPb9Eb89",
+    "node_id": "tcGnh2xROOgjdOojKtOV",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog pained yelp, two quick descending yips, cartoonish, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_hurt_03": {
+    "generation_id": "aKup0j7zTOMv7HFZrTSZ",
+    "node_id": "skPg12qJh7OkgrWSey7r",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Startled dog yowp, short squeaky cry with a breathy end, cartoonish, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_death": {
+    "generation_id": "NdOj1mw0atuoDfiXZr1b",
+    "node_id": "YEVTgQ8WuiZ4wGFm9fe5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Sad cartoon dog whimper falling in pitch, soft descending whine with a muffled flop, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
