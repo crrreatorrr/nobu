@@ -4353,5 +4353,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_enemy_yarn_roll_loop": {
+    "generation_id": "N287N4H2zhzrJaD784Z7",
+    "node_id": "tGg3kl3Vn21ghUwdLlu0",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Soft woolly ball rolling on the ground, muffled fuzzy rumble with gentle thumps, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_enemy_coconut_roll_loop": {
+    "generation_id": "IiU2e6dKYej4LmbKWR6g",
+    "node_id": "JcPO0wGsumQcN4bYDxBj",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Hard coconut rolling over the ground, hollow woody rumble with rhythmic knocks, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_enemy_pillbot_windup": {
+    "generation_id": "BhIyRRnHhMc3T8BJ5Evo",
+    "node_id": "Bmmgexn55d6mZAMAItqX",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small robot winding up, ratcheting clockwork crank rising in pitch, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_pillbot_tumble": {
+    "generation_id": "2m8b5ltSvv8O69Apnsmx",
+    "node_id": "25TWWDU3SGOLIiwMg63N",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Plastic capsule tumbling and rolling fast, hollow rattling clatter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dizzy": {
+    "generation_id": "e6G7s9WFJ4TluaiMd0DI",
+    "node_id": "LkdBS8coEV42rAcCbBk8",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Cartoon dizzy stars, little tweeting birds circling with a wobbly whistle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
