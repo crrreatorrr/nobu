@@ -2728,5 +2728,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_shiba_whimper": {
+    "generation_id": "IF6B6wPWFzi5tc0ZpLoI",
+    "node_id": "fmhU1sQoFGVZQpxLBQwB",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small Shiba Inu dog sad high whimper, thin wavering whine, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_corgi_whimper": {
+    "generation_id": "k8waex12mrN5OCMXsFh4",
+    "node_id": "U2zhOsbZUIx9YbuLLGni",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Corgi dog pleading whimper, medium-high whine with a small sniff, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_pug_whimper": {
+    "generation_id": "QpcgPXvEeimkOKQgzt9l",
+    "node_id": "LZ1ESbIvFSCPQgmG9qrV",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Pug dog sad snuffly whimper, low nasal whine with a little snort, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_dalmatian_whimper": {
+    "generation_id": "NsU0HavRj5f9m0XQIZ5L",
+    "node_id": "bLhjUkP2aJ6EHM0ui8MN",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dalmatian dog sad whimper, medium soft whine with a sigh, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_celebrate_01": {
+    "generation_id": "uxjvJcqiwc4N2DVykMAh",
+    "node_id": "PBawqUwG58XlFW0eRmu5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small dog single high happy yip, bright and squeaky, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
