@@ -2000,5 +2000,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_step_tile_04": {
+    "generation_id": "gnMlaY1rJOyzTRpF1vUT",
+    "node_id": "dCya7io89N2H5zi8Cnx3",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog paw step on hard glazed floor, slightly slippy squeak with a claw tap, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_rock_01": {
+    "generation_id": "07gTC3IhmFVMBYJVk27L",
+    "node_id": "Smi5H8HXlMJD7LqqRCug",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw step on cave rock, dull stony thud with a small grit crunch, very short, slightly roomy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_rock_02": {
+    "generation_id": "PBvyyX3FwfkOFG5Dim7m",
+    "node_id": "v5WPrEptU80YgTNjNkT7",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog paw step on wet stone, soft slap with a tiny drip-like click, very short, cave reverb tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_rock_03": {
+    "generation_id": "HFUwiMN9q43nh2vkBxlU",
+    "node_id": "wks3sS7FPlrI6yMFXSh5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Light dog paw tap on hard stone, crisp claw scrape on rock, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_rock_04": {
+    "generation_id": "GvUQvwOhyDmoxsL1Pxh6",
+    "node_id": "xMviozWKwEjigCQtOhnV",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog paw step on rough rock, low muted thump and pebble scrape, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
