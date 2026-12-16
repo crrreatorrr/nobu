@@ -2793,5 +2793,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_celebrate_02": {
+    "generation_id": "WRyZcW9TGrRtYjw3i7bj",
+    "node_id": "JryASQCqPbliA1T0etVQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small dog quick double yip, excited and playful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_celebrate_03": {
+    "generation_id": "NtiAvY1VlewBXPJnHVfR",
+    "node_id": "qDrO4ls67mOI9xBhuUwH",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Happy dog short burst of fast excited panting, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_celebrate_04": {
+    "generation_id": "EH6rRKJSuzU13NYpROk4",
+    "node_id": "xhdeNVagCkCIf4pEkHjH",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dog playful growl, soft rumbly mock growl ending in a huff, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_celebrate_05": {
+    "generation_id": "thd36A3gNjTbc0ZwEWpI",
+    "node_id": "gT5AWA30WJlrLiSwzmmw",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dog short joyful howl, rising and wavering, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_celebrate_06": {
+    "generation_id": "pnjXDrOnuwu6Q3N0I8L0",
+    "node_id": "EAr6kSN4vwod5vIGSYrp",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dog excited squeaky whine with a little sneeze, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
