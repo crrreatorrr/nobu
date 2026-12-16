@@ -1805,5 +1805,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_step_wood_01": {
+    "generation_id": "GUFfLazqRgU1OiX8GoOg",
+    "node_id": "WKcBF6Dzt1BPDHAnvVF3",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw step on a hollow wooden plank, soft padded knock with tiny claw click, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_wood_02": {
+    "generation_id": "x4ceKopSeDF4pDGaWH78",
+    "node_id": "E6xZGzT6daGdcQbqrgVE",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw step on old wooden boards, slightly lower hollow thump with a faint creak, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_wood_03": {
+    "generation_id": "0dUDqVhmWUZkdg3wvgZD",
+    "node_id": "z7lc8zAPlkp01zWhEa5H",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Light dog paw tap on a thin wooden plank, bright knock and quick claw tick, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_wood_04": {
+    "generation_id": "DI2JaCnhupeUUSvO84hH",
+    "node_id": "5xE6KEOeTXjrwzYykbm2",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog paw step on a sturdy wooden deck, dull padded thud with a soft claw scrape, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_sand_01": {
+    "generation_id": "9fSYYDlx4uegYRihega9",
+    "node_id": "1T7YBBLWw4ct6FrOi3K7",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw step on loose sand, soft gritty crunch and sandy hiss, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
