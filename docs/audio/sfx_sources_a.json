@@ -5133,5 +5133,70 @@
       "prompt_influence": 0.7,
       "loop": false
     }
+  },
+  "ui_tally_stamp": {
+    "generation_id": "8zURkMY2REgogCUYW4K4",
+    "node_id": "z4dFem49HG0iRQc4KCR9",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Rubber stamp thump on paper, firm soft thud with a papery slap, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "ui_chain_up": {
+    "generation_id": "kwldbb538nOopHj3VQaW",
+    "node_id": "wkH0gqJsQlOTOgNswykD",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Rising three-note arpeggio sparkle, bright bell and pluck, quick upward flourish, celebratory, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "ui_banner": {
+    "generation_id": "nq0HW8yPjzggBlncVGil",
+    "node_id": "aMfidIh6QYrBlIGB8V40",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Short punchy whoosh into a bright brassy stab, quick banner reveal, snappy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "ui_exchange_ok": {
+    "generation_id": "FGsiHrDlSS4P0Aj7OlbI",
+    "node_id": "jshFHJHKgb3PDnHzOWsC",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cash register style ding with a soft coin jingle, quick and bright, cheerful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "ui_slider_tick": {
+    "generation_id": "edWBxpRNHiCWGWED8zaZ",
+    "node_id": "XcdcETyEeE4a9Rsit5rg",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Tiny soft plastic click, single short notch tick, dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
   }
 }
