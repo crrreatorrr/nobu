@@ -2585,5 +2585,31 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_corgi_bark_04": {
+    "generation_id": "FuRAUlz3ZXKCEl2J7Pc7",
+    "node_id": "avdzZWcSr57oiOtyWU0D",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Corgi dog excited huff followed by a perky bark, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_corgi_bark_05": {
+    "generation_id": "MAJJoWfDfOpDsgn5Xvs0",
+    "node_id": "DKkOUqlnaSd0CkmENXgm",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Corgi dog two quick bossy barks with a squeaky end, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
