@@ -2195,5 +2195,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_glide_loop": {
+    "generation_id": "n9FQuDLmoBzQwPm7nItX",
+    "node_id": "0PewnfYk0rn27jQsBrmX",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Soft fluttering wind rushing past fur, gentle airy whirl with a light rhythmic flutter, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_nobu_splash": {
+    "generation_id": "7vW0AeEGluyVt4kk3zkb",
+    "node_id": "FFfCXLKZfVLBOkX9qGgW",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Medium body splash into water, bright wet slap and bubbly spray, cartoon plunge, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_nobu_slide_start": {
+    "generation_id": "f3g2gh2jY8E6DTyrDL6m",
+    "node_id": "IhD1Px6avjEPG7Z6d6K5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog belly slide starting, quick friction swoosh with a scuffing scrape, energetic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_slide_end": {
+    "generation_id": "3XlrxgRyJXCQXBdPyIzu",
+    "node_id": "beycFdrVj2ZtgEes7xD9",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Short friction scrape slowing to a stop with a soft scuff, quick and dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_dust_dash": {
+    "generation_id": "1mSoozP4SXk1AHukL2l3",
+    "node_id": "ZDyfOKKeNHhlML7mekGv",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Fast low dash whoosh with a gritty dust burst, punchy forward rush, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
