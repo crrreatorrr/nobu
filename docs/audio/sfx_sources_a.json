@@ -5198,5 +5198,31 @@
       "prompt_influence": 0.7,
       "loop": false
     }
+  },
+  "ui_trial_tick": {
+    "generation_id": "XBZDRl4sxvNSSWRTku6T",
+    "node_id": "xt96EDUVHdSvBvxbr4X3",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Clock tick with a hollow wooden tock, single short tick, slightly tense, dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "ui_unlock": {
+    "generation_id": "xpJ1xn4jqiXjWh0SQDyy",
+    "node_id": "LfkYHjvH00snkEHsgQBq",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Sparkling ascending chime with a soft bell shimmer, bright and magical, short tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
