@@ -1740,5 +1740,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_nobu_victory_bark": {
+    "generation_id": "Fia4ly7NtAMPGtHvVyuq",
+    "node_id": "G0gfqNAMqt7MY8dHmeTc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Two happy dog barks then an excited playful yip, joyful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_grass_01": {
+    "generation_id": "dPBOHl6vYjIQCWFnEPKk",
+    "node_id": "chemNz9o4cigAwFqQeFk",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single medium dog paw step on short grass, soft leafy swish with a light thud, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_grass_02": {
+    "generation_id": "VKn22VgpkwQWUuZiD4Xm",
+    "node_id": "SKrc466N28GAAdfTrt7K",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw step on damp grass, slightly heavier padded thump with a wet blade rustle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_grass_03": {
+    "generation_id": "Ohy6m9DiM5FapI041XId",
+    "node_id": "FnHcaRH0tZ4jfcNFpWnd",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick light dog paw patter on dry grass, crisp blade crunch, very short and soft, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_grass_04": {
+    "generation_id": "wNeAf9J4zGi0gHk8LHif",
+    "node_id": "VnnXKiRRnVUy6AA7p1GX",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw scuff on thick lawn, soft muffled thud and brushy grass tail, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
