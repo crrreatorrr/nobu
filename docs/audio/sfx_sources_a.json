@@ -2130,5 +2130,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_step_carpet_02": {
+    "generation_id": "kfPKRL6ifiePGVn90wpv",
+    "node_id": "kZPrLJCH5z0sK8ZAooP2",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog paw step on a shaggy rug, soft fluffy pad and brushy fibre rustle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_carpet_03": {
+    "generation_id": "b1okA4O7rcwqQbiOIKBG",
+    "node_id": "YIltGJK3McYqVef3G5dT",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Light dog paw patter on low carpet, gentle muted tap, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_carpet_04": {
+    "generation_id": "T6sQQTLYkwh3fnK2M5N8",
+    "node_id": "2NIOuw4riCWr4bFYigGR",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog paw scuff on carpet, soft friction swish with a dull pad, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_moon_charge": {
+    "generation_id": "9fkjV0BZtdMyTgZT1j2R",
+    "node_id": "Nk7Gt8ZcvYVlrdvkmB97",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Rising spring tension wind-up, coiled metal spring creaking and a rising whistle, building, 1.5 seconds, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_nobu_moon_launch": {
+    "generation_id": "6bUGSBNMtrAqVma3Xnzw",
+    "node_id": "blPkHIOUFrOAxqxgPUe9",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Big springy launch, deep rubbery boing into a rising rocket whoosh, powerful and bouncy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
