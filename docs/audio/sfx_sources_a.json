@@ -3768,5 +3768,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_break_backpack_03": {
+    "generation_id": "OwhFAWzlfPUUUana2NpZ",
+    "node_id": "bTLdxk6Vb6LKYQOS48IM",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Backpack pop, fabric tear and a bouncy burst of stuff spilling out, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_break_rock": {
+    "generation_id": "qfIaFHHCKjaAEpjwgp3X",
+    "node_id": "sdF4JLcJIgsPq8bGFDpx",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Stone cracking and breaking apart, crunchy rock split with tumbling chunks, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_break_sphere": {
+    "generation_id": "0SheCmeVHbdzvZjfH52S",
+    "node_id": "bbCVyqYSgxiWybJAbBPY",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Glass bubble sphere shattering, bright crystalline pop with tinkling shards, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_cone_pop": {
+    "generation_id": "gnL5QlS24J90G5DhaRUq",
+    "node_id": "VMJUuEwAECe6nyWgu3fv",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Plastic traffic cone popping off, hollow plasticky thwop with a springy wobble, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_prop_boing_01": {
+    "generation_id": "8omQmzlBkZmugWhluVo4",
+    "node_id": "feGDU0OgCzi5RqvDthMF",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Big springy trampoline boing, rubbery stretchy bounce with a twangy tail, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
