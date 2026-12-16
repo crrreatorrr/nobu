@@ -3412,7 +3412,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/nobuAnim.js:243 (2.2 s)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Dog big yawn, squeaky rising whine ending in a jaw click, sleepy and cute, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "ArMiWBTZf2cns9yPL4fM",
+        "generation_id": "iIxRp64g4M2FMmZapuLy",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -3452,7 +3466,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/nobuAnim.js:255 (1.8 s)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Playful dog jaw snaps, three quick light teeth clicks with small huffs, cute, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.2,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "AgWAk2mUHFODJWsqksQn",
+        "generation_id": "QZCfcaBmG8d33VgHvXIl",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
@@ -3495,7 +3523,21 @@
       ],
       "status": "new",
       "hook": "src/game/kennel.js:33,50,80; src/game/game.js:457",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Dog sniffing, quick series of short nasal sniffs, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.8,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "aFPqVjefdUpIWbv0lwG4",
+        "generation_id": "xavbWONaKATgYRBNERsv",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:sniff"
     },
     {
@@ -3578,7 +3620,21 @@
       ],
       "status": "new",
       "hook": "src/player/rideMotion.js:40-41",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Wooden paddle stroke in water, short splashy dip and swirl, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 0.6,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "n0SFopfyAI4Si22njSxF",
+        "generation_id": "PmyHnKZTVvTHVmUWKamf",
+        "credits": 1,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:paddle"
     },
     {
@@ -3606,7 +3662,21 @@
       ],
       "status": "new",
       "hook": "src/player/rideMotion.js:40-41 (was whirr every .55 s); start src/game/session.js:356",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Small household vacuum cleaner motor running steadily with a whirring brush roll, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+        "settings": {
+          "duration_seconds": 4,
+          "prompt_influence": 0.4,
+          "loop": true
+        },
+        "node_id": "5LFpWFnUcse52rhnd6Xq",
+        "generation_id": "WMk2Behtge8YWV9L5pkA",
+        "credits": 7,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": "synth:whirr"
     },
     {
@@ -3653,7 +3723,76 @@
       ],
       "status": "new",
       "hook": "src/entities/dogs.js:115-141 (free); replaces setTimeout barks at :131-132 with sim-time timers; variant = hash(dog.id) + round-robin, pitch jitter",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "MXbIbzKMlerDev8AhnnV",
+        "credits": 8,
+        "take": 1,
+        "variants": [
+          {
+            "id": "sfx_dog_shiba_bark_01",
+            "prompt": "Small Shiba Inu dog single happy bark, sharp high and bright, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.8,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "jpYK14VtC32wn2lEMAFh",
+            "generation_id": "MXbIbzKMlerDev8AhnnV",
+            "credits": 1
+          },
+          {
+            "id": "sfx_dog_shiba_bark_02",
+            "prompt": "Shiba Inu dog quick double bark, high and excited, slightly shrill, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.9,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "7ivwWkgsHeo8yeCqqH7r",
+            "generation_id": "0MZ7Ss3TUlS8WydTlDEC",
+            "credits": 1
+          },
+          {
+            "id": "sfx_dog_shiba_bark_03",
+            "prompt": "Shiba Inu dog joyful high-pitched yodel scream, short wavering vocal, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "KkRzzEbxISEcPx9nbr5n",
+            "generation_id": "js73cIa53taEHAxdNYgc",
+            "credits": 2
+          },
+          {
+            "id": "sfx_dog_shiba_bark_04",
+            "prompt": "Shiba Inu dog relieved whine rising into a bright yip, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "nRGCOM2r60KdVG0xNinT",
+            "generation_id": "iqBhXRBNFQba3kEIWaIY",
+            "credits": 2
+          },
+          {
+            "id": "sfx_dog_shiba_bark_05",
+            "prompt": "Shiba Inu dog excited burst of three rapid high yips, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "l3mv6Fs5pLmoVrUdzgLJ",
+            "generation_id": "8PYp6OLKzBZJHNbLUOwo",
+            "credits": 2
+          }
+        ]
+      },
       "fallback": "synth:bark"
     },
     {
