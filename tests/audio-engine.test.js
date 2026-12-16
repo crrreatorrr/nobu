@@ -1,7 +1,7 @@
 // The sample engine against a minimal fake AudioContext (docs/audio/SOUND_ARCHITECTURE.md §10).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { audio } from '../src/audio/audio.js';
-import { SampleEngine, AUTO_DUCKS, BUS_CAPS, GLOBAL_CAP, GROUP_CAPS, HRTF_CAP, HRTF_CAP_TOTAL, HUSH, LIMITER, LOOP_FADE_IN, LOOP_FADE_OUT, LRU_CAP_BYTES, MAX_DISTANCE } from '../src/audio/engine.js';
+import { SampleEngine, __resetWarnCapForTests, AUTO_DUCKS, BUS_CAPS, GLOBAL_CAP, GROUP_CAPS, HRTF_CAP, HRTF_CAP_TOTAL, HUSH, LIMITER, LOOP_FADE_IN, LOOP_FADE_OUT, LRU_CAP_BYTES, MAX_DISTANCE } from '../src/audio/engine.js';
 import { BUSES, MANIFEST, defaultsFor, resolve } from '../src/audio/manifest.js';
 import { configurePanner } from '../src/audio/spatial.js';
 import { GAIN_JITTER_DB, NO_VICTIM, STEAL_FADE, SYNTH_VOICE_LIFE, VariantPicker, admit, gainJitterDbOf, pitchJitterOf } from '../src/audio/voices.js';
@@ -860,6 +860,10 @@ describe('pools and caches', () => {
 });
 
 describe('missing files and failures', () => {
+  // logOnce keeps one module-level set with a 12-warning cap, so warnings from earlier tests
+  // in this file would otherwise use it up before these tests check what gets logged.
+  beforeEach(() => __resetWarnCapForTests());
+
   it('marks a failed decode missing once: logged once, never refetched, and the synth fallback plays', async () => {
     const id = 'sfx_nobu_jump';
     asGenerated(id);

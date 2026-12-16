@@ -90,6 +90,12 @@ export function logOnce(msg) {
     console.warn('[audio] ' + (warned.size > MAX_WARNINGS ? 'further audio warnings are not logged' : msg));
   } catch { /* no console */ }
 }
+/**
+ * Test-only: forgets the messages logOnce has logged, so the per-page cap starts again. Tests in
+ * one file share this module, and earlier tests can otherwise use up the cap. Nothing in the game
+ * calls it.
+ */
+export function __resetWarnCapForTests() { warned.clear(); }
 
 /** Files exist for this entry: kept files, or generated ones with their generation record. */
 export const generated = (e) => e.status === 'existing' || (e.status === 'new' && !!e.source?.generation_id);
