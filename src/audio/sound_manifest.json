@@ -3273,7 +3273,52 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/nobuAnim.js:54 (breathing sin(t*2.6)); idle after ~3 s, src/player/player.js:447",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "xknjaUKQws3aLvgNy98Y",
+        "credits": 21,
+        "take": 1,
+        "variants": [
+          {
+            "id": "sfx_nobu_pant_loop_01",
+            "prompt": "Calm happy dog panting, soft steady rhythmic breaths, relaxed, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+            "settings": {
+              "duration_seconds": 4,
+              "prompt_influence": 0.4,
+              "loop": true
+            },
+            "node_id": "6AAMKid96jf5y7rc753I",
+            "generation_id": "xknjaUKQws3aLvgNy98Y",
+            "credits": 7
+          },
+          {
+            "id": "sfx_nobu_pant_loop_02",
+            "prompt": "Dog panting after a run, faster breathy rhythmic huffs, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+            "settings": {
+              "duration_seconds": 4,
+              "prompt_influence": 0.4,
+              "loop": true
+            },
+            "node_id": "H1rXpNhJsVjxC2QCpZhQ",
+            "generation_id": "i3zYrtJ2yMmc0eoOruBZ",
+            "credits": 7
+          },
+          {
+            "id": "sfx_nobu_pant_loop_03",
+            "prompt": "Heavy tired dog panting, deep fast breaths with slight tongue lap, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+            "settings": {
+              "duration_seconds": 4,
+              "prompt_influence": 0.4,
+              "loop": true
+            },
+            "node_id": "Rhn1CU4CEEaFaIbDOCLe",
+            "generation_id": "CmsHtW9nxa3Flesk7u67",
+            "credits": 7
+          }
+        ]
+      },
       "fallback": null
     },
     {
