@@ -3963,5 +3963,70 @@
       "prompt_influence": 0.4,
       "loop": true
     }
+  },
+  "sfx_prop_lily_sink": {
+    "generation_id": "EFKofUshAaZr2E1WSFGk",
+    "node_id": "qOql3J7RiCyjdvUt0zpE",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Leafy pad sinking into a pond, soft watery gloop and gentle bubbles, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_prop_flip_plank": {
+    "generation_id": "6UbPIuU9mDWn2BMGKmZL",
+    "node_id": "hK0RkQM9a3M0arrNtPuB",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Wooden plank flipping over on a hinge, creaky swing and a hollow wooden clack, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_prop_rope_bridge": {
+    "generation_id": "w1eLzIjOF1RYt4FATEKz",
+    "node_id": "BEhgmUP0x1FIvgWlLdjO",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Old rope bridge creaking and snapping, stretched rope strain and wooden slats knocking, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_prop_rug_pull": {
+    "generation_id": "Uftr5orFDo6Jcm4EjWpc",
+    "node_id": "4p6EoJkN5P4MWlmOhb6m",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Fast cloth rug yank, sharp fabric whoosh with a flapping snap, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_prop_pump_stone": {
+    "generation_id": "ABtA7pfzH7v06fGrDJXV",
+    "node_id": "O2MG5eu16CGEZzTeNDeX",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Hand air pump squeeze, rubbery whoosh puff with a squeaky stretch, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
