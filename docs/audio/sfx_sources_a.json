@@ -3248,5 +3248,70 @@
       "prompt_influence": 0.4,
       "loop": false
     }
+  },
+  "sfx_amb_house_spot_02": {
+    "generation_id": "ZveKDMjKrTzMT3sO8vCe",
+    "node_id": "YhulwDblVzzKhC2yHtkJ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Distant muffled TV laugh track through a wall, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_kennel_chime_01": {
+    "generation_id": "Uodk3DxEGn4m52AmOTGV",
+    "node_id": "MvFnIvRoUyLc65dKv744",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Gentle wind chimes tinkling in a breeze, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_kennel_chime_02": {
+    "generation_id": "fSVTsZM3Q5q1fW07NuN3",
+    "node_id": "RPE2cmB2kfGskOvXbtte",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Songbird chirping in a backyard tree, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_map_gull_01": {
+    "generation_id": "yTnSfbbwFSZhG9bFq6He",
+    "node_id": "9X9jc01nKw1pWrkSNpDP",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Seagull call over the ocean, distant, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_map_gull_02": {
+    "generation_id": "thBwaA6hNBAYO9AQyLED",
+    "node_id": "LNC0yM2m9SQqJllnrMlr",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small wave splashing on rocks, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
   }
 }
