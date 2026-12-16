@@ -3053,5 +3053,70 @@
       "prompt_influence": 0.4,
       "loop": false
     }
+  },
+  "sfx_amb_cave_drip_02": {
+    "generation_id": "ejn5rS6TtWcBCHIXjllf",
+    "node_id": "IJWaSJ0ygtzrjH9wkzas",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Two quick water drops on wet stone, cave reverb, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_cave_drip_03": {
+    "generation_id": "279YP912MVFYLsS8I7gN",
+    "node_id": "e2XrwBpkg60KiC1BygV7",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Deep water drip into a puddle, resonant bloop with echo, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_cave_drip_04": {
+    "generation_id": "csEmO5d5znBFO2RAx1RF",
+    "node_id": "ht0Yqx2bHVOARTwlRVMp",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small crystal chime-like drip, high plink with cave reverb, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_factory_clank_01": {
+    "generation_id": "sRdPBDU8dFmZcWCE6TiQ",
+    "node_id": "xTEeV6xve4naCRzAllv5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Distant heavy hydraulic press thump in a large factory hall, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_factory_clank_02": {
+    "generation_id": "iFnly8ONCxmNUNNW5OKT",
+    "node_id": "emMXrAUa2IH60b3Wwg86",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Far off metal clank and chain rattle in a factory, reverberant, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
   }
 }
