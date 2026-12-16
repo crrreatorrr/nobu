@@ -23,7 +23,9 @@ const PUBLIC = path.join(ROOT, 'public');
 const ALL_READY = fs.existsSync(path.join(ROOT, 'docs/audio/.files_ready')) || process.env.AUDIO_STRICT_FILES === '1';
 const KiB = 1024, MiB = 1024 * 1024;
 const size = (f) => { try { return fs.statSync(path.join(PUBLIC, f)).size; } catch { return null; } };
-const streamed = (e) => e.bus === 'music' && e.loop && !e.clockLocked && e.stream !== false;
+// Music loops sit outside the scope budgets (SOUND_ARCHITECTURE §11: "music streams separately");
+// the one decoded, clock-locked track has its own cap below.
+const musicLoop = (e) => e.bus === 'music' && e.loop;
 
 /**
  * First-argument literals the grep may meet that are not sound ids. Keep it short and explained.
@@ -452,7 +454,7 @@ const opusCount = (e) => e.files.filter((f) => f.endsWith('.ogg') && size(f) !==
 function scopeTotals(scope) {
   let bytes = 0, requests = 0;
   for (const e of RAW.sounds) {
-    if (streamed(e) || !scopesOf(e).includes(scope)) continue;
+    if (musicLoop(e) || !scopesOf(e).includes(scope)) continue;
     bytes += opusBytes(e); requests += opusCount(e);
   }
   return { bytes, requests };
@@ -476,11 +478,16 @@ describe('audio budgets (existing files only)', () => {
     expect(t.bytes).toBeLessThanOrEqual(200 * KiB);
   });
 
-  it('keeps each level scope ≤ 1.2 MiB and each boss scope ≤ 1.0 MiB (streamed music aside)', () => {
+  it('keeps each level scope ≤ 1.2 MiB and each boss scope ≤ 1.0 MiB (music aside)', () => {
     for (const scope of RAW.scopes) {
       const { bytes } = scopeTotals(scope);
       if (scope.startsWith('level:')) expect(bytes, scope).toBeLessThanOrEqual(1.2 * MiB);
       if (scope.startsWith('boss:')) expect(bytes, scope).toBeLessThanOrEqual(1.0 * MiB);
     }
+  });
+
+  it('keeps each clock-locked music track ≤ 1 MiB, since it is fetched and decoded whole', () => {
+    const locked = RAW.sounds.filter((e) => e.bus === 'music' && e.clockLocked);
+    for (const e of locked) expect(opusBytes(e), e.id).toBeLessThanOrEqual(1 * MiB);
   });
 });
