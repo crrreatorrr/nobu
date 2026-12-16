@@ -2923,5 +2923,70 @@
       "prompt_influence": 0.4,
       "loop": false
     }
+  },
+  "sfx_kennel_bark_04": {
+    "generation_id": "wgERlVFTk3zu2htxdAFY",
+    "node_id": "ulRmtktf68G2jw3ymKLI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Distant dog short happy howl in a backyard, airy outdoor space, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_kennel_jukebox": {
+    "generation_id": "Ifld6Tnfe3GsnW9f11nt",
+    "node_id": "7Icz0xnjVmq5XN643koz",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Old jukebox coin drop, mechanical clunk and a short vinyl needle crackle, warm, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_kennel_golden_reveal": {
+    "generation_id": "EqnXePwD5BxeUBNyBkZ5",
+    "node_id": "vbOhHNy6luyWjiIbAswz",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 4,
+    "prompt": "Rising harp sweep into a bright bell shimmer and a soft choir-like pad swell, joyful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_amb_jungle_bird_01": {
+    "generation_id": "NJAoqnJX5kPsaWN29bZl",
+    "node_id": "njIBDf5QMBwQQeOUZsw6",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Single exotic tropical bird call, bright whistling trill, outdoors, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_jungle_bird_02": {
+    "generation_id": "iV5Y5vcIGXsrTabwAqUC",
+    "node_id": "qF5RAvjRrEiH84zhgrzT",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Tropical parrot squawk, short and raucous, distant outdoors, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
   }
 }
