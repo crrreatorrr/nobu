@@ -4873,5 +4873,70 @@
       "prompt_influence": 0.3,
       "loop": true
     }
+  },
+  "sfx_world_raft_fall": {
+    "generation_id": "z8S8ZXfKD6Wn6kot8Hkk",
+    "node_id": "MqYKnEy3neFTtZRxHs3U",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Wooden raft tipping over a waterfall, creak then a big plunging splash, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_world_pond_loop": {
+    "generation_id": "S3X20VWpFgsPDc9CFyG1",
+    "node_id": "9HJMbzxCGQ3QzUFQE5YC",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 10,
+    "prompt": "Gentle pond water lapping against the shore, soft small ripples, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 6,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "sfx_world_post_topple": {
+    "generation_id": "SYIumuYaawFQEtrr7V2P",
+    "node_id": "uZUE8VRUAu53uZcKWw9e",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Tall wooden post creaking and toppling over, crashing thud with a dusty scatter, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_world_market_rise": {
+    "generation_id": "gyZNlaVIu47mh7O9CGuB",
+    "node_id": "LWN2bngaxq7NJ4RuOfot",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Bright stock ticker chime, quick rising two-note electronic ding, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_world_market_fall": {
+    "generation_id": "qZk5TF9bTc9unKM3DsQ9",
+    "node_id": "IQhocAilzE1PCGYMtfDo",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Low stock ticker warning beep, quick falling two-note electronic tone, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
   }
 }
