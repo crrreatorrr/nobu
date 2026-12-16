@@ -2988,5 +2988,70 @@
       "prompt_influence": 0.4,
       "loop": false
     }
+  },
+  "sfx_amb_jungle_bird_03": {
+    "generation_id": "n0GpRdvASJU5qy2Q4fgm",
+    "node_id": "XsuP1R3MJytz10lXS3F6",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Jungle songbird melodic chirps, quick phrase, outdoors, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_jungle_bird_04": {
+    "generation_id": "ODPcC1w8vuGaMhAvzHIC",
+    "node_id": "WNQFRLBMJLIB4VyH2KUc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Distant monkey-like hooting calls echoing in a forest, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_canyon_hawk_01": {
+    "generation_id": "aCJN2pWbW6YZuBemMjPY",
+    "node_id": "7mxgJPrtrFMMc7iU6vL9",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Distant hawk screech echoing across a canyon, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_canyon_hawk_02": {
+    "generation_id": "lQctF0DXjYhO2saWxHpX",
+    "node_id": "TLxGgWZYMLOtWxFX5GOA",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small pebbles and dirt trickling down a rock face, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_cave_drip_01": {
+    "generation_id": "70f6qNn5Xz0S6PntTwlM",
+    "node_id": "gBFok1Os2t9swHW2HA6T",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Single water drip falling into a cave pool, plink with long echo, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
   }
 }
