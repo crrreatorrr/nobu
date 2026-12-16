@@ -3378,5 +3378,70 @@
       "prompt_influence": 0.3,
       "loop": true
     }
+  },
+  "amb_canyon": {
+    "generation_id": "pVVVxRjIsBG77Yn0zcuL",
+    "node_id": "mV8ZMHFNZasOpDKQ0YGi",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Dry desert canyon ambience, warm gusting wind over rock, occasional distant hawk cry, pebbles trickling, wide open echoey space, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_cave": {
+    "generation_id": "9sWsRGAvSICLzooHUJFk",
+    "node_id": "2H1h8BE8n0KIW3itXAYB",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Deep cave ambience, slow echoing water drips, low resonant drone, distant underground river, faint crystalline shimmer, large reverberant space, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_factory": {
+    "generation_id": "KPcbtrnpRGx5uS79ZTAm",
+    "node_id": "mVOZyyrrJYymoGgYjRkV",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Busy factory interior ambience, steady machine hum, distant rhythmic hydraulic thumps, conveyor rattle, occasional steam hiss, large metal hall reverb, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_laundry": {
+    "generation_id": "4OwIKkQlGEMIDkuPgEvH",
+    "node_id": "3ySikoPvjQBk0z6NcUyB",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Home laundry room ambience, washing machine and dryer drums humming and tumbling, fridge buzz in the next room, soft boiler rumble, cosy interior, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_laundry_basement": {
+    "generation_id": "px9qTKYNxYYmfP5PKheL",
+    "node_id": "cReMKUXGejtTglpm9RwO",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Dark basement ambience, deep boiler rumble, ticking hot pipes, dripping water, low eerie hum, enclosed concrete space, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
   }
 }
