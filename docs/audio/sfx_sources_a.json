@@ -5003,5 +5003,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_world_drain_hum_loop": {
+    "generation_id": "L4sat2Jvd99M4ztgRRBO",
+    "node_id": "nJsMRdVLfkg7tCep1wyI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 10,
+    "prompt": "Big pump machinery thrumming, deep rhythmic piston chug and pipe hum, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 6,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "ui_move": {
+    "generation_id": "fe4krg0tYcwCsTRkt7Om",
+    "node_id": "Kl85Zz3NGXs826FKwAr0",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Soft wooden menu tick, tiny rounded click with a short bright tail, very short and dry, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "ui_confirm": {
+    "generation_id": "q9vPr8YVOAh5vGBFMa5I",
+    "node_id": "OPVnV9BiDlgUFZBgVnLf",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Bright two-note confirm blip, rising major interval, rounded marimba-like tone, quick and cheerful, dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "ui_back": {
+    "generation_id": "INnmlUPzc4v5bPGcZIuo",
+    "node_id": "15nfmqe60YGy5k0IuHRZ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Soft descending two-note blip, falling interval, muted marimba-like tone, short and gentle, dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "ui_pause_open": {
+    "generation_id": "KOqG7wydwWVLXwaCEZZo",
+    "node_id": "5AkEbM3LXQV4eR2CIy7c",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick soft whoosh into a muted wooden knock, short pause-menu open sound, airy and warm, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
