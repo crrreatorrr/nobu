@@ -4548,5 +4548,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_enemy_tntcat_pounce": {
+    "generation_id": "6g9BxEYZ3yCeGpWMRGqx",
+    "node_id": "rVn1lCJyMUw1SI5Jg3Ch",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cat pouncing, quick meow-yelp with a fast leaping whoosh, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_chaser_cat_paw_01": {
+    "generation_id": "UImGlQgSZ4oQjuP6A3tC",
+    "node_id": "shyZxqhvKOMfXRW99oSr",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Giant cat paw landing on dirt, heavy soft thump with a dusty crunch, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_chaser_cat_paw_02": {
+    "generation_id": "ZBCXXTgWkiX10RmmSLo2",
+    "node_id": "7A1dRTumwVN4RJfhTdmQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Huge padded paw step on ground, deep muffled thud with claws scraping, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_chaser_smog_wall_loop": {
+    "generation_id": "NMZjvnmKPKo1Zsxouo4z",
+    "node_id": "uI9uL90MnPcKh6tIFKK5",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 10,
+    "prompt": "Thick roaring wall of smog, deep rushing wind with gritty hiss and low rumble, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 6,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_world_steam_loop": {
+    "generation_id": "gOzApH8TPgEdDKan8aOA",
+    "node_id": "TQQO4LRWN00GCr7uA9Ox",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 8,
+    "prompt": "Steady pressurised steam hissing from a pipe, airy white noise with a soft flutter, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 5,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
   }
 }
