@@ -2260,5 +2260,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_zoomies_arm": {
+    "generation_id": "1OK1Qm9KFNE6E8kW4VLp",
+    "node_id": "Gon1w3WR5vFw47Q4rHwf",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick revving cartoon wind-up, rising rubbery zip and a springy pop, excited, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_zoomies_loop": {
+    "generation_id": "m469gbLWSFZ6tLgQhBRM",
+    "node_id": "dfe9FHeWBkVGvL5tWCpG",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Fast scrabbling dog paws running at full speed with a steady airy rush, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_nobu_flop_windup": {
+    "generation_id": "cZwVExincXY6ivdCucM5",
+    "node_id": "cB2YOWnQheGt9f7nKeYl",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick spinning whirl, rising rotary whoosh with a cartoon twirl, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_flop_whistle": {
+    "generation_id": "hp3J4pEwwBxqQeGw8KC0",
+    "node_id": "EnS3f6faDAPTogIx4d8f",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Cartoon falling whistle, descending slide whistle tone, quick drop, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_flop_impact": {
+    "generation_id": "l64BpDYALZkjKdJcCBuk",
+    "node_id": "YagDMnCUgBE9WFNVodNP",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Huge cartoon belly flop slam, deep fleshy body smack with a ground thud and shockwave rumble, very punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
