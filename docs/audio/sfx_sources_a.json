@@ -4938,5 +4938,70 @@
       "prompt_influence": 0.7,
       "loop": false
     }
+  },
+  "sfx_world_shutter": {
+    "generation_id": "BD1Q2qkktPB0wsA5pjPp",
+    "node_id": "oCE7nYwHTDlgyXrQg4eQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Metal roller shutter rattling open, clattering slats and a final clank, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_world_metronome_tick": {
+    "generation_id": "bbhl3ISUNluE6VInZnXk",
+    "node_id": "zOt7d8oqrUDDKCPf3luX",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Crisp woodblock metronome click, single dry tick, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_world_glowworm_chime": {
+    "generation_id": "3pliUEG2pVxcKkcUIztq",
+    "node_id": "N8KZOT4rFGaRO0ZuaK1s",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Soft twinkling crystal chime, gentle airy sparkle, magical and calm, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_world_glowworm_fade": {
+    "generation_id": "L3mrdcpOQOtYSWgwUwbZ",
+    "node_id": "ldmpigGkJJDibSEXrfVV",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Soft descending crystal shimmer fading out, gentle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_world_motor_start": {
+    "generation_id": "yoxoHn4pyNQvpY7dIXKf",
+    "node_id": "xpNB10I4SFpVpQp4yRq8",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small electric motor starting up, rising whir with a mechanical clunk, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
