@@ -5068,5 +5068,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "ui_pause_close": {
+    "generation_id": "9NEZPrB4A83hVGczaS7V",
+    "node_id": "BdSfpT17PEIeXYTLAEaH",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Short reverse whoosh ending in a light pop, quick resume sound, airy and bright, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "ui_error": {
+    "generation_id": "YNdUV6iNG0XUlalzx5IR",
+    "node_id": "UrTgPTED38PwxuuKv7KI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Low buzzy double bonk, flat wrong-answer tone, short and soft, cartoon denial sound, dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "ui_dialog_advance": {
+    "generation_id": "CMfwEiS28rA6a3iGCAzb",
+    "node_id": "K9uvhR91g62IsNrBKygN",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Soft paper page flick with a tiny click, short and light, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "ui_cutscene_panel": {
+    "generation_id": "kMp9z9GNauW40Ijb0pJf",
+    "node_id": "YE6KT1EFdt7AH8XPomSJ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Quick paper swish of a large comic page sliding across a table, airy and soft, short tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "ui_tally_tick": {
+    "generation_id": "rDvl6tsMttc8419Uuhhp",
+    "node_id": "j4OXkRdG2GYqIhOELLQ4",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Tiny bright coin-counter tick, single crisp metallic blip, very short, dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
   }
 }
