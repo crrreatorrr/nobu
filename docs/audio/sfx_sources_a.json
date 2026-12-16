@@ -4678,5 +4678,70 @@
       "prompt_influence": 0.7,
       "loop": false
     }
+  },
+  "sfx_world_crusher_rise": {
+    "generation_id": "j74mM4k1zr6IZVSfayGb",
+    "node_id": "1VZYaOupw84WiFeSPeQS",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Hydraulic piston lifting a heavy press, hissing pneumatic strain and a mechanical whine, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_world_crusher_slam_01": {
+    "generation_id": "oof25Py9QBkXGCdzYT8w",
+    "node_id": "IGV2dlYJfCbp58FxKN4J",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Massive metal press slamming down, huge metallic crunch with a deep boom, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_world_crusher_slam_02": {
+    "generation_id": "e1r8EcAkgSjFrlZzSxnY",
+    "node_id": "iMUDbK4agiAIXG7OjYX0",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy hydraulic crusher slam, thick steel clang with a hissing pressure release, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_world_hammer_swing": {
+    "generation_id": "2sxrqbA8iFPNLQH4Ut7n",
+    "node_id": "gruahOV9fzlNfRCXMooM",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy pendulum hammer swinging past, deep low whoosh with a creaky pivot, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_world_spin_drum_loop": {
+    "generation_id": "2zw3qJfH96L4OYNFESPj",
+    "node_id": "vUTQAhiNpTWUBlJgQOHo",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 8,
+    "prompt": "Washing machine drum spinning, rhythmic tumbling thumps with a steady motor whir, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 5,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
   }
 }
