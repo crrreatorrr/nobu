@@ -2377,5 +2377,18 @@
       "prompt_influence": 0.4,
       "loop": true
     }
+  },
+  "sfx_nobu_pant_loop_02": {
+    "generation_id": "i3zYrtJ2yMmc0eoOruBZ",
+    "node_id": "H1rXpNhJsVjxC2QCpZhQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Dog panting after a run, faster breathy rhythmic huffs, close-mic, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
   }
 }
