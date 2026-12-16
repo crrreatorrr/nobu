@@ -1935,5 +1935,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_step_metal_03": {
+    "generation_id": "T07x9yZktn3BDYPMlul0",
+    "node_id": "aFTXMaW7dV2akYXgoegR",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Light dog paw tap on sheet metal, small hollow tink with claw scratch, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_metal_04": {
+    "generation_id": "UwHnlKZomAAC7inMeYrb",
+    "node_id": "ipODZvRHPb2jbTF382Qk",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Heavier dog paw step on a metal walkway, low hollow bong with a quick damped ring, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_tile_01": {
+    "generation_id": "vDXCskTZIOElLZ90Yi6X",
+    "node_id": "UjNIgjzRu8uMf7Nw7ocH",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw step on smooth ceramic tile, padded tap with crisp claw click, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_tile_02": {
+    "generation_id": "pelyGViL59ZIefQaWw9G",
+    "node_id": "mERNKV35ny7iLdmeVdPc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog paw step on polished wooden parquet, soft tap and two quick claw clicks, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_tile_03": {
+    "generation_id": "gbYavbVdLoSrGiZJq2qs",
+    "node_id": "THpe6GitgjrXOwGKTBzc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Light dog paw click-clack on a kitchen tile floor, bright claw ticks, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
