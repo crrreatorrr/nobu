@@ -2611,5 +2611,31 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_pug_bark_01": {
+    "generation_id": "O5DIuk8GohW6ewhaz53p",
+    "node_id": "rDPQVMz8TrcRdKY66mxn",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Pug dog snorty happy bark, short grunt with a nasal snort, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_pug_bark_03": {
+    "generation_id": "VEDMGsimNL6nA0N8OEER",
+    "node_id": "IeFwHhlwNRGU5qNXqZT2",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Pug dog wheezy happy grunts, three quick snuffles, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
