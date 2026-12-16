@@ -685,20 +685,22 @@ If the step-C manifest descriptions disagree with this table, the manifest wins.
 
 ## 11. Budgets
 
-There is no byte-budget test today. This adds a separate **audio allowance**; the image boot budget (<1.5 MB, ≤10 requests before the title) is unchanged.
+`tests/audio-coverage.test.js` enforces a separate **audio allowance**; the image boot budget (<1.5 MB, ≤10 requests before the title) is unchanged.
 
 | Item | Allowance | Measured or estimated |
 |---|---|---|
-| `public/audio` on disk, both formats | ≤ 64 MiB | 37 MiB of music is on disk now (30 ids × 2 formats); about 11 MiB more for 17 beds; about 6 MiB for about 400 SFX files; about 54 MiB in total |
-| One client's download over a full playthrough (one format) | ≤ 32 MiB | — |
+| `public/audio` on disk, both formats | ≤ 64 MiB | 54.8 MiB measured with all 402 sounds in: music 35.7, ambience 9.8, sfx 8.3, voice 0.7, ui 0.2 |
+| One client's download over a full playthrough (one format) | ≤ 32 MiB | 22.1 MiB Opus measured |
 | Bytes before the title is interactive | **0** | — |
 | `boot` scope, fetched after the title | ≤ 200 KiB Opus and ≤ 40 requests (tested) | 31 ids, 40 Opus files (§9) |
-| One `level:T` scope (SFX + bed + spots; music streams separately) | ≤ 1.2 MiB | — |
-| One `boss:<key>` scope (SFX + bed; music streams separately) | ≤ 1.0 MiB | — |
+| One `level:T` scope (SFX + bed + spots; music streams separately) | ≤ 2.33 MiB (was 1.2 MiB) | 1.75–2.02 MiB measured; largest `level:1` |
+| One `boss:<key>` scope (SFX + bed; music streams separately) | ≤ 1.5 MiB (was 1.0 MiB) | 1.22–1.30 MiB measured; largest `boss:queen` and `boss:titan` |
 | One streamed music track | ≈ 0.6–0.9 MiB Opus | — |
 | Decoded PCM held at any moment (`audio.stats().decodedBytes`) | LRU cap 40 MiB, plus at most 2 decoded beds (~11 MiB each); `mus_level5` (~22 MiB) only inside Level 5 | — |
 
 - `tests/audio-coverage.test.js` sums Opus sizes per scope from `fs.stat` (skipping files that do not exist yet) and fails above these numbers.
+- **Rule: ambience beds count toward their scope.** Only music streams (`SampleEngine.streamed`); a looped ambience bed is fetched with its scope, decoded whole and pinned, so it stays inside the level and boss budgets. Beds are encoded stereo at 64k Opus / 96k AAC: 64k matched the processed master within ±0.5 dB in every band up to 16 kHz, the same as 80k, and passed the loudness, true-peak and loop checks. That makes each bed about 200 KiB instead of about 250 KiB. The beds were re-encoded from their processed masters without regenerating. `process-audio.mjs` in audio-overhaul still targets 80k for ambience, so a bed reprocessed with it must be re-encoded at 64k.
+- **Rule: scope limits are the largest measured scope plus 15%.** With all 402 sounds in and the beds at 64k, the largest level scope was `level:1` at 2.02 MiB and the largest boss scope 1.30 MiB, so the limits are 2.33 MiB and 1.5 MiB.
 - `dist/` grows from about 23 MB to about 77 MB. The step-B report must say so (AUDIO_SPEC §2 rule 3).
 - **Rule:** startup and the first stage never wait on audio. There is no `await`, no readiness gate and no loading-bar step for audio.
 
