@@ -2858,5 +2858,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_zoomies_runoff": {
+    "generation_id": "A2nXPhsvv4pgFSHtupro",
+    "node_id": "m8x0PczTNvQFEVzoziip",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small dog paws scrabbling away fast on the ground, quick light patter receding with a happy yip, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_vanish": {
+    "generation_id": "Q0PnkbBYHjsPn0Ai0CLF",
+    "node_id": "qPjHFDYMNPNK3WjyBkEv",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Soft magical sparkle poof, twinkling chime shimmer rising and fading, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_kennel_bark_01": {
+    "generation_id": "Cp2OcEt872Ewgl10eMf4",
+    "node_id": "E2oJB9splReF5dvqgiCD",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Distant small dog bark in an open backyard, light and happy, soft outdoor reflections, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_kennel_bark_02": {
+    "generation_id": "cLKq3MbmdASiwa0VxE3y",
+    "node_id": "P5bgwuyaSbnDVzdbum2i",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Distant medium dog double bark across a yard, cheerful, outdoor air, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_kennel_bark_03": {
+    "generation_id": "pamos9lWQiKvwsJ4oQd6",
+    "node_id": "4dLZ8564iJDqG6pXBMbd",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Faraway little dog yip and playful huff, outdoor backyard, soft, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
   }
 }
