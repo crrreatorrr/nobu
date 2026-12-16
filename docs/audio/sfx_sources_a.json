@@ -2559,5 +2559,31 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_corgi_bark_03": {
+    "generation_id": "oQxxjVeh4NrVARn2QSFX",
+    "node_id": "rJHaXwU8qa0SAVylDJkq",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Corgi dog short happy awoo, rising little howl, cute, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_pug_bark_02": {
+    "generation_id": "LPDJ9QXWtnS8f5ZFBILN",
+    "node_id": "ayXrGTeSIDDH7nNRZEOy",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Pug dog excited snort and sneeze followed by a small woof, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.9,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
