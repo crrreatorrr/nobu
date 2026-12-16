@@ -3443,5 +3443,70 @@
       "prompt_influence": 0.3,
       "loop": true
     }
+  },
+  "amb_river": {
+    "generation_id": "KfYkP1SR583ZPDL6sbhU",
+    "node_id": "mpyRTuN6tyTlA5FelhgE",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Wetland river ambience, rushing rapids, croaking frogs, marsh birds, low hissing industrial smog drone in the distance, wide outdoor space, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_pipeline": {
+    "generation_id": "THpLYQlF2eHIT65LPVeG",
+    "node_id": "Vd99yOWCBh9MGnIdUBRc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Industrial harbor pipeline ambience, deep pipeline hum, distant trading floor crowd murmur, faint electronic ticker chirps, metallic creaks, harbor wind, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_arena_cliff": {
+    "generation_id": "1nl290pEu721Hj4Erctd",
+    "node_id": "aREFlqWaF3nNRsqPDVuy",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "High clifftop ambience at sunset, strong whistling wind gusts, distant ocean far below, rustling palm leaves, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_arena_litterbox": {
+    "generation_id": "HlqsgFuyN31sQxsyqNzs",
+    "node_id": "BMZ0u0yZVSKaeCBApcur",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Quiet moonlit night ambience, steady crickets chirping, soft night breeze, distant owl hoot, still and tense, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_arena_throne": {
+    "generation_id": "0NJLVO2I9mufOzzPK1Sq",
+    "node_id": "mvryulUreTuCSwOtI3Nv",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Dark otherworldly void ambience, deep pulsing drone, hissing toxic smog, distant metallic pipe groans, ominous, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
   }
 }
