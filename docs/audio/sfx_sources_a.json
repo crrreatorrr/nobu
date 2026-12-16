@@ -2637,5 +2637,31 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_pug_bark_04": {
+    "generation_id": "GwlJzUoMqd0vQm4jv8gY",
+    "node_id": "reVtzmJITRFlvn5FvI4n",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Pug dog raspy little bark with a gurgly snort at the end, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_pug_bark_05": {
+    "generation_id": "TV1UT9ZmOFceGS7BH9EV",
+    "node_id": "e6UxIA7cj4yVVktX5c32",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Pug dog happy reverse sneeze honk, short snorting burst, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
