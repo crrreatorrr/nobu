@@ -2065,5 +2065,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_step_grating_01": {
+    "generation_id": "eubZkTOfk1LdaaLot0Ik",
+    "node_id": "SPsGuIIJXOJ0cRQa3ZpJ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw step on a metal grating, hollow rattling clank with a buzzy mesh vibration, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_grating_02": {
+    "generation_id": "ufCrDEmt5duOknWRsAaT",
+    "node_id": "FkWdWcmVu0LknyFz0OUw",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog paw step on a loose steel grate, double rattle tick and short ring, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_grating_03": {
+    "generation_id": "TjwLKNdkqfJn4foivcoC",
+    "node_id": "TLaaImnrfbq70d05HEnA",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Light dog paw tap on a wire mesh catwalk, thin jangly rattle, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_grating_04": {
+    "generation_id": "2xKCBrxoFIlySRbbRdCU",
+    "node_id": "XKtqKrY5BXDbGRwd7MjI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Heavier dog paw step on an iron grate, low clunk with a brief rattling buzz, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_step_carpet_01": {
+    "generation_id": "KVOuFIrow0l3GpDZWqfp",
+    "node_id": "ejSBWnEoHtdTV1G4MmTL",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Single dog paw step on thick carpet, very soft muffled thump with faint fabric brush, very short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
