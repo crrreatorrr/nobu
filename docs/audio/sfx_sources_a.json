@@ -4028,5 +4028,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_prop_timed_tick": {
+    "generation_id": "zI7z7jiVortj0k6f29MC",
+    "node_id": "lndjatp9WTGkXdv2ckfl",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Crisp mechanical clock tick, short wooden-metal tock, dry, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_explosion_01": {
+    "generation_id": "gNudhDejIcgW9kqkEtdh",
+    "node_id": "mLAuZWBjelWxfo9aabHw",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Cartoon explosion, punchy boom with a crackly debris burst and short rumble tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_explosion_02": {
+    "generation_id": "l1uW9L0UxSPEKWfmQhsv",
+    "node_id": "VDBthFRgN4KcrZDFQsaJ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Cartoon bomb blast, deep thumpy boom with a puffy smoke whoosh and small debris rattle, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_explosion_03": {
+    "generation_id": "A4ka2CycWpI8ZwWqdBIP",
+    "node_id": "q1l27iNIRAdEG5dl8W70",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Cartoon firecracker blast, sharp crackling bang with a fizzing pop tail, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_ride_crash": {
+    "generation_id": "AAf4iz71dPoIhfew3Uo8",
+    "node_id": "y5vYvPZrXWvgiG6XUmUy",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Small vacuum cleaner crashing into a toy pile, plastic clatter and a bumpy crunch, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
