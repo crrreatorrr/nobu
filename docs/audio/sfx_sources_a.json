@@ -4288,5 +4288,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_enemy_trooper_raise": {
+    "generation_id": "RSgBcAm1sak89eBQUSdD",
+    "node_id": "8qgrG9TOb98Z6NcRREna",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Plastic traffic cone lifted with a rising creaky whoosh and a little grunt, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_squirrel_hop": {
+    "generation_id": "kxKTZhAG9vMkO0pOyps8",
+    "node_id": "NbxWIYQIwZC7HWqIaOWx",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small squirrel hop with a quick chitter, light springy bounce, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_enemy_drone_loop": {
+    "generation_id": "4PsTysaaxqxX6CYE8QeQ",
+    "node_id": "cSAcvZz8vHgpYALXhFih",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Small toy drone propeller buzzing steadily, whiny plastic rotor hum, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_enemy_vacuum_loop": {
+    "generation_id": "yrljrdbIgXaq03RqMDY3",
+    "node_id": "LlKXYSsioJNK8S4h9m4h",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Small robot vacuum motor humming with a spinning brush whirr and light rattles, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_enemy_mouse_scurry": {
+    "generation_id": "urEvkln4pUpQZWWGGkdE",
+    "node_id": "ScgNlzLUMYvSedWgUJox",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Tiny mouse scurrying, fast light patter of little feet with a squeak, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
