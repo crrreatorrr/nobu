@@ -2429,5 +2429,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_nobu_idle_sniff": {
+    "generation_id": "xavbWONaKATgYRBNERsv",
+    "node_id": "aFPqVjefdUpIWbv0lwG4",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Dog sniffing, quick series of short nasal sniffs, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_raft_paddle": {
+    "generation_id": "PmyHnKZTVvTHVmUWKamf",
+    "node_id": "n0SFopfyAI4Si22njSxF",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Wooden paddle stroke in water, short splashy dip and swirl, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_nobu_vacuum_ride_loop": {
+    "generation_id": "WMk2Behtge8YWV9L5pkA",
+    "node_id": "5LFpWFnUcse52rhnd6Xq",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Small household vacuum cleaner motor running steadily with a whirring brush roll, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_dog_shiba_bark_01": {
+    "generation_id": "MXbIbzKMlerDev8AhnnV",
+    "node_id": "jpYK14VtC32wn2lEMAFh",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small Shiba Inu dog single happy bark, sharp high and bright, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_shiba_bark_02": {
+    "generation_id": "0MZ7Ss3TUlS8WydTlDEC",
+    "node_id": "7ivwWkgsHeo8yeCqqH7r",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Shiba Inu dog quick double bark, high and excited, slightly shrill, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.9,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
