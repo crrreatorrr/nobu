@@ -2494,5 +2494,70 @@
       "prompt_influence": 0.5,
       "loop": false
     }
+  },
+  "sfx_dog_shiba_bark_03": {
+    "generation_id": "js73cIa53taEHAxdNYgc",
+    "node_id": "KkRzzEbxISEcPx9nbr5n",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Shiba Inu dog joyful high-pitched yodel scream, short wavering vocal, comical, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_shiba_bark_04": {
+    "generation_id": "iqBhXRBNFQba3kEIWaIY",
+    "node_id": "nRGCOM2r60KdVG0xNinT",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Shiba Inu dog relieved whine rising into a bright yip, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_shiba_bark_05": {
+    "generation_id": "8PYp6OLKzBZJHNbLUOwo",
+    "node_id": "l3mv6Fs5pLmoVrUdzgLJ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Shiba Inu dog excited burst of three rapid high yips, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_corgi_bark_01": {
+    "generation_id": "7Ges0r4aMcQvKOdqjiWV",
+    "node_id": "Uf0KQif2Ku0LBx6KtU0o",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Corgi dog single cheerful bark, medium-high and bouncy, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_dog_corgi_bark_02": {
+    "generation_id": "TDFQgJQ7NCNjvqLelvSY",
+    "node_id": "ebW24wjoQEcBtrJBnuSS",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Corgi dog rapid triple bark, bright and chattery, playful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.9,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
