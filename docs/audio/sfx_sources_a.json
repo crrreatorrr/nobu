@@ -3573,5 +3573,70 @@
       "prompt_influence": 0.7,
       "loop": false
     }
+  },
+  "sfx_pickup_ticket_burst": {
+    "generation_id": "I6KHO7ecCIeye0SI3Jjn",
+    "node_id": "xipX1AWQYpT9XPSRXn5h",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Burst of paper tickets fluttering out, quick papery whoosh with scattered tiny tings, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_pickup_bone": {
+    "generation_id": "LeO8sX8DfaWtQOSVUCFm",
+    "node_id": "yGKUNG8usl8ZEYHZubIc",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Bright sparkly pickup, cheerful bell arpeggio with a soft wooden knock, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_pickup_1up": {
+    "generation_id": "Ui09OZU7XkZ4xbEEWULE",
+    "node_id": "fURy0w0nTC9jKr1XXPsG",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Triumphant extra life jingle, quick rising five-note arpeggio on bright mallets, joyful, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_pickup_mask": {
+    "generation_id": "jK0n6Y8jlwoEaxg3DD0F",
+    "node_id": "7gCyz8LIClAHpq5UiD0C",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Magical mask pickup, wooden mask knock with a rising shimmering whoosh, bright, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_mask_lost": {
+    "generation_id": "vhGfznpx1cgsFLcNJJy1",
+    "node_id": "FvAandmXAjFC0a5wrm4G",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Wooden mask knocked off, hollow clack and a descending whoosh flying away, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
   }
 }
