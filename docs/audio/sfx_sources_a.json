@@ -3833,5 +3833,70 @@
       "prompt_influence": 0.6,
       "loop": false
     }
+  },
+  "sfx_prop_boing_02": {
+    "generation_id": "DzdWxR8RIS0TuleUVWTC",
+    "node_id": "rmNbYVQg4gcr6CfhCGON",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Bouncy pad spring, tight metal coil boing slightly higher and shorter, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_prop_switch": {
+    "generation_id": "MJjiHtcY8CzVRAmyVVQs",
+    "node_id": "nNu4QvUk6vOsBpWJvAIY",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Chunky plastic lever switch, firm click-clack, short and mechanical, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_prop_clang": {
+    "generation_id": "FMjK5KJrf16zHX1f3MBe",
+    "node_id": "ADUodhFlViSmVkISuGrH",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Metal lid clanging shut, bright resonant clang with a short ring, punchy, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.6,
+      "loop": false
+    }
+  },
+  "sfx_prop_gate_open": {
+    "generation_id": "6a5CzYvHb6QME9ef14qY",
+    "node_id": "5ftaVM3mdwn8O5dcxHlj",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Heavy gate unlocking, mechanical clunk then a sliding rumble and a bright success chime, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_prop_bonk": {
+    "generation_id": "fpp18hxI7oaVF8MJZwOa",
+    "node_id": "Hko4TGSyAlujc0q6QsMJ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Cartoon head bonk on something hard, hollow wooden knock with a springy wobble, short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
   }
 }
