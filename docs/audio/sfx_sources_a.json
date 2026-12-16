@@ -4808,5 +4808,70 @@
       "prompt_influence": 0.4,
       "loop": true
     }
+  },
+  "sfx_world_whirlpool_loop": {
+    "generation_id": "A9A8Ki9iXbq9K0c79paf",
+    "node_id": "f4tRBRA7azK0wXVrXP15",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 8,
+    "prompt": "Swirling whirlpool, circular sloshing water with a deep draining gurgle, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 5,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_world_outflow_gurgle": {
+    "generation_id": "VqcF13UXwler4pYFnSyv",
+    "node_id": "cVcjzFgZsSkIiUwIAIka",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Drain pipe gurgling then gushing a burst of water, glugging splash, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
+  },
+  "sfx_world_slick_sizzle_loop": {
+    "generation_id": "H2KfJn7JOQwsvbtPInqm",
+    "node_id": "nkuE9ggoi1dpIm1kwZ3Z",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 7,
+    "prompt": "Hot oil slick sizzling on water, crackly frying hiss, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 4,
+      "prompt_influence": 0.4,
+      "loop": true
+    }
+  },
+  "sfx_world_river_loop": {
+    "generation_id": "vGJfkDiPDYOZemKrpmfp",
+    "node_id": "bigZ2cc5lBxoRMKRathZ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 13,
+    "prompt": "Flowing river current, steady babbling water with small splashes over rocks, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 8,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "sfx_world_waterfall_loop": {
+    "generation_id": "u9xuJy1AUGa9ulExKooQ",
+    "node_id": "OSPscySfixAzxpP1Co0I",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 13,
+    "prompt": "Waterfall pouring, heavy rushing water with deep splashing roar, stylized cartoon game sound, clean, warm slightly lo-fi 1990s console sampler character, steady seamless loop",
+    "settings": {
+      "duration_seconds": 8,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
   }
 }
