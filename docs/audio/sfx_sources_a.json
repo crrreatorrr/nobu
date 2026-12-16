@@ -3508,5 +3508,70 @@
       "prompt_influence": 0.3,
       "loop": true
     }
+  },
+  "amb_arena_livingroom": {
+    "generation_id": "ChTS8gz4DpgptaT0xqZo",
+    "node_id": "XrnaoxTNYs882DXvzHIQ",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Large living room interior at night, low electrical hum, ticking clock, faint rumbling motor in the walls, tense room tone, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "amb_arena_candle": {
+    "generation_id": "rtEyqGHZtHcCVbe53qqe",
+    "node_id": "LWQTU0aMZaXXABOBTaaA",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 50,
+    "prompt": "Frantic trading floor ambience, excited crowd murmur and shouts, rapid electronic ticker beeps, ringing phones, wide hall reverb, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character, seamless loop with no fades",
+    "settings": {
+      "duration_seconds": 30,
+      "prompt_influence": 0.3,
+      "loop": true
+    }
+  },
+  "sfx_pickup_ticket_01": {
+    "generation_id": "3HtjvXcLBkWv0dMXhtIO",
+    "node_id": "Z7AO7GkfHpGUzdAtqtiy",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Small paper ticket pickup, crisp bright coin-like ding with a tiny paper flick, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_pickup_ticket_02": {
+    "generation_id": "RyyJjLo6skBY1chsTGHY",
+    "node_id": "PjT0pk5T7iPvf9XiLcJG",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Ticket collect blip, bright metallic ping slightly higher, with a light paper snap, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
+  },
+  "sfx_pickup_ticket_03": {
+    "generation_id": "eSTbbNJq32vwYFcLgjr4",
+    "node_id": "XlaMwyfdoXMyjHOPWrL9",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 1,
+    "prompt": "Ticket pickup chime, short sparkly two-tone ting, very short, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    }
   }
 }
