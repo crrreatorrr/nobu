@@ -3839,7 +3839,76 @@
       ],
       "status": "new",
       "hook": "src/entities/dogs.js:115-141 (free); replaces setTimeout barks at :131-132 with sim-time timers; variant = hash(dog.id) + round-robin, pitch jitter",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "generation_id": "7Ges0r4aMcQvKOdqjiWV",
+        "credits": 8,
+        "take": 1,
+        "variants": [
+          {
+            "id": "sfx_dog_corgi_bark_01",
+            "prompt": "Corgi dog single cheerful bark, medium-high and bouncy, short, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.8,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "Uf0KQif2Ku0LBx6KtU0o",
+            "generation_id": "7Ges0r4aMcQvKOdqjiWV",
+            "credits": 1
+          },
+          {
+            "id": "sfx_dog_corgi_bark_02",
+            "prompt": "Corgi dog rapid triple bark, bright and chattery, playful, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 0.9,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "ebW24wjoQEcBtrJBnuSS",
+            "generation_id": "TDFQgJQ7NCNjvqLelvSY",
+            "credits": 1
+          },
+          {
+            "id": "sfx_dog_corgi_bark_03",
+            "prompt": "Corgi dog short happy awoo, rising little howl, cute, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1.2,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "rJHaXwU8qa0SAVylDJkq",
+            "generation_id": "oQxxjVeh4NrVARn2QSFX",
+            "credits": 2
+          },
+          {
+            "id": "sfx_dog_corgi_bark_04",
+            "prompt": "Corgi dog excited huff followed by a perky bark, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "avdzZWcSr57oiOtyWU0D",
+            "generation_id": "FuRAUlz3ZXKCEl2J7Pc7",
+            "credits": 2
+          },
+          {
+            "id": "sfx_dog_corgi_bark_05",
+            "prompt": "Corgi dog two quick bossy barks with a squeaky end, close-mic, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+            "settings": {
+              "duration_seconds": 1,
+              "prompt_influence": 0.5,
+              "loop": false
+            },
+            "node_id": "DKkOUqlnaSd0CkmENXgm",
+            "generation_id": "MAJJoWfDfOpDsgn5Xvs0",
+            "credits": 2
+          }
+        ]
+      },
       "fallback": "synth:bark"
     },
     {
