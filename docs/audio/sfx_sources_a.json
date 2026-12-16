@@ -3183,5 +3183,70 @@
       "prompt_influence": 0.4,
       "loop": false
     }
+  },
+  "sfx_amb_river_frog_03": {
+    "generation_id": "Zf7kVn3jzDHoerOHdRHj",
+    "node_id": "0B15Zxrnm0rbBbnHBZ8C",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Marsh bird call, reedy warble across water, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_pipeline_bell_01": {
+    "generation_id": "ufZRMECZVefUuoDdbAYW",
+    "node_id": "gh4QgkVGU8EqklybSapi",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Distant stock exchange opening bell ringing, reverberant hall, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_pipeline_bell_02": {
+    "generation_id": "u7vaSed2aWWCpFSdCaZc",
+    "node_id": "ZS1woNWDJU2F4nNFeYXi",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Distant crowd cheer burst in a trading hall, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_pipeline_bell_03": {
+    "generation_id": "hKjLMmAWgfMPSuiJzJVu",
+    "node_id": "Bh9A5sEcrA33d6dM2fcI",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Harbor ship horn far away, deep low blast, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
+  },
+  "sfx_amb_house_spot_01": {
+    "generation_id": "Ct1JQimr549AhUsfDMEn",
+    "node_id": "tpC4xKGWkgo1JAwaDrZn",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Grandfather clock chime, two soft bell strikes in a house, stylized cartoon game ambience, clean, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    }
   }
 }
