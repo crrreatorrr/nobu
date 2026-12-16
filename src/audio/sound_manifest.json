@@ -3358,7 +3358,21 @@
       "legacy": [],
       "status": "new",
       "hook": "src/player/nobuAnim.js:232 (2.4 s)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Dog scratching itself with a hind leg, fast rhythmic thumping of a paw on fur and floor, jingling collar, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.5,
+          "loop": false
+        },
+        "node_id": "54kNdZDmt04reFCIUcot",
+        "generation_id": "6qCcz93hB0NeX2c9cVBV",
+        "credits": 2,
+        "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+        "take": 1
+      },
       "fallback": null
     },
     {
