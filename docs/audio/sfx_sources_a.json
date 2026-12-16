@@ -2390,5 +2390,18 @@
       "prompt_influence": 0.4,
       "loop": true
     }
+  },
+  "sfx_nobu_idle_scratch": {
+    "generation_id": "6qCcz93hB0NeX2c9cVBV",
+    "node_id": "54kNdZDmt04reFCIUcot",
+    "flow_id": "7dsUTM5OtxMi5EHEK7R5",
+    "model": "eleven_text_to_sound_v3",
+    "credits": 2,
+    "prompt": "Dog scratching itself with a hind leg, fast rhythmic thumping of a paw on fur and floor, jingling collar, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    }
   }
 }
