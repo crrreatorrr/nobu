@@ -855,7 +855,8 @@ class HubBridge {
     // sends only the session token.
     // Every hub request gives up after HUB_REQUEST_TIMEOUT_MS (SDK 0.12.0), so a hung init settles
     // as `timeout`: the visit plays on with progress released to this browser instead of held.
-    if (!this._sdk) this._sdk = createHubSdk({ serverUrl: '', serverKey: this.serverKey, hubUrl: HUB_URL, requestTimeoutMs: HUB_REQUEST_TIMEOUT_MS });
+    if (!this._sdk) this._sdk = createHubSdk({ serverUrl: '', serverKey: this.serverKey, hubUrl: HUB_URL, requestTimeoutMs: HUB_REQUEST_TIMEOUT_MS,
+      assign: () => {} }); // the SDK navigates only in exit(), and exit() below does that itself
     return this._sdk;
   }
 
@@ -1311,6 +1312,8 @@ class HubBridge {
     return this.init().then(() => this._sendExchange(slot)).then(() => this.view());
   }
 
+  // The SDK closes the session; the page change is always made here, once. The SDK's own one would load
+  // the hub twice, and it makes none without a session (standalone, hub unreachable at the start).
   exit(reason = 'exit_to_hub') {
     try { this.sdk.exit(reason); } catch (err) {
       console.warn('[hub] exit failed', errorInfo(err).message);
