@@ -12514,7 +12514,7 @@
     },
     {
       "id": "sfx_boss_cone_summon",
-      "description": "Evil Cone summons pill minions (P4 request; to be generated)",
+      "description": "Evil Cone summons pill minions",
       "bus": "sfx",
       "group": "boss",
       "files": [
@@ -12533,9 +12533,23 @@
         "boss.cone.summon"
       ],
       "legacy": [],
-      "status": "synth",
+      "status": "new",
       "hook": "src/bosses/evilCone.js (summon)",
-      "source": {},
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "prompt": "Three quick bouncy hollow plastic pops with a rising magical shimmer, small minions popping out of thin air, stylized cartoon game sound, clean and punchy, warm slightly lo-fi 1990s console sampler character",
+        "settings": {
+          "duration_seconds": 1,
+          "prompt_influence": 0.6,
+          "loop": false
+        },
+        "node_id": "wDqqqePk2PODJj68hWtb",
+        "generation_id": "W8V0TFseJsxYL65rvWAu",
+        "credits": 2,
+        "flow_id": "4sELw90e4BAubvQ6JYLu",
+        "take": 3
+      },
       "fallback": "synth:doubleJump",
       "pMode": "pitch",
       "pClamp": [
