@@ -4,6 +4,7 @@
 //   debris  tumbling chunks; confetti; sparks
 import * as THREE from 'three';
 import { rand, pick, canvasTex } from '../core/util.js';
+import { CALM_FLASH, calmCount, reducedMotion } from '../core/motion.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -331,7 +332,9 @@ export class FX {
 
   // Bright additive flash (hit sparks, explosions, pickups).
   flash(x, y, z, { size = 1.5, color = 0xfff4c0, life = 0.22, k = 1 } = {}) {
-    this.flashes.spawn({ x, y, z, s0: size * 0.4, s1: size, life, max: life, color, k, rot: rand(0, Math.PI), spin: rand(-3, 3), pow: 2 });
+    const calm = reducedMotion();
+    if (calm) { size *= CALM_FLASH.size; k *= CALM_FLASH.k; }
+    this.flashes.spawn({ x, y, z, s0: size * 0.4, s1: size, life, max: life, color, k, rot: rand(0, Math.PI), spin: calm ? 0 : rand(-3, 3), pow: 2 });
   }
 
   // Flat expanding ring on the ground (shockwave) or water (ripple).
@@ -395,6 +398,7 @@ export class FX {
 
   confettiBurst(x, y, z, count = 40) {
     const colors = [0xff4f6d, 0xffd23f, 0x4fd1ff, 0x7dff8a, 0xc77dff, 0xff9f40];
+    count = calmCount(count);
     for (let i = 0; i < count; i++) {
       const a = rand(0, Math.PI * 2);
       const s = rand(1.5, 5);
@@ -407,6 +411,7 @@ export class FX {
   }
 
   sparkle(x, y, z, { count = 10, color = 0xffe680, size = 0.5, speed = 3, life = 0.6, up = 2 } = {}) {
+    count = calmCount(count);
     for (let i = 0; i < count; i++) {
       const a = rand(0, Math.PI * 2);
       this.sparks.spawn({

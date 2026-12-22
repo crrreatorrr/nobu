@@ -16,6 +16,7 @@ import { own, releaseObject } from '../world/release.js';
 
 import { Assets } from '../art/assets.js';
 import { READ, addOutline, makeGroundRing, makeGroundShadow, markerFill } from './readability.js';
+import { blinkOn, reducedMotion } from '../core/motion.js';
 
 // Scratch vectors for the per-frame projectile loop (no allocation per frame).
 const _pc = new THREE.Vector3();
@@ -458,7 +459,7 @@ export class Projectiles {
           setMarkerRim(pr.marker, 1 - pr.fuse / pr.fuseMax);
           // no numbers: the egg shivers, swells and blinks faster the closer it is to going off
           const k = 1 - pr.fuse / pr.fuseMax;
-          const on = Math.sin(pr.fuse * (30 - pr.fuse * 8)) > 0;
+          const on = blinkOn(Math.sin(pr.fuse * (30 - pr.fuse * 8)) > 0);
           pr.blink.material.color.setHex(on ? 0xff3030 : 0x401010);
           pr.blink.scale.setScalar(1 + k * 1.5);
           const sq = 1 + k * 0.25 + Math.max(0, 0.6 - pr.fuse) * 0.5;
@@ -806,7 +807,7 @@ export class Boss extends Entity {
   // Power-up flourish while charging the ultimate: glowing body, sparks pulled in, pulsing rings on the floor.
   powerUp(dt, k, color = 0xffd23f, y = 1.5, groundY = 0) {
     const c = new THREE.Color(color);
-    const pulse = (0.35 + 0.35 * Math.sin(this.stateT * (14 + k * 20))) * k;
+    const pulse = (0.35 + (reducedMotion() ? 0 : 0.35 * Math.sin(this.stateT * (14 + k * 20)))) * k;
     for (const m of this.meshes) m.material.emissive.setRGB(c.r * pulse, c.g * pulse, c.b * pulse);
     const fx = this.fx;
     if (Math.random() < dt * (30 + k * 40)) {
@@ -834,8 +835,8 @@ export class Boss extends Entity {
   flash(dt) {
     if (this.flashT > 0) {
       this.flashT -= dt;
-      const on = Math.floor(this.flashT * 20) % 2 === 0;
-      for (const m of this.meshes) { if (on) m.material.emissive.setRGB(0.8, 0.8, 0.8); else m.material.emissive.copy(this.baseGlow); }
+      const calm = reducedMotion(), on = calm || Math.floor(this.flashT * 20) % 2 === 0, white = calm ? 0.3 : 0.8; // calm: one steady, dim glow
+      for (const m of this.meshes) { if (on) m.material.emissive.setRGB(white, white, white); else m.material.emissive.copy(this.baseGlow); }
       if (this.flashT <= 0) this.clearGlow();
     }
   }

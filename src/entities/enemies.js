@@ -11,6 +11,7 @@ import { TUNING } from '../player/player.js';
 import { Assets } from '../art/assets.js';
 import { remixEnemySpeed } from '../config/difficulty.js';
 import { KILL_SHAKE } from '../config/feedback.js';
+import { blinkOn } from '../core/motion.js';
 
 // A kill lands: a small shake, a 40 ms hitstop and nothing else new. Bite, stomp, slide, flop and bark all end here.
 function killFeedback(game) {
@@ -811,7 +812,7 @@ export class PumpPill extends PillBot {
       }
     } else if (this.mode === 'graduate') {
       // the chart goes vertical... then the rug: blink, shake, boom
-      const blink = Math.sin(this.modeT * (12 + this.modeT * 30)) > 0;
+      const blink = blinkOn(Math.sin(this.modeT * (12 + this.modeT * 30)) > 0);
       for (const m of this.mats) m.emissive.setHex(blink ? 0xff2020 : 0x30ff60);
       this.pill.rotation.set(0, 0, Math.sin(this.modeT * 50) * 0.12);
       if (this.modeT > 1.3) this.dump();

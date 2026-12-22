@@ -20,6 +20,7 @@ import { createGodTally, tickGodTally, countGodHit } from '../game/godTally.js';
 export { MOON_JUMP } from './moonJump.js';
 
 import { TUNING, liftFor } from '../config/movement.js';
+import { reducedMotion } from '../core/motion.js';
 export { TUNING } from '../config/movement.js';
 // New reward-move constants; existing shared movement tuning is unchanged.
 export const DUST_DASH = Object.freeze({ speed: 20, time: 0.22, cooldown: 0.8, slideRemaining: 0.15 });
@@ -1022,12 +1023,12 @@ export class Player {
     }
     // invulnerability blink / invincibility glow
     if (this.invincible) {
-      const k = 0.35 + Math.sin(performance.now() / 60) * 0.25;
-      const hue = (performance.now() / 600) % 1;
+      const calm = reducedMotion(), k = 0.35 + (calm ? 0 : Math.sin(performance.now() / 60) * 0.25);
+      const hue = (performance.now() / (calm ? 6000 : 600)) % 1;
       this.model.setTint?.(_col.setHSL(hue, 1, 0.5), k);
       this.root.visible = true;
     } else if (this.invulnT > 0) {
-      this.root.visible = Math.floor(this.invulnT * 16) % 2 === 0;
+      this.root.visible = Math.floor(this.invulnT * (reducedMotion() ? 4 : 16)) % 2 === 0; // calm: 2 blinks a second, not 8
       this.model.setTint?.(0x000000, 0);
     } else if (this.mode !== 'dead') {
       this.root.visible = true;

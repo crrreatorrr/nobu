@@ -6,6 +6,7 @@ import { CrumblePlatform, MovingPlatform } from './props.js';
 import { Solid } from '../world/physics.js';
 import { audio } from '../audio/audio.js';
 import { fair } from '../levels/gauntletMath.js';
+import { reducedMotion } from '../core/motion.js';
 
 export function ddaTiming(stage) {
   const s = stage.game.session;
@@ -94,7 +95,7 @@ export class BlinkBox extends Entity {
     this.mesh.visible = this.solid.enabled;
     this.outline.visible = !this.solid.enabled;
     this.outline.material.opacity = returning ? .8 : .35;
-    this.band.emissiveIntensity = warning ? .3 + .7 * Math.abs(Math.sin(this.clock.t * Math.PI * 20)) : 0;
+    this.band.emissiveIntensity = warning ? reducedMotion() ? .8 : .3 + .7 * Math.abs(Math.sin(this.clock.t * Math.PI * 20)) : 0;
     this.shell.emissive.setHex(0xffffff);this.shell.emissiveIntensity=this.band.emissiveIntensity * .65;
   }
   onRespawn() { this.clock.reset(); this.solid.enabled = false; this._cue = null; this.update(0, true); }

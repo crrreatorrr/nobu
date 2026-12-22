@@ -65,6 +65,8 @@
 }
 
 .trail-reduced-motion .screen *, .trail-reduced-motion .screen *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+/* The HUD and dialogue: no pulsing or bobbing. Fades stay. */
+.trail-reduced-motion #ui *:not(.boot-late) { animation: none !important; }
 
 .trail-junction header h1 { font-size: clamp(37px, 4.8vw, 62px); text-transform: none; width: 100%; text-wrap: balance; }
 .trail-book { min-height: min(470px,100%); }

@@ -206,6 +206,9 @@ After defeating the Queen:
   level's separate Remix Golden Bone. Remix does not overwrite ordinary dog, bone, story or trial
   progress; New Game clears Remix records.
 
+**Reduce motion** (Settings, General) follows the device's setting until the player picks On or Off. It stops
+menu and HUD animation and camera shake, dims flashes, and turns fast blinking into a steady light.
+
 **God Mode** is a saved toggle in Settings, General: damage is ignored, falls recover to recent solid ground,
 and extra jumps make practice easier. Typing 9 twice quickly switches it on or off during play;
 switching it on mid-level marks that run as God-assisted even if it is switched off again. It can still advance ordinary story progress, but cannot earn
@@ -251,7 +254,7 @@ Progress belongs to whoever earned it (`src/core/save.js`):
   hub session it belongs to the hub account (`nobu-saviour-dog-progress-v1@<playerId>` plus the account's
   cloud save), so it loads on any device and a new account starts empty. Every copy (tabs, devices,
   the cloud) merges and only keeps or improves records.
-- **Settings** (volumes, rumble, model, pixels, God Mode) stay with this browser
+- **Settings** (volumes, rumble, model, pixels, reduced motion, God Mode) stay with this browser
   (`nobu-saviour-dog-settings-v1`).
 - **Hub Tickets** are paid only for clears played inside a hub session (opened from the hub). A clear
   in a standalone tab keeps its local Tickets (and their extra lives) but queues nothing for the hub, so
