@@ -13,6 +13,7 @@ import { autoRig, sstep, blendPose } from './autorig.js';
 import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';
 import { damp, rand, clamp } from '../core/util.js';
+import { summon } from '../world/release.js';
 
 const ARENA = 11;
 const _v = new THREE.Vector3();
@@ -249,7 +250,7 @@ export class MechaBird extends Boss {
     }
     if(state==='escort') {
       this.killMinions();
-      this.drones=[-1,1].map(side=>this.stage.add(new BirdEscort(this,side)));this.roar();
+      this.drones=[-1,1].map(side=>summon(this.stage, new BirdEscort(this,side)));this.roar();
     }
   }
   nextAction() {
@@ -266,9 +267,7 @@ export class MechaBird extends Boss {
     this.beginAttack(state);
   }
   killMinions() {
-    const old=this.drones || [];
-    for(const d of old){d.dead=true;d.obj.removeFromParent();}
-    this.stage.entities=this.stage.entities.filter(e=>!old.includes(e));
+    for(const d of this.drones || [])this.stage.remove(d);
     this.drones=[];
   }
   fireEscort() {

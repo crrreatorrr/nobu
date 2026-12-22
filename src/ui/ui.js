@@ -1,6 +1,7 @@
 // DOM UI: HUD (slides in on change), boss bar, text boxes, tutorial pop-ups, banners, death cards, fades,
 // and a generic "screen" layer used by menus and cutscenes.
 import { Assets } from '../art/assets.js';
+import { drawFallback } from '../art/fallbacks.js';
 import { input } from '../core/input.js';
 import { audio } from '../audio/audio.js';
 import { save } from '../core/save.js';
@@ -43,6 +44,17 @@ export function scrollMenuToSel(root) {
 export const LOADING_MIN_MS = 150;
 export const LOADING_FADE_MS = 150;
 export const GOD_HUB_NOTE = 'Hub Tickets & Relics disabled';
+
+/** A picture that did not download is swapped for the drawing the 3D world uses for it. */
+export function swapBrokenImage(img) {
+  if (img?.tagName !== 'IMG' || img.dataset.swapped) return false;
+  const src = img.getAttribute('src') || '';
+  const id = Object.entries(Assets.manifest?.assets || {}).find(([, a]) => a.file && src.split('?')[0].endsWith(`assets/${a.file}`))?.[0];
+  if (!id) return false;
+  img.dataset.swapped = '1'; // once: a drawing that also fails must not loop
+  img.src = drawFallback(id).toDataURL();
+  return true;
+}
 
 export class UI {
   boneBoard(id, { bonus = false, run = null, fresh = [] } = {}) {
@@ -126,6 +138,8 @@ export class UI {
     /** Game's click handler for menu items (mouse), set by Game.boot. */
     this.onClick = null;
     root.addEventListener?.('click', (e) => this.onClick?.(e));
+    root.addEventListener?.('error', (e) => swapBrokenImage(e.target), true); // image errors do not bubble
+    root.addEventListener?.('load', (e) => { if (!e.target.src?.startsWith?.('data:')) delete e.target.dataset?.swapped; }, true);
     this.fadeEl = h('div');
     this.fadeEl.id = 'fade';
     root.appendChild(this.fadeEl);
@@ -137,6 +151,17 @@ export class UI {
     this.loadEl.setAttribute('aria-valuemax', '100');
     root.appendChild(this.loadEl);
     this.loadShownAt = 0;
+
+    // A line above everything else; screen readers speak it when it appears.
+    this.noticeEl = h('div', 'notice');
+    this.noticeEl.setAttribute('role', 'alert');
+    root.appendChild(this.noticeEl);
+  }
+
+  /** Shows `text` above every layer, or takes it down (null). */
+  notice(text) {
+    this.noticeEl.textContent = text || '';
+    this.noticeEl.classList.toggle('show', !!text);
   }
 
   // ---------- level loading ----------
@@ -294,6 +319,8 @@ export class UI {
     return true;
   }
   get talking() { return !!this.dialog; }
+  /** A mouse click anywhere counts as confirm for the open dialogue. */
+  clickDialog() { if (this.dialog) this.dialog.click = true; }
   _nextLine() {
     const d = this.dialog;
     d.i++;
@@ -328,7 +355,9 @@ export class UI {
       img.classList.add('talking');
     } else img.classList.remove('talking');
     this.tb.querySelector('.tb-next').style.visibility = d.shown >= d.full.length ? 'visible' : 'hidden';
-    if (d.hold <= 0 && (input.confirmPressed() || input.pressed('bite'))) {
+    const click = d.click;
+    d.click = false;
+    if (d.hold <= 0 && (click || input.confirmPressed() || input.pressed('bite'))) {
       if (d.shown < d.full.length) { d.shown = d.full.length; d.t = d.shown; this.tb.querySelector('.tb-text').textContent = d.full; }
       else { audio.play('ui_dialog_advance'); this._nextLine(); }
     }

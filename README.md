@@ -36,21 +36,28 @@ whether on-screen prompts show keys or buttons.
 | Clown Collar air dash, when equipped | Q / U | LT |
 | Pause / resume | Esc / P | Start (B also resumes) |
 | Menus: move, confirm, back | Arrows or W/S, Enter or Space, Esc (Backspace) | D-pad or left stick, A, B |
-| Map: play the selected stage | Space / Enter | A |
+| Island map: open the highlighted sign | Space / Enter | A |
+| Island atlas: play the selected stage | Space / Enter | A |
 | God Mode on/off during play | 9 9 (twice quickly) | — |
 | Send feedback (hub players; the game freezes while the window is open) | N N (twice quickly) · Pause: SEND FEEDBACK | Pause: SEND FEEDBACK |
-| Map: time trial on a beaten level | T | Y |
-| Map: Box Gauntlet on its unlocked host level | G | RB |
-| Map: toggle Smog Remix after the Queen | R | RT |
+| Island atlas: time trial on a beaten level | T | Y |
+| Island atlas: Box Gauntlet on its unlocked host level | G | RB |
+| Island atlas: toggle Smog Remix after the Queen | R | RT |
 | Map: wardrobe | I | LB |
 | Map: Ticket exchange | X | LT |
-| Map: Sniffer, once unlocked | L / E | View |
+| Island atlas: Sniffer, once unlocked | L / E | View |
 | Exit to the hub | Map: H · any menu: EXIT TO HUB / RETURN TO HUB | Any menu: EXIT TO HUB / RETURN TO HUB |
-| Menu on the map, in the Kennel and on results screens | Esc (Backspace on the map too) | B on the map · Start in the Kennel and on results |
+| Menu on the map, in the Kennel and on results screens | Esc (Backspace on the island map too) | B on the map · Start in the Kennel and on results |
+| Island atlas: back to the island map | Backspace | B, then TRAIL JUNCTION |
 
-Every menu (title, pause, game over, and the menu that Esc opens on the map, in the Kennel and on
-results screens) offers **MAIN MENU** (not on the title menu itself; mid-level it asks first),
-**EXIT TO HUB** (standalone, it opens the hub page), **CONTROLLER SETTINGS** and **FULL SCREEN**.
+The map opens on the **Island map** signpost (stages, the Kennel, wardrobe, Ticket exchange, map menu);
+its **Island atlas** sign opens the picture map, where the atlas keys above work. Stage selection
+offers the same modes (story, time trial, Smog Remix, Box Gauntlet) as a list.
+
+The game over menu, and the menu that Esc opens on the map, in the Kennel and on results screens, offer
+**MAIN MENU**, **EXIT TO HUB** (standalone, it opens the hub page), **SETTINGS**, **CONTROLLER SETTINGS**
+and **FULL SCREEN**. The title and pause menus are shorter: FULL SCREEN (and, on the title,
+the controller settings) is inside **Settings** (Audio, Display, Controls, General). Leaving a level from the pause menu asks first.
 The game always fills the browser window; FULL SCREEN switches the browser's full screen on and off
 (the item is hidden where the browser does not allow it, and Esc or F11 also leave it; in full
 screen, Esc only leaves full screen). CONTROLLER SETTINGS lists every action with two keyboard and
@@ -84,8 +91,8 @@ with A, Dust Dash with X); a finger holds Slide while the thumb stays on the fac
 camera is authored per section, so the right stick only peeks: it swings the view up to about 30°
 and eases back when released, and movement keeps following the authored framing. The mouse does
 not look around for the same reason, and so Esc always pauses. A button still held when the game
-loads (such as the hub's portal confirm) is ignored until released, and unplugging the pad during
-a level pauses it. The left stick has a 0.2 radial deadzone by default (CONTROLLER SETTINGS changes it) and the right stick 0.15; held menu
+loads (such as the hub's portal confirm) is ignored until released. Unplugging the pad during
+a level, or leaving the window or tab, pauses it. The left stick has a 0.2 radial deadzone by default (CONTROLLER SETTINGS changes it) and the right stick 0.15; held menu
 directions repeat after 350 ms, then every 120 ms. The layout lives in `src/core/gamepad.js` and
 the prompt rewrites in `src/core/prompts.js`.
 
@@ -199,7 +206,7 @@ After defeating the Queen:
   level's separate Remix Golden Bone. Remix does not overwrite ordinary dog, bone, story or trial
   progress; New Game clears Remix records.
 
-**God Mode** is a saved title-menu toggle: damage is ignored, falls recover to recent solid ground,
+**God Mode** is a saved toggle in Settings, General: damage is ignored, falls recover to recent solid ground,
 and extra jumps make practice easier. Typing 9 twice quickly switches it on or off during play;
 switching it on mid-level marks that run as God-assisted even if it is switched off again. It can still advance ordinary story progress, but cannot earn
 Good Boy Bones, Perfect Runs, boss medals, Rush records, Remix Golden Bones, Gauntlet records/rewards,
@@ -258,11 +265,10 @@ with this browser and never moves into an account, and it seeds this browser's s
 Older saves migrate without renaming released dog IDs; previous trial layouts are archived as Classic.
 Unreadable data is backed up at `nobu-saviour-dog-save-v1.corrupt`.
 
-On a save that has progress, NEW GAME asks first: the item turns into **ERASE STORY PROGRESS? PRESS
-AGAIN** and only a second press on it starts over; moving the cursor, picking another item or leaving
-the menu cancels it. A fresh save starts at once.
+On a save that has progress, NEW GAME opens a **Replace story progress?** page first: "Keep my adventure"
+goes back, "Start a new adventure" starts over. A fresh save starts at once.
 
-**New Game resets story unlocks, rescues, ordinary bone boards, colors and Remix progress.** It keeps
+**New Game resets story unlocks, rescues, ordinary bone boards, colors, Remix progress and local Tickets.** It keeps
 current/Classic trial records, boss medals, Perfect Runs, Rush records and Gauntlet progress, including
 its one-time reward claims. Model/render/audio preferences, God Mode and equipped-item choices also
 remain. In a hub account, New Game starts a new playthrough on every device the account plays on. Start with God Mode off when pursuing eligible records.
@@ -314,7 +320,7 @@ src/
                        feedback.js (adapter for the hub SDK's feedback window: N twice)
   config/              tickets.js (Ticket tuning), trials.js (trial board, bounds, medal targets)
   ui/                  HUD, text boxes, pop-ups, menus (DOM)
-  audio/               Web Audio synth: every sound effect and all music
+  audio/               Web Audio engine: recorded music and effects (public/audio), with a synth behind them
   story/script.js      all dialogue, cutscene text, tutorials, death captions
 ```
 

@@ -1001,4 +1001,47 @@ describe('streamed music failures', () => {
       expect(b.meta.loopSeconds).toBe(40);
     } finally { vi.unstubAllGlobals(); }
   });
+
+  it('B-07: 50 starts leave no listener on the shared element and no gain node connected', async () => {
+    vi.stubGlobal('Audio', FakeAudio);
+    vi.useFakeTimers();
+    const counts = { playing: 0, stalled: 0 };
+    const add = vi.spyOn(FakeAudio.prototype, 'addEventListener').mockImplementation(function (t, f, o) { if (t in counts) counts[t]++; EventTarget.prototype.addEventListener.call(this, t, f, o); });
+    const drop = vi.spyOn(FakeAudio.prototype, 'removeEventListener').mockImplementation(function (t, f, o) { if (t in counts) counts[t]--; EventTarget.prototype.removeEventListener.call(this, t, f, o); });
+    const gains = [];
+    const make = ctx.createGain.bind(ctx);
+    ctx.createGain = () => { const g = make(); gains.push(g); return g; };
+    ctx.createMediaElementSource = () => make();
+    try {
+      const id = streamedId();
+      FakeAudio.result = () => new Promise(() => {}); // neither 'playing' nor 'stalled' ever fires
+      for (let i = 0; i < 50; i++) { x.music.fadeOut(x.music.start(id), { fade: 0.1 }); vi.advanceTimersByTime(1000); }
+      expect(add).toHaveBeenCalled(); expect(drop).toHaveBeenCalled();
+      expect(counts).toEqual({ playing: 0, stalled: 0 });
+      expect(gains).toHaveLength(50);
+      expect(gains.filter((g) => g.outs.length)).toHaveLength(0);
+      expect(x.music.tracks.size).toBe(0);
+    } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
+  });
+});
+
+describe('leaving a level while its sounds decode', () => {
+  it('G-02: the sound is not marked missing and is loaded again next time', async () => {
+    const id = [...MANIFEST.values()].find((e) => e.scope === 'level:1' && e.bus === 'sfx' && x.has(e.id)).id;
+    x.fetchFn = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
+    let finish = [];
+    ctx.decodeAudioData = () => new Promise((res) => finish.push(() => res(fakeBuffer())));
+    await x.useScopes(['level:1']);
+    x._decode(id);
+    expect(x.store.get(id).state).toBe('decoding');
+    x.useScopes(['menu']);
+    for (const f of finish.splice(0)) f();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(x.has(id)).toBe(true);
+    expect(x.store.get(id).state).toBe('decoded');
+    x._evict(0); // no bytes kept: the next visit fetches it again
+    expect(x.store.get(id).state).toBe('idle');
+    await x.useScopes(['level:1']);
+    expect(['fetched', 'decoding', 'decoded']).toContain(x.store.get(id).state);
+  });
 });

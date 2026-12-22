@@ -6,7 +6,7 @@ import { save } from '../core/save.js';
 import { buttonLabel, keyLabel, saveControls, setDeadzone } from '../core/controls.js';
 import { LEVELS, MAP_ORDER, isOpen, levelDef } from '../levels/registry.js';
 import { MAIN_STORY_ORDER } from './mainProgression.js';
-import { RUSH_TEXT } from '../story/script.js';
+import { REMIX_TEXT, RUSH_TEXT } from '../story/script.js';
 import { remixAvailable } from './remix.js';
 import { fullscreen } from '../ui/fullscreen.js';
 
@@ -19,6 +19,13 @@ const updateOption = (key, value) => {
   save.data[key] = value;
   save.write();
 };
+// "Reduce menu motion" is on when the player turned it on here or asked for it in the system settings.
+const systemMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+export const reducedMotion = () => save.data.reduceMenuMotion || !!systemMotion()?.matches;
+export const applyReducedMotion = () => {
+  document.documentElement.classList.toggle('trail-reduced-motion', reducedMotion());
+};
+export const onSystemMotion = (fn) => systemMotion()?.addEventListener?.('change', fn);
 const menuHint = () => {
   const pad = input.lastDevice === 'pad',
     names = pad ? input.controls.pad : input.controls.keys;
@@ -33,11 +40,12 @@ const menuHint = () => {
   );
 };
 
-export function signpost(title, menu, note = '') {
+export function signpost(title, menu, note = '', touchNote = '') {
   return (
     '<section class="trail-junction"><header><span>NOBU / SAVIOUR DOG</span><h1>' +
     esc(title) +
     '</h1></header>' +
+    (touchNote ? '<p class="trail-hint touch-note" role="note">' + esc(touchNote) + '</p>' : '') +
     menu +
     (note ? '<p class="trail-hint">' + esc(note) + '</p>' : '') +
     '</section>'
@@ -141,7 +149,7 @@ function settingsRows(g, category) {
           saveControls(next);
         },
       },
-      action('bindings', 'Controller bindings', () => g.openControls(() => g.drawTrail())),
+      action('bindings', 'Controller settings', () => g.openControls(() => g.drawTrail())),
     ];
   return [
     action(
@@ -149,9 +157,13 @@ function settingsRows(g, category) {
       'Reduce menu motion',
       () => {
         updateOption('reduceMenuMotion', !save.data.reduceMenuMotion);
-        document.documentElement.classList.toggle('trail-reduced-motion', save.data.reduceMenuMotion);
+        applyReducedMotion();
       },
-      { value: toggleText(save.data.reduceMenuMotion) },
+      {
+        value: toggleText(reducedMotion()),
+        locked: !!systemMotion()?.matches,
+        detail: systemMotion()?.matches ? 'Set by your device.' : '',
+      },
     ),
     action('god', 'God Mode', () => g.toggleGod(), {
       value: toggleText(save.data.godMode),
@@ -286,7 +298,7 @@ function trailInfo(g) {
         ? [
             action('remix', 'Smog Remix', () => start(level.id, { remix: true }), {
               locked: !remixAvailable(save.data, level),
-              detail: remixAvailable(save.data, level) ? 'Remixed stage' : 'Clear story level 5.',
+              detail: remixAvailable(save.data, level) ? 'Remixed stage' : REMIX_TEXT.locked,
             }),
           ]
         : []),

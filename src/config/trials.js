@@ -41,7 +41,11 @@ export function trialMedal(level, t) {
   return g[3] != null && ms <= target[3] ? 'platinum' : ms <= target[0] ? 'gold' : ms <= target[1] ? 'silver' : ms <= target[2] ? 'bronze' : null;
 }
 
-export const fmtTime = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+// Rounded to centiseconds before the minutes split off, so 59.996 is 1:00.00 and not 0:60.00.
+export function fmtTime(t) {
+  const cs = Math.round(t * 100);
+  return `${Math.floor(cs / 6000)}:${((cs % 6000) / 100).toFixed(2).padStart(5, '0')}`;
+}
 
 export function isTrialLevel(level) {
   return TRIAL_LEVELS.includes(Number(level));

@@ -4,6 +4,7 @@ import { paintSummon } from './arenaArt.js';
 import { ConeDrone } from '../entities/enemies.js';
 import { BlueSphere } from '../entities/breakables.js';
 import { audio } from '../audio/audio.js';
+import { summon } from '../world/release.js';
 
 export const BIRD_PERCHES = [[-10.4,6.2,-6],[10.4,6.2,-6]];
 // An off interval includes its opening leaf tell; active intervals stay exactly three seconds.
@@ -66,7 +67,7 @@ export class BirdEscort extends ConeDrone {
   onBite(p) {
     if(!this.alive)return;this.knock(p.pos);
     if(!this.boss.droneSphereGiven){
-      this.boss.droneSphereGiven=true;const sphere=new BlueSphere(this.stage,this.pos.x,Math.max(0,this.pos.y-.5),this.pos.z);sphere.countable=false;sphere.birdDroneDrop=true;this.stage.add(sphere);
+      this.boss.droneSphereGiven=true;const sphere=new BlueSphere(this.stage,this.pos.x,Math.max(0,this.pos.y-.5),this.pos.z);sphere.countable=false;sphere.birdDroneDrop=true;summon(this.stage, sphere);
     }
   }
 }

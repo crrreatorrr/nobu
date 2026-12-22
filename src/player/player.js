@@ -155,6 +155,7 @@ export class Player {
     }
     this.prevY = p.y;
     this.lastSafe = p.clone();
+    this.lastDry = p.clone();
     this.facing = this.targetFacing = facing;
     this.root.position.copy(p);
     this.root.rotation.y = facing;
@@ -440,7 +441,10 @@ export class Player {
     if (this.body.grounded) { this.airBiteUsed = false; this.canDouble = false; }
     // remember solid footing (track floor or level blocks, not crumbling/moving platforms) for god-mode pit rescues
     const gr = this.body.ground;
-    if (this.body.grounded && gr && (gr.kind === 'track' || (gr.kind === 'static' && !gr.ref))) (this.lastSafe ||= new THREE.Vector3()).copy(this.pos);
+    if (this.body.grounded && gr && (gr.kind === 'track' || (gr.kind === 'static' && !gr.ref))) {
+      (this.lastSafe ||= new THREE.Vector3()).copy(this.pos);
+      if (!stage.risingHazards?.some((h) => h.covers(this.body.s ?? 0))) (this.lastDry ||= new THREE.Vector3()).copy(this.pos);
+    }
 
     // ---- idle timer ----
     const hs = Math.hypot(this.vel.x, this.vel.z);
@@ -887,7 +891,15 @@ export class Player {
 
   // God mode: fell in a pit -> pop back up onto the last solid footing
   _rescue() {
-    const to = this.lastSafe || this.pos;
+    let to = this.lastSafe || this.pos;
+    // Drowned with that footing under the flood too, or back before it: go to the dry ground before the
+    // flood, with the liquid down again as after a respawn, or he could never get through.
+    const stage = this.game.stage;
+    if (stage?.risingHazards?.length) {
+      const s = stage.track.project(to.x, to.z).s, at = stage.track.project(this.pos.x, this.pos.z).s;
+      const flood = stage.risingHazards.find((h) => (h.covers(s) ? h.drowns(s, to.y) : h.drowns(at, this.pos.y)));
+      if (flood) { flood.onRespawn(); to = this.lastDry || to; this.lastSafe?.copy(to); }
+    }
     this.game.fx?.puff(this.pos.x, this.pos.y, this.pos.z, { count: 8, size: 0.4, color: 0xffe68a, up: 2, speed: 2, life: 0.6 });
     this.pos.set(to.x, to.y + 0.6, to.z);
     this.vel.set(0, 6, 0);

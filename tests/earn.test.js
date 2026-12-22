@@ -140,6 +140,7 @@ describe('case 1: one attempt produces one earn key', () => {
       await Promise.all(tracker.pending);
       tracker.pending.length = 0;
       session.levelTickets = 40;
+      session.clearResult = null; // a win settles once per session (B-01): force the second bank
       session.stats = { tickets: 40, broken: 0, breakables: 0, dogs: 0, dogsTotal: 0 };
       Game.prototype.bonusCleared.call({ _showComplete() {} }, session);
       await Promise.all(tracker.pending);

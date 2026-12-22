@@ -10,6 +10,7 @@ import { Breakable } from '../entities/entity.js';
 import { BOSS_TALK, RUSH_TEXT } from '../story/script.js';
 import { audio } from '../audio/audio.js';
 import { save } from '../core/save.js';
+import { fmtTime } from '../config/trials.js';
 
 export class RushSession extends Session {
   constructor(game) {
@@ -202,6 +203,9 @@ export class RushSession extends Session {
     this.run.godUsed ||= !!(save.data.godMode || this.game.player.god);
     this.run.noHit &&= !boss.tookHitThisFight;
     if (!defeatRushBoss(this.run, this.def.bossKey)) return;
+    // The last boss settles the run now, so leaving during the victory scene keeps the record.
+    const record = this.run.complete ? rushResult(this.run, save.data.rush) : null;
+    if (record) { save.data.rush = record; save.write({ progressOnly: true }); }
     const epoch = this._nextEpoch(), g = this.game, guard = g.player.guardCharges;
     this.busy = true;
     this.transitioning = true;
@@ -220,9 +224,6 @@ export class RushSession extends Session {
       await this._fadeOut();
       if (!this._alive(epoch)) return;
       if (!this.run.complete) return this._enterBoss(this.run.index, { carryGuard: guard });
-      this.run.godUsed ||= !!(save.data.godMode || g.player.god);
-      const record = rushResult(this.run, save.data.rush);
-      if (record) { save.data.rush = record; save.write({ progressOnly: true }); }
       this.over = true;
       audio.setRate(1);
       g.rushCompleted(this, { record: save.data.rush, eligible: !!record, ms: Math.round(this.run.elapsed * 1000), noHit: this.run.noHit });
@@ -241,7 +242,7 @@ export class RushSession extends Session {
     this.godUsed = this.run.godUsed;
     if (this.game.state === 'pause') return;
     super.update(dt);
-    this.game.ui.trialTime?.(`${Math.floor(this.run.elapsed / 60)}:${(this.run.elapsed % 60).toFixed(2).padStart(5, '0')} · ${Math.min(5, this.run.index + 1)}/5`);
+    this.game.ui.trialTime?.(`${fmtTime(this.run.elapsed)} · ${Math.min(5, this.run.index + 1)}/5`);
   }
 
   // No ordinary reward, checkpoint, level-completion or rollback route is valid in Rush.

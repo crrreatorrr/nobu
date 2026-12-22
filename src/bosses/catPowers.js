@@ -8,6 +8,7 @@ import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';
 import { clamp } from '../core/util.js';
 import { onCatStageDispose, materialSet, disposeMaterials, disposeProcedural, modelSkeletons } from './catResources.js';
+import { summon } from '../world/release.js';
 
 class TableCat extends Cat {
   constructor(...args) { super(...args); this.ownedMaterials = materialSet(this.obj); this.ownedSkeletons = modelSkeletons(this.obj); }
@@ -111,7 +112,7 @@ export class CatPowers {
   growCatnip() {
     const p = this.freeSpot(); if (!p) return;
     const at = { x: p[0], y: this.b.pos.y, z: p[1] };
-    this.catnip = this.b.stage.add(new Catnip(this.b.stage, ...p, () => {
+    this.catnip = summon(this.b.stage, new Catnip(this.b.stage, ...p, () => {
       this.catnip = null; this.catnipT = 8; this.catnipWait = 20; audio.play('sfx_boss_cat_catnip', 1, { pos: at });
     })); audio.play('sfx_boss_cat_catnip', 1.25, { pos: at });
   }
@@ -222,7 +223,7 @@ export class CatPowers {
     b.proj.falling(x, z, { kind: tnt ? 'cat' : 'backpack', groundY, delay: b.tele(.9), r: 1, onLand: () => {
       if (b.defeated) return;
       const e = tnt ? new TableCat(b.stage, x, groundY, z) : new Backpack(b.stage, x, groundY, z, { tickets: 0 });
-      e.countable = false; b.stage.add(e); this.spawned.push(e); b.player.bitten?.add(e); if (tnt) { e.arm(); e.update(0); }
+      e.countable = false; summon(b.stage, e); this.spawned.push(e); b.player.bitten?.add(e); if (tnt) { e.arm(); e.update(0); }
     } });
   }
   tableAttack(dt) {

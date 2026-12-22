@@ -10,6 +10,7 @@ import { audio } from '../audio/audio.js';
 import { QUEEN_STAGE_POWERS, QUEEN_TICKER_TEXT } from '../story/script.js';
 import { materialSet, modelSkeletons } from './catResources.js';
 import { queenCleanup, queenHazardsPaused, queenProceduralCleanup } from './queenResources.js';
+import { summon } from '../world/release.js';
 
 // Stage 3 only: after Mega Bark pops the bubble the crown stays open this much longer than W. The
 // climb is the same as in stages 1-2 plus the bark; measured with real input, bark -> pill bounce ->
@@ -130,6 +131,7 @@ export class PumpQueen extends Boss {
     this.minions = [];
     this.airdrops = [];
     this.acceptsBark = true;
+    this.hitAlwaysBounces = true; // the crown is also bitten on the way up, and the bounce is the way back to a candle
     this.pumpAmount = 0;
     this.introCandle = new THREE.Mesh(new THREE.BoxGeometry(2.6, 12, 2.6), toon(0x4aff8a));
     this.introCandle.position.y = -6;
@@ -385,7 +387,7 @@ export class PumpQueen extends Boss {
         .slice(0, 4);
       this.airdrops.push(
         ...targets.map((p, i) =>
-          this.stage.add(new QueenAirdrop(this.stage, p, i < (this.phase === 4 ? 1 : 2)))
+          summon(this.stage, new QueenAirdrop(this.stage, p, i < (this.phase === 4 ? 1 : 2)))
         )
       );
     }
@@ -401,7 +403,7 @@ export class PumpQueen extends Boss {
     }
     if (s === 'wake') {
       const launch = this.lastGreen ?? this.arena.nearest(this.player.pos, { outer: true });
-      this.wakeCandle = this.arena.nearest(launch.pos, { inner: true });
+      this.wakeCandle = this.arena.nearest(launch.pos, { inner: true, standing: true });
       this.pos.set(this.wakeCandle.pos.x, 1.5, this.wakeCandle.pos.z);
       this.pumpAmount = 0;
       this.crumpled = false;
@@ -483,7 +485,7 @@ export class PumpQueen extends Boss {
       if (t >= this.tell) {
         for (const candle of this.mintTargets)
           if (this.minions.length < 4) {
-            this.minions.push(this.stage.add(new QueenPill(this.stage, candle, this)));
+            this.minions.push(summon(this.stage, new QueenPill(this.stage, candle, this)));
             audio.play('sfx_boss_queen_mint', 1, { pos: candle.pos });
             arenaImpact(this.stage, candle.pos.x, candle.pos.y + .8, candle.pos.z, 2.4, 0x92ffbc);
           }
@@ -519,7 +521,7 @@ export class PumpQueen extends Boss {
       if (t >= this.pumpedFor) this.dump();
     } else if (s === 'dump') {
       this.setPump(Math.max(0, 1 - t / 0.4));
-      const restingY = this.phase === 4 ? (this.wakeCandle?.pos.y ?? 1.5) : 3;
+      const restingY = this.phase === 4 ? Math.max(0, this.wakeCandle?.pos.y ?? 1.5) : 3;
       this.pos.y = this.dumpStart + (restingY - this.dumpStart) * Math.min(1, t / 0.4);
       if (t >= 0.4 && !this.did) {
         this.did = true;
@@ -571,7 +573,7 @@ export class PumpQueen extends Boss {
       this.chimeSafePillar(dt);
       if (t >= (11 * 0.45) / this.sp + 1) this.endAttack();
     } else if (s === 'wake') {
-      this.pos.y = this.wakeCandle.pos.y;
+      this.pos.y = Math.max(0, this.wakeCandle.pos.y);
       this.wake.mesh.position.y = this.pos.y + 1.1;
       this.wake.groundY = this.pos.y;
       this.wake.mesh.material.opacity = 0.5 * Math.min(1, t / this.tell);
@@ -600,7 +602,7 @@ export class PumpQueen extends Boss {
           if (!this.minions.some((m) => m.candle === candle)) {
             if (this.minions.length >= 4) this.minions[0].reset();
             this.minions = this.minions.filter((m) => !m.dead);
-            this.minions.push(this.stage.add(new QueenPill(this.stage, candle, this, { pump: 3 })));
+            this.minions.push(summon(this.stage, new QueenPill(this.stage, candle, this, { pump: 3 })));
           }
         }
       }
@@ -726,6 +728,7 @@ export class PumpQueen extends Boss {
     this.setPump(0);
     this.pos.copy(this.home);
     this.arena.setPhase(this.phase);
+    this.arena.ring.holdFooting();
     this.plan = [];
     this.beginAttack(this.phase === 4 ? 'liquidation' : 'mint');
   }

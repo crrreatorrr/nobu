@@ -15,6 +15,7 @@ import { canvasTex, rand, pick } from '../core/util.js';
 import { audio } from '../audio/audio.js';
 import { makeShadow, textSprite } from './fx.js';
 import { TUNING } from '../player/player.js';
+import { seeThrough } from '../world/seeThrough.js';
 import { COCONUT_CAP_PER_CLEAR, rawTicketsForWhole } from '../config/tickets.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { switchCrate, pulseSwitches } from './switchCrate.js';
@@ -43,7 +44,8 @@ function rotatedHalf(w, d, yaw) {
 
 // ---------------- platforms ----------------
 export class StaticPlatform extends Entity {
-  constructor(stage, x, y, z, { w = 2.4, h = 0.5, d = 2.4, yaw = 0, tint } = {}) {
+  // fades: for a shelf the camera has to fly through (see-through while it hides Nobu)
+  constructor(stage, x, y, z, { w = 2.4, h = 0.5, d = 2.4, yaw = 0, tint, fades = false } = {}) {
     super(stage, x, y, z);
     this.mesh = platformMesh(stage, w, h, d, tint);
     this.mesh.position.y = -h / 2;
@@ -52,6 +54,10 @@ export class StaticPlatform extends Entity {
     const { hx, hz } = rotatedHalf(w * 0.92, d * 0.92, yaw);
     this.solid = stage.world.add(new Solid({ x: x - hx, y: y - h, z: z - hz }, { x: x + hx, y, z: z + hz }));
     this.interactive = false;
+    if (fades) {
+      const fade = seeThrough(this, this.mesh, { shared: true }), box = { w, h, d, y: -h };
+      this.update = (dt) => fade(dt, box);
+    }
   }
 }
 
@@ -602,6 +608,7 @@ export class Crusher extends Entity {
     this.setBox(hx * 2, 1.2, hz * 2);
     this.t = phase;
     this.lastY = top;
+    this.fade = seeThrough(this, this.head);
   }
   update(dt) {
     this.t += dt;
@@ -619,6 +626,7 @@ export class Crusher extends Entity {
     }
     this.lastY = y;
     this.head.position.y = y;
+    this.fade(dt, { w: this.w, h: 1.5, d: this.d, y }, { w: 0.72, h: 8, d: 0.72, y: y + 1.5 }); // head, piston
     const alarm = c > 0.5 && c < 0.8;
     this.lampMat.color.setHex(alarm && (this.t * 8) % 1 < 0.5 ? 0xff3030 : 0x551111);
     this.warn.material.opacity = 0.3 + (c > 0.5 && c < 0.8 ? 0.5 : 0);

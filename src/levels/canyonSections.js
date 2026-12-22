@@ -12,11 +12,13 @@ export function installCanyonKit(k,game) {
     return e;
   };
 }
+// The cat waits longer after a bonus round than after a respawn (1.6): the player needs a moment to get oriented.
+export const LOOP_CHASE_DELAY=4.2;
 function loopRound(detour,k,game,stage,{start,exit,startD,exitD,exitX=0,floorY}) {
   const lost=k.W(0,.05,startD),kept=k.W(exitX,.05,exitD);
   detour.used=false;
   detour.round={start,back:lost.clone(),floorY,facing:k.yawAt(startD)};
-  detour.onRoundLeave=(keep,B)=>{B.R.back.copy(keep?kept:lost);B.R.facing=k.yawAt(keep?exitD:startD);game.session.chase?.begin((keep?exitD:startD)-13,1.6);};
+  detour.onRoundLeave=(keep,B)=>{B.R.back.copy(keep?kept:lost);B.R.facing=k.yawAt(keep?exitD:startD);game.session.chase?.begin((keep?exitD:startD)-13,LOOP_CHASE_DELAY);};
   const respawn=detour.onRespawn.bind(detour);detour.onRespawn=()=>{respawn();detour.used=false;};
   detour.travel=async()=>{if(!detour.used&&!game.session.busy&&!game.session.trial)await game.session.enterBonusRound(detour);};
   const e=new Entity(stage,...exit.toArray());e.interactive=false;e.alwaysActive=true;
@@ -64,7 +66,8 @@ function buildFlap(k,game,stage,labels,{corrections=true}={}){
   }});
   detour.pos.copy(k.W(4.4,0,D(116)));detour.obj.position.copy(detour.pos);detour.interactive=true;detour.setBox(1.4,2,1.4);
   detour.onSlide=()=>{detour.travel();};detour.update=()=>{detour.lid.visible=!!game.session.trial;};
-  const exit=loopRound(detour,k,game,stage,{start,exit:k.W(0,8,D(157)),startD:D(116),exitD:D(117),floorY});
+  // Back well short of the Pill Bot at D(119): a return has no respawn protection.
+  const exit=loopRound(detour,k,game,stage,{start,exit:k.W(0,8,D(157)),startD:D(110),exitD:D(111),floorY});
   // Before-Glide countables remain returnable: walk back to the entry after rescuing the dog/ledge packs.
   const back=new Entity(stage,...start.toArray());back.interactive=false;back.alwaysActive=true;back.left=false;
   back.update=()=>{if(game.session.bonusRound?.tray!==detour){back.left=false;return;}const d=game.player.pos.distanceTo(start);if(d>3)back.left=true;if(back.left&&d<1.2&&!game.session.busy)game.session.finishBonusRound();};stage.add(back);
@@ -73,7 +76,8 @@ function buildFlap(k,game,stage,labels,{corrections=true}={}){
 function buildRiver(k,game,stage,labels){
   let start;
   const detour=k.detour(SF+52,SF+52.5,{y:-5,x:-3.4,entry:'crumble',build(kd){
-    if(labels.river)kd.section(labels.river);kd.floor(SF+52,SF+70,{x:-7.5,w:3,y:0,depth:2});start=kd.start(-7.5,.05,SF+52).clone();
+    if(labels.river)kd.section(labels.river);// Ground behind the start as well, closed by a wall: he must not land on its edge.
+    kd.floor(SF+50.4,SF+70,{x:-7.5,w:3,y:0,depth:2});kd.floor(SF+50.4,SF+51,{x:-7.5,w:3,y:3.4,depth:3.4});start=kd.start(-7.5,.05,SF+52.6).clone();
     kd.shellback(-7.5,0,SF+58,{range:1});for(const item of EXTENDED_DETOUR_ITEMS.filter(o=>o.detour==='river'))kd[item.kind](item.x,item.y+5,item.d,{slot:item.slot});kd.tix(-7.5,.2,SF+53,-7.5,.2,SF+68,5);kd.pipe(-7.5,0,SF+69.5,1.4);
   }});
   const plate=k.crumble(-3.4,.06,SF+52,{w:1.6,d:2.4});const update=plate.update.bind(plate);

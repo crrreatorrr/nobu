@@ -52,6 +52,7 @@ export class BarkRock extends Entity {
   onBark() {
     if (this.dead) return;
     this.dead = true;
+    this.crackedSeq = this.session.nextSeq();
     this.obj.visible = false;
     this.solid.enabled = false;
     const p = this.pos;
@@ -65,9 +66,19 @@ export class BarkRock extends Entity {
       u.countable = false;
       u.obj.rotation.y = this.obj.rotation.y;
       this.stage.add(u);
+      this.oneUp = u;
     }
     this.game.tickets.spawnFlying(p.x, p.y + 1.2, p.z, this.tickets, 'bark');
     this.game.ui.banner('SECRET!', 'The rock had treasure inside', 1.4);
+  }
+  // Cracked after the checkpoint: its Tickets are rolled back, so the rock and its prize are too.
+  onRespawn() {
+    if (!this.dead || !(this.crackedSeq > this.session.cp.seq)) return;
+    this.dead = false;
+    this.obj.visible = true;
+    this.solid.enabled = true;
+    if (this.oneUp) this.stage.remove(this.oneUp);
+    this.oneUp = null;
   }
 }
 
@@ -120,7 +131,7 @@ export class GoodBoyRoute extends Entity {
         p.mesh.visible = true;
         p.mesh.material = new THREE.MeshBasicMaterial({ color: C.hex, transparent: true, opacity: 0.18, depthWrite: false });
       }
-      const sign = textSprite(`${C.name} BONE`, { color: C.base, size: 60, w: 320, h: 96 });
+      const sign = textSprite(`${C.name} BONE`, { color: C.base, size: 60, w: 320, h: 96, fit: true });
       sign.scale.set(2.4, 0.72, 1);
       sign.position.set(plats[0].x, plats[0].y + 1.4, plats[0].z);
       sign.material.depthTest = true;
@@ -161,11 +172,14 @@ export class GoodBoyRoute extends Entity {
     const pl = this.player;
     if (!this.paid && last.solid.enabled && pl.body.grounded && pl.body.ground === last.solid) {
       this.paid = true;
+      this.paidSeq = this.session.nextSeq();
       this.game.tickets.spawnFlying(last.x, last.y + 1, last.z, this.jackpot, 'jackpot');
       this.fx.sparkle(last.x, last.y + 0.8, last.z, { count: 24, color: 0xffd23f, size: 0.8, speed: 5 });
       audio.play('sfx_pickup_checkpoint');
     }
   }
+  // A jackpot won after the checkpoint is rolled back with the other Tickets: let it be won again.
+  onRespawn() { if (this.paid && this.paidSeq > this.session.cp.seq) this.paid = false; }
 }
 
 // ---------- Freeze Pack (time trials only): break it to stop the clock for 1-3 seconds ----------

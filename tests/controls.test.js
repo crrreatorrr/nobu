@@ -103,6 +103,59 @@ describe('binding', () => {
   });
 });
 
+// M-05: Esc is a fixed extra key of Pause. It used to move to the other action in a swap, where it could
+// not be bound back (pressing Esc while binding means cancel).
+describe('M-05: Esc always pauses', () => {
+  const noEscElsewhere = (c) => { for (const id of ACTION_IDS) expect(c.keys[id].includes('Escape'), id).toBe(id === 'pause'); };
+
+  it('a key bound over Esc joins it instead of handing Esc to the other action', () => {
+    const c = defaultControls();
+    expect(bind(c, 'keys', 'pause', 0, 'KeyK')).toEqual({ ok: true, swapped: 'slide', kept: 'Escape' });
+    expect(c.keys.pause).toEqual(['KeyK', 'KeyP', 'Escape']);
+    expect(c.keys.slide).toEqual(['ControlLeft', 'ControlRight']);
+    expect(bind(c, 'keys', 'pause', 1, 'KeyM')).toEqual({ ok: true });
+    expect(c.keys.pause).toEqual(['KeyK', 'KeyM', 'Escape']);
+    noEscElsewhere(c);
+  });
+
+  it('can be undone: K goes back to Slide and Pause keeps Esc', () => {
+    const c = defaultControls();
+    bind(c, 'keys', 'pause', 0, 'KeyK');
+    expect(unbind(c, 'keys', 'pause', 0)).toBe(true); // Esc stays, so any other pause key may be cleared
+    expect(bind(c, 'keys', 'slide', 0, 'KeyK')).toEqual({ ok: true });
+    expect(c.keys.slide[0]).toBe('KeyK'); expect(c.keys.pause).toEqual(['KeyP', 'Escape']);
+    expect(unbind(c, 'keys', 'pause', 0)).toBe(true);
+    expect(unbind(c, 'keys', 'pause', 0)).toBe(false); // Esc itself cannot be cleared
+    expect(c.keys.pause).toEqual(['Escape']);
+  });
+
+  it('never takes the last key of another action, and Esc cannot be cleared from the second slot', () => {
+    const c = defaultControls(), before = JSON.stringify(c);
+    expect(bind(c, 'keys', 'pause', 0, 'Space')).toMatchObject({ ok: false, reason: 'conflict', with: 'jump' });
+    expect(JSON.stringify(c)).toBe(before);
+    bind(c, 'keys', 'pause', 0, 'KeyP'); // the two slots change places
+    expect(c.keys.pause).toEqual(['KeyP', 'Escape']);
+    expect(unbind(c, 'keys', 'pause', 1)).toBe(false);
+  });
+
+  it('saved bindings from before the fix load with Esc back on Pause and no action left empty', () => {
+    const old = (keys) => normalizeControls({ ...defaultControls(), keys: { ...defaultControls().keys, ...keys } });
+    let c = old({ pause: ['KeyK', 'KeyP'], slide: ['Escape', 'ControlLeft', 'ControlRight'] });
+    expect(c.keys.pause).toEqual(['KeyK', 'KeyP', 'Escape']); expect(c.keys.slide).toEqual(['ControlLeft', 'ControlRight']);
+    // The swap gave Jump nothing but Esc: Jump gets its key back.
+    c = old({ pause: ['Space', 'KeyP'], jump: ['Escape'] });
+    expect(c.keys.jump).toEqual(['Space']); expect(c.keys.pause).toEqual(['KeyP', 'Escape']);
+    c = old({ pause: ['KeyM', 'KeyP'], jump: ['Escape'], bite: ['Space'] });
+    expect(c.keys.jump).toEqual(['KeyM']); expect(c.keys.bite).toEqual(['Space']);
+    // Pause was moved again since: Jump takes a key that is free.
+    c = old({ pause: ['KeyP'], jump: ['Escape'], bite: ['Space'] });
+    const play = ['up', 'down', 'left', 'right', 'jump', 'bite', 'slide', 'bark', 'pause'].flatMap((id) => c.keys[id]);
+    expect(c.keys.jump).toHaveLength(1); expect(new Set(play).size).toBe(play.length);
+    noEscElsewhere(c);
+    expect(normalizeControls(JSON.parse(JSON.stringify(c)))).toEqual(c); // stable
+  });
+});
+
 describe('storage', () => {
   it('round-trips under the game key and survives garbage', () => {
     const store = memory();

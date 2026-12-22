@@ -103,7 +103,7 @@ describe('every call site', () => {
   });
 
   const defeat = (extra) => Object.assign(Object.create(Session.prototype), {
-    game: { ui: { say: vi.fn(), bossHp: vi.fn() }, player: {} }, def: { bossKey: 'cone' }, projectiles: { clear: vi.fn() },
+    game: { ui: { say: vi.fn(), bossHp: vi.fn() }, player: {} }, def: { bossKey: 'cone' }, level: 3, projectiles: { clear: vi.fn() },
     _awardBossMedals: vi.fn(), attemptId: 'a-4', attemptDurable: true, godUsed: false, ...extra,
   });
 

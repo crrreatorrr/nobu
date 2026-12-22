@@ -166,7 +166,8 @@ it('supports the actual fourth phase sphere without DDA and safely cancels an in
   expect(game.ui.bossHp).toHaveBeenCalledTimes(uiCalls);
   expect(game.rushCompleted).not.toHaveBeenCalled(); noExternalWrites();
 });
-it('does not settle a final result after quitting during its deferred fade', async () => {
+// B-01: the record is saved at the last boss's defeat, so the quit keeps it; no results screen follows.
+it('keeps the record but shows no final result after quitting during its deferred fade', async () => {
   const { game, session: s } = fixture(); s.run.index = 4; await enter(s, 4);
   let resume;
   game.ui.fade.mockImplementationOnce(() => new Promise(resolve => { resume = resolve; }));
@@ -174,7 +175,7 @@ it('does not settle a final result after quitting during its deferred fade', asy
   await vi.advanceTimersByTimeAsync(2600);
   s.dispose(); game.session = null;
   resume(); await s.transition;
-  expect(save.data.rush.clear).toBe(false);
+  expect(save.data.rush.clear).toBe(true);
   expect(game.rushCompleted).not.toHaveBeenCalled(); noExternalWrites();
 });
 it('never rolls back currency changed during the death delay and does not revive earned DDA', async () => {

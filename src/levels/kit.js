@@ -64,7 +64,7 @@ export function makeKit(game, stage, tickets, track = null) {
       span.cameraBackstop = true;
       return span;
     },
-    platform(x, y, d, w = 2.4, dd = 2.4, h = 0.5) { return add(new StaticPlatform(stage, ...W(x, y, d).toArray(), { w, d: dd, h, yaw: yawAt(d) })); },
+    platform(x, y, d, w = 2.4, dd = 2.4, h = 0.5, o = {}) { return add(new StaticPlatform(stage, ...W(x, y, d).toArray(), { w, d: dd, h, yaw: yawAt(d), ...o })); },
     spinDrum(d, o = {}) { return add(new SpinDrum(stage, track, d, o)); },
     zipline(x0, y0, d0, x1, y1, d1, o = {}) { return add(new Zipline(stage, W(x0, y0, d0), W(x1, y1, d1), o)); },
     toaster(x, y, d, o = {}) { return at(Toaster, x, y, d, { ...o, yaw: yawAt(d) }); },

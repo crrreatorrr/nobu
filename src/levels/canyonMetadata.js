@@ -17,6 +17,6 @@ export function canyonMainSections(labels) {
 export function canyonSections(labels) {
   return [...canyonMainSections(labels),
     {d0:extendedD(117),d1:extendedD(158)+.001,name:labels.catFlapAlley,detour:true},
-    {d0:SF+52,d1:SF+70+.001,name:labels.dryRiverbed,detour:true},
+    {d0:SF+50.4,d1:SF+70+.001,name:labels.dryRiverbed,detour:true},
   ].sort((a,b)=>a.d0-b.d0);
 }

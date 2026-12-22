@@ -19,7 +19,7 @@ function fixture(abilities = {}) {
   const player = { pos: new THREE.Vector3(0, 1, 0), vel: new THREE.Vector3(), body: { s: 0, u: 0, grounded: true }, abilities, dead: false, hurt: vi.fn() };
   const session = { level: 1, runSeed: 123, nextSeq: vi.fn(() => 1), onBreak: vi.fn(), checkpoint: vi.fn(), addLife: vi.fn() };
   const game = { player, session, maskPickup: vi.fn(), fx: { burst: vi.fn(), puff: vi.fn(), dust: vi.fn(), sparkle: vi.fn(), explosion: vi.fn(), ring: vi.fn() }, camera: { shake: vi.fn() }, ui: { tutorial: vi.fn(), banner: vi.fn() }, tickets: { spawnFlying: vi.fn() } };
-  const stage = { game, world: new World(), entities: [], theme: { platform: 'test' }, add(e) { this.entities.push(e); return e; } };
+  const stage = { game, world: new World(), entities: [], theme: { platform: 'test' }, add(e) { this.entities.push(e); return e; }, remove: Stage.prototype.remove };
   const track = new Track(turtle([0, 0, 0], [[60, 90, 0]]));
   const k = addGatedHelpers({ track, W: (x, y, d) => track.toWorld(d, x, y), yawAt: (d) => track.yaw(d) }, game, stage);
   return { player, session, game, stage, k, track };
@@ -140,7 +140,7 @@ describe('pity and Mystery pickups', () => {
     if (result === 'tickets') expect(game.tickets.spawnFlying).toHaveBeenCalledWith(0, 1, 0, 9, 'mystery');
     else if (result === 'oneUp') expect(session.addLife).toHaveBeenCalledWith(1);
     else { expect(m.spawned[0].countable).toBe(false); if (result === 'cat') expect(m.spawned[0].timer).toBe(0); }
-    const spawned = [...m.spawned]; m.restore(); expect(spawned.every((e) => e.dead)).toBe(true); m.onExplosion(); expect(m.result).toBe(result);
+    const spawned = [...m.spawned]; m.restore(); expect(spawned.every((e) => e.dead)).toBe(true); for (const e of spawned) expect(stage.entities).not.toContain(e); m.onExplosion(); expect(m.result).toBe(result);
   });
   it('trampoline rolls require an authored ledge and otherwise become spheres', () => {
     const { stage, session } = fixture(); let seed = 0; while (rollMystery(seed, 1, 0) !== 'tramp') seed++;

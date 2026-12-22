@@ -105,7 +105,7 @@ export function buildLevel4(game,stage,tickets,{corrections=true,sealedCereal=tr
   k.mystery(-3.2, 4.2, 193.4, { slot: 1 });
   k.pack(-1.6, 4.2, 193.4);
   k.toaster(2.4, 0, 200, { power: 15, period: 2.0, phase: 1.0 });
-  k.platform(2.4, 4.2, 205, 3, 3.4);                               // spice shelf B
+  k.platform(2.4, 4.2, 205, 3, 3.4, 0.5, { fades: true });         // spice shelf B: at camera height
   k.polaroid(...POLAROID_SPOTS.g3, 'g3');
   k.dog(2.4, 4.2, 205.6, 'dalmatian').dogId = '4:dalmatian-a';                             // dog 3
   // oranges roll down the counter (it climbs 1.4 m over d 180–204)

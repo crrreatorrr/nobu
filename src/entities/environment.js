@@ -39,6 +39,7 @@ export class RisingHazard extends Entity {
     super(stage, 0, 0, 0);
     if (!(y1 > y0 && rate > 0 && d1 > d0)) throw new Error('RisingHazard requires increasing bounds and a positive rate');
     Object.assign(this, { track, d0, d1, y0, y1, rate, trigger, still });
+    if (!still) (stage.risingHazards ||= []).push(this);
     this.alwaysActive = true; this.interactive = false;
     const vertices = [], indices = [], uv = [], v = new THREE.Vector3();
     const n = Math.max(1, Math.ceil((d1 - d0) / .75));
@@ -59,6 +60,9 @@ export class RisingHazard extends Entity {
     }
     this.onRespawn();
   }
+  covers(s) { return s >= this.d0 && s <= this.d1; }
+  // Is this spot under the liquid now?
+  drowns(s, y) { return this.state === 'rising' && this.covers(s) && y < this.track.heightAt(s) + this.y; }
   armWith(sw) { this.switchEntity = sw; return this; }
   start() { if (this.state !== 'armed' || this.still) return; this.state = 'rising'; audio.play('sfx_world_water_rise_start', 1, { pos: this.player.pos }); this.game.ui.banner(ENVIRONMENT_TEXT.rising, '', 2); }
   onRespawn() { this.y = this.y0; this.state = this.still ? 'done' : 'armed'; this.soundT = 0; if (this.mesh) this.mesh.position.y = this.y; }

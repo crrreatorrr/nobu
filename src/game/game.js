@@ -6,6 +6,7 @@ import { HINTS } from '../core/prompts.js';
 import { HITSTOP_MS, RUMBLE } from '../config/feedback.js';
 import { audio } from '../audio/audio.js';
 import { save, START_LIVES } from '../core/save.js';
+import { settleClear } from './clearSettlement.js';
 import { UI } from '../ui/ui.js';
 import { GameCamera } from '../camera/camera.js';
 import { Player, createNobuModel } from '../player/player.js';
@@ -19,30 +20,28 @@ import { rushAvailable } from './rushArenas.js';
 import { Session, LEVEL_NAMES, TRIAL_TARGETS, fmtTime, ownsAsyncLifecycle, isPipelineSession } from './session.js';
 import { trialLayout, trialVariant } from '../config/trials.js';
 import { remixAvailable, sessionModes } from './remix.js';
-import { REMIX_TEXT, MOVES, MOVES_TEXT, TUTORIALS, KENNEL_NOBU, COLOR_BONE_NOBU, BONE_PICKUP_NOBU, BONUS_CLEAR_NOBU, SAVE_TEXT } from '../story/script.js';
+import { REMIX_TEXT, MOVES, MOVES_TEXT, TUTORIALS, KENNEL_NOBU, COLOR_BONE_NOBU, BONE_PICKUP_NOBU, BONUS_CLEAR_NOBU, SAVE_TEXT, PICTURE_TEXT, CREDITS_SOUND, TOUCH_TEXT } from '../story/script.js';
 import { nextMainLevel, isFinalStoryLevel, unlockFollowingMain } from './mainProgression.js';
 import { chapterMapPaths, chapterMapMarkup } from './chapterMapPaths.js';
 import { LEVELS, MAP_ORDER, levelDef, isOpen } from '../levels/registry.js';
 import { RUSH_TEXT, MASTERY_TEXT, KENNEL_TEXT, REWARD_TEXT, BONE_TEXT, INTRO, RESCUE, ENDING, BETWEEN, TRIAL_TEXT, CHAPTER2, MAIN_UNLOCK_TEXT, QUEEN_ENDING, SECRET_ENDING, SECRET_ENDING_HINT, GAUNTLET_TEXT } from '../story/script.js';
 import { crashGuard } from '../core/crashGuard.js';
 import { hub, TICKETS_PER_VERSE, maxExchangeTickets } from '../hub/hubBridge.js';
-import { bankAttempt } from './hubRewards.js';
 import { hubVisitStarting } from '@metaverse/hub-sdk';
 
-import { applyRunResults, runBones, boneContext, savedBoard } from './bones.js';
-import { bankChain } from './rewards.js';
+import { runBones, boneContext, savedBoard } from './bones.js';
 import { nextGoal, savedGoalStats } from './hints.js';
 import { openCompleteTally, advanceCompleteTally } from './completeTally.js';
-import { noticeKennelMilestones, goodBoyPercent, secretEndingUnlocked, kennelUnlocks, totalDogs } from './progress.js';
+import { goodBoyPercent, secretEndingUnlocked, kennelUnlocks, totalDogs } from './progress.js';
 
 import { Kennel } from './kennel.js';
 import { kennelStatus, missingSecrets, selectedTint } from './kennelData.js';
-import { bankPerfect } from './mastery.js';
 import { trialTargetLine, eligibleTrialLine, bossMedalPanel, perfectPaw } from './masteryView.js';
 import { applyFurTint } from '../player/furTint.js';
 import { fullscreen } from '../ui/fullscreen.js';
-import { TRAIL_METHODS, notebook, signpost, trailList, bindTrailList } from './trailMenus.js';
-import { MENU_METHODS, MAIN_MENU, CONTROLS, exitHub, fullscreenItems, menuHtml, ensureMenuTip } from './menus.js';
+import { needsTouchNote, watchForControls } from '../ui/touchNote.js';
+import { TRAIL_METHODS, notebook, signpost, trailList, bindTrailList, applyReducedMotion, onSystemMotion } from './trailMenus.js';
+import { MENU_METHODS, MAIN_MENU, CONTROLS, exitHub, fullscreenItems, menuHtml, bindMenu, ensureMenuTip } from './menus.js';
 
 const HUB_GAME_ID = 'nobu'; // hub SDK game id (src/hub/hubBridge.js)
 
@@ -78,22 +77,6 @@ function goalHint(game, id, stats = null) {
   }, game.player?.abilities || {}, REWARD_TEXT).text;
 }
 
-function bankBoneResults(session, st) {
-  const ctx = boneContext(session, st.godUsed || session.godUsed || save.data.godMode);
-  if (ctx.trial || ctx.remix || ctx.rush) return [];
-  const d = save.data;
-  st.chainRecord = bankChain(d, session.level, st, ctx);
-  const fresh = applyRunResults(d, session.level, runBones(st, ctx), { bonus: (session.def || levelDef(session.level)).bonus });
-  for (const id of st.freedIds || []) {
-    const localId = id.startsWith(`${session.level}:`) ? id.slice(String(session.level).length + 1) : id;
-    if (Object.hasOwn((session.def || levelDef(session.level)).dogs || {}, localId)) d.dogsFreed[`${session.level}:${localId}`] = true;
-  }
-  if (Object.keys(d.dogsFreed).length) d.open.kennel = true;
-  st.perfectFresh = !(session.def || levelDef(session.level)).bonus && bankPerfect(d, session.level, st.perfectCandidate === true, ctx);
-  st.kennelFresh = noticeKennelMilestones(d, LEVELS);
-  return fresh;
-}
-
 const HITSTOP_CARRY = ['jump', 'bite', 'slide', 'bark', 'dash'];
 const _bossProbe = new THREE.Vector3();
 // The boss bar must not hide the boss: it goes see-through while the boss is drawn behind it (UI.bossGhost).
@@ -111,6 +94,55 @@ function updateBossBar(game, s) {
   // half its width on screen (the arena cameras look down -z, so world x is screen x)
   _bossProbe.copy(boss.pos); _bossProbe.x += (boss.size?.w ?? 0) / 2; _bossProbe.y = base + height; _bossProbe.project(cam);
   ui.bossGhost(ok, x, y, top, Math.abs((_bossProbe.x + 1) / 2 - x));
+}
+
+// One simulation step is at most about this long: a slower frame runs several, so jumps, speeds and
+// clocks do not depend on the frame rate. A frame at 60 fps (anything over 40) is one step of its real length.
+export const STEP_SEC = 1 / 60;
+// The longest frame that is caught up in full (4 fps). Anything longer is a stall (a busy tab, a
+// sleeping laptop): the world moves on by STALL_SEC only.
+export const CATCH_UP_SEC = 0.25;
+export const STALL_SEC = 0.05;
+/** How a frame `sec` long is simulated: `steps` updates of `dt` seconds. */
+export function frameSteps(sec) {
+  const total = sec > CATCH_UP_SEC ? STALL_SEC : Math.max(0, sec);
+  const steps = Math.max(1, Math.round(total / STEP_SEC));
+  return { steps, dt: total / steps };
+}
+/** Between two steps of one frame: a press counts once, but one that a hitstop step carried goes on to the next step. */
+function nextStep() {
+  const carried = [...input.pressedQ];
+  input.clear();
+  for (const act of carried) input._pressed.add(act);
+}
+
+/**
+ * True from the moment a level, a mode or the Kennel is chosen until it takes over the screen (the
+ * fade, or art still loading). The old screen's state is still set, so nothing may act on it or draw
+ * a menu that would end up over the level. A newer launch, or leaving, ends it.
+ */
+const entering = (game) => game._enterEpoch != null && game._enterEpoch === game._launchEpoch;
+
+/** Why the pause menu cannot open over the level right now. */
+const pauseBlocked = (game, s) => !!(game.ui.loadingShown?.() || game.ui.talking || s.dying || s.disposed);
+
+/**
+ * Enter, Space or pad A on a focused button of the screen presses that button, not the selected item
+ * of the menu behind it. Menu rows (data-mi) select themselves on focus and keep their own confirm.
+ * A button that redraws its screen (data-keep) keeps the focus, so the next press repeats it.
+ */
+function pressFocused(game) {
+  if (!input.confirmPressed()) return false;
+  const el = document.activeElement, root = game.ui?.root;
+  if (!el?.matches?.('button:not([data-mi])') || !root?.contains?.(el)) return false;
+  const keep = el.dataset.keep;
+  input.clear();
+  el.click();
+  if (keep && !el.isConnected) {
+    const twins = [...root.querySelectorAll('button[data-keep]:not(:disabled)')];
+    (twins.find((b) => b.dataset.keep === keep) || twins.find((b) => b.dataset.keep === 'back'))?.focus();
+  }
+  return true;
 }
 
 // Exit to Hub waits this long at most for the cloud save before leaving the page.
@@ -165,10 +197,22 @@ export class Game {
     this.still = false;
     /** Feedback handle (src/hub/feedback.js), set by main.js. Absent in tests. */
     this.feedback = null;
+    /** True while the browser has taken the graphics context away: nothing updates, a note is up. */
+    this.pictureLost = false;
     window.addEventListener('resize', () => this.resize());
     // Another tab saved progress; a hidden page pushes account progress before it may close.
     window.addEventListener('storage', (e) => save.storageChanged(e.key));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void save.flush(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { void save.flush(); this.playerAway(); } });
+    window.addEventListener('blur', () => this.playerAway());
+    window.addEventListener('focus', () => this.playerBack());
+    watchForControls();
+    // three.js rebuilds its own state after a restore; the game only has to wait for it.
+    canvas.addEventListener('webglcontextlost', () => this.setPictureLost(true));
+    canvas.addEventListener('webglcontextrestored', () => this.setPictureLost(false));
+    // Dialogue takes a click as well as confirm. The feedback window sits outside these two elements.
+    window.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && !this.held && !this.ui?.modalOpen && (e.target === canvas || uiRoot.contains(e.target))) this.ui?.clickDialog();
+    });
     window.addEventListener('beforeunload', (e) => {
       if (this.unloadWarns()) { e.preventDefault(); e.returnValue = ''; }
     });
@@ -178,6 +222,31 @@ export class Game {
   unloadWarns() {
     return !this.hubExit && (this.state === 'play' || this.state === 'pause');
   }
+
+  /**
+   * The player went to another window or tab mid-level: open the pause menu now, or as soon as the
+   * loading screen, the dialogue, a boss entrance or a death is over.
+   */
+  playerAway() {
+    const s = this.session;
+    if (this.state !== 'play' || !s || this.held || this.still || this._hubExiting) return;
+    if (document.activeElement?.tagName === 'IFRAME') return; // focus went into a frame of this page
+    if (!pauseBlocked(this, s) && !s.busy) { this._pauseQueued = false; this.openPause(); }
+    else this._pauseQueued ||= 'away';
+  }
+
+  /** Back before that menu could open: there is nothing left to pause for. */
+  playerBack() { if (this._pauseQueued === 'away') this._pauseQueued = false; }
+
+  /** The graphics context went away or came back: hold the game and say so until the picture is back. */
+  setPictureLost(lost) {
+    this.pictureLost = lost;
+    if (lost) this.playerAway();
+    this.ui?.notice(lost ? PICTURE_TEXT : null);
+  }
+
+  /** For the menus: see entering(). */
+  isEntering() { return entering(this); }
 
   _redrawProgress() {
     if (!this.ui) return;
@@ -213,7 +282,7 @@ export class Game {
     // The account, not the outbox / ticket / score flushes that init runs after it, gates the title.
     const hubReady = hub.authReady ? hub.authReady() : hubInit;
     audio.setVolumes(save.data.musicVol, save.data.sfxVol);
-    this.uiRoot.innerHTML = '<div class="loading"><div class="big-title" style="font-size:52px">NOBU</div><div class="bar"><div class="fill"></div></div><div class="hint">Loading Higgsfield art...</div></div>';
+    this.uiRoot.innerHTML = '<div class="loading"><div class="big-title" style="font-size:52px">NOBU</div><div class="bar"><div class="fill"></div></div><div class="hint">Waking up the island...</div></div>';
     const fill = this.uiRoot.querySelector('.fill');
     // Only the title screen's art blocks boot; the rest loads behind the title (src/art/assetTiers.js).
     await Assets.initBoot((p) => { fill.style.width = `${Math.round(p * 100)}%`; });
@@ -221,7 +290,8 @@ export class Game {
     await Promise.race([hubReady, new Promise((r) => setTimeout(r, 6000))]);
     this.uiRoot.innerHTML = '';
     this.ui = new UI(this.uiRoot);
-    document.documentElement.classList.toggle('trail-reduced-motion', save.data.reduceMenuMotion);
+    applyReducedMotion();
+    onSystemMotion(() => { applyReducedMotion(); if (this.trail?.page === 'settings') this.refreshPrompts(); });
     this.ui.onClick = (e) => this._onMenuClick(e);
     input.gestureHook = (acts) => this._menuGesture(acts);
     // FULL SCREEN labels follow the browser, including Esc or F11 leaving full screen.
@@ -259,20 +329,24 @@ export class Game {
   loop(now, manual = false) {
     try {
       if (!this.crash.halted) {
-        const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
+        const { steps, dt } = frameSteps((now - this.last) / 1000);
         this.last = now;
         input.poll();
-        if (this.held || this.still || this._hubExiting) {
-          // Feedback window open: keep the picture, drop every press, advance nothing. While its
+        if (this.held || this.still || this._hubExiting || this.pictureLost) {
+          // Feedback window open (or no graphics context): keep the picture, drop every press, advance nothing. While its
           // screenshot is taken the canvas keeps the frame already on it, so draw nothing at all.
           input.clear();
           if (!this.still) this.render();
         } else {
           if (input.anyPressed()) audio.unlock();
-          this.update(dt);
-          if (input.deviceSwitched()) this.refreshPrompts();
-          this.ui.popupHold = this.state !== 'play' || !!this.sysMenu || !!this.controlsScreen; // tutorial cards wait, hidden, behind the pause menu and other screens
-          this.ui.update(dt);
+          for (let i = 0; i < steps; i++) {
+            if (i) nextStep();
+            this.update(dt);
+            if (!i && input.deviceSwitched()) this.refreshPrompts();
+            this.ui.popupHold = this.state !== 'play' || !!this.sysMenu || !!this.controlsScreen; // tutorial cards wait, hidden, behind the pause menu and other screens
+            this.ui.update(dt);
+            if (this.held || this.still || this._hubExiting) break; // this step opened feedback or left for the hub
+          }
           this.render();
         }
         fullscreen.reset(); // a FULL SCREEN keydown no menu frame consumed
@@ -326,10 +400,12 @@ export class Game {
   }
 
   update(dt) {
+    if (entering(this) && this.state !== 'play') return;
     // CONTROLLER SETTINGS and the system menu sit on top of whatever screen opened them.
     if (this.controlsScreen) { this.controlsScreen.update(dt); return; }
     if (this.sysMenu) { this.updateSysMenu(dt); return; }
     if (this.trail) { this.updateTrail(); return; }
+    if (this.state !== 'play' && pressFocused(this)) return;
     switch (this.state) {
       case 'title': this.updateTitle(dt); break;
       case 'cutscene': this.updateCutscene(dt); break;
@@ -403,9 +479,14 @@ export class Game {
     if (Assets.isReady?.() !== false || !this.ui?.showLoading) return fn();
     const token = this.ui.showLoading(kicker, title);
     this.ui.loadingProgress(0, 'Loading art...');
+    const epoch = this._enterEpoch = this._launchEpoch = (this._launchEpoch || 0) + 1;
     return Assets.whenReady((p) => { if (this.ui._loadEpoch === token) this.ui.loadingProgress(p, 'Loading art...'); })
       .then(() => this.ui.hideLoading(undefined, token))
-      .then((shown) => (shown ? fn() : undefined));
+      .then((shown) => {
+        if (epoch !== this._launchEpoch) return undefined;
+        this._enterEpoch = null;
+        return shown ? fn() : undefined;
+      });
   }
 
   _dressTitleNobuGear() {
@@ -525,7 +606,7 @@ export class Game {
     this.titleSel = Math.min(this.titleSel, items.length - 1);
     let status = save.hasProgress() ? BONE_TEXT.goodBoyPercent(goodBoyPercent(save.data, LEVELS).total) : 'Bark Jungle · Trailhead';
     if (!save.storageOk()) status += ` · ${this._savesToHub() ? SAVE_TEXT.noteHub : SAVE_TEXT.noteLocal}`;
-    this.ui.setScreen(signpost('Nobu: Saviour Dog', trailList('title', items, this.titleSel), status), 'trail-scenic');
+    this.ui.setScreen(signpost('Nobu: Saviour Dog', trailList('title', items, this.titleSel), status, needsTouchNote() ? TOUCH_TEXT : ''), 'trail-scenic');
     bindTrailList(this, 'title', this.titleSel);
   }
 
@@ -585,12 +666,14 @@ export class Game {
     const prev = c.i > 0 ? c.panels[c.i - 1].img : null;
     const caption = `${p.speaker ? `<span class="speaker">${p.speaker}</span>` : ''}${p.text}`;
     if (prev !== p.img || !this.ui.screen.querySelector('.cut-panel')) {
+      const onSkip = !!document.activeElement?.matches?.('.cut-skip-button');
       this.ui.setScreen(`<div class="cut-panel" style="background-image:url('${Assets.url(p.img)}')"></div><div class="cut-caption">${caption}</div><div class="cut-skip">${HINTS.cutscene}</div><button type="button" class="trail-done cut-skip-button">Skip scene</button>`, 'dim');
       this.ui.screen.querySelector('.cut-skip-button')?.addEventListener('click', () => {
         if (!current() || !this.cut) return;
         const done = this.cut.onDone;
         this.cut = null; this.ui.clearScreen(); input.clear(); done();
       });
+      if (onSkip) this.ui.screen.querySelector('.cut-skip-button')?.focus();
       requestAnimationFrame(() => { if (current()) this.ui.screen.querySelector('.cut-panel')?.classList.add('show'); });
       audio.play('ui_cutscene_panel');
     } else {
@@ -609,7 +692,8 @@ export class Game {
     if (input.pressed('pause') && this.cut.t > 0.2) {
       const done = this.cut.onDone; this.cut = null; this.ui.clearScreen(); done(); return;
     }
-    if (this.cut.t > 0.45 && input.anyPressed()) { audio.play('ui_dialog_advance'); this._nextPanel(); }
+    if (this.cut.t > 0.45 && input.anyPressed() && !input.rawKey('Tab')) { // Tab goes to the Skip scene button
+      audio.play('ui_dialog_advance'); this._nextPanel(); }
   }
 
   // ---------------- level select map ----------------
@@ -663,6 +747,7 @@ export class Game {
   }
 
   _drawMap(fresh = []) {
+    if (entering(this)) return; // a late redraw (cloud save, device switch) would open the map over the level
     if (this.mapJunction && !this.exchangeOpen) {
       this.ui.clearScreen();
       if (!this.trail) this.showTrail('junction', this.junctionFocus);
@@ -720,14 +805,14 @@ export class Game {
       <div class="hint" style="margin-top:6px">${metaSel ? esc(rushSel ? RUSH_TEXT.controls : KENNEL_TEXT.mapControls) : HINTS.map}</div>
       <div class="hint">Lives ${d.lives} · Tickets ${d.tickets}</div>${pendingNote}</div>`;
     const exchange = this.exchangeOpen ? this._exchangeHtml() : '';
-    this.ui.setScreen(`<div class="map-layout"><div class="map-scroll"><div class="map-surface"><div class="map-island"><div class="map-bg" style="background-image:url('${Assets.url('level_map')}')"></div>${chapterMapMarkup(chapterMapPaths(d,LEVELS,fresh))}${nodes}</div></div></div><div class="map-details">${this.exchangeOpen ? '' : info}</div></div>${exchange}`);
+    this.ui.setScreen(`<div class="map-layout"><div class="map-scroll" tabindex="-1"><div class="map-surface"><div class="map-island"><div class="map-bg" style="background-image:url('${Assets.url('level_map')}')"></div>${chapterMapMarkup(chapterMapPaths(d,LEVELS,fresh))}${nodes}</div></div></div><div class="map-details">${this.exchangeOpen ? '' : info}</div></div>${exchange}`);
     if (this.ui.screen?.querySelector && !this.exchangeOpen) {
       const details = this.ui.screen.querySelector('.map-details');
       details?.insertAdjacentHTML('afterbegin', '<div class="trail-atlas-nav"><button data-atlas="back">Trail junction</button><button data-atlas="select">Select stage</button></div>');
       for (const el of this.ui.screen.querySelectorAll('.map-node:not(.locked)')) {
         el.onclick = () => { this.mapSel = MAP_ORDER.find(id => String(id) === el.dataset.level); this._drawMap(); };
       }
-      this.ui.screen.querySelector('[data-atlas="back"]')?.addEventListener('click', () => { this.mapJunction = true; this._drawMap(); });
+      this.ui.screen.querySelector('[data-atlas="back"]')?.addEventListener('click', () => this.leaveAtlas());
       this.ui.screen.querySelector('[data-atlas="select"]')?.addEventListener('click', () => {
         if (this.mapSel === 'kennel') this.openKennel();
         else { this.mapJunction = true; this.showTrail('modes'); }
@@ -792,19 +877,19 @@ export class Game {
     let status = view.pending ? 'Exchange pending' : view.status;
     if (!status && view.reach === 'pending') status = 'Connecting to the hub…';
     else if (!status && !view.inSession) status = 'Open this game from the hub to exchange.';
-    const nudge = (label, off) => `<button data-exchange="${label.startsWith('-') ? 'less' : 'more'}" class="ex-nudge" ${off ? 'disabled' : ''}>${label}</button>`;
+    const nudge = (id, label, off) => `<button data-exchange="${id}" data-keep="${id}" class="ex-nudge" ${off ? 'disabled' : ''}>${label}</button>`;
     return `<div class="exchange-panel">
       <div class="sub-title">EXCHANGE</div>
       <div class="hint">${TICKETS_PER_VERSE} Tickets = 1 Verse</div>
       <div class="hint">Tickets: ${spendable}</div>
       <div class="ex-step">
-        ${nudge(`-${TICKETS_PER_VERSE}`, locked || shown <= TICKETS_PER_VERSE)}
+        ${nudge('less', `-${TICKETS_PER_VERSE}`, locked || shown <= TICKETS_PER_VERSE)}
         <div class="ex-amt">${shown}</div>
-        ${nudge(`+${TICKETS_PER_VERSE}`, locked || shown + TICKETS_PER_VERSE > max)}
+        ${nudge('more', `+${TICKETS_PER_VERSE}`, locked || shown + TICKETS_PER_VERSE > max)}
       </div>
       <div class="hint">Worth ${verse} Verse</div>
       ${cap}
-      <button data-exchange="confirm" class="menu-item ${can ? 'sel' : 'disabled'}" ${can ? '' : 'disabled'}>EXCHANGE</button><button data-exchange="back">Back</button>
+      <button data-exchange="confirm" data-keep="confirm" class="menu-item ${can ? 'sel' : 'disabled'}" ${can ? '' : 'disabled'}>EXCHANGE</button><button data-exchange="back" data-keep="back">Back</button>
       ${status ? `<div class="hint">${status}</div>` : ''}
       <div class="hint">${locked ? HINTS.exchangeLocked : HINTS.exchange}</div>
     </div>`;
@@ -920,9 +1005,14 @@ export class Game {
     }
     if (input.confirmPressed() || input.pressed('bite')) { audio.play('ui_confirm'); if (levelDef(this.mapSel).meta && !levelDef(this.mapSel).rush) this.openKennel(); else this.startLevel(this.mapSel, { remix: !!this.mapRemix }); return; }
     else if (!this.mapRemix && input.pressed('trial') && levelDef(this.mapSel).trial && save.beatenOf(this.mapSel)) { audio.play('ui_confirm'); this.startLevel(this.mapSel, { trial: true }); }
+    // Backspace: back to the trail junction this atlas was opened from (the map menu has a row for it too).
+    if (input.pressed('back') && !input.pressed('pause') && input.lastDevice !== 'pad') { audio.play('ui_back'); this.leaveAtlas(); return; }
     // Esc / B: the map's menu (MAIN MENU, hub, CONTROLLER SETTINGS, FULL SCREEN). Pad Start plays (confirm, above).
     if (input.pressed('pause') || input.pressed('back')) this.openSystemMenu('map');
   }
+
+  /** Island atlas -> trail junction. */
+  leaveAtlas() { this.mapJunction = true; this._drawMap(); }
 
   // ---------------- play ----------------
   async startLevel(n, opts = {}) {
@@ -939,8 +1029,14 @@ export class Game {
     if (this.session) this.ui.clearBanner?.();
     this._pauseQueued = false;
     retireSession(this.session);
+    this._enterEpoch = epoch; // from here to the level the old screen takes no input: see entering()
+    if (this.ui.screen) this.ui.screen.inert = true;
     await this.ui.fade(1);
+    if (this.ui.screen) this.ui.screen.inert = !!this.ui.modalOpen;
     if (epoch !== this._launchEpoch) return false;
+    this._enterEpoch = null;
+    if (this.trail) this.dismissTrail();
+    if (this.sysMenu) { this.sysMenu = null; this.ui.clearModal(); }
     if (this.session === previous) retireSession(this.session); // frames drawn under the fade (a secret warp)
     this.ui.clearScreen();
     this.ui.trialTime(null);
@@ -977,10 +1073,11 @@ export class Game {
     // Start pauses; so does losing the pad mid-level, so Nobu never runs on without the player.
     // While the loading screen is up the pause menu would open hidden under it: the press waits and
     // the menu opens as soon as the level shows.
-    const wantsPause = input.pressed('pause') || input.padLost();
-    const loadingUp = !!this.ui.loadingShown?.();
-    if (wantsPause && loadingUp) this._pauseQueued = true;
-    else if ((wantsPause || this._pauseQueued) && !loadingUp && !this.ui.talking && !s.dying && !s.disposed) {
+    // A pad lost during dialogue or a death waits the same way; so does a player who left (playerAway).
+    const padLost = input.padLost(), wantsPause = input.pressed('pause') || padLost;
+    const blocked = pauseBlocked(this, s), queued = this._pauseQueued && !(this._pauseQueued === 'away' && s.busy);
+    if (wantsPause && blocked && (padLost || this.ui.loadingShown?.())) this._pauseQueued = true;
+    else if ((wantsPause || queued) && !blocked) {
       this._pauseQueued = false;
       this.openPause();
       return;
@@ -1063,7 +1160,7 @@ export class Game {
       { id: 'moves', label: 'MOVES' },
       { id: 'wardrobe', label: 'WARDROBE' },
       { id: 'settings', label: 'SETTINGS' },
-      { id: 'controls', label: 'CONTROLLER BINDINGS' },
+      { id: 'controls', label: 'CONTROLLER SETTINGS' },
       { id: 'feedback', label: 'SEND FEEDBACK' },
       { id: 'leave', label: 'LEAVE LEVEL' },
     ];
@@ -1238,7 +1335,7 @@ export class Game {
     this.ui.screen?.querySelector?.('.trail-done')?.addEventListener('click', () => this.closeWardrobe());
     for (const [i, row] of Array.from(this.ui.screen?.querySelectorAll?.('.ward-row') || []).entries()) {
       if (this.loadout.options(slots[i]).length > 1) {
-        row.querySelector('.ward-item').insertAdjacentHTML('beforeend', '<button class="trail-done" type="button">Change</button>');
+        row.querySelector('.ward-item').insertAdjacentHTML('beforeend', `<button class="trail-done" type="button" data-keep="${slots[i]}">Change</button>`);
         row.querySelector('button').onclick = () => { this.wardSlot = i; this._cycleWardrobe(1); };
       }
     }
@@ -1310,20 +1407,7 @@ export class Game {
     if (!current()) return false;
     this.ui?.clearTutorialQueue?.();
     if (session.remix) return session._finishRemix();
-    const n = levelDef(session.level).id;
-    const st = session.stats || { tickets: session.levelTickets, broken: 0, breakables: 0, dogs: 0, dogsTotal: 0 };
-    const d = save.data;
-    const fresh = bankBoneResults(session, st);
-    save.setBeaten(n);
-    d.unlocked = Math.max(d.unlocked, Math.min(3, n + 1));
-    for (let id = 1; id <= d.unlocked; id++) d.open[id] = true;
-    if (n === 1) d.open.ride = true;
-    if (n === 2) d.open.cave = true;
-    this._unlockMainChapters();
-    save.setBestDogs(n, st.dogs);
-    st.goldenEarned = save.boneOf(n);
-    save.write();
-    bankAttempt(session);
+    const { n, st, fresh } = settleClear(session, 'boss'); // saved since the last hit (clearSettlement.js)
     // rescue scene first, then the results screen
     this.playCutscene(RESCUE[n], () => { if (current()) this._showComplete(n, st, fresh); }, 'victory', isPipelineSession(session) ? current : null);
   }
@@ -1332,12 +1416,7 @@ export class Game {
     if (session.def?.goal && !session.def.bonus &&
       (session.disposed || this.session !== session || this.stage !== session.stage)) return false;
     if (session.remix) return session._finishRemix();
-    const n = session.level, st = session.stats;
-    save.setBeaten(n); save.setBestDogs(n, st.dogs);
-    this._unlockMainChapters();
-    const fresh = bankBoneResults(session, st);
-    save.write();
-    bankAttempt(session);
+    const { n, st, fresh } = settleClear(session, 'goal');
     this._showComplete(n, st, fresh);
   }
 
@@ -1403,16 +1482,7 @@ export class Game {
   }
 
   bonusCleared(session) {
-    const n = session.level;
-    const st = session.stats || { tickets: session.levelTickets, broken: 0, breakables: 0, dogs: 0, dogsTotal: 0 };
-    const d = save.data;
-    const fresh = bankBoneResults(session, st);
-    save.setBestDogs(n, st.dogs);
-    d.bonus ||= {};
-    d.bonus[n] = { beaten: true, best: Math.max(d.bonus[n]?.best || 0, st.tickets) };
-    d.open[n] = true;
-    save.write();
-    bankAttempt(session);
+    const { n, st, fresh } = settleClear(session, 'bonus');
     if (BONUS_CLEAR_NOBU[n]) this.ui?.banner?.('NOBU', BONUS_CLEAR_NOBU[n], 2.2);
     this._showComplete(n, st, fresh, true);
   }
@@ -1501,6 +1571,7 @@ export class Game {
     this.ui.setScreen(`<div class="death-card show"><img src="${Assets.url('death_cone')}"></div>
       <div class="big-title">GAME OVER</div><div class="sub-title">The cone... it fits so well...</div>
       ${menuHtml('gameover', items, this.goSel)}`, 'dim gameover-screen');
+    bindMenu(this.ui.screen, this.goSel, (i) => { this.goSel = i; });
   }
   updateGameOver(dt) {
     this.goT += dt;
@@ -1533,7 +1604,7 @@ export class Game {
     audio.playMusic('victory');
     this.ui.setScreen(`<div class="credits-screen"><div class="big-title">THE END</div>
       <div class="credits credits-panel">Nobu saved every dog on the island.<br>
-      Art generated with Higgsfield · Code in Three.js · All sound synthesized live<br>
+      Art generated with Higgsfield · Code in Three.js<br>${CREDITS_SOUND}<br>
       Thanks for playing! ${BONE_TEXT.goodBoyPercent(goodBoyPercent(save.data, LEVELS).total)}</div></div>
       <div class="press-start credits-press">PRESS ANY KEY</div>`);
     this.ui.fade(0);

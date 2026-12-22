@@ -55,8 +55,13 @@ export class World {
     return this.add(new Solid({ x: x - w / 2, y, z: z - d / 2 }, { x: x + w / 2, y: y + h, z: z + d / 2 }, opts));
   }
 
+  // Takes a solid out for good. To switch one off and on again, use `enabled`.
   remove(solid) {
     solid.enabled = false;
+    const drop = (list) => { const i = list.indexOf(solid); if (i >= 0) list.splice(i, 1); };
+    drop(this.all);
+    if (solid.kind === 'moving') drop(this.moving);
+    else for (const bucket of this.buckets.values()) drop(bucket);
   }
 
   beginFrame() {

@@ -284,6 +284,13 @@ export const TUTORIALS = {
   fallbox: { img: 'backpack', title: 'FALL BOX', text: 'Cracked boxes drop the moment you land. Keep those paws moving.' },
   slidebox: { img: 'backpack', title: 'MOVING BOX', text: 'Moving boxes give you a ride. Jump when the gap is short.' },
   bouncechain: { img: 'backpack', title: 'BOUNCE CHAIN', text: 'Bounce, bounce, bounce! Hold jump to go long.' },
+  pumpstone: { img: 'pill_bot', title: 'PUMP PILL', text: 'Every hop pumps it higher. Wait too long and it DUMPS. Keep moving!' },
+  smogwave: { img: 'nobu_head', title: 'SMOG WAVE', text: 'A wall of smog! RUN toward the camera and don\'t look back!' },
+  chimney: { img: 'nobu_head', title: 'GREEN CANDLE', text: 'Climb the candles to the top. Only the green ones go up!' },
+  liquidation: { img: 'nobu_head', title: 'LIQUIDATION', text: 'The smog is rising and there\'s no going back. Keep moving, keep jumping!' },
+  arrowchain: { img: 'icon_arrowbox', title: 'ARROW CHAIN', text: 'Each arrow box throws you to the next one. Hold <span class="key">SPACE</span> for extra height.' },
+  chain: { img: 'backpack_icon', title: 'CHOMP CHAIN', text: 'Break things back to back, fast! Keep the chain going and a Sproto Mask pops out.' },
+  mystery: { img: 'backpack_icon', title: 'MYSTERY BACKPACK', text: 'What\'s inside? Tickets? A mask? A 1UP? ...a CAT? Only one way to find out.' },
   bite: { img: 'nobu_head', title: 'BITE!', text: 'Press <span class="key">J</span> or <span class="key">SHIFT</span> to bite. Chomp backpacks for Golden Tickets!' },
   jump: { img: 'nobu_title', title: 'JUMP!', text: '<span class="key">SPACE</span> to jump, again in mid-air to double jump. Hold for higher.' },
   dog: { img: 'dog_shiba_coned', title: 'TRAPPED DOG', text: 'Bite or jump near a coned dog to pop the cone off. Free them all!' },
@@ -360,6 +367,12 @@ export const TRIAL_TEXT = { classicBest: 'Classic best', classicWorld: 'Classic 
 export const ENVIRONMENT_TEXT = { rising: "IT'S RISING!" };
 // NOBU-009: this browser refuses to keep the save (storage full or blocked). A hub account's
 // progress still reaches its cloud save, so its wording says so.
+/** Title screen, on a phone or tablet with no keyboard or controller. */
+export const TOUCH_TEXT = 'Nobu needs real buttons to run, jump and bite! Connect a keyboard or a controller to play.';
+/** Shown over everything while the browser has taken the graphics context away. */
+export const PICTURE_TEXT = 'The picture went out. Waiting for it to come back… If it stays dark, reload the page.';
+/** Ending credits: the files in public/audio (docs/audio/generation_log.jsonl), with a synth behind them. */
+export const CREDITS_SOUND = 'Recorded music and sounds, mostly made with ElevenLabs';
 export const SAVE_TEXT = {
   banner: 'PROGRESS NOT SAVED',
   bannerLocal: 'This browser cannot save. Progress lasts until you close the tab.',
@@ -435,6 +448,7 @@ export const SECTION_TEXT = {
 export const BIRD_STAGE_POWERS = { 2: 'Feather volleys · laser eye · cage drop · wind lanes', 3: 'Homing missiles · egg bombs · drone escort · laser combos' };
 
 export const KENNEL_TEXT = {
+  back: 'BACK', toMap: 'LEVEL MAP', prev: 'Previous', next: 'Next',
   title: 'THE KENNEL', mapDescription: 'Your rescued pack is waiting in the yard.', mapControls: 'SPACE / ENTER enter · ESC menu', names: { jukebox: 'JUKEBOX', buddy: 'BUDDY', fur: 'FUR', gallery: 'GALLERY', sniffer: 'SNIFFER', golden: 'GOLDEN KENNEL' },
   count: (freed, total) => `${freed}/${total} dogs rescued`, needed: (n) => `${n} dogs to go:`, more: (n) => `+${n} more dogs`,
   badges: 'CHOMP CHAIN BADGES', goldenTitle: 'GOLDEN KENNEL', goldenSpeaker: 'SPROTO MASK',

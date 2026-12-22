@@ -3,6 +3,7 @@ import { audio } from '../audio/audio.js';
 import { save } from '../core/save.js';
 import { MASTERY_TEXT, REWARD_TEXT } from '../story/script.js';
 import { tallyPlan } from './tally.js';
+import { reducedMotion } from './trailMenus.js';
 import { drawTally, soundTally } from './tallyView.js';
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -15,7 +16,7 @@ export function openCompleteTally(game, n, stats, fresh, bonus, { board, hint, m
   game.tallyStats = stats;
   game.tally = tallyPlan(stats,fresh,hint,milestones.map((m) => m.id));
   game.completeMinT = game.tally.duration;
-  if (save.data.reduceMenuMotion) game.completeT = game.tally.duration;
+  if (reducedMotion()) game.completeT = game.tally.duration;
   const row = (key,img) => `<div class="stat-row" data-tally="${key}"><img src="${Assets.url(img)}"><span>${REWARD_TEXT[key]}</span><span class="val">0</span></div>`;
   audio.playMusic('complete');
   game.ui.setScreen(`<div class="big-title" style="margin-bottom:2vh">${esc(bonus ? REWARD_TEXT.bonusComplete : REWARD_TEXT.complete(n))}</div>

@@ -13,6 +13,9 @@ export const PAD_TUNING = {
   rightDeadzone: 0.15, // radial, for the camera peek
   triggerThreshold: 0.5, // LT/RT count as pressed above this value
   menuThreshold: 0.5, // left stick past this moves menu focus
+  useThreshold: 0.5, // either stick past this means the player uses the pad (less may be drift)
+  centre: 0.1, // a stick axis this close to 0 for centreMs is at its centre (devices with no standard mapping)
+  centreMs: 250,
   repeatDelayMs: 350, // held menu direction: first repeat
   repeatRateMs: 120, // held menu direction: later repeats
 };
@@ -42,6 +45,8 @@ export const PAD_LAYOUT = {
   sniffer: [PAD.VIEW],
 };
 
+const keyOf = (gp) => `${gp.index ?? 0}|${gp.id ?? ''}`;
+const axesOf = (gp) => [0, 1, 2, 3].map((i) => gp.axes?.[i] || 0);
 const DIRS = ['up', 'down', 'left', 'right'];
 
 /** Radial deadzone, rescaled so the output grows from 0 at the edge of the deadzone to 1. */
@@ -120,6 +125,36 @@ export class PadReader {
     this.prevRaw = new Set();
     this.dir = null;
     this.nextRepeat = Infinity;
+    this.odd = new Map(); // key -> state of each connected device without the standard mapping
+  }
+
+  /**
+   * The device to read this frame: { gp, axes, latched }, or null. A standard pad always counts. Any
+   * other device (pedals, throttles, adapters) may rest at an end of an axis, so it is ignored until
+   * one of its buttons goes down, and its axes are measured from their first reading. An axis seen
+   * resting at 0 is a stick that was only held at first: its rest is 0.
+   */
+  _pick(pads, now) {
+    const first = pickPad(pads);
+    if (first?.mapping === 'standard') return { gp: first, axes: axesOf(first), latched: null };
+    const t = this.tuning, live = new Map();
+    let best = null;
+    for (const gp of pads || []) {
+      if (!gp || gp.connected === false) continue;
+      const key = keyOf(gp), raw = buttonsDown(gp, t), read = axesOf(gp);
+      const s = this.odd.get(key) || { rest: read, centred: [now, now, now, now], latched: raw, used: false };
+      live.set(key, s);
+      s.rest = s.rest.map((r, i) => {
+        if (Math.abs(read[i]) > t.centre) s.centred[i] = now;
+        return now - s.centred[i] >= t.centreMs ? 0 : r;
+      });
+      for (const b of s.latched) if (!raw.has(b)) s.latched.delete(b);
+      if ([...raw].some((b) => !s.latched.has(b))) s.used = true;
+      if (!s.used || (best && key !== this.key)) continue;
+      best = { gp, axes: read.map((v, i) => Math.max(-1, Math.min(1, v - s.rest[i]))), latched: s.latched };
+    }
+    this.odd = live;
+    return best;
   }
 
   /**
@@ -129,7 +164,7 @@ export class PadReader {
    * when the player used the pad this frame; lost is true on the frame the pad disappears.
    */
   read(pads, now) {
-    const gp = pickPad(pads);
+    const picked = this._pick(pads, now), gp = picked?.gp;
     this.pad = gp || null;
     if (!gp) {
       const lost = this.key !== null;
@@ -141,13 +176,13 @@ export class PadReader {
     }
     const t = this.tuning;
     const raw = buttonsDown(gp, t);
-    const rx = gp.axes?.[0] || 0, ry = gp.axes?.[1] || 0;
-    const key = `${gp.index ?? 0}|${gp.id ?? ''}`;
+    const [rx, ry, lx, ly] = picked.axes; // left stick, then right
+    const key = keyOf(gp);
     if (key !== this.key) {
       // Latch on connect: whatever is held now (the hub's portal confirm, say) stays ignored
       // until released, and a held stick does not count as a fresh menu move.
       this.key = key;
-      this.latched = new Set(raw);
+      this.latched = new Set(picked.latched || raw);
       this.prevHeld = new Set();
       this.prevRaw = new Set();
       this.dir = menuDirection(raw, rx, ry, t);
@@ -177,8 +212,8 @@ export class PadReader {
     }
 
     const move = radialDeadzone(rx, ry, t.leftDeadzone);
-    const look = radialDeadzone(gp.axes?.[2] || 0, gp.axes?.[3] || 0, t.rightDeadzone);
-    const active = any || pressed.size > 0 || move[0] !== 0 || move[1] !== 0 || look[0] !== 0 || look[1] !== 0;
+    const look = radialDeadzone(lx, ly, t.rightDeadzone);
+    const active = any || pressed.size > 0 || Math.hypot(rx, ry) > t.useThreshold || Math.hypot(lx, ly) > t.useThreshold;
     return { connected: true, held, pressed, buttons, any, move, look, active, lost: false };
   }
 

@@ -111,7 +111,7 @@ test('actual Session retains loop haul on keep and restores dogs/packs on loss w
   dog.freed=true;dog.seq=session.nextSeq();session.freedIds.add(dog.dogId);
   const pack=stage.entities.find(e=>e.countable&&e.kind!=='snacks'&&Math.abs(e.pos.y-detour.round.start.y)<2&&e!==dog);pack.broken=true;pack.brokenSeq=session.nextSeq();pack.dead=true;
   await session._leaveBonusRound(kept);expect(session.bonusRound).toBeNull();expect(dog.freed).toBe(kept);expect(pack.broken).toBe(kept);
-  expect(session.chase.s).toBeCloseTo(game.player.body.s-13,1);expect(session.chase.waitT).toBe(1.6);expect(game.player.body.u).toBeCloseTo(0,1);expect(detour.used).toBe(kept);
+  expect(session.chase.s).toBeCloseTo(game.player.body.s-13,1);expect(session.chase.waitT).toBe(4.2);/* C-04: was 1.6, which killed a player who stood still for 3 s */expect(game.player.body.u).toBeCloseTo(0,1);expect(detour.used).toBe(kept);
   if(kept){detour.onRespawn();expect(detour.used).toBe(false);}
  }
 });

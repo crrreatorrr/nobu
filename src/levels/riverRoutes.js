@@ -38,7 +38,8 @@ export function riverPanels(stage, track, name) {
   return { root, solids, panel, finish: () => ownRiverRoot(stage, root.obj) };
 }
 
-export function buildRiverTimingCase(stage, track, { start, end, width, exitRise = 0 }) {
+// loop: the raised bonus loop { floorY, center, width } that crosses this lane, if there is one.
+export function buildRiverTimingCase(stage, track, { start, end, width, exitRise = 0, loop = null }) {
   const boxes = stage.timedBoxes.filter(b => b.d > start && b.d < end).sort((a, b) => a.d - b.d);
   if (!boxes.length) throw new Error('A river timing case needs its authored boxes');
   const lastTop = boxes.at(-1).entity.solid.max.y;
@@ -51,9 +52,19 @@ export function buildRiverTimingCase(stage, track, { start, end, width, exitRise
     for (const x of [-width / 2, width / 2]) shell.panel(x, d, .3, .85, base, track.heightAt(d) + 24, false);
   }
   for (const b of boxes) if (b.kind !== 'arrow') shell.panel(0, b.d, width + .4, .1, b.entity.solid.max.y + 1.65, ceiling + .3);
+  // The end curtains keep players off the lane roof. A loop passes through a doorway that starts
+  // inside its floor slab and is closed at the sides by the loop's own walls.
+  const curtain = (d, depth, y) => {
+    const half = width / 2 + .2, top = y + 24;
+    if (!loop) { shell.panel(0, d, width + .4, depth, ceiling, top); return; }
+    const sill = y + loop.floorY - .3, left = loop.center - loop.width / 2, right = loop.center + loop.width / 2;
+    shell.panel(0, d, width + .4, depth, ceiling, sill);
+    if (left > -half) shell.panel((left - half) / 2, d, left + half, depth, sill, top);
+    if (right < half) shell.panel((right + half) / 2, d, half - right, depth, sill, top);
+  };
   const exitSolids = shell.panel(0, end, width + .4, .35, base, exitTop);
-  shell.panel(0, end, width + .4, .35, ceiling, track.heightAt(end) + 24);
-  shell.panel(0, start - .5, width + .4, .3, ceiling, track.heightAt(start) + 24);
+  curtain(end, .35, track.heightAt(end));
+  curtain(start - .5, .3, track.heightAt(start));
   shell.finish();
   return { ...shell, boxes, start, end, exitTop, ceiling, exitSolids };
 }

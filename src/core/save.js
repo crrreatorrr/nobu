@@ -12,7 +12,8 @@
 //   can go down or are per run, so they never sync. Each owner keeps its own copy in this browser:
 //   LOCAL_KEY for play outside the hub, `${LOCAL_KEY}@<playerId>` for each hub account, so a new
 //   account never starts with another player's wallet or gear. In a hub session the wallet mirrors
-//   the server balance anyway (src/hub/hubBridge.js).
+//   the server balance anyway (src/hub/hubBridge.js). Tabs share one copy: each adds only what it
+//   earned or spent itself (mergeLocal), so an idle tab never puts an old wallet back.
 //
 // The single save NOBU used before (SAVE_KEY) is only read now. Its progress stays with this
 // browser (readLegacy merges it into the device copy, never into an account), and its settings and
@@ -259,11 +260,14 @@ function sanitize(d) {
     ? boolMap(kennel.seenMilestones, KENNEL_MILESTONES.map((m) => m.id))
     : Object.fromEntries(earned.slice(0, d.kennel.seen).map((id) => [id, true]));
   d.unlocked = Math.min(3, Math.max(1, Math.floor(finite(d.unlocked, 1))));
+  // Whole lives, 0-99 (Session.addLife). Below 0 is a Game Over, which hands out a new set.
   d.lives = finite(d.lives, f.lives);
+  d.lives = d.lives < 0 ? f.lives : Math.min(99, Math.floor(d.lives));
   // Whole Tickets, never negative: the hub balance this mirrors in a session is the same.
   d.tickets = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(finite(d.tickets, 0))));
   d.lifeLine = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(finite(d.lifeLine, 0))));
-  d.lastLevel = finite(d.lastLevel, 1);
+  // Main levels are numbers, bonus stages text ('ride').
+  d.lastLevel = LEVEL_IDS.includes(String(d.lastLevel)) ? (Number(d.lastLevel) || String(d.lastLevel)) : 1;
   // A gain: anything outside 0..1 (a damaged save) would blast or invert the mix.
   d.masterVol = Math.min(1, Math.max(0, finite(d.masterVol, f.masterVol)));
   d.musicVol = Math.min(1, Math.max(0, finite(d.musicVol, f.musicVol)));
@@ -390,7 +394,8 @@ function mergeMastery(a, b) {
 
 /**
  * Combines two normalized progress copies without losing anything either earned. Commutative,
- * associative and idempotent. Story progress of an older playthrough gives way to the newer one.
+ * idempotent, and associative but for the details of trial records tied to the millisecond (the best
+ * time itself is never lost). Story progress of an older playthrough gives way to the newer one.
  */
 export function mergeProgress(a, b) {
   const story = a.playthrough === b.playthrough ? mergeStory(a, b)
@@ -471,15 +476,18 @@ function pickLocal(d) {
 }
 const pickSettings = (d) => Object.fromEntries(SETTINGS_FIELDS.map((k) => [k, d[k]]));
 
-/** This owner's local part. The device's comes from the legacy save until it has its own. */
+/**
+ * This owner's local part. The device's comes from the legacy save until it has its own.
+ * `playthrough` is the NEW GAME that started this wallet (0 in records from before it was stored).
+ */
 function readLocal(owner) {
   const key = localKeyFor(owner);
   if (!key) return null;
   const stored = readJson(key);
-  if (stored) return pickLocal(readWhole({ v: 3, ...stored }));
+  if (stored) return { ...pickLocal(readWhole({ v: 3, ...stored })), playthrough: whole(stored.playthrough) };
   if (owner.kind === 'device') {
     const legacy = readLegacySave();
-    if (legacy) return pickLocal(legacy);
+    if (legacy) return { ...pickLocal(legacy), playthrough: 0 };
   }
   return null;
 }
@@ -497,6 +505,8 @@ let data = fresh();
 let store = null;
 let unsubscribe = null;
 let currentOwner = 'device';
+let localBase = null;     // see mergeLocal
+let walletHolder = null;  // the running session, see save.holdWallet
 let committing = false;
 let localDurable = true;
 // NOBU-009: whether this browser kept the last write of the save (settings, local part, progress).
@@ -526,6 +536,82 @@ function adoptLocal(local) {
   const l = local ?? pickLocal(fresh());
   Object.assign(data, clone({ tickets: l.tickets, lifeLine: l.lifeLine ?? 0, lives: l.lives, lastLevel: l.lastLevel, lastMiss: l.lastMiss, loadout: l.loadout }));
   data.kennel = { ...data.kennel, buddy: l.kennel.buddy, tint: l.kennel.tint };
+  localBase = localSnapshot(l.playthrough ?? 0);
+}
+
+// ---- the local part, shared by the tabs of one owner
+const WALLET_FIELDS = ['tickets', 'lifeLine', 'lives'];
+const RUN_FIELDS = ['lastLevel', 'lastMiss'];
+const LOOK_FIELDS = ['loadout', 'kennel'];
+
+/** The working copy's local part as this tab last read or stored it. */
+const localSnapshot = (playthrough) => ({ ...clone(pickLocal(data)), playthrough });
+/** Hundreds already paid as 1UPs. A session raises an old, lower `lifeLine` to the wallet's without paying. */
+const paidLines = (l) => Math.max(l.lifeLine, Math.floor(l.tickets / 100));
+
+/**
+ * What to store: the stored record plus what this tab changed since localBase. `disk` may hold what
+ * another tab earned or spent meanwhile. A wallet started by a newer NEW GAME is left alone.
+ */
+function mergeLocal(disk) {
+  const mine = pickLocal(data), base = localBase;
+  if (!disk) return { ...mine, playthrough: base.playthrough };
+  const out = { ...mine, playthrough: Math.max(base.playthrough, disk.playthrough) };
+  const changed = (k) => canonical(mine[k]) !== canonical(base[k]);
+  for (const k of LOOK_FIELDS) if (!changed(k)) out[k] = disk[k];
+  if (disk.playthrough > base.playthrough) {
+    for (const k of [...RUN_FIELDS, ...WALLET_FIELDS]) out[k] = disk[k];
+    return out;
+  }
+  for (const k of RUN_FIELDS) if (!changed(k)) out[k] = disk[k];
+  if (WALLET_FIELDS.some((k) => disk[k] !== base[k])) {
+    const lines = paidLines(mine) - paidLines(base);
+    out.tickets = Math.max(0, disk.tickets + mine.tickets - base.tickets);
+    out.lifeLine = lines ? Math.max(0, paidLines(disk) + lines) : disk.lifeLine;
+    out.lives = Math.min(99, Math.max(0, disk.lives + mine.lives - base.lives));
+  }
+  if (mine.lives < 0) out.lives = disk.lives; // Game Over: stored once the new set is handed out
+  return out;
+}
+
+const adoptFields = (from, keys) => { for (const k of keys) data[k] = clone(from[k]); };
+
+/** Stores the local part. While a session holds the wallet, the working copy stays that session's own view. */
+function storeLocal(key, { replace = false } = {}) {
+  const disk = replace ? null : readLocal(store.owner());
+  const next = mergeLocal(disk);
+  const text = JSON.stringify(next);
+  let same = false;
+  try { same = browserStorage.getItem(key) === text; } catch { /* writeJson reports it */ }
+  if (!same && !writeJson(key, next)) return false;
+  const newer = !!disk && disk.playthrough > localBase.playthrough;
+  if (walletHolder) {
+    if (newer) return true; // this run belongs to the playthrough that ended: nothing of it counts
+    const lives = data.lives < 0 ? localBase.lives : data.lives;
+    localBase = { ...localSnapshot(next.playthrough), lives };
+    return true;
+  }
+  adoptFields(next, newer ? [...WALLET_FIELDS, ...RUN_FIELDS] : WALLET_FIELDS);
+  localBase = localSnapshot(next.playthrough);
+  return true;
+}
+
+/** Takes in what other tabs stored, keeping this tab's unsaved changes. True when the wallet changed. */
+function absorbLocal() {
+  const disk = walletHolder ? null : readLocal(store.owner());
+  if (!disk) return false;
+  const next = mergeLocal(disk), newer = disk.playthrough > localBase.playthrough;
+  const changed = WALLET_FIELDS.some((k) => data[k] !== next[k]);
+  adoptFields(next, newer ? [...WALLET_FIELDS, ...RUN_FIELDS] : WALLET_FIELDS);
+  for (const k of [...WALLET_FIELDS, 'playthrough']) localBase[k] = disk[k];
+  if (newer) for (const k of RUN_FIELDS) localBase[k] = clone(disk[k]);
+  return changed;
+}
+
+/** Takes the stored Tickets as they are, dropping this tab's unsaved ones. */
+function adoptStoredTickets() {
+  const disk = readLocal(store.owner());
+  if (disk) data.tickets = localBase.tickets = disk.tickets;
 }
 
 function onStoreChange() {
@@ -563,9 +649,11 @@ function levelValue(map, id) {
 }
 
 /** Commits the working copy: progress through the store, then settings and this owner's local part. */
-function commit() {
+function commit(opts) {
   const key = localKeyFor(store.owner());
-  localDurable = writeJson(SETTINGS_KEY, pickSettings(data)) && (!key || writeJson(key, pickLocal(data)));
+  const settingsKept = writeJson(SETTINGS_KEY, pickSettings(data));
+  const localKept = !key || storeLocal(key, opts);
+  localDurable = settingsKept && localKept;
   committing = true;
   try {
     store.update(() => normalizeProgress(data));
@@ -576,12 +664,14 @@ function commit() {
 }
 
 openStore();
+localBase = localSnapshot(0);
 
 export const save = {
   get data() { return data; },
   /** Opens this browser's save (play outside the hub) from storage. Call once at boot, before hold(). */
   load() {
     openStore();
+    walletHolder = null;
     data = fresh();
     Object.assign(data, readSettings());
     adoptProgress(store.get());
@@ -594,8 +684,7 @@ export const save = {
     if (progressOnly) {
       // Non-economic modes must not overwrite another tab's newer wallet.
       // This refresh does not restore lives, checkpoints or whole-save state.
-      const disk = readLocal(store.owner());
-      if (disk) data.tickets = disk.tickets;
+      adoptStoredTickets();
     }
     commit();
   },
@@ -606,8 +695,7 @@ export const save = {
     return withOriginLock('nobu-gauntlet-end-v1', () => {
       if (!shouldCommit()) return { cancelled: true, tickets: 0, medals: [], claimDurable: false };
       store.refresh();
-      const disk = readLocal(store.owner());
-      if (disk) data.tickets = disk.tickets; // Current wallet read, before the canonical credit path.
+      adoptStoredTickets(); // Current wallet read, before the canonical credit path.
       const result = mutator(data);
       if (result && typeof result.then === 'function') throw new TypeError('Gauntlet transaction must be synchronous');
       commit();
@@ -628,8 +716,31 @@ export const save = {
       committing = false;
     }
     adoptProgress(store.get());
-    adoptLocal({ ...pickLocal(fresh()), loadout });
-    commit();
+    adoptLocal({ ...pickLocal(fresh()), loadout, playthrough: store.get().playthrough });
+    commit({ replace: true });
+  },
+
+  // ---- the wallet, shared with other tabs
+  /**
+   * A session starts: it sees other tabs' Tickets and lives as they are now, and no later ones until
+   * releaseWallet(), so its checkpoints can put its own view back. Its gains and losses are still
+   * stored on top of theirs.
+   */
+  holdWallet(holder) {
+    walletHolder = null;
+    absorbLocal();
+    walletHolder = holder;
+  },
+  releaseWallet(holder) {
+    if (walletHolder !== holder) return;
+    walletHolder = null;
+    absorbLocal();
+  },
+  /** The hub's balance replaces the wallet, here and (on the next write) in storage: it is not a gain or a spend. */
+  setTickets(balance) {
+    const disk = readLocal(store.owner());
+    data.tickets = balance;
+    if (disk) localBase.tickets = disk.tickets;
   },
 
   // ---- whose progress this is (src/hub/hubBridge.js)
@@ -663,7 +774,10 @@ export const save = {
   owner() { return store.owner(); },
   sync() { return store.sync(); },
   /** Another tab changed localStorage. */
-  storageChanged(key) { if (store.watches(key)) store.refresh(); },
+  storageChanged(key) {
+    if (store.watches(key)) store.refresh();
+    if (key && key === localKeyFor(store.owner()) && absorbLocal()) for (const listener of listeners) listener();
+  },
   /** Called when progress changes from elsewhere: another owner, another tab, or the cloud. */
   subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
   /**

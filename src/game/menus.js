@@ -17,9 +17,19 @@ export const exitHub = (label = 'EXIT TO HUB') => ({ id: 'hub', label });
 /** FULL SCREEN: ON/OFF, or nothing where the browser cannot go full screen. */
 export const fullscreenItems = () => (fullscreen.supported() ? [{ id: 'fullscreen', label: fullscreen.label() }] : []);
 
-/** A menu list. data-menu/data-mi let a click find the item; data-mi comes before class so the markup still reads `menu-item sel">LABEL`. */
+/** A menu list. data-menu/data-mi let a click find the item; data-mi comes before class so the markup still reads `menu-item sel">LABEL`. Rows are real buttons: Tab and a screen reader find them. */
 export function menuHtml(kind, items, sel) {
-  return `<div class="menu" data-menu="${kind}">${items.map((it, i) => `<div data-mi="${i}" data-id="${it.id}" class="menu-item ${i === sel ? 'sel' : ''}">${it.label}</div>`).join('')}</div>`;
+  return `<div class="menu" data-menu="${kind}">${items.map((it, i) => `<button type="button" data-mi="${i}" data-id="${it.id}" class="menu-item ${i === sel ? 'sel' : ''}">${it.label}</button>`).join('')}</div>`;
+}
+
+/** Focus and selection are one thing: puts the focus on the selected row, and selects a row reached with Tab. */
+export function bindMenu(root, sel, select) {
+  const rows = [...(root?.querySelectorAll?.('.menu [data-mi]') || [])];
+  for (const row of rows) row.onfocus = () => {
+    select(Number(row.dataset.mi));
+    for (const other of rows) other.classList.toggle('sel', other === row);
+  };
+  rows[sel]?.focus({ preventScroll: true });
 }
 
 // Confirm (Enter, Space, pad A/Start) or Bite, as every NOBU menu reads it.
@@ -39,6 +49,7 @@ export const MENU_METHODS = {
   _sysItems(kind = this.sysMenu?.kind) {
     return [
       { id: 'resume', label: SYS_RESUME[kind] || 'BACK' },
+      ...(kind === 'map' && !this.trail && this.mapJunction === false ? [{ id: 'junction', label: 'TRAIL JUNCTION' }] : []),
       ...(kind === 'kennel' ? [{ id: 'map', label: 'LEVEL MAP' }] : []),
       MAIN_MENU,
       exitHub(),
@@ -60,6 +71,7 @@ export const MENU_METHODS = {
     this.sysMenu.sel = Math.min(this.sysMenu.sel, items.length - 1);
     this.ui.setModal(`<div class="sys-panel"><div class="big-title">MENU</div>${menuHtml('sys', items, this.sysMenu.sel)}
       <div class="hint" style="margin-top:14px">${HINTS.sys}</div></div>`, 'dim sys-menu');
+    bindMenu(this.ui.modal, this.sysMenu.sel, (i) => { this.sysMenu.sel = i; });
   },
 
   closeSystemMenu() {
@@ -88,6 +100,7 @@ export const MENU_METHODS = {
       return;
     }
     if (it.id === 'resume') { audio.play('ui_back'); this.closeSystemMenu(); return; }
+    if (it.id === 'junction') { audio.play('ui_back'); this.closeSystemMenu(); this.leaveAtlas(); return; }
     if (it.id === 'controls') { this.openControls(() => this._drawSysMenu()); return; }
     if (it.id === 'fullscreen') { this._toggleFullscreen(); return; }
     audio.play('ui_confirm');
@@ -149,7 +162,7 @@ export const MENU_METHODS = {
   // ---------------- mouse ----------------
   /** A click on a menu item selects and activates it, the same as moving there and confirming. */
   _onMenuClick(e) {
-    if (this.held || this._hubExiting || this.leavingSession) return;
+    if (this.held || this._hubExiting || this.leavingSession || this.isEntering()) return;
     if (this.controlsScreen) { if (this.controlsScreen.click(e)) input.clear(); return; }
     const el = e.target?.closest?.('[data-mi]');
     const kind = el?.closest('[data-menu]')?.dataset.menu;
