@@ -424,6 +424,10 @@ export class PumpQueen extends Boss {
       this.crashMusic();
     }
   }
+  // The safe candle, or a wait for sunk candles to come back.
+  get holdingSpotIsRight() {
+    return this.ulting || !!(this.arena.crash || this.arena.liquidation || this.arena.ultimate);
+  }
   hasLadder() {
     return this.minions.some((m) => !m.dead && m.alive && m.pump >= 3 && m.candle.pos.y >= 1);
   }
