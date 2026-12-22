@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { UNUSED } from './src/art/assetTiers.js';
+import { runtimeManifest } from './src/audio/runtimeManifest.js';
 
 // Shown in feedback notes (src/hub/feedback.js): package.json version plus the short commit.
 function buildVersion() {
@@ -56,6 +57,17 @@ const shipAssets = {
   },
 };
 
+// Build-only: the bundle gets the sound manifest without its generator prompts, job ids and notes.
+const slimSounds = {
+  name: 'slim-sounds',
+  apply: 'build',
+  enforce: 'pre', // before Vite turns the JSON into a module
+  transform(code, id) {
+    if (!/[\\/]src[\\/]audio[\\/]sound_manifest\.json$/.test(id)) return null;
+    return { code: JSON.stringify(runtimeManifest(JSON.parse(code))), map: null };
+  },
+};
+
 // Production is served at /nobu/. Local `vite` dev is mounted at /play/nobu/.
 // VITE_BASE overrides either one. It is not applied to VITE_HUB_URL: Exit to Hub
 // stays on the hub origin path (default /hub/#from=nobu).
@@ -70,7 +82,7 @@ function viteBase(command, mode, isPreview) {
 
 export default defineConfig(({ command, mode, isPreview }) => ({
   base: viteBase(command, mode, isPreview),
-  plugins: [devShot, shipAssets],
+  plugins: [devShot, shipAssets, slimSounds],
   define: { __NOBU_VERSION__: JSON.stringify(buildVersion()) },
   build: {
     rollupOptions: {

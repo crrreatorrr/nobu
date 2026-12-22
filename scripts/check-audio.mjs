@@ -7,8 +7,8 @@
 //   node ~/games/audio-overhaul/scripts/process-audio.mjs --check <file> --kind <kind> [--loop]
 // (loudness, peak, clipping, leading silence, loop seam) and prints a table. Music loops are also
 // checked for length: the decoded audio must be bars × 60 × beatsPerBar / bpm within 5 ms
-// (0.5 ms for the clock-locked track). Exits 1 if anything fails. Missing files are listed as
-// pending, not failures (SFX generation is still running). Not part of `npm test`: it needs
+// (0.5 ms for the clock-locked track). Exits 1 if anything fails, or if a sound id has no file and is
+// not in the synth-only list of audio-files.mjs (listed ids are printed, not failed). Not part of `npm test`: it needs
 // ffmpeg and the shared audio-overhaul repo (override with AUDIO_OVERHAUL=<path>).
 //
 // Loop seams: process-audio compares the RMS of the last and first 30 ms of a loop and flags a
@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SYNTH_ONLY, auditFiles } from './audio-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OVERHAUL = process.env.AUDIO_OVERHAUL || path.join(os.homedir(), 'games/audio-overhaul');
@@ -36,6 +37,7 @@ const RATE = 48000;
 if (!fs.existsSync(CHECKER)) { console.error('check-audio: missing ' + CHECKER + ' (set AUDIO_OVERHAUL)'); process.exit(2); }
 try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); } catch { console.error('check-audio: ffmpeg not found'); process.exit(2); }
 
+const onDisk = (rel) => fs.existsSync(path.join(ROOT, 'public', rel));
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/audio/sound_manifest.json'), 'utf8'));
 
 function kindOf(e) {
@@ -115,17 +117,14 @@ async function checkFile(e, rel) {
   return { id: e.id, file: rel, kind, loop, ok: problems.length === 0, r, problems, notes, lengthMs };
 }
 
-const jobs = [], pending = [];
+const jobs = [];
 // Music timing lives in the nested `music` block (AUDIO_SPEC §9); checkFile reads it flat.
 for (const raw of manifest.sounds) {
   const e = { ...raw, ...(raw.music || {}) };
   if (ONLY && !e.id.startsWith(ONLY)) continue;
-  if (e.status === 'synth') continue;
-  for (const rel of e.files) {
-    if (fs.existsSync(path.join(ROOT, 'public', rel))) jobs.push([e, rel]);
-    else pending.push(rel);
-  }
+  for (const rel of e.files) if (onDisk(rel)) jobs.push([e, rel]);
 }
+const audit = auditFiles(manifest.sounds.filter((e) => !ONLY || e.id.startsWith(ONLY)), onDisk);
 
 const results = [];
 let next = 0;
@@ -145,5 +144,9 @@ for (const x of results) {
     + fmt(x.lengthMs, 8, 2) + '  ' + (x.ok ? 'ok' : 'FAIL') + (x.problems.length ? ' — ' + x.problems.join('; ') : '') + (x.notes.length ? '  [' + x.notes.join('; ') + ']' : ''));
 }
 const failed = results.filter((x) => !x.ok);
-console.log(`\n${results.length} files checked, ${failed.length} failed, ${pending.length} pending (not generated yet).`);
-process.exit(failed.length ? 1 : 0);
+console.log(`\n${results.length} files checked, ${failed.length} failed.`);
+for (const id of audit.synthOnly) console.log(`synth only: ${id} (${SYNTH_ONLY[id]})`);
+for (const m of audit.missing) console.log(`NO FILE: ${m.id}${m.files.length ? ' — ' + m.files.join(', ') : ''}`);
+const stale = ONLY ? [] : audit.stale;
+for (const id of stale) console.log(`STALE: ${id} is listed as synth only but has files or left the manifest (scripts/audio-files.mjs)`);
+process.exit(failed.length || audit.missing.length || stale.length ? 1 : 0);

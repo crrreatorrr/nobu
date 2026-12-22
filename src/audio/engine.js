@@ -282,20 +282,24 @@ export class MusicDeck {
         try { p = el.play?.(); } catch (err) { this._playRefused(track, err); return; }
         p?.catch?.((err) => this._playRefused(track, err));
       };
-      el.addEventListener?.('playing', () => {
+      const playing = () => {
         // The element clock is not sample-locked to the context: re-anchor on the real start.
         track.started = true;
         track.lastElTime = el.currentTime || 0;
         track.anchorTime = this.now; track.anchorPos = track.base + track.lastElTime;
-      }, { once: true });
+      };
       // A stream that stalls before it ever plays, and is still not playing STREAM_STALL_MS later, fails.
-      el.addEventListener?.('stalled', () => {
+      const stalled = () => {
         if (track.started || track.stallTimer) return;
         track.stallTimer = setTimeout(() => {
           track.stallTimer = null;
           if (!track.started && track.state === 'playing' && !this.hidden) this._fail(track, 'stream stalled');
         }, STREAM_STALL_MS);
-      }, { once: true });
+      };
+      el.addEventListener?.('playing', playing, { once: true });
+      el.addEventListener?.('stalled', stalled, { once: true });
+      // The element outlives the track: a listener whose event never came would keep the track and its gain.
+      track.unlisten = () => { el.removeEventListener?.('playing', playing); el.removeEventListener?.('stalled', stalled); };
       const delay = at - now;
       if (delay > 0.01) setTimeout(go, delay * 1000); else Promise.resolve().then(go);
     }
@@ -346,6 +350,7 @@ export class MusicDeck {
     this.tracks.delete(track);
     try { track.src?.disconnect(); } catch { /* fine */ }
     if (track.el) {
+      track.unlisten?.();
       try { track.el.pause(); } catch { /* fine */ }
       try { track.node?.disconnect(); } catch { /* fine */ }
       // A track's own (non-shared) element is dropped: release its connection and buffer.
@@ -729,12 +734,13 @@ export class SampleEngine {
     const r = this._rec(id);
     if (r.state !== 'fetched' || !r.bytes) return;
     r.state = 'decoding';
+    const bytes = r.bytes; // useScopes may drop r.bytes while this waits
     try {
-      const buffers = await Promise.all(r.bytes.map((b) => (b ? this._decodeOne(b).catch(() => null) : null)));
+      const buffers = await Promise.all(bytes.map((b) => (b ? this._decodeOne(b).catch(() => null) : null)));
       if (r.state !== 'decoding') return;
       const ok = buffers.filter(Boolean);
       if (!ok.length) { this._missing(id, 'decode failed'); return; }
-      if (ok.length < r.bytes.filter(Boolean).length) logOnce(`${id}: some variants failed to decode`);
+      if (ok.length < bytes.filter(Boolean).length) logOnce(`${id}: some variants failed to decode`);
       r.buffers = ok;
       r.decodedBytes = ok.reduce((s, b) => s + b.length * b.numberOfChannels * 4, 0);
       r.lastUsed = this.now;

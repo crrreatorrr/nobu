@@ -77,7 +77,7 @@ export class NobuAnimator {
         }
       }
     }
-    if (st.idleTime < 0.1) this.nextIdleAt = Math.max(this.nextIdleAt, 3.5);
+    if (st.idleTime < 0.1) this.nextIdleAt = 3.5; // a new rest: idleTime restarted, so the old time means nothing
 
     // ---- run cycle ----
     const r = this.runBlend;
