@@ -179,10 +179,10 @@ test('timing cases remain traversable on their authored live clocks across entry
  writeFileSync('/tmp/h45-live-lanes.json',JSON.stringify(results,null,2));expect(results.filter(r=>!r.ok)).toEqual([]);
 },60000);
 
-async function fallFromLoop({d,u,index=0}={}){
+async function fallFromLoop({d,u,index=0,y=10.03}={}){
  const f=build(),{stage,game}=f,p=actualPlayer(f),loop=stage.rapids.loops[index];
  for(const e of stage.entities)if(e instanceof Enemy)e.dead=true;
- loop.active=true;p.spawnAt(stage.track.toWorld(d,u,10.03),stage.track.yaw(d));p.body.grounded=false;p.body.ground=null;
+ loop.active=true;p.spawnAt(stage.track.toWorld(d,u,y),stage.track.yaw(d));p.body.grounded=false;p.body.ground=null;
  const pressed=vi.spyOn(input,'pressed').mockReturnValue(false),held=vi.spyOn(input,'held').mockReturnValue(false);input.state.x=input.state.y=0;
  try{
   for(let i=0;i<500&&!p.dead;i++){
@@ -340,3 +340,65 @@ test('deferred real loading preserves the new goal until actors attach and the r
   game.fx=new Proxy({},{get:()=>()=>{}});game.camera.basis={right:s.stage.track.right(455.1),forward:s.stage.track.tangent(455.1)};s.trialT=65;p.spawnAt(s.stage.track.toWorld(455.1,0,-.98),s.stage.track.yaw(455.1));p.frozen=false;s.update(0);await Promise.resolve();await Promise.resolve();expect(goal.fired).toBe(true);expect(reach).toHaveBeenCalledTimes(1);expect(game.trialDone).toHaveBeenCalledTimes(1);
  }finally{s.dispose();f.stage.dispose();begin.mockRestore();carry.mockRestore();bank.mockRestore();vi.useRealTimers();vi.unstubAllGlobals();}
 });
+
+// QA L-04 / L-06: the lane end walls used to cut through both raised loops.
+async function walkLoop(index,{seconds=60,hz=60,wait=0}={}){
+ const f=build(),{stage,game}=f,p=actualPlayer(f),loop=stage.rapids.loops[index],d=loop.detour,dt=1/hz;
+ for(const e of stage.entities)if(e instanceof Enemy)e.dead=true;
+ save.data.beaten={};save.data.godMode=false;const freed=[];game.session.rescueDog=dog=>freed.push(dog.dogId);
+ const dog=stage.entities.find(e=>e.dogId===(index?'6:dalmatian-b':'6:pug-b')),dogQ=stage.track.project(dog.pos.x,dog.pos.z);
+ const steps=index?stage.entities.filter(e=>e.constructor.name==='MarketPlatform'):stage.entities.filter(e=>e.constructor.name==='CrumblePlatform');
+ const at=e=>stage.track.project(e.pos.x,e.pos.z),stops=steps.map(e=>({e,...at(e)})).filter(q=>q.s>d.entryD-1&&q.s<loop.end).sort((a,b)=>a.s-b.s);
+ // Floor edges on either side of the moving or crumbling steps.
+ const edges=index?[395.7,407.7]:[261.7,270.1],route=[{s:edges[0],u:index?0:-1.5},...stops,{s:edges[1],u:index?0:-1.5},{s:dogQ.s-.2,u:dogQ.u,dog:true},{s:loop.end,u:index?3:-1.5}];
+ const pressed=vi.spyOn(input,'pressed'),held=vi.spyOn(input,'held').mockImplementation(k=>k==='jump');
+ await loop.travel(d.startPos,d.entryD);p.frozen=false;let i=0,far=0,stuck=0,last=-1,air=false;
+ try{
+  for(let n=0;n<wait*hz;n++)stage.update(dt,p);
+  for(let n=0;n<seconds*hz&&!p.dead;n++){
+   const q=stage.track.project(p.pos.x,p.pos.z),goal=route[i];far=Math.max(far,q.s);
+   if(!loop.active)return{ok:true,freed,far,back:q.s};
+   const step=goal.e,near=Math.hypot(goal.s-q.s,goal.u-q.u);
+   if(goal.dog&&near<1){dog.onBite(p);i++;continue;}
+   if(p.body.grounded&&(step?p.body.ground===step.solid:near<.5&&!goal.dog)&&i<route.length-1){i++;continue;}
+   const next=route[i],gap=i>0&&i<=stops.length+1,level=next.e?next.e.solid.max.y-p.pos.y:0;
+   stuck=Math.abs(q.s-last)<.001&&p.body.grounded?stuck+1:0;last=q.s;
+   let jump=false;if(p.body.grounded&&(gap&&level<1.5||stuck>10)){jump=true;air=true;}
+   else if(!p.body.grounded&&air&&p.canDouble&&p.vel.y<.4&&(gap||stuck>10)&&next.s-q.s>1.2){jump=true;air=false;}
+   pressed.mockImplementation(k=>k==='jump'&&jump);
+   const du=next.u-q.u,dd=next.s-q.s,len=Math.hypot(du,dd),go=gap&&p.body.grounded&&!jump?0:Math.min(1,len*3);
+   input.state.x=len>.02?du/len*go:0;input.state.y=len>.02?dd/len*go:0;
+   stage.update(dt,p);p.update(dt,stage,{right:stage.track.right(q.s),forward:stage.track.tangent(q.s)});await Promise.resolve();await Promise.resolve();
+  }
+  return{ok:false,freed,far,dead:p.dead,i,s:p.body.s,u:p.body.u,y:p.pos.y};
+ }finally{pressed.mockRestore();held.mockRestore();input.state.x=input.state.y=0;stage.dispose();}
+}
+test('both raised loops can be walked from pipe to dog to exit without boss moves (L-04, L-06)',async()=>{
+ const results=[];for(const index of[0,1])for(const wait of[0,.7,1.9])results.push({index,wait,...await walkLoop(index,{wait})});
+ expect(results.filter(r=>!r.ok)).toEqual([]);
+ for(const r of results){expect(r.freed).toEqual([r.index?'6:dalmatian-b':'6:pug-b']);expect(r.back).toBeCloseTo(r.index?390:251,0);}
+},60000);
+
+test('loop doorways start inside the loop floor and leave the rest of each lane end sealed (L-04)',()=>{
+ const f=build(),{stage}=f,plain=build({trial:true}),hit=(s,d,u,y)=>{const at=stage.track.authorToWorld?.(d,u)??stage.track.toWorld(d,u);return s.some(o=>at.x>=o.min.x-.01&&at.x<=o.max.x+.01&&at.z>=o.min.z-.01&&at.z<=o.max.z+.01&&y>=o.min.y&&y<=o.max.y);};
+ stage.rapids.timingCases.forEach((lane,i)=>{
+  const loop=stage.rapids.detours[i],[center,half]=i?[0,4.5]:[-1.5,3],lane0=plain.stage.rapids.timingCases[i],wide=i?4.5:5.1;
+  for(const d of[lane.start-.5,lane.end]){
+   const h=stage.track.heightAt(d);
+   for(let u=-wide;u<=wide;u+=.2)for(let y=lane.ceiling+.1;y<h+23.5;y+=.4){
+    const door=Math.abs(u-center)<half-.3&&y>h+loop.y,sealed=y<h+loop.y-.35||Math.abs(u-center)>half+.3;
+    if(door)expect(hit(lane.solids,d,u,y),`door ${i} ${d} ${u} ${y}`).toBe(false);
+    if(sealed)expect(hit(lane.solids,d,u,y),`wall ${i} ${d} ${u} ${y}`).toBe(true);
+    expect(hit(lane0.solids,d,u,y),`trial ${i} ${d} ${u} ${y}`).toBe(true);
+   }
+  }
+ });
+ stage.dispose();plain.stage.dispose();
+},60000);
+
+// Starts under the loop floor, as after a slip off its side or an open step.
+test('falling out of a loop beyond its timing lane never skips the lane (L-04)',async()=>{
+ const results=[];for(const[index,ds]of[[0,[272,274,277,280,283,286]],[1,[416,417,418,419]]])for(const d of ds)for(const u of[-4,-1.5,1.2,4])results.push({index,d,u,...await fallFromLoop({d,u,index,y:7.8})});
+ // Either the river takes Nobu, or he is back at the dock the loop started from.
+ expect(results.filter(r=>!(r.dead||r.returned&&Math.abs(r.s-(r.index?390:251))<1.5))).toEqual([]);
+},60000);

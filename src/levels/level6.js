@@ -94,12 +94,13 @@ export function buildLevel6(game,stage,tickets,{corrections=true,decor=true}={})
   }}));
   if(stage.marketClock){stage.marketClock.bpm=128/1.4;stage.marketClock.step=(120/128)*1.4;}
  }
+ const loopShape=[{center:-1.5,width:6},{center:0,width:9}],loopDoor=i=>detours[i]?{floorY:detours[i].y,...loopShape[i]}:null;
  const timingCases=corrections?[
-  buildRiverTimingCase(stage,track,{start:258,end:271.4,width:10.4,exitRise:1.8}),
-  buildRiverTimingCase(stage,track,{start:392,end:415.5,width:9.2}),
+  buildRiverTimingCase(stage,track,{start:258,end:271.4,width:10.4,exitRise:1.8,loop:loopDoor(0)}),
+  buildRiverTimingCase(stage,track,{start:392,end:415.5,width:9.2,loop:loopDoor(1)}),
  ]:[];
  const loops=detours.map((d,i)=>stage.add(new RiverLoop(stage,d,{end:i?420:288})));
- const loopCases=detours.map((d,i)=>buildRiverLoopCase(stage,track,d,{end:i?420:288,center:i?0:-1.5,width:i?9:6,moonDoor:!i}));
+ const loopCases=detours.map((d,i)=>buildRiverLoopCase(stage,track,d,{end:i?420:288,...loopShape[i],moonDoor:!i}));
  // The Moon reward is authored after detours so its final safe placement can be checked against every support.
  if(decor){
   k.banks(-6,L6_END,(x,y,d)=>{const r=Math.random();if(r<.3)k.tuft(x,y,d,rand(1.2,1.8));else if(r<.5)k.rock(x,y,d,rand(.6,1.2),0x6a6a5a,{moss:true});else if(r<.65)k.bush(x,y,d,rand(.9,1.3));else if(r<.78)k.fence(x,d,d,y);else if(r<.88)k.pipe(x,y,d,2.2);else k.cones(x,y,d);},{every:4.2});
