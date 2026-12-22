@@ -12,7 +12,6 @@ import { TUNING } from '../src/config/movement.js';
 import { Player } from '../src/player/player.js';
 import { input } from '../src/core/input.js';
 import { save } from '../src/core/save.js';
-import { Stage } from '../src/world/stage.js';
 
 const noop = ()=>{};
 const gradient = {addColorStop:noop};
