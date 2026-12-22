@@ -149,3 +149,32 @@ describe('scoped hub outbox (SDK 0.13.0)', () => {
     expect(left.map((row) => row.gameId)).toEqual(['hpos10i']);
   });
 });
+
+// SDK 0.16.1: a browser that blocks site data may neither open nor refuse IndexedDB. The SDK gives up after 2 s.
+describe('a hub outbox that never answers', () => {
+  it('a refused reward and a refused init still settle, and later calls do not wait again', async () => {
+    let answer;
+    const silent = new Promise((resolve) => { answer = resolve; });
+    vi.stubGlobal('indexedDB', { databases: () => silent, open: () => ({}) });
+    resetHub(hub);
+    await hub.init();
+    const settled = (work) => Promise.race([work.then(() => true), new Promise((resolve) => { setTimeout(resolve, 6000, false); })]);
+    try {
+      expect(await settled(hub._failWrite(hubError('daily_ticket_cap'), NOBU_ROW.key))).toBe(true);
+      const from = Date.now();
+      expect(await settled(hub._failWrite(hubError('daily_ticket_cap'), NOBU_ROW.key))).toBe(true);
+      expect(Date.now() - from).toBeLessThan(500);
+      sdk.initError = hubError('daily_ticket_cap', 'daily cap'); sdk.initErrorOnce = true;
+      resetHub(hub);
+      expect(await settled(hub.init())).toBe(true);
+      expect(hub.reach).toBe('offline');
+    } finally { answer([]); await new Promise((resolve) => { setTimeout(resolve, 0); }); }
+
+    // The database answers again: nobu uses it again.
+    vi.stubGlobal('indexedDB', new IDBFactory());
+    outbox = OUTBOXES[0];
+    await seed([OTHER_ROW, NOBU_ROW]);
+    expect(await hub._failWrite(hubError('daily_ticket_cap'), NOBU_ROW.key)).toBe(true);
+    expect(await outboxKeys()).toEqual([OTHER_ROW.key]);
+  });
+});

@@ -68,9 +68,14 @@ const REFERENCE_TARBALL_SHA256 = '634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a6
 // compare-and-set via ifVersion, save_conflict merge-and-retry in the progress store, flushKeepalive
 // with ifVersion, session renew, per-player-and-game outbox `hub-outbox-scoped`), vendored with the
 // hub's scripts/vendor-sdk.mjs from a detached worktree at that commit.
+//   4090acd59fcfdfad0ef9b51383243ca9b4a11a43f98beb46d21a94608a919804
+//   iife 919c33b65db72d0dced04b9217b33acea80825593f5f09634ee3889741ef0e5d
+// 0.16.1 / hub b67ac08 (metaverse-hub#257: rewards without IndexedDB, unanswered tickets, the last save
+// on exit, empty answers; 0.14.0 dropped the sproto-shooter game id), vendored with the hub's
+// scripts/vendor-sdk.mjs.
 // File sha256 of dist/hub-sdk.iife.js:
-const CONTENT_MANIFEST_SHA256 = '4090acd59fcfdfad0ef9b51383243ca9b4a11a43f98beb46d21a94608a919804';
-const IIFE_SHA256 = '919c33b65db72d0dced04b9217b33acea80825593f5f09634ee3889741ef0e5d';
+const CONTENT_MANIFEST_SHA256 = '561c83f7b6e10869d63965306bcd1f500f3a102ff741c2f3923b41487ce5634f';
+const IIFE_SHA256 = '20816f2b4334afbe63f46001575270cd7f8ce20c89f5bd84369d98b6343fe9d2';
 
 function listFiles(dir) {
   const out = [];
@@ -117,9 +122,9 @@ function contentManifestSha256(sourceRoot) {
 }
 
 describe('vendored hub SDK', () => {
-  it('package.json is SDK 0.13.0', () => {
+  it('package.json is SDK 0.16.1', () => {
     const pkg = JSON.parse(fs.readFileSync(path.resolve('vendor/hub-sdk/package.json'), 'utf8'));
-    expect(pkg.version).toBe('0.13.0');
+    expect(pkg.version).toBe('0.16.1');
     const types = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/types.d.ts'), 'utf8');
     const index = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/index.d.ts'), 'utf8');
     expect(types).toContain('getTicketBalance()');
@@ -142,14 +147,14 @@ describe('vendored hub SDK', () => {
 
   it('pins generated provenance and has no source maps or mapping URLs', () => {
     const note = fs.readFileSync(path.resolve('vendor/hub-sdk/VENDOR.md'), 'utf8');
-    expect(note).toContain('- branch: main\n- sha: acb0ffb\n- package: packages/hub-sdk @ 0.13.0');
+    expect(note).toContain('- branch: main\n- sha: b67ac08\n- package: packages/hub-sdk @ 0.16.1');
     expect(note).toContain(`- iife sha256: ${IIFE_SHA256}`);
     const iifePath = path.resolve('vendor/hub-sdk/dist/hub-sdk.iife.js');
     const iife = fs.readFileSync(iifePath);
     expect(createHash('sha256').update(iife).digest('hex')).toBe(IIFE_SHA256);
     expect(iife.toString('utf8')).toContain('global HubSDK');
     const pin = JSON.parse(fs.readFileSync(path.resolve('vendor/hub-sdk/SOURCE.pin.json'), 'utf8'));
-    expect(pin).toMatchObject({ version: '0.13.0', format: 'iife', global: 'HubSDK', iifeSha256: IIFE_SHA256 });
+    expect(pin).toMatchObject({ version: '0.16.1', format: 'iife', global: 'HubSDK', iifeSha256: IIFE_SHA256 });
     const files = listFiles(path.resolve('vendor/hub-sdk'));
     expect(files.some(file => file.endsWith('.map'))).toBe(false);
     for (const file of files) expect(fs.readFileSync(file, 'utf8')).not.toContain('sourceMappingURL=');
@@ -190,7 +195,7 @@ describe('vendored hub SDK', () => {
     expect(types.isRelicId('not_a_relic')).toBe(false);
     expect(types.GAME_IDS).toEqual([
       'hpos10i', 'nobu', 'peoples-bitcoin', 'sproto', 'sproto-fighter', 'sproto-arcade',
-      'sproto-shooter', 'sproto-coop-battle', 'sproto-open-world', 'sproto-racer',
+      'sproto-coop-battle', 'sproto-open-world', 'sproto-racer',
     ]);
     const live = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/live.js'), 'utf8');
     expect(live).toContain("value.filter((item) => typeof item === 'string' && isRelicId(item))");
@@ -274,7 +279,16 @@ describe('vendored hub SDK', () => {
     expect(progressJs).toContain('ifVersion');
   });
 
-  it('content manifest matches SDK 0.13.0 after maps and sourceMappingURL are removed', () => {
+  // 0.16.0 / 0.16.1: the last save goes out from exit() itself, and a silent IndexedDB does not hold a reward.
+  it('has the before-exit hook and gives up on a silent IndexedDB', () => {
+    const live = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/live.js'), 'utf8');
+    const types = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/types.d.ts'), 'utf8');
+    expect(types).toContain('onBeforeExit?(callback: () => void): () => void;');
+    expect(live).toContain('STORAGE_SILENT_MS = 2000');
+    expect(live).toContain('needsAnswer: true');
+  });
+
+  it('content manifest matches SDK 0.16.1 after maps and sourceMappingURL are removed', () => {
     expect(REFERENCE_TARBALL_SHA256).toBe('634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a66328bd8d3371909681');
     const hash = contentManifestSha256(path.resolve('vendor/hub-sdk'));
     expect(hash).toBe(CONTENT_MANIFEST_SHA256);
