@@ -91,7 +91,8 @@ function buildWaterfallHollow(k,game,stage,labels) {
     kd.smogVent(-1,0,ST+60,{lift:6,gatedBox:k.gatedArea(-2.2,.2,14.5,17,ST+58.5,ST+61.5)});
     kd.platform(-1,6,ST+60,2.4,2.4);const from=game.tickets.list.length;kd.tixRing(-1,6.4,ST+60,.7,15);for(const tk of game.tickets.list.slice(from))tk.source='jackpot';
   }});
-  const lost=k.W(-3,.05,ST+28.5),kept=k.W(-1,.05,ST+66);
+  // The lily pads by the falls sink under him, so a lost round ends on the firm deck before the water.
+  const lost=k.W(0,1.65,ST+17),kept=k.W(-1,.05,ST+66);
   detour.round={start,back:lost.clone(),floorY,facing:k.yawAt(ST+30)};
   // The hollow sits behind the falls: the water roars at its mouth, and it has its own bed (§7).
   // The zone carries the hollow's height band, because the main path runs under it at the same s.
