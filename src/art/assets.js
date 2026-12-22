@@ -9,6 +9,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { drawFallback } from './fallbacks.js';
 import { placeholderFor } from './placeholders.js';
 import { BOOT_TEXTURES, BOOT_MODELS, LAZY, UNUSED } from './assetTiers.js';
+import { StallWatch } from './stallWatch.js';
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
 
@@ -17,8 +18,25 @@ function assetUrl(entry) {
 }
 
 // The model GLBs are meshopt-compressed with WebP textures (tools/optimize_glbs.mjs).
-function gltfLoader() {
-  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+function gltfLoader(manager) {
+  return new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+}
+
+/**
+ * A TextureLoader that can report progress, which an <img> download does not: with an onProgress it
+ * fetches the file first, then decodes the picture from memory. Without one it is the plain loader.
+ */
+class PictureLoader extends THREE.TextureLoader {
+  load(url, onLoad, onProgress, onError) {
+    if (!onProgress) return super.load(url, onLoad, undefined, onError);
+    const file = new THREE.FileLoader(this.manager).setResponseType('blob');
+    file.load(url, (blob) => {
+      const src = URL.createObjectURL(blob);
+      const done = (fn) => (v) => { URL.revokeObjectURL(src); fn?.(v); };
+      super.load(src, done(onLoad), undefined, done(onError));
+    }, onProgress, onError);
+    return null;
+  }
 }
 
 if (typeof document !== 'undefined') {
@@ -33,7 +51,13 @@ export class AssetStore {
     this.urls = new Map();
     this.glb = null;
     this.models = new Map();   // id -> normalized THREE.Group template (static item GLBs)
-    this.loader = new THREE.TextureLoader();
+    this.manager = new THREE.LoadingManager();
+    this.loader = new PictureLoader(this.manager);
+    // Boot and level loading wait for these downloads. One that stops answering counts as failed.
+    this._stall = new StallWatch(undefined, () => {
+      console.warn('[assets] a download stopped answering, using fallbacks');
+      this.manager.abort();
+    });
     this.placeholderLogs = new Set();
     this._failed = new Set(); // manifest files that did not load: the procedural fallback stands in
   }
@@ -45,10 +69,15 @@ export class AssetStore {
   }
 
   async _loadManifest() {
+    const request = new AbortController();
     try {
-      const r = await fetch(BASE + 'manifest.json', { cache: 'no-cache' });
-      if (r.ok) this.manifest = await r.json();
+      this.manifest = await this._stall.run(async (beat) => {
+        const r = await fetch(BASE + 'manifest.json', { cache: 'no-cache', signal: request.signal });
+        beat();
+        return r.ok ? r.json() : this.manifest;
+      });
     } catch (e) {
+      request.abort();
       console.warn('[assets] manifest missing, using fallbacks');
     }
     this.manifest.assets ||= {};
@@ -118,7 +147,7 @@ export class AssetStore {
   }
 
   async _loadModel(id, url) {
-    const gltf = await gltfLoader().loadAsync(url);
+    const gltf = await this._stall.run((beat) => gltfLoader(this.manager).loadAsync(url, beat));
     const root = gltf.scene;
     let skinned = false;
     root.traverse((o) => {
@@ -205,17 +234,21 @@ export class AssetStore {
     console.info(`[assets] ${id} uses placeholder ${from}`);
   }
 
-  _loadTex(id, url) {
-    return new Promise((resolve, reject) => {
-      this.loader.load(url, (t) => {
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 4;
-        this.textures.set(id, t);
-        this.urls.set(id, url);
-        this._loaded(id);
-        resolve(t);
-      }, undefined, () => { this._failed.add(id); this._loaded(id); reject(new Error('load fail ' + url)); });
-    });
+  async _loadTex(id, url) {
+    let t;
+    try {
+      t = await this._stall.run((beat) => new Promise((resolve, reject) => { this.loader.load(url, resolve, beat, reject); }));
+    } catch {
+      this._failed.add(id);
+      this._loaded(id);
+      throw new Error('load fail ' + url);
+    }
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    this.textures.set(id, t);
+    this.urls.set(id, url);
+    this._loaded(id);
+    return t;
   }
 
   // First use of a lazy picture as a texture: returned at once, its pixels arrive when loaded
@@ -256,7 +289,7 @@ export class AssetStore {
   async _loadGlb() {
     try {
       const entry = this._entry('nobu_glb') || { file: 'models/nobu.glb' };
-      const gltf = await gltfLoader().loadAsync(assetUrl(entry));
+      const gltf = await this._stall.run((beat) => gltfLoader(this.manager).loadAsync(assetUrl(entry), beat));
       this.glb = gltf;
     } catch (e) {
       console.warn('[assets] nobu.glb unavailable, using primitive Nobu');
