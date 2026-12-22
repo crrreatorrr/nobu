@@ -125,11 +125,13 @@ it('invalidates an old Queen evolve on real death before its checkpoint retry',a
  s.onPlayerDeath('fall');expect(boss.evolving).toBeNull();resolve();await change;expect(boss.active).toBe(false);
  game.toMap(5);const write=watchAfterExit(game);await flush(6000);assertNoLateEffect(game,write);
 });
-it.each(['victoryTimer','settleTimer','finalFade'])('retires defeated Queen at %s without stale settlement',async boundary=>{
+// B-01: the clear is settled at the last hit, so it outlives the quit; nothing may happen after it.
+it.each(['victoryTimer','settleTimer','finalFade'])('retires defeated Queen at %s with the clear kept and nothing settled later',async boundary=>{
  const{game,s,boss}=await liveBoss();const hold=deferred();boss.hp=1;boss.vulnerable=true;boss.hitCool=0;expect(boss.damage()).toBe(true);expect(boss.defeated).toBe(true);
  if(boundary==='settleTimer')await flush(2600);
  if(boundary==='finalFade'){game.ui.fade.mockReturnValueOnce(hold.promise);await flush(6200);}
- game.toMap(5);const write=watchAfterExit(game);hold.resolve();await flush(7000);assertRetired(game,s);assertNoLateEffect(game,write);
+ expect(save.data.beaten[5]).toBe(true);expect(hub.bank).toHaveBeenCalledTimes(1);
+ game.toMap(5);hub.bank.mockClear();const write=watchAfterExit(game);hold.resolve();await flush(7000);expect(s.disposed).toBe(true);expect(game.session).not.toBe(s);assertNoLateEffect(game,write);
 });
 it.each(['deathTimer','deathCard','deathFade'])('retires L5 death at %s before life deduction or stale respawn',async boundary=>{
  const{game,s}=fixture(),lives=save.data.lives,hold=deferred();s.onPlayerDeath('fall');

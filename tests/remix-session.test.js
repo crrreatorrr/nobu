@@ -51,9 +51,10 @@ it.each([{broken:false},{god:true}])('keeps a partial or sticky-God clear out of
  // A God-assisted clear sends no Hub Tickets (src/game/hubRewards.js); a partial clean one does.
  expect(hub.bank).toHaveBeenCalledTimes(options.god?0:1);expect(s.game.remixCleared.mock.calls[0][1].golden).toBe(false);
 });
-it('does not let a delayed boss callback award or change UI after quitting',async()=>{
+// C-03: the bone is saved at the last hit, so a quit keeps it; the retired callback adds nothing.
+it('keeps the won bone after quitting and does not let a delayed boss callback bank again or change UI',async()=>{
  vi.useFakeTimers();const s=fixture();await s.reachBossGate();s.onBossDefeated(s.boss);s.dispose();s.game.session=null;
- await vi.runAllTimersAsync();expect(hub.bank).not.toHaveBeenCalled();expect(s.game.remixCleared).not.toHaveBeenCalled();expect(save.data.remix[1]).toBeUndefined();
+ await vi.runAllTimersAsync();expect(hub.bank).toHaveBeenCalledOnce();expect(s.game.remixCleared).not.toHaveBeenCalled();expect(save.data.remix[1]).toEqual({golden:true});
 });
 it('routes the main L6 goal to remix completion and suppresses colored/warp progress',async()=>{
  vi.useFakeTimers();const s=fixture();s.level=6;s.def={...s.def,id:6,bonus:false};
@@ -77,7 +78,8 @@ it.each([1,5])('retains boss identity, epoch and stage ownership through Remix%i
  const oldStage=s.stage;s.stage=s.game.stage={...oldStage};expect(s._finishRemix()).toBe(false);
  s.stage=s.game.stage=oldStage;s._lifecycleEpoch=(s._lifecycleEpoch||0)+1;
  expect(s._finishRemix()).toBe(false);await vi.runAllTimersAsync();
- expect(hub.bank).not.toHaveBeenCalled();expect(s.game.remixCleared).not.toHaveBeenCalled();
+ expect(hub.bank).toHaveBeenCalledOnce(); // at the last hit (C-03)
+ expect(s.game.remixCleared).not.toHaveBeenCalled();
 });
 it('settles a retained live Queen Remix without original ending, medals or story progress',async()=>{
  vi.useFakeTimers();const s=fixture({level:5}),before=structuredClone(save.data);await s.reachBossGate();

@@ -135,7 +135,8 @@ it('does not build the boss arena after a quit at the gate', async () => {
   expect(game.state).toBe('map');
 });
 
-it('does not clear the level after a quit during the boss victory', async () => {
+// B-01: the clear itself was saved at the last hit; only the results screen must not follow.
+it('does not show the results after a quit during the boss victory, and keeps the clear', async () => {
   const { game, s } = fixture();
   const cleared = vi.spyOn(game, 'levelCleared');
   s.phase = 'boss';
@@ -147,7 +148,8 @@ it('does not clear the level after a quit during the boss victory', async () => 
   expect(cleared).not.toHaveBeenCalled();
   expect(audio.playMusic).not.toHaveBeenCalled();
   expect(game.state).toBe('map');
-  expect(save.data.beaten[1]).not.toBe(true);
+  expect(save.data.beaten[1]).toBe(true);
+  expect(hub.bank).toHaveBeenCalledTimes(1);
 });
 
 it('does not fire a secret warp after a quit', async () => {

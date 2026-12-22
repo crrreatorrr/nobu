@@ -46,7 +46,8 @@ function goalFixture(){
  s.breakablesTotal=2;s.dogsTotal=0;s.snack={raw:10,potential:10};s.levelTickets=9;s.attemptId='retired-l6';s.attemptDurable=true;
  return f;
 }
-it.each(['wait900','rain','finalFade'])('rejects a retired main goal at %s after actual pause-quit',async boundary=>{
+// B-01: the clear is saved and banked at the goal, so the quit keeps it; nothing is settled or shown after it.
+it.each(['wait900','rain','finalFade'])('keeps the clear of a main goal retired at %s after actual pause-quit, settled once',async boundary=>{
  const {game,s}=goalFixture();let release;
  if(boundary==='finalFade')game.ui.fade.mockImplementationOnce(()=>new Promise(r=>release=r));
  const done=s.reachGoal();
@@ -54,9 +55,9 @@ it.each(['wait900','rain','finalFade'])('rejects a retired main goal at %s after
  if(boundary==='finalFade'){await vi.advanceTimersByTimeAsync(2750);expect(release).toBeTypeOf('function');}
  const pressed=vi.spyOn(input,'pressed').mockImplementation(k=>k==='pause');game.updatePlay(.016);expect(game.state).toBe('pause');
  pressed.mockReturnValue(false);vi.spyOn(input,'confirmPressed').mockReturnValue(true);game.pauseSel=game._pauseItems().findIndex(i=>i.id==='leave');game.updatePause();game.pauseExitSel=game._pauseExitItems().findIndex(i=>i.id==='quit');game.updatePause();await Promise.resolve();await Promise.resolve();
- expect(game.state).toBe('map');expect(game.session).toBeNull();expect(save.data.beaten[6]).not.toBe(true);expect(hub.bank).not.toHaveBeenCalled();
+ expect(game.state).toBe('map');expect(game.session).toBeNull();expect(save.data.beaten[6]).toBe(true);expect(hub.bank).toHaveBeenCalledOnce();
  release?.();await vi.runAllTimersAsync();await done;
- expect(save.data.beaten[6]).not.toBe(true);expect(hub.bank).not.toHaveBeenCalled();expect(game.state).toBe('map');
+ expect(hub.bank).toHaveBeenCalledOnce();expect(game.completeMode).toBeUndefined();expect(game.state).toBe('map');
 });
 it('rejects direct Game settlement from a stale main-goal Session',()=>{
  const {game,s}=goalFixture();s._recordLevelStats();game.session=null;game.state='map';
@@ -68,7 +69,7 @@ it('does not show a retired Perfect banner or sound after the inner rain delay',
  game.toMap(6);game.ui.banner.mockClear();audio.play.mockClear();await vi.runAllTimersAsync();await done;
  expect(game.ui.banner).not.toHaveBeenCalledWith('PERFECT!',expect.anything(),expect.anything());
  expect(audio.play).not.toHaveBeenCalledWith('sfx_pickup_1up');
- expect(save.data.beaten[6]).not.toBe(true);expect(game.state).toBe('map');
+ expect(save.data.beaten[6]).toBe(true);expect(game.state).toBe('map');
 });
 
 it('resolves and removes active main-goal rain when the real map transition retires it',async()=>{
@@ -80,7 +81,7 @@ it('resolves and removes active main-goal rain when the real map transition reti
  expect(s.disposed).toBe(true);expect(s.rain).toBeNull();expect(drops.every(m=>m.parent===null)).toBe(true);
  await vi.runAllTimersAsync();await done;
  expect(game.ui.banner).not.toHaveBeenCalled();expect(audio.play).not.toHaveBeenCalled();
- expect(hub.bank).not.toHaveBeenCalled();expect(save.data.beaten[6]).not.toBe(true);expect(game.state).toBe('map');
+ expect(hub.bank).toHaveBeenCalledOnce();expect(save.data.beaten[6]).toBe(true);expect(game.state).toBe('map');
 });
 
 it('rejects deferred main-goal startup after actual pause-quit while Hub begin is pending',async()=>{

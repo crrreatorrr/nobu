@@ -23,6 +23,8 @@ function bossSession(attempt, bossKey) {
   session.attemptId = attempt.id;
   session.attemptDurable = true;
   session.def = { bossKey };
+  session.level = { bird: 1, cat: 2, cone: 3, titan: 4, queen: 5 }[bossKey]; // the win is settled at the defeat (B-01)
+  session.levelTickets = 0;
   session.projectiles = { clear() {} };
   session.game = {
     player: {

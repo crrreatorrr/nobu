@@ -20,7 +20,7 @@ import { Breakable } from '../entities/entity.js';
 import { Enemy } from '../entities/enemies.js';
 import { ConedDog } from '../entities/dogs.js';
 import { CrumblePlatform, CrackedFloor, CoconutRoller } from '../entities/props.js';
-import { FreezePack } from '../entities/secrets.js';
+import { FreezePack, TreatTray } from '../entities/secrets.js';
 import { Backpack, ZippedBackpack } from '../entities/breakables.js';
 import { LEVELS, levelDef, LEVEL_NAMES } from '../levels/registry.js';
 import { preloadVictory } from './victoryPreload.js';
@@ -39,6 +39,7 @@ import { DEATH_FLOW, DEATH_CLOCK_SEC, RESPAWN_INVULN_SEC } from '../config/diffi
 import { rand } from '../core/util.js';
 import { hub } from '../hub/hubBridge.js';
 import { Assets } from '../art/assets.js';
+import { settleClear } from './clearSettlement.js';
 import { bankAttempt, HUB_BOSSES, reportBossDefeat } from './hubRewards.js';
 import { COCONUT_CAP_PER_CLEAR, rawTicketsForWhole, wholeTicketsFromRaw } from '../config/tickets.js';
 import { TRIAL_TARGETS, trialMedal, fmtTime, trialLayout, trialVariant } from '../config/trials.js';
@@ -104,7 +105,11 @@ export class Session {
     this.collectedCoconuts = new Set();
     // The wallet's paid hundreds carry over (save.data.lifeLine): a hub sync that lowered the
     // wallet (a capped earn, a carry) is not a spend, so re-crossing that hundred pays no 1UP.
+    save.holdWallet(this);
     this.lifeLine = startingLifeLine(save.data);
+    this.pickupLives = 0;     // lives from 1UP pickups, not from Tickets (see _undoPickupLives)
+    this.cappedLines = new Set(); // paid hundreds that gave no life: already at 99
+    this.keptRounds = [];     // bonus rounds cleared this attempt: { tray, seq }
     this.stats = null;
     this.snack = { raw: 0, potential: 0 };
     this.freedIds = new Set();
@@ -277,7 +282,7 @@ export class Session {
     if (info.camera.fit) info.camera.fit.baseFov = g.camera.cam.fov; // the authored lens an arena fit works from
     g.camera.endCinematic();
     g.camera.snap(g.player);
-    this.cp = { pos: info.spawn.clone(), facing: info.facing, seq: this.seq, tickets: save.data.tickets, levelTickets: this.levelTickets, fieldRaw: this.fieldRaw, coconutRaw: this.coconutRaw, lifeLine: this.lifeLine || 0, snackRaw: this.snack.raw, freedIds: new Set(this.freedIds) };
+    this.cp = { pos: info.spawn.clone(), facing: info.facing, seq: this.seq, tickets: save.data.tickets, levelTickets: this.levelTickets, fieldRaw: this.fieldRaw, coconutRaw: this.coconutRaw, lifeLine: this.lifeLine || 0, pickupLives: this.pickupLives || 0, snackRaw: this.snack.raw, freedIds: new Set(this.freedIds) };
     this.deathsAtCp = 0;
   }
 
@@ -397,7 +402,7 @@ export class Session {
     audio.play('sfx_prop_boing');
     await g.ui.fade(1, 0.25);
     if (this.disposed || (R.onFoot && !current())) return;
-    this.bonusRound = { tray, R, rideConfig, seq: this.nextSeq(), tickets: save.data.tickets, levelTickets: this.levelTickets, fieldRaw: this.fieldRaw, coconutRaw: this.coconutRaw, lifeLine: this.lifeLine || 0, snackRaw: this.snack.raw, freedIds: new Set(this.freedIds) };
+    this.bonusRound = { tray, R, rideConfig, seq: this.nextSeq(), tickets: save.data.tickets, levelTickets: this.levelTickets, fieldRaw: this.fieldRaw, coconutRaw: this.coconutRaw, lifeLine: this.lifeLine || 0, pickupLives: this.pickupLives || 0, snackRaw: this.snack.raw, freedIds: new Set(this.freedIds) };
     if (rideConfig) p.setRide(null);
     p.spawnAt(R.start, R.facing);
     g.camera.snap(p);
@@ -429,6 +434,7 @@ export class Session {
       const lineBefore = this.lifeLine || 0;
       this.tickets.clearFlying();
       this._undoLifeLinesAbove(lineBefore);
+      this._undoPickupLives(B.pickupLives);
       save.data.tickets = B.tickets;
       this.levelTickets = B.levelTickets;
       this.fieldRaw = B.fieldRaw;
@@ -436,7 +442,10 @@ export class Session {
       this.freedIds = new Set(B.freedIds);
       this.coconutRaw = B.coconutRaw;
       this._pushHud();
-    } else B.tray.used = true;
+    } else {
+      B.tray.used = true;
+      (this.keptRounds ||= []).push({ tray: B.tray, seq: B.seq });
+    }
     audio.play(kept ? 'sfx_pickup_checkpoint' : 'sfx_checkpoint_lost');
     await g.ui.fade(1, 0.25);
     if (this.disposed || (B.R.onFoot && !current())) return;
@@ -450,6 +459,21 @@ export class Session {
     g.ui.banner(kept ? 'BONUS CLEAR!' : 'BONUS LOST', kept ? 'Haul kept!' : 'Try again, or carry on', 1.6);
     p.frozen = false;
     this.busy = false;
+  }
+  // A death ends the round and rolls back to the checkpoint, not to the round's entry.
+  _endBonusRoundOnDeath() {
+    const B = this.bonusRound;
+    if (!B) return;
+    this.bonusRound = null;
+    if (B.rideConfig) this.game.player.setRide(B.rideConfig);
+  }
+  // A round cleared after the checkpoint has its haul back in place, so it can be entered again.
+  _reopenBonusRounds(seq) {
+    const undone = (this.keptRounds || []).filter((round) => round.seq > seq);
+    if (!undone.length) return;
+    this.keptRounds = this.keptRounds.filter((round) => round.seq <= seq);
+    for (const { tray } of undone) if (tray) tray.used = false;
+    for (const e of this.stage.entities) if (e instanceof TreatTray && e.exit) e.used = false;
   }
   finishBonusRound() { if (this.bonusRound && !this.busy) this._leaveBonusRound(true); }
 
@@ -555,7 +579,11 @@ export class Session {
     this.deathsAtGate = this.deaths;
     this.busy = true;
     this._recordLevelStats();
-    if (this.remix) this.remixGate = remixGateResult(this.stats, { ...boneContext(this), godUsed: this.godUsed });
+    if (this.remix) {
+      this.remixGate = remixGateResult(this.stats, { ...boneContext(this), godUsed: this.godUsed });
+      this._remixClearReached = { stage, epoch };
+    }
+    this._settleWin(this.def.bonus ? 'bonus' : 'goal');
     g.player.frozen = true;
     audio.play('sfx_pickup_checkpoint');
     g.ui.banner('STAGE CLEAR!', this.def.name, 1.6);
@@ -566,7 +594,7 @@ export class Session {
     await this._fadeOut();
     if (abandoned()) return;
     g.player.setRide(null);
-    if (this.remix) { this._remixClearReached = { stage, epoch }; this._finishRemix(); }
+    if (this.remix) this._finishRemix();
     else if (this.def.bonus) g.bonusCleared(this);
     else g.goalLevelCleared(this);
   }
@@ -605,17 +633,30 @@ export class Session {
     return result;
   }
 
+  // The stage is won: its rewards are saved and banked now, the victory scene and results only show them.
+  _settleWin(kind) {
+    this.tickets?.clearFlying?.();
+    if (this.remix) this._settleRemix();
+    else settleClear(this, kind);
+  }
+
+  _settleRemix() {
+    if (this._remixResult) return this._remixResult;
+    this.godUsed ||= !!save.data.godMode || !!this.game.player.god;
+    const fresh = applyRemixResult(save.data, this.level, this.remixGate,
+      { ...boneContext(this), godUsed: this.godUsed, completed: true });
+    this._remixResult = { id: this.def.id, fresh, golden: !!save.data.remix?.[this.level]?.golden };
+    save.write();
+    bankAttempt(this);
+    return this._remixResult;
+  }
+
   _finishRemix() {
     if (!this.remix || !this.remixGate || !this._remixClearReached || this._remixCompleted || this.over ||
         !this._lifecycleCurrent(this.stage) ||
         (this._remixClearReached.stage && !this._lifecycleCurrent(this._remixClearReached.stage, this._remixClearReached.epoch))) return false;
     this._remixCompleted = true;
-    this.godUsed ||= !!save.data.godMode || !!this.game.player.god;
-    const fresh = applyRemixResult(save.data, this.level, this.remixGate,
-      { ...boneContext(this), godUsed: this.godUsed, completed: true });
-    save.write();
-    bankAttempt(this);
-    this.game.remixCleared(this, { id: this.def.id, fresh, golden: !!save.data.remix?.[this.level]?.golden });
+    this.game.remixCleared(this, this._settleRemix());
     return true;
   }
 
@@ -871,6 +912,7 @@ export class Session {
     if (this.remix) this._remixClearReached = { stage, epoch };
     this._awardBossMedals(boss);
     if (!this.remix && HUB_BOSSES.includes(this.def.bossKey)) reportBossDefeat(this);
+    this._settleWin('boss');
     this.busy = true;
     this.projectiles.clear();
     g.player.frozen = true;
@@ -989,7 +1031,10 @@ export class Session {
     while ((this.lifeLine || 0) < line) {
       this.lifeLine = (this.lifeLine || 0) + 1;
       if (this.cp) this.cp.lifeLine = Math.max(this.cp.lifeLine || 0, this.lifeLine);
+      const lives = save.data.lives, picked = this.pickupLives;
       this.addLife(1);
+      this.pickupLives = picked;
+      if (save.data.lives === lives) (this.cappedLines ||= new Set()).add(this.lifeLine);
     }
   }
 
@@ -997,14 +1042,27 @@ export class Session {
     const floor = Math.max(0, Math.floor(line));
     const current = this.lifeLine || 0;
     if (current > floor) {
-      this.addLife(floor - current);
+      let given = 0;
+      for (let paid = current; paid > floor; paid--) if (!this.cappedLines?.delete(paid)) given++;
+      if (given) this.addLife(-given);
       this._setLifeLine(floor);
     }
   }
 
+  // The 1UPs go back in place with the rollback. Where it costs no life (a trial, a boss fight, a
+  // lost bonus round) their lives go back too, or each retry would pay them again.
+  _undoPickupLives(kept = 0) {
+    const picked = (this.pickupLives || 0) - kept;
+    if (picked > 0) this.addLife(-picked);
+    this.pickupLives = kept;
+  }
+
   addLife(n) {
-    save.data.lives = Math.min(99, save.data.lives + n);
+    const before = save.data.lives;
+    save.data.lives = Math.min(99, before + n);
     this.game.ui.setHud('lives', save.data.lives);
+    if (n <= 0) return; // a rollback, not a 1UP
+    this.pickupLives = (this.pickupLives || 0) + save.data.lives - before;
     audio.play('sfx_pickup_1up');
     this.game.ui.banner('1UP!', '', 1);
   }
@@ -1052,7 +1110,7 @@ export class Session {
 
   checkpoint(pos, snacks) {
     this.chain.sphereGiven = false;
-    this.cp = { pos: pos.clone(), facing: this.game.player.facing, seq: this.seq, tickets: save.data.tickets, levelTickets: this.levelTickets, fieldRaw: this.fieldRaw, coconutRaw: this.coconutRaw, lifeLine: this.lifeLine || 0, snackRaw: this.snack.raw, freedIds: new Set(this.freedIds) };
+    this.cp = { pos: pos.clone(), facing: this.game.player.facing, seq: this.seq, tickets: save.data.tickets, levelTickets: this.levelTickets, fieldRaw: this.fieldRaw, coconutRaw: this.coconutRaw, lifeLine: this.lifeLine || 0, pickupLives: this.pickupLives || 0, snackRaw: this.snack.raw, freedIds: new Set(this.freedIds) };
     for (const entity of this.stage.entities) if (entity.kind !== 'mystery') entity.onCheckpoint?.();
     this.deathsAtCp = 0;
     this.game.feedback?.breadcrumb('checkpoint', { x: Math.round(pos.x), y: Math.round(pos.y), z: Math.round(pos.z) });
@@ -1136,6 +1194,7 @@ export class Session {
     const g = this.game;
     const cp = this.cp;
     this.deathsAtCp++;
+    this._reopenBonusRounds(cp.seq);
     // roll back everything broken/collected after the checkpoint
     for (const e of this.stage.entities) {
       if (e instanceof Breakable && e.broken && e.brokenSeq > cp.seq) e.restore();
@@ -1148,6 +1207,8 @@ export class Session {
     const lineBefore = this.lifeLine || 0;
     this.tickets.clearFlying();
     this._undoLifeLinesAbove(lineBefore);
+    if (this.trial || this.phase === 'boss') this._undoPickupLives(cp.pickupLives);
+    else this.pickupLives = cp.pickupLives || 0; // that death cost a life
     const restored = Number.isFinite(cp.lifeLine) ? cp.lifeLine : lineBefore;
     if ((this.lifeLine || 0) < restored) this._setLifeLine(restored);
     save.data.tickets = cp.tickets;
@@ -1159,6 +1220,7 @@ export class Session {
     this.projectiles.clear();
     g.fx.clear();
     g.player.spawnAt(cp.pos, cp.facing);
+    this._endBonusRoundOnDeath();
     audio.play('sfx_nobu_respawn');
     if (!this.trial && !this.def?.gauntlet) g.player.invulnT = RESPAWN_INVULN_SEC;
     if (g.player.ride) g.player.ride.speedK = 0;
@@ -1294,6 +1356,7 @@ export class Session {
 
   dispose() {
     this.disposed = true;
+    save.releaseWallet(this);
     this._retirePipelineTransitions();
     // Only what this session put up: a newer loading screen or dialogue has another token or owner.
     this.game.ui.cancelLoading?.(this._goalLoadingToken);

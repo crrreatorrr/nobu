@@ -30,10 +30,14 @@ function defeat(attempt, bossKey) {
     attemptId: attempt.id,
     attemptDurable: attempt.ok,
     def: { bossKey },
+    level: { bird: 1, cat: 2, cone: 3, titan: 4, queen: 5 }[bossKey], // the win is settled at the defeat (B-01)
+    levelTickets: 0,
     projectiles: { clear() {} },
     game: { player: {}, ui: { bossHp() {}, say: () => Promise.resolve() } },
   });
-  session.onBossDefeated({});
+  session.game.session = session; session.boss = {}; // the Queen's level only settles the live session's own boss
+  session.onBossDefeated(session.boss);
+  expect(session.busy).toBe(true); // the defeat was handled, not refused
   // Retire the session so the victory timers that follow the defeat do nothing.
   session.disposed = true;
 }

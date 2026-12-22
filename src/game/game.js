@@ -6,6 +6,7 @@ import { HINTS } from '../core/prompts.js';
 import { HITSTOP_MS, RUMBLE } from '../config/feedback.js';
 import { audio } from '../audio/audio.js';
 import { save, START_LIVES } from '../core/save.js';
+import { settleClear } from './clearSettlement.js';
 import { UI } from '../ui/ui.js';
 import { GameCamera } from '../camera/camera.js';
 import { Player, createNobuModel } from '../player/player.js';
@@ -26,18 +27,15 @@ import { LEVELS, MAP_ORDER, levelDef, isOpen } from '../levels/registry.js';
 import { RUSH_TEXT, MASTERY_TEXT, KENNEL_TEXT, REWARD_TEXT, BONE_TEXT, INTRO, RESCUE, ENDING, BETWEEN, TRIAL_TEXT, CHAPTER2, MAIN_UNLOCK_TEXT, QUEEN_ENDING, SECRET_ENDING, SECRET_ENDING_HINT, GAUNTLET_TEXT } from '../story/script.js';
 import { crashGuard } from '../core/crashGuard.js';
 import { hub, TICKETS_PER_VERSE, maxExchangeTickets } from '../hub/hubBridge.js';
-import { bankAttempt } from './hubRewards.js';
 import { hubVisitStarting } from '@metaverse/hub-sdk';
 
-import { applyRunResults, runBones, boneContext, savedBoard } from './bones.js';
-import { bankChain } from './rewards.js';
+import { runBones, boneContext, savedBoard } from './bones.js';
 import { nextGoal, savedGoalStats } from './hints.js';
 import { openCompleteTally, advanceCompleteTally } from './completeTally.js';
-import { noticeKennelMilestones, goodBoyPercent, secretEndingUnlocked, kennelUnlocks, totalDogs } from './progress.js';
+import { goodBoyPercent, secretEndingUnlocked, kennelUnlocks, totalDogs } from './progress.js';
 
 import { Kennel } from './kennel.js';
 import { kennelStatus, missingSecrets, selectedTint } from './kennelData.js';
-import { bankPerfect } from './mastery.js';
 import { trialTargetLine, eligibleTrialLine, bossMedalPanel, perfectPaw } from './masteryView.js';
 import { applyFurTint } from '../player/furTint.js';
 import { fullscreen } from '../ui/fullscreen.js';
@@ -76,22 +74,6 @@ function goalHint(game, id, stats = null) {
     hidden: def.hidden, bonus: def.bonus, trialAvailable: !!def.trial, god: !!(data.godMode || stats?.godUsed || (stats && String(game.session?.level) === String(id) && game.session.godUsed)),
     sniffer: kennelUnlocks(data, totalDogs(LEVELS)).includes('sniffer'),
   }, game.player?.abilities || {}, REWARD_TEXT).text;
-}
-
-function bankBoneResults(session, st) {
-  const ctx = boneContext(session, st.godUsed || session.godUsed || save.data.godMode);
-  if (ctx.trial || ctx.remix || ctx.rush) return [];
-  const d = save.data;
-  st.chainRecord = bankChain(d, session.level, st, ctx);
-  const fresh = applyRunResults(d, session.level, runBones(st, ctx), { bonus: (session.def || levelDef(session.level)).bonus });
-  for (const id of st.freedIds || []) {
-    const localId = id.startsWith(`${session.level}:`) ? id.slice(String(session.level).length + 1) : id;
-    if (Object.hasOwn((session.def || levelDef(session.level)).dogs || {}, localId)) d.dogsFreed[`${session.level}:${localId}`] = true;
-  }
-  if (Object.keys(d.dogsFreed).length) d.open.kennel = true;
-  st.perfectFresh = !(session.def || levelDef(session.level)).bonus && bankPerfect(d, session.level, st.perfectCandidate === true, ctx);
-  st.kennelFresh = noticeKennelMilestones(d, LEVELS);
-  return fresh;
 }
 
 const HITSTOP_CARRY = ['jump', 'bite', 'slide', 'bark', 'dash'];
@@ -1310,20 +1292,7 @@ export class Game {
     if (!current()) return false;
     this.ui?.clearTutorialQueue?.();
     if (session.remix) return session._finishRemix();
-    const n = levelDef(session.level).id;
-    const st = session.stats || { tickets: session.levelTickets, broken: 0, breakables: 0, dogs: 0, dogsTotal: 0 };
-    const d = save.data;
-    const fresh = bankBoneResults(session, st);
-    save.setBeaten(n);
-    d.unlocked = Math.max(d.unlocked, Math.min(3, n + 1));
-    for (let id = 1; id <= d.unlocked; id++) d.open[id] = true;
-    if (n === 1) d.open.ride = true;
-    if (n === 2) d.open.cave = true;
-    this._unlockMainChapters();
-    save.setBestDogs(n, st.dogs);
-    st.goldenEarned = save.boneOf(n);
-    save.write();
-    bankAttempt(session);
+    const { n, st, fresh } = settleClear(session, 'boss'); // saved since the last hit (clearSettlement.js)
     // rescue scene first, then the results screen
     this.playCutscene(RESCUE[n], () => { if (current()) this._showComplete(n, st, fresh); }, 'victory', isPipelineSession(session) ? current : null);
   }
@@ -1332,12 +1301,7 @@ export class Game {
     if (session.def?.goal && !session.def.bonus &&
       (session.disposed || this.session !== session || this.stage !== session.stage)) return false;
     if (session.remix) return session._finishRemix();
-    const n = session.level, st = session.stats;
-    save.setBeaten(n); save.setBestDogs(n, st.dogs);
-    this._unlockMainChapters();
-    const fresh = bankBoneResults(session, st);
-    save.write();
-    bankAttempt(session);
+    const { n, st, fresh } = settleClear(session, 'goal');
     this._showComplete(n, st, fresh);
   }
 
@@ -1403,16 +1367,7 @@ export class Game {
   }
 
   bonusCleared(session) {
-    const n = session.level;
-    const st = session.stats || { tickets: session.levelTickets, broken: 0, breakables: 0, dogs: 0, dogsTotal: 0 };
-    const d = save.data;
-    const fresh = bankBoneResults(session, st);
-    save.setBestDogs(n, st.dogs);
-    d.bonus ||= {};
-    d.bonus[n] = { beaten: true, best: Math.max(d.bonus[n]?.best || 0, st.tickets) };
-    d.open[n] = true;
-    save.write();
-    bankAttempt(session);
+    const { n, st, fresh } = settleClear(session, 'bonus');
     if (BONUS_CLEAR_NOBU[n]) this.ui?.banner?.('NOBU', BONUS_CLEAR_NOBU[n], 2.2);
     this._showComplete(n, st, fresh, true);
   }

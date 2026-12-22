@@ -24,7 +24,7 @@ it('opens the actual Rapids after Titan while retaining the campaign order and Q
   expect(levelDef(6).hidden).toEqual({section:'Pump House',move:'dust'});
 });
 
-it('ends the real main-goal session after its rain and banks its gate snapshot and opens the shipped Pipeline',async()=>{
+it('ends the real main-goal session after its rain, with its gate snapshot banked first, and opens the shipped Pipeline',async()=>{
   vi.useFakeTimers();
   const order=[],noop=()=>{};
   vi.spyOn(hub,'bank').mockImplementation(async()=>{order.push('bank');});
@@ -40,7 +40,7 @@ it('ends the real main-goal session after its rain and banks its gate snapshot a
   vi.spyOn(s,'_recordLevelStats').mockImplementation(()=>{order.push('snapshot');});
   vi.spyOn(s,'_missedRain').mockImplementation(async()=>{order.push('rain');});
   const end=s.reachGoal();await vi.runAllTimersAsync();await end;
-  expect(order).toEqual(['snapshot','rain','fade','bank']);
+  expect(order).toEqual(['snapshot','bank','rain','fade']); // banked at the goal, so leaving in the rain loses nothing (B-01)
   expect(save.beatenOf(6)).toBe(true);
   expect(save.data.open[5]).toBe(true);
   expect(save.data.boneBoard[6]).toMatchObject({golden:true,goodBoy:true,hidden:true,snack:3});
