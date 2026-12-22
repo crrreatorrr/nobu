@@ -22,6 +22,7 @@
 .trail-planks .trail-row:disabled { filter: grayscale(.8) brightness(.75); }
 .trail-row small { display: block; font: 600 12px/1.3 system-ui, sans-serif; text-transform: none; }
 .trail-hint { width: fit-content; margin: 0 auto; padding: 6px 12px; border-radius: 3px; color: #fff5d5; background: #302519e8; font: 600 13px/1.3 system-ui, sans-serif; }
+.touch-note { margin-block: 8px 0; text-align: center; }
 .screen.trail-paper { background: linear-gradient(#221c19aa, #19140ec7), url('/assets/backgrounds/trail-junction.webp') center 54% / cover; }
 .trail-book { box-sizing: border-box; display: flex; flex-direction: column; width: min(760px, 100%); max-height: 100%; min-height: min(300px, 92%); color: var(--ink-brown); background: repeating-linear-gradient(1deg,transparent 0 7px,#a67d3e08 8px), linear-gradient(90deg, #ddc898 0 1%, #efdfb7 3%, #f3e6c5 48%, #ddc99c 50%, #f6e8c6 51%, #ebd7af 100%); border: 7px solid #64492d; border-left: 17px solid #544126; border-radius: 7px 14px 10px 7px; box-shadow: inset 0 0 0 2px #a98e5d, 2px 3px 0 #b59867, 4px 6px 0 #725637, 8px 15px 30px #100c0970; overflow: hidden; }
 .trail-book header { padding: clamp(13px, 3vh, 27px) clamp(16px, 3vw, 32px) 12px; border-bottom: 1px dashed #ac8e61; flex: none; }

@@ -34,6 +34,7 @@ export class ControlsScreen {
     ];
     this.row = 0;
     this.col = 0;
+    this.nudge = 1; // which dead zone arrow has the focus
     this.listening = null; // { device, action, slot, t, code? }
     this.msg = '';
     this.closed = false;
@@ -157,7 +158,7 @@ export class ControlsScreen {
     const r = this.rows[this.row];
     if (r.kind === 'bind') this.listen(r.action, this.col);
     else if (r.kind === 'vibration') this.toggleVibration();
-    else if (r.kind === 'deadzone') this.nudgeDeadzone(1);
+    else if (r.kind === 'deadzone') this.nudgeDeadzone(this.nudge);
     else if (r.kind === 'reset') { this.resetChoice = 0; this.draw(); }
     else if (r.kind === 'back') this.close();
   }
@@ -179,7 +180,7 @@ export class ControlsScreen {
       return;
     }
     const n = this.rows.length;
-    if (up || down) { this.row = (this.row + (down ? 1 : -1) + n) % n; this.msg = ''; this.audio?.play?.('ui_move'); this.draw(); }
+    if (up || down) { this.row = (this.row + (down ? 1 : -1) + n) % n; this.msg = ''; this.nudge = 1; this.audio?.play?.('ui_move'); this.draw(); }
     const r = this.rows[this.row];
     if (left || right) {
       const d = right ? 1 : -1;
@@ -209,7 +210,8 @@ export class ControlsScreen {
     if (r.kind === 'bind' && !cell) { this.draw(); return true; }
     if (r.kind === 'deadzone') {
       const nudge = e.target.closest('[data-ctl-nudge]');
-      this.nudgeDeadzone(nudge ? Number(nudge.dataset.ctlNudge) : 1);
+      this.nudge = nudge ? Number(nudge.dataset.ctlNudge) : 1;
+      this.nudgeDeadzone(this.nudge);
       return true;
     }
     this.activate();
@@ -225,20 +227,21 @@ export class ControlsScreen {
     const sel = ri === this.row && col === this.col;
     const waiting = sel && this.listening;
     const text = waiting ? (device === 'keys' ? 'PRESS A KEY…' : 'PRESS A BUTTON…') : `${esc(label)}${extra}`;
-    return `<div class="ctl-cell${sel ? ' sel' : ''}${waiting ? ' wait' : ''}${list[slot] === undefined ? ' empty' : ''}" data-ctl-col="${col}">${text}</div>`;
+    const name = `${actionLabel(r.action)}, ${COLS[col].head}: ${list[slot] === undefined ? 'none' : label}`;
+    return `<button type="button" class="ctl-cell${sel ? ' sel' : ''}${waiting ? ' wait' : ''}${list[slot] === undefined ? ' empty' : ''}" data-ctl-col="${col}"${waiting ? '' : ` aria-label="${esc(name)}"`}>${text}</button>`;
   }
 
   html() {
     const rows = this.rows.map((r, ri) => {
       const sel = ri === this.row ? ' sel' : '';
       if (r.kind === 'bind') return `<div class="ctl-row${sel}" data-ctl-row="${ri}"><div class="ctl-name">${esc(actionLabel(r.action))}</div>${COLS.map((_, c) => this._cell(r, c, ri)).join('')}</div>`;
-      if (r.kind === 'vibration') return `<div class="ctl-row ctl-wide${sel}" data-ctl-row="${ri}"><div class="ctl-name">VIBRATION</div><div class="ctl-value">${this.save.data.rumble === false ? 'OFF' : 'ON'}</div></div>`;
+      if (r.kind === 'vibration') return `<button type="button" class="ctl-row ctl-wide${sel}" data-ctl-row="${ri}"><span class="ctl-name">VIBRATION</span><span class="ctl-value">${this.save.data.rumble === false ? 'OFF' : 'ON'}</span></button>`;
       if (r.kind === 'deadzone') {
         const dz = this.controls.leftDeadzone;
-        return `<div class="ctl-row ctl-wide${sel}" data-ctl-row="${ri}"><div class="ctl-name">LEFT STICK DEAD ZONE</div><div class="ctl-value"><span data-ctl-nudge="-1">◀</span> ${dz.toFixed(2)} <span data-ctl-nudge="1">▶</span><span class="ctl-bar"><span style="width:${Math.round(dz / 0.5 * 100)}%"></span></span></div></div>`;
+        return `<div class="ctl-row ctl-wide${sel}" data-ctl-row="${ri}"><div class="ctl-name">LEFT STICK DEAD ZONE</div><div class="ctl-value"><button type="button" data-ctl-nudge="-1" aria-label="Smaller dead zone">◀</button> ${dz.toFixed(2)} <button type="button" data-ctl-nudge="1" aria-label="Larger dead zone">▶</button><span class="ctl-bar"><span style="width:${Math.round(dz / 0.5 * 100)}%"></span></span></div></div>`;
       }
-      if (r.kind === 'reset') return `<div class="ctl-row ctl-wide ctl-action${sel}" data-ctl-row="${ri}"><div class="ctl-name">RESET TO DEFAULTS</div></div>`;
-      return `<div class="ctl-row ctl-wide ctl-action${sel}" data-ctl-row="${ri}"><div class="ctl-name">BACK</div></div>`;
+      if (r.kind === 'reset') return `<button type="button" class="ctl-row ctl-wide ctl-action${sel}" data-ctl-row="${ri}"><span class="ctl-name">RESET TO DEFAULTS</span></button>`;
+      return `<button type="button" class="ctl-row ctl-wide ctl-action${sel}" data-ctl-row="${ri}"><span class="ctl-name">BACK</span></button>`;
     }).join('');
     const pad = this.input.lastDevice === 'pad';
     const l = this.listening;
@@ -257,18 +260,40 @@ export class ControlsScreen {
     </div>`;
   }
 
+  /** Focus and selection are one thing: Tab moves the selection, and the arrows move the focus. */
+  _syncFocus() {
+    const list = this.ui.modal?.querySelector?.('.ctl-list');
+    if (!list) return;
+    for (const el of list.querySelectorAll('button')) {
+      const row = el.closest('[data-ctl-row]');
+      el.onfocus = () => {
+        this.row = Number(row.dataset.ctlRow);
+        if (el.dataset.ctlCol) this.col = Number(el.dataset.ctlCol);
+        this.nudge = Number(el.dataset.ctlNudge || 1);
+        for (const other of list.querySelectorAll('.sel')) other.classList.remove('sel');
+        row.classList.add('sel');
+        el.classList.toggle('sel', el === row || !!el.dataset.ctlCol);
+      };
+      // update() reads Enter and Space itself; the button's own click would act a second time.
+      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); };
+    }
+    const row = list.querySelector('.ctl-row.sel');
+    (row?.querySelector('.ctl-cell.sel') || row?.querySelector(`[data-ctl-nudge="${this.nudge}"]`) || row)?.focus?.({ preventScroll: true });
+  }
+
   draw() {
     if (this.closed) return;
     if (this.resetChoice != null) {
       const choices = ['Keep my bindings', 'Restore defaults'].map((label,i) =>
         `<button type="button" class="trail-row" data-reset-choice="${i}">${label}</button>`).join('');
-      this.ui.setModal(`<section class="trail-book"><header><span>CONTROLLER BINDINGS</span><h1>Restore defaults?</h1></header><div class="trail-leaf"><div class="trail-rows">${choices}</div></div><footer>This replaces your keyboard and controller bindings and restores the default stick dead zone.</footer></section>`, 'trail-paper', {raw:true});
+      this.ui.setModal(`<section class="trail-book"><header><span>CONTROLLER SETTINGS</span><h1>Restore defaults?</h1></header><div class="trail-leaf"><div class="trail-rows">${choices}</div></div><footer>This replaces your keyboard and controller bindings and restores the default stick dead zone.</footer></section>`, 'trail-paper', {raw:true});
       const buttons = this.ui.modal?.querySelectorAll?.('[data-reset-choice]') || [];
       for (const button of buttons) button.onfocus = () => { this.resetChoice = Number(button.dataset.resetChoice); };
       buttons[this.resetChoice]?.focus();
       return;
     }
     this.ui.setModal(this.html(), 'controls-screen', { raw: true });
+    this._syncFocus();
     // Keep the selected row in view inside the list (never scroll the page).
     const list = this.ui.modal?.querySelector?.('.ctl-list');
     const sel = list?.querySelector?.('.ctl-row.sel');
