@@ -708,6 +708,17 @@ export class Game {
     return true;
   }
 
+  /** The ending of a boss beaten earlier, when the player left before it: it plays on the next map visit. */
+  _playOwedEnding() {
+    const credits = () => this.toCredits();
+    if (!save.data.finished && save.beatenOf(3)) { this.playCutscene(ENDING, credits, 'victory'); return true; }
+    if (!save.data.seenFinale && save.beatenOf(5) && levelDef(5)?.shipped) {
+      if (!this._trySecretEnding(credits)) this.playCutscene(QUEEN_ENDING, credits, 'victory');
+      return true;
+    }
+    return false;
+  }
+
   _unlockMainChapters() {
     const fresh = unlockFollowingMain(save.data, LEVELS);
     this._pendingMainUnlocks = [...new Set([...(this._pendingMainUnlocks || []), ...fresh])];
@@ -725,6 +736,7 @@ export class Game {
     this.session = null; this.ui.godTally?.(null);
     sel = levelDef(sel)?.gauntlet ? levelDef(sel).host : sel;
     if (!fromRemix) this._unlockMainChapters();
+    if (!fromRemix && this._playOwedEnding()) return;
     if (!fromRemix && levelDef(4)?.shipped && save.data.finished && !save.data.seenCh2) {
       this.playCutscene(CHAPTER2, () => { save.data.seenCh2 = true; save.write(); this.toMap(4); });
       return;
@@ -1597,6 +1609,7 @@ export class Game {
   toCredits() {
     this.state = 'credits';
     save.data.finished = true;
+    if (save.beatenOf(5)) save.data.seenFinale = true;
     save.write();
     this._refreshTitleNobu();
     this.titleScene.background = Assets.tex('story_ending');

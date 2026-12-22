@@ -114,7 +114,8 @@ export const MENU_METHODS = {
 
   /**
    * Leaving a results screen early skips what follows it (dialogue, the ending, the credits). The
-   * save is already written by then, except the "finished" flag the credits set, which opens Chapter 2.
+   * save is already written by then, except the flags the credits set: "finished", which opens
+   * Chapter 2, and "seenFinale".
    */
   _leaveResults() {
     const next = this.completeNext;
@@ -122,7 +123,11 @@ export const MENU_METHODS = {
     if (this.ui?.screen?.style) this.ui.screen.style.background = '';
     if (!next || next.bonus) return;
     const n = next.n;
-    if (n === 3 || (n === 5 && levelDef(5)?.shipped) || isFinalStoryLevel(n, LEVELS)) { save.data.finished = true; save.write(); }
+    if (n === 3 || (n === 5 && levelDef(5)?.shipped) || isFinalStoryLevel(n, LEVELS)) {
+      save.data.finished = true;
+      if (n === 5) save.data.seenFinale = true;
+      save.write();
+    }
   },
 
   // ---------------- controller settings ----------------

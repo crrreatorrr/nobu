@@ -69,7 +69,7 @@ it('ignores a stale death entry and a previous stage retry within a live Remix S
 });
 it('retires an actual registered G1 death retry through the real Game map-quit path',async()=>{
  const {game,s}=fixture(false,'g1');expect(s.def.id).toBe('g1');expect(s.stage.gauntletInfo).toBeTruthy();
- game.player.die('fall');Object.assign(game,{_unlockMainChapters:vi.fn(),_trySecretEnding:()=>false,_drawMap:vi.fn()});
+ game.player.die('fall');Object.assign(game,{_unlockMainChapters:vi.fn(),_playOwedEnding:()=>false,_trySecretEnding:()=>false,_drawMap:vi.fn()});
  Game.prototype.toMap.call(game,1);expect(s.disposed).toBe(true);expect(game.session).toBeNull();
  save.data.tickets=123;save.data.lives=7;game.player.pos.set(100,10,100);game.ui.deathCard.mockClear();
  await vi.advanceTimersByTimeAsync(3000);s.respawn();

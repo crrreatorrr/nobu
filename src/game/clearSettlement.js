@@ -7,7 +7,7 @@ import { boneContext, runBones, applyRunResults } from './bones.js';
 import { bankChain } from './rewards.js';
 import { bankPerfect } from './mastery.js';
 import { noticeKennelMilestones } from './progress.js';
-import { isFinalStoryLevel, unlockFollowingMain } from './mainProgression.js';
+import { unlockFollowingMain } from './mainProgression.js';
 import { bankAttempt } from './hubRewards.js';
 
 function bankBoneResults(session, st) {
@@ -48,8 +48,8 @@ export function settleClear(session, kind) {
       if (n === 1) d.open.ride = true;
       if (n === 2) d.open.cave = true;
       st.goldenEarned = save.boneOf(n);
-      // Usually set by the credits: it opens Chapter 2, also for a player who leaves before them.
-      if (n === 3 || isFinalStoryLevel(n, LEVELS)) d.finished = true;
+      // `finished` and `seenFinale` wait for the credits: a player who leaves now still gets the
+      // ending, on the next map visit (Game._playOwedEnding).
     }
     // The game announces the new chapters on the next map visit.
     if (session.game?._unlockMainChapters) session.game._unlockMainChapters();

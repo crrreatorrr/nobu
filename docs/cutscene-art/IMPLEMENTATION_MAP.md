@@ -12,6 +12,7 @@ Save keys, for the person wiring this later:
 - `seenIntro` — intro comic finished.
 - `finished` — credits reached. Together with level 4 shipped, queues Chapter 2.
 - `seenCh2` — Chapter 2 comic finished.
+- `seenFinale` — credits reached after the Queen. Until then her ending plays on the next map visit.
 - `secretSeen` — true ending finished.
 - `heardVoice` — the Cone fight’s one banner has been scheduled.
 - `kennel.goldenSeen` — the 54-dog card has been closed.
