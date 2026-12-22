@@ -19,7 +19,7 @@ import { MOON_JUMP, advanceMoonCharge, cancelMoonCharge } from './moonJump.js';
 import { createGodTally, tickGodTally, countGodHit } from '../game/godTally.js';
 export { MOON_JUMP } from './moonJump.js';
 
-import { TUNING } from '../config/movement.js';
+import { TUNING, liftFor } from '../config/movement.js';
 export { TUNING } from '../config/movement.js';
 // New reward-move constants; existing shared movement tuning is unchanged.
 export const DUST_DASH = Object.freeze({ speed: 20, time: 0.22, cooldown: 0.8, slideRemaining: 0.15 });
@@ -385,10 +385,12 @@ export class Player {
     }
 
     // ---- gravity (with a little hang time at the apex while jump is held) ----
+    let falling = null, lift = 0;
     if (this.mode !== 'flop' && !(this.airDashT > 0) && !this.dustDashing) {
       let g = T.GRAVITY * (this.vel.y < 0 ? T.FALL_MULT : 1);
       if (!grounded && input.held('jump') && Math.abs(this.vel.y) < 2.2 && !this.jumpCut) g *= 0.55;
       this.vel.y = Math.max(-T.MAX_FALL, this.vel.y - g * dt);
+      falling = this.vel.y; lift = liftFor(g, dt);
     }
     if (this.airDashT > 0) this.vel.y = 0;
     if (grounded || this.mode !== 'normal' || !input.held('jump')) this.glideOn = false;
@@ -414,6 +416,8 @@ export class Player {
 
     applyBossFling(this, dt);
     // ---- physics (substeps keep thin platforms solid at fall speed) ----
+    // Only a free fall is corrected: not a glide, a dash, a boss fling or the fastest fall.
+    this.body.lift = this.vel.y === falling && falling > -T.MAX_FALL ? lift : 0;
     this.prevY = this.pos.y;
     const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
     const h = dt / steps;

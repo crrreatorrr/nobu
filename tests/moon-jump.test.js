@@ -166,8 +166,8 @@ it('allows the earned move in trials and keeps its launch-height advantage in re
     tick(f);
     high = Math.max(high, f.p.pos.y);
   }
-  expect(high).toBeGreaterThan(4.8);
-  expect(high).toBeLessThan(5.1);
+  // 4.7425 m is the tuned height at 60 fps. This test steps at 120 fps, which used to add 9 cm (L-01).
+  expect(Math.abs(high - 4.7425)).toBeLessThan(0.03);
 });
 it('measures real normal/Crown/Moon apexes and retains the extra jump after Moon launch', () => {
   const peak = (moon, crown) => {
