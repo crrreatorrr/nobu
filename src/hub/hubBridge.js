@@ -993,7 +993,7 @@ class HubBridge {
     if (live && account.balance != null) this.serverBalance = account.balance;
     if (applyBalance && live && account.balance != null) {
       const changed = save.data.tickets !== account.balance;
-      save.data.tickets = account.balance;
+      save.setTickets(account.balance);
       save.write();
       if (changed) this._notifyBalance();
     }
@@ -1733,7 +1733,7 @@ class HubBridge {
     if (!wrote) return;
     if (first) {
       if (norm.wallet != null) {
-        save.data.tickets = norm.wallet;
+        save.setTickets(norm.wallet);
         this.serverBalance = norm.wallet;
       } else if (norm.debited != null) {
         const debited = Math.max(0, Math.floor(Number(norm.debited) || 0));

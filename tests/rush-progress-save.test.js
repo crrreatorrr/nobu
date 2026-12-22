@@ -19,11 +19,12 @@ it.each([3, 123])('refreshes another tab’s durable wallet %i while keeping the
   expect(disk(LOCAL_KEY).tickets).toBe(spent);
   expect(disk(PROGRESS_KEY).rush).toEqual({ clear: true, noHit: true, bestMs: 10000 });
 });
-it('keeps legacy write semantics unchanged when progressOnly is absent', () => {
+// E-01: this used to expect 77, a tab with nothing new of its own undoing what the other one spent.
+it('a plain write keeps what another tab spent', () => {
   save.data.tickets = 77; save.write(); otherTab.load();
   otherTab.data.tickets = 3; otherTab.write();
   save.write();
-  expect(disk(LOCAL_KEY).tickets).toBe(77);
+  expect(disk(LOCAL_KEY).tickets).toBe(3);
 });
 it('still merges monotone progress when progressOnly is requested', () => {
   otherTab.data.tickets = 9; otherTab.data.beaten[4] = true; otherTab.write();
