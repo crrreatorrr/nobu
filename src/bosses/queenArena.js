@@ -56,6 +56,9 @@ export class QueenCandle extends CandlePillar {
   }
 }
 
+// How far Nobu may shift on his respawn spot before the ring starts to crumble under him.
+const FOOTING_R = 1.2;
+
 export class QueenRing extends Entity {
   constructor(stage) {
     super(stage, 0, 0, 0);
@@ -80,8 +83,9 @@ export class QueenRing extends Entity {
     if (queenHazardsPaused(this.game)) return;
     const p = this.player;
     this.hotT = Math.max(0, this.hotT - dt);
+    const held = this.holding(p);
     for (const tile of this.tiles) {
-      if (this.crumble && !tile.elapsed && p.body.ground === tile.solid && p.body.grounded)
+      if (this.crumble && !held && !tile.elapsed && p.body.ground === tile.solid && p.body.grounded)
         tile.elapsed = Number.EPSILON;
       if (tile.elapsed) {
         tile.elapsed += dt;
@@ -103,9 +107,24 @@ export class QueenRing extends Entity {
       if (this.hotT > 0 && p.body.ground === tile.solid && p.body.grounded) p.hurt('angel', p.pos.x, p.pos.z);
     }
   }
+  // Nobu respawns on this ring, so the floor waits until he leaves the spot he first stands on.
+  holdFooting() {
+    this.hold = true;
+    this.footing = null;
+  }
+  holding(p) {
+    if (!this.hold) return false;
+    if (p.body.grounded) {
+      if (this.tiles.some((t) => t.solid === p.body.ground)) this.footing ||= p.pos.clone();
+      else this.hold = false; // already on a candle
+    }
+    if (this.footing && Math.hypot(p.pos.x - this.footing.x, p.pos.z - this.footing.z) > FOOTING_R) this.hold = false;
+    return this.hold;
+  }
   reset() {
     this.hotT = 0;
     this.crumble = false;
+    this.hold = false;
     for (const t of this.tiles) {
       t.elapsed = 0;
       t.solid.enabled = true;
@@ -167,11 +186,13 @@ export class QueenArena extends Entity {
       Object.values(this.tickerTextures)
     );
   }
-  nearest(position, { outer = false, inner = false } = {}) {
+  // standing: leave out pillars a Market Crash is sinking (it never takes all four inner ones)
+  nearest(position, { outer = false, inner = false, standing = false } = {}) {
     let best = null,
       distance = Infinity;
     for (const p of this.pillars) {
       if ((outer && p.inner) || (inner && !p.inner)) continue;
+      if (standing && this.crash?.pillars.includes(p)) continue;
       const d = (p.pos.x - position.x) ** 2 + (p.pos.z - position.z) ** 2;
       if (d < distance) {
         distance = d;

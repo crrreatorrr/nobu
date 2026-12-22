@@ -40,6 +40,7 @@ function geos() {
     cyl: new THREE.CylinderGeometry(1, 1, 1, 10), cone: new THREE.ConeGeometry(1, 1, 8), box: new THREE.BoxGeometry(1, 1, 1),
     torusTail: new THREE.TorusGeometry(0.3, 0.16, 8, 14, Math.PI * 1.4),
     vetCone: new THREE.CylinderGeometry(0.5, 0.16, 0.5, 16, 1, true),
+    rotorBlur: new THREE.CircleGeometry(0.55, 20),
   });
   return G;
 }
@@ -447,7 +448,7 @@ export class ConeDrone extends Enemy {
     this.setBox(0.9, 1.0, 0.9, -0.45);
     if (this.useModel('model_cone_drone', 1.25, -0.65)) {
       // keep a spinning prop blur on top of the model
-      const blur = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
+      const blur = new THREE.Mesh(geos().rotorBlur, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
       blur.rotation.x = -Math.PI / 2; blur.position.y = 0.62; blur.userData.noShadow = true;
       this.model.add(blur);
       this.blur = blur;

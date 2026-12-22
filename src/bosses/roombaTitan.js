@@ -10,6 +10,7 @@ import { TUNING } from '../config/movement.js';
 import { moveBody } from '../world/physics.js';
 import { TITAN_STAGE_POWERS, TITAN_FLOP_HINT } from '../story/script.js';
 import { startBossFling } from '../player/bossFling.js';
+import { summon } from '../world/release.js';
 
 export const TITAN_PLANS = Object.freeze({
   1: ['patrol', 'charge', 'cable', 'chain', 'patrol', 'charge', 'cable', 'chain'],
@@ -414,7 +415,8 @@ export class RoombaTitan extends Boss {
     this.minions = this.minions.filter((m) => !m.dead);
     for (let i = 0; i < count && this.minions.length < 3; i++) {
       const a = (this.minions.length / 3) * Math.PI * 2;
-      const m = this.stage.add(
+      const m = summon(
+        this.stage,
         new TitanVacuum(
           this.stage,
           this.pos.x + Math.cos(a) * (this.radius + 1),

@@ -589,13 +589,18 @@ export function placeShadow(shadow, world, x, y, z) {
 
 // ---------- Text sprite (countdowns, labels) ----------
 const textCache = new Map();
-export function textTexture(text, { color = '#ffd23f', stroke = '#1a0a24', size = 128, font = 'Luckiest Guy, Arial Black, sans-serif', w = 128, h = 128 } = {}) {
-  const key = [text, color, stroke, size, w, h].join('|');
+export function textTexture(text, { color = '#ffd23f', stroke = '#1a0a24', size = 128, font = 'Luckiest Guy, Arial Black, sans-serif', w = 128, h = 128, fit = false } = {}) {
+  const key = [text, color, stroke, size, w, h, fit].join('|');
   if (textCache.has(key)) return textCache.get(key);
   const t = canvasTex(w, h, (g) => {
     g.font = `${size * 0.8}px ${font}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
+    // fit: a fallback font can be wider than the canvas
+    if (fit) {
+      const room = w - size * 0.24, wide = g.measureText(text).width;
+      if (wide > room) g.font = `${size * 0.8 * room / wide}px ${font}`;
+    }
     g.lineWidth = size * 0.12;
     g.strokeStyle = stroke;
     g.lineJoin = 'round';

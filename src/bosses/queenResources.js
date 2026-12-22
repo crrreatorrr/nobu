@@ -9,10 +9,11 @@ export function queenCleanup(stage, cleanup) {
   const once = () => {
     if (!disposed) {
       disposed = true;
+      release();
       cleanup();
     }
   };
-  onCatStageDispose(stage, once);
+  const release = onCatStageDispose(stage, once);
   return once;
 }
 

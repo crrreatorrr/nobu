@@ -6,6 +6,7 @@ import { Glowworm } from '../entities/glowworm.js';
 import { toon } from '../player/nobuPrims.js';
 import { arenaImpact } from './arenaArt.js';
 import { Assets } from '../art/assets.js';
+import { own, summon } from '../world/release.js';
 import { audio } from '../audio/audio.js';
 
 export const TITAN_PILLARS = Object.freeze(
@@ -31,7 +32,7 @@ export class TitanBlock extends Entity {
     this.interactive = false;
     this.dimensions = { w, h, d };
     const wood = stage.theme?.bossInk ? Assets.tiled(stage.theme.wall) : null;
-    const geo = new THREE.BoxGeometry(w, h, d);
+    const geo = own(new THREE.BoxGeometry(w, h, d));
     if (wood) {
       const { uv, normal } = geo.attributes;
       for (let i = 0; i < uv.count; i++) {
@@ -221,7 +222,7 @@ export class TitanArena extends Entity {
     this.lumi.sleep(true);
   }
   addLeg(x, z) {
-    const leg = this.stage.add(new TitanBlock(this.stage, x, z, 1.2, 6, 1.2));
+    const leg = summon(this.stage, new TitanBlock(this.stage, x, z, 1.2, 6, 1.2));
     leg.life = 2;
     this.legs.push(leg);
     return leg;

@@ -475,6 +475,7 @@ export class Rug extends Breakable {
     this.mesh = new THREE.Mesh(rugParts.geo, [side, side, top, side, side, side]);
     this.mesh.position.y = 0.06;
     this.holder = new THREE.Group();
+    this.rot = rot;
     this.holder.rotation.y = rot;
     this.holder.add(this.mesh);
     for (const sx of [-1, 1]) {
@@ -556,7 +557,7 @@ export class Rug extends Breakable {
   onStomp() { this.pull(); }
   onFlop() { this.pull(); }
   onExplosion() { this.pull(true); }
-  onRestore() { this.interactive = true; this.fly = -1; this.holder.position.set(0, 0, 0); this.holder.rotation.set(0, this.holder.rotation.y, 0); }
+  onRestore() { this.interactive = true; this.fly = -1; this.holder.position.set(0, 0, 0); this.holder.rotation.set(0, this.rot, 0); }
 }
 
 // ---------- Lint Roller switch: rolls up every rug in the stage ----------

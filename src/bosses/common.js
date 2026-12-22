@@ -11,6 +11,7 @@ import { chainBlocked, clearChain, pickChain, startChain, endAttack } from './ch
 import { segmentDistanceSq, segmentBoxTime } from './geometry.js';
 import { CageCover } from './arena.js';
 import { pullToward as pullBossToward } from './vortex.js';
+import { own, releaseObject } from '../world/release.js';
 
 import { Assets } from '../art/assets.js';
 import { READ, addOutline, makeGroundRing, makeGroundShadow, markerFill } from './readability.js';
@@ -121,6 +122,7 @@ function pgeo() {
     mFlame: new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
     // egg bomb
     egg: new THREE.SphereGeometry(0.42, 16, 12).scale(1, 1.25, 1),
+    blink: new THREE.SphereGeometry(0.1, 8, 6),
     mEgg: toon(0x3a2a5a), mBlink: new THREE.MeshBasicMaterial({ color: 0xff3030 }),
     // yarn ball
     ball: new THREE.SphereGeometry(1, 18, 14), wrap: new THREE.TorusGeometry(1.01, 0.06, 5, 32),
@@ -238,7 +240,7 @@ export class Projectiles {
     const G = pgeo();
     const mesh = new THREE.Group();
     const shell = new THREE.Mesh(G.egg, G.mEgg);
-    const blink = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), G.mBlink.clone());
+    const blink = new THREE.Mesh(G.blink, G.mBlink.clone());
     blink.position.set(0, 0.5, 0);
     mesh.add(shell, blink);
     mesh.position.copy(pos);
@@ -294,7 +296,7 @@ export class Projectiles {
   falling(x, z, { kind = 'crate', groundY = 0, delay = 0.9, r = 1, onLand } = {}) {
     const pr = this.dropCone(x, groundY, z, Math.max(FLOOR.teleSec, delay), r);
     const colors = { backpack: 0x4a9aff, cat: 0xef9060, leg: 0x8686aa, crate: 0xd5aa70, cage: 0x9999bb };
-    pr.mesh.geometry = kind === 'leg' ? new THREE.CylinderGeometry(0.4, 0.5, 2, 8) : new THREE.BoxGeometry(1.4, 1.6, 1.4);
+    pr.mesh.geometry = own(kind === 'leg' ? new THREE.CylinderGeometry(0.4, 0.5, 2, 8) : new THREE.BoxGeometry(1.4, 1.6, 1.4));
     pr.mesh.material = toon(colors[kind] ?? colors.crate);
     pr.death = 'flat'; pr.onLand = onLand;
     return pr;
@@ -310,11 +312,11 @@ export class Projectiles {
   }
   scratch(a, b, life = 3) {
     const length = Math.hypot(b.x - a.x, b.z - a.z);
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.35, length), new THREE.MeshBasicMaterial({ color: 0xff66bb, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+    const mesh = new THREE.Mesh(own(new THREE.PlaneGeometry(0.35, length)), new THREE.MeshBasicMaterial({ color: 0xff66bb, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
     mesh.rotation.set(-Math.PI / 2, 0, -Math.atan2(b.x - a.x, b.z - a.z));
     mesh.position.set((a.x + b.x) / 2, a.y + 0.03, (a.z + b.z) / 2);
     // a dark edge on both sides, so the pink line reads on a pale or a warm floor
-    const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.6, length + 0.25), pgeo().mScratchEdge);
+    const edge = new THREE.Mesh(own(new THREE.PlaneGeometry(0.6, length + 0.25)), pgeo().mScratchEdge);
     edge.position.z = -0.012;
     edge.renderOrder = -1;
     mesh.add(edge);
@@ -323,8 +325,8 @@ export class Projectiles {
   }
   cableArc(pivot, len, a0, a1, w = 0.5, { life = 1, groundY = pivot.y } = {}) {
     // unlit and outlined: the cable has to read in Lights Out too
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, len), new THREE.MeshBasicMaterial({ color: 0xffbb55, fog: false }));
-    addOutline(mesh, new THREE.BoxGeometry(w + 0.16, 0.22, len + 0.16));
+    const mesh = new THREE.Mesh(own(new THREE.BoxGeometry(w, 0.1, len)), new THREE.MeshBasicMaterial({ color: 0xffbb55, fog: false }));
+    addOutline(mesh, own(new THREE.BoxGeometry(w + 0.16, 0.22, len + 0.16)));
     return this._add({ kind: 'cable', mesh, pivot: pivot.clone(), len, a0, a1, width: w, life, duration: life, groundY, death: 'angel' });
   }
   slowHomer(pos, { dir = _want.set(0, 0, 1), ...o } = {}) {
@@ -334,13 +336,13 @@ export class Projectiles {
     return pr;
   }
   wakeRing(x, z, { groundY = 0, life = 5 } = {}) {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 2.2, 40, 1, true), new THREE.MeshBasicMaterial({ color: 0xff3355, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+    const mesh = new THREE.Mesh(own(new THREE.CylinderGeometry(3.4, 3.4, 2.2, 40, 1, true)), new THREE.MeshBasicMaterial({ color: 0xff3355, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
     mesh.position.set(x, groundY + 1.1, z);
     return this._add({ kind: 'wake', mesh, groundY, life, death: 'angel' });
   }
 
   _remove(pr) {
-    this.stage.scene.remove(pr.mesh);
+    releaseObject(pr.mesh);
     if (pr.marker) this.stage.scene.remove(pr.marker);
     if (pr.shadow) this.stage.scene.remove(pr.shadow);
     if (pr.cover) {
@@ -847,7 +849,11 @@ export class Boss extends Entity {
     this.fx.sparkle(this.pos.x, this.pos.y + 1.5, this.pos.z, { count: 18, color: 0xffffff, size: 0.9, speed: 6 });
     this.game.ui.bossHp(this.hp / this.maxHp, this.phase);
     if (!this.ulting) this.charge = Math.min(1, this.charge + 0.15);
-    if (p && p.bounce && p.vel.y <= 0) p.bounce(TUNING.STOMP_BOUNCE * 1.05);
+    if (p && p.bounce && (p.vel.y <= 0 || this.hitAlwaysBounces)) {
+      const rise = p.vel.y;
+      p.bounce(TUNING.STOMP_BOUNCE * 1.05);
+      if (rise > p.vel.y) p.vel.y = rise; // never slow a faster rise
+    }
     if (this.hp <= 0) { this.defeated = true; this.game.session.onBossDefeated(this); return true; }
     const used = this.maxHp - this.hp;
     if (used % this.phaseHp === 0) {

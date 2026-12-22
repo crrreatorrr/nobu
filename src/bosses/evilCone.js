@@ -13,6 +13,7 @@ import { Broccoli, PumpPill } from '../entities/enemies.js';
 import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';
 import { Assets } from '../art/assets.js';
+import { releaseObject, summon } from '../world/release.js';
 import { damp, rand, clamp } from '../core/util.js';
 import { RUG_PATTERNS } from './coneArena.js';
 import { CONE_STAGE_POWERS } from '../story/script.js';
@@ -454,7 +455,7 @@ export class EvilCone extends Boss {
             const m = new Broccoli(this.stage, x, ground, z, { variant: this.phase === 3 ? 'spiky' : 'normal', chase: true, speed: 2.0 + this.phase * 0.3, range: 0 });
             paintSummon(m.glbWrap || m.model, this.stage);
             m.alwaysActive = true;
-            this.stage.add(m);
+            summon(this.stage, m);
             this.minions.push(m);
             this.fx.puff(x, ground + 0.3, z, { count: 8, size: 0.6, color: 0xd8c8ff, speed: 3 });
           }
@@ -805,7 +806,7 @@ export class EvilCone extends Boss {
       const m = new PumpPill(this.stage, x, this.ground, z, { maxPump: this.phase >= 3 ? 3 : 4 });
       for (const material of m.mats) paintBossMaterial(material, this.stage);
       m.alwaysActive = true;
-      this.stage.add(m);
+      summon(this.stage, m);
       this.minions.push(m);
     }
     if (n > 0) this.cue('sfx_boss_cone_summon');
@@ -863,7 +864,7 @@ export class EvilCone extends Boss {
   _removeDecoys(poof) {
     for (const d of this.decoys) {
       if (poof) this.fx.puff(d.pos.x, d.pos.y, d.pos.z, { count: 10, size: 0.7, color: 0xc8a0ff, speed: 3 });
-      this.stage.scene.remove(d.group);
+      releaseObject(d.group); // its model clone keeps a bone texture
       this.stage.scene.remove(d.marker);
     }
     this.decoys = [];
@@ -903,9 +904,7 @@ export class EvilCone extends Boss {
   // that brought the pills and broccoli of earlier attempts back to life at their launch spots:
   // they piled up with every death and stood on the respawn point.
   killMinions() {
-    const old = this.minions;
-    for (const m of old) { m.dead = true; m.obj.visible = false; m.obj.removeFromParent(); }
-    if (old.length) this.stage.entities = this.stage.entities.filter((e) => !old.includes(e));
+    for (const m of this.minions) { m.obj.visible = false; this.stage.remove(m); }
     this.minions = [];
   }
 

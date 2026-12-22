@@ -9,10 +9,11 @@ import { BirdWindLanes,buildBirdArena } from '../src/bosses/birdArena.js';
 import { Stage } from '../src/world/stage.js';
 import { World,moveBody } from '../src/world/physics.js';
 import { audio } from '../src/audio/audio.js';
+import { Stage } from '../src/world/stage.js';
 function fixture(phase=1){
   const p={pos:new THREE.Vector3(0,0,4),vel:new THREE.Vector3(),body:{grounded:true,hw:.36,hd:.36,h:1.3},facing:Math.PI,forward:new THREE.Vector3(0,0,-1),hurt:vi.fn(),trap:vi.fn(),bounce:vi.fn(),biteT:-1};
   const fx=new Proxy({sparks:{spawn(){}}},{get:(target,key)=>target[key] || (()=>{})}),g={player:p,session:{phase:'boss',busy:false,info:{},onEnemyDefeated(){},onBreak(){}},fx,camera:{shake:vi.fn()},ui:{bossHp(){}}};
-  const stage={game:g,world:new World(),scene:new THREE.Scene(),entities:[],add(e){this.entities.push(e);this.scene.add(e.obj);return e;}};
+  const stage={game:g,world:new World(),scene:new THREE.Scene(),entities:[],add(e){this.entities.push(e);this.scene.add(e.obj);return e;},remove:Stage.prototype.remove};
   const proj=new Projectiles(g,stage);g.session.projectiles=proj;
   const b=new MechaBird(stage,0,0,-6);g.session.boss=b;b.phase=phase;b.active=true;b.animate=()=>{};
   return{p,g,stage,proj,b};

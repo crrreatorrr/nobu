@@ -8,6 +8,7 @@ import { makeMarker, setMarkerRim, MARKER_OPACITY } from './common.js';
 import { audio } from '../audio/audio.js';
 import { materialSet, modelSkeletons } from './catResources.js';
 import { queenCleanup, queenHazardsPaused, queenProceduralCleanup } from './queenResources.js';
+import { summon } from '../world/release.js';
 
 export class QueenPill extends PumpPill {
   constructor(stage, candle, queen, { pump = 0 } = {}) {
@@ -185,7 +186,8 @@ export class QueenAirdrop extends Entity {
       p.pos.y - this.candle.pos.y < 1.6
     )
       p.hurt('flat', this.pos.x, this.pos.z);
-    this.payload = this.stage.add(
+    this.payload = summon(
+      this.stage,
       this.blue ? new QueenSphere(this.stage, this.candle) : new QueenCat(this.stage, this.candle)
     );
     this.dead = true;

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Assets } from '../art/assets.js';
 import { World, Solid } from './physics.js';
+import { releaseObject } from './release.js';
 import { advanceBeatClocks } from '../entities/boxes.js';
 import { audio } from '../audio/audio.js';
 
@@ -153,6 +154,7 @@ export class Stage {
     this.scene = new THREE.Scene();
     this.world = new World();
     this.entities = [];
+    this._cursor = -1; // index update() is on
     this.blocks = [];
     this.decorParts = [];
     this.emitters = [];
@@ -279,6 +281,19 @@ export class Stage {
       entity.obj.traverse((o) => { if (o.isMesh && !o.userData.noShadow && !(o.material && o.material.transparent && o.material.depthWrite === false)) o.castShadow = true; });
     }
     return entity;
+  }
+
+  /** Takes an entity out for good: update list, scene and collision, with what only it owns. */
+  remove(entity) {
+    const i = this.entities.indexOf(entity);
+    if (i >= 0) {
+      this.entities.splice(i, 1);
+      if (i <= this._cursor) this._cursor--; // removed during update(): do not skip the next one
+    }
+    entity.dead = true;
+    if (entity.solid) this.world.remove(entity.solid);
+    if (entity.obj) releaseObject(entity.obj);
+    entity.shadow?.material?.dispose();
   }
 
   // Decor geometry is merged into one vertex-colored mesh.
@@ -423,13 +438,17 @@ export class Stage {
     this._ambient(dt, player);
     this._emit(dt, player);
     const pz = player ? player.pos.z : 0;
-    for (let i = 0; i < this.entities.length; i++) {
-      const e = this.entities[i];
-      if (e.dead) continue;
+    for (this._cursor = 0; this._cursor < this.entities.length; this._cursor++) {
+      const e = this.entities[this._cursor];
+      if (e.dead) {
+        if (e.summoned) this.remove(e);
+        continue;
+      }
       const near = e.alwaysActive || Math.abs(e.pos.z - pz) < this.activeRange;
       if (e.obj) e.obj.visible = near && e.visible !== false;
       if (near) e.update(dt);
     }
+    this._cursor = -1;
   }
 
   // Ambient particles per theme: pollen/butterflies, dust motes, factory embers.
@@ -509,8 +528,13 @@ export class Stage {
     for (const texture of this.ownedTextures) texture.dispose();
     this.ownedTextures.clear();
     this.sky.material.dispose();
+    // Nobu and the mask are only visiting this scene: their skeletons go on to the next one.
+    const visitors = new Set();
+    for (const guest of [this.game?.player, this.game?.mask]) guest?.root?.traverse?.((o) => visitors.add(o));
     this.scene.traverse((o) => {
       if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+      // Skinned models are clones with their own skeleton and bone texture.
+      if (o.isSkinnedMesh && !visitors.has(o)) o.skeleton?.dispose();
       // Each stage's sun owns a 2048 x 2048 shadow map: left alone it stays on the GPU for good.
       if (o.isLight) o.shadow?.dispose?.();
     });

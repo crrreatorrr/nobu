@@ -53,7 +53,7 @@ export class MysteryBackpack extends ZippedBackpack {
   }
   onRestore() {
     this.hits = this.maxHits;
-    for (const e of this.spawned) { e.hide(); this.stage.remove?.(e); }
+    for (const e of this.spawned) { e.hide(); this.stage.remove(e); }
     this.spawned.length = 0;
     this.tags.forEach((t) => { t.visible = false; });
   }

@@ -12,6 +12,7 @@ import { TUNING } from '../src/config/movement.js';
 import { Player } from '../src/player/player.js';
 import { input } from '../src/core/input.js';
 import { save } from '../src/core/save.js';
+import { Stage } from '../src/world/stage.js';
 
 const noop = ()=>{};
 const gradient = {addColorStop:noop};
@@ -21,7 +22,7 @@ function fixture() {
   const player={pos:new THREE.Vector3(0,0,9),vel:new THREE.Vector3(),body:{grounded:true},forward:new THREE.Vector3(0,0,1),biteT:-1,dead:false,hurt:vi.fn(),die:vi.fn(),cone:vi.fn()};
   const fx=new Proxy({sparks:{spawn:vi.fn()}},{get:(o,k)=>o[k]??(o[k]=vi.fn())});
   const game={player,fx,camera:{shake:vi.fn()},ui:{bossHp:vi.fn(),banner:vi.fn()},session:{onBossPhase:vi.fn(),onBossDefeated:vi.fn()}};
-  const stage={game,scene:new THREE.Scene(),world:new World(),entities:[],add(e){this.entities.push(e);this.scene.add(e.obj);return e;}};
+  const stage={game,scene:new THREE.Scene(),world:new World(),entities:[],add(e){this.entities.push(e);this.scene.add(e.obj);return e;},remove:Stage.prototype.remove};
   game.session.stage=stage; game.session.projectiles=new Projectiles(game,stage);
   const pieces=buildConeArena(stage),boss=new EvilCone(stage,0,0,-6); stage.add(boss); game.session.boss=boss;boss.active=true;
   return {player,game,stage,boss,...pieces};

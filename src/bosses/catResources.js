@@ -2,9 +2,16 @@
 // Register on the stage instance so existing Session/Stage disposal reaches the
 // cleanup without changing the shared Stage implementation.
 export function onCatStageDispose(stage, cleanup) {
-  const previous = stage.dispose?.bind(stage);
-  stage.dispose = () => { cleanup(); return previous?.(); };
+  let cleanups = registered.get(stage);
+  if (!cleanups) {
+    registered.set(stage, cleanups = new Set());
+    const previous = stage.dispose?.bind(stage);
+    stage.dispose = () => { for (const c of [...cleanups].reverse()) c(); return previous?.(); };
+  }
+  cleanups.add(cleanup);
+  return () => cleanups.delete(cleanup); // for a summon cleaned up long before its stage
 }
+const registered = new WeakMap();
 export function materialSet(root) {
   const result = new Set();
   root.traverse(o => { for (const material of (Array.isArray(o.material) ? o.material : [o.material])) if (material) result.add(material); });
