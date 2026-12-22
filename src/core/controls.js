@@ -63,6 +63,11 @@ export const DEADZONE_STEP = 0.05;
 // and the F-keys, Tab and the OS keys belong to the browser.
 export const RESERVED_KEYS = new Set(['Escape', 'KeyN', 'Digit9', 'Numpad9', 'Tab', 'MetaLeft', 'MetaRight', 'ContextMenu', 'OSLeft', 'OSRight',
   ...Array.from({ length: 12 }, (_, i) => `F${i + 1}`)]);
+// Pressing Escape while binding means cancel, so it could never be bound back: it always belongs to
+// Pause, as a fixed key after the player's own (the player can always open the pause menu).
+const FIXED_PAUSE = 'Escape';
+// Keys to give an action that a damaged or old save leaves with none.
+const SPARE_KEYS = ['KeyM', 'KeyB', 'KeyV', 'KeyC', 'KeyF', 'KeyY', 'KeyO', 'KeyZ'];
 // Bindable pad buttons: the 16 standard ones. 16 (Home/Guide) belongs to the OS.
 const PAD_MAX = 15;
 
@@ -98,8 +103,26 @@ export function normalizeControls(raw) {
       if (list.length || DEFAULT_PAD[id].length === 0) out.pad[id] = list;
     }
   }
+  keepEscOnPause(out.keys);
   if (raw.leftDeadzone != null) out.leftDeadzone = clampDeadzone(raw.leftDeadzone);
   return out;
+}
+
+/**
+ * Older saves could hold Escape under another action: Pause used to hand it over in a swap. It goes
+ * back to Pause, and an action left with no key takes back the one Pause took from it, else a free one.
+ */
+function keepEscOnPause(keys) {
+  if (!keys.pause.includes(FIXED_PAUSE)) keys.pause.push(FIXED_PAUSE);
+  for (const id of ACTION_IDS) {
+    if (id === 'pause' || !keys[id].includes(FIXED_PAUSE)) continue;
+    keys[id] = keys[id].filter((c) => c !== FIXED_PAUSE);
+    if (keys[id].length) continue;
+    const taken = GROUP[id] === GROUP.pause && keys.pause.find((c) => !DEFAULT_KEYS.pause.includes(c));
+    if (taken) keys.pause = keys.pause.filter((c) => c !== taken);
+    const used = new Set(ACTION_IDS.filter((o) => GROUP[o] === GROUP[id]).flatMap((o) => keys[o]));
+    keys[id] = [taken || [...DEFAULT_KEYS[id], ...SPARE_KEYS].find((c) => !used.has(c)) || DEFAULT_KEYS[id][0]];
+  }
 }
 
 // Storage is read inside the try: a browser that blocks site data throws on the localStorage getter itself.
@@ -139,8 +162,9 @@ export function padLayoutOf(controls) {
  * Bind `value` (a key code for device 'keys', a button index for 'pad') to slot `slot` of `action`.
  * A slot is an index into the action's list (the screen shows slots 0 and 1); a slot past the end
  * appends. Conflicts inside the action's group swap: the other action takes this slot's previous key,
- * or just loses the key when the slot was empty. Returns { ok, swapped?: actionId, reason? }; nothing
- * changes when ok is false.
+ * or just loses the key when the slot was empty. Escape never leaves Pause: a key bound over it is
+ * added before it, and the other action just loses that key (`kept: 'Escape'` in the result).
+ * Returns { ok, swapped?: actionId, kept?, reason? }; nothing changes when ok is false.
  */
 export function bind(controls, device, action, slot, value) {
   if (!ACTION_IDS.includes(action) || (device !== 'keys' && device !== 'pad')) return { ok: false, reason: 'unknown' };
@@ -149,6 +173,7 @@ export function bind(controls, device, action, slot, value) {
   for (const id of ACTION_IDS) next[id] = [...(controls[device][id] || [])];
   const list = next[action];
   const i = Math.max(0, Math.min(slot, list.length));
+  const kept = device === 'keys' && list[i] === FIXED_PAUSE;
   const old = list[i];
   if (old === value) return { ok: true };
   const already = list.indexOf(value);
@@ -165,23 +190,27 @@ export function bind(controls, device, action, slot, value) {
     if (id === action || GROUP[id] !== GROUP[action]) continue;
     const other = next[id], j = other.indexOf(value);
     if (j < 0) continue;
-    if (old !== undefined && !other.includes(old)) other[j] = old;
+    if (old !== undefined && !kept && !other.includes(old)) other[j] = old;
     else other.splice(j, 1);
     if (!other.length) return { ok: false, reason: 'conflict', with: id };
     swapped = id;
   }
   list[i] = value;
+  if (kept) list.push(old);
   controls[device] = next;
-  return swapped ? { ok: true, swapped } : { ok: true };
+  return { ok: true, ...(swapped && { swapped }), ...(kept && { kept: old }) };
 }
 
 /**
  * Clears one slot. The first slot cannot be cleared, so every action keeps at least one key or
- * button, except a pad action that has no button by default (Map: exit to hub).
+ * button, except a pad action that has no button by default (Map: exit to hub), and Pause's keys
+ * other than Escape, which itself cannot be cleared.
  */
 export function unbind(controls, device, action, slot) {
   const list = controls[device]?.[action];
-  const first = device === 'pad' && DEFAULT_PAD[action]?.length === 0 ? 0 : 1;
+  const pauseKeys = device === 'keys' && action === 'pause';
+  const first = pauseKeys || (device === 'pad' && DEFAULT_PAD[action]?.length === 0) ? 0 : 1;
+  if (pauseKeys && list?.[slot] === FIXED_PAUSE) return false;
   if (!list || slot < first || slot >= list.length) return false;
   controls[device] = { ...controls[device], [action]: list.filter((_, j) => j !== slot) };
   return true;

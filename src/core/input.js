@@ -11,6 +11,8 @@ import { defaultControls, keymapOf, padLayoutOf, loadControls } from './controls
 let KEYMAP = keymapOf(defaultControls());
 
 const actionsOf = (code) => KEYMAP[code] || [];
+const DIRECTIONS = ['left', 'right', 'up', 'down'];
+const META_KEYS = new Set(['MetaLeft', 'MetaRight', 'OSLeft', 'OSRight']);
 
 // Typing 9 twice quickly (main row or numpad) queues the 'god' action: God Mode on/off mid-game.
 export const GOD_KEYS = new Set(['Digit9', 'Numpad9']);
@@ -50,6 +52,13 @@ class Input {
      */
     this.gestureHook = null;
     this.controls = defaultControls();
+    // While a key is being bound, take it in the capture phase, before the hub's feedback shortcut
+    // (N, also a capture listener, added later) can swallow it: the screen then says N is reserved.
+    window.addEventListener('keydown', (e) => {
+      if (!this.captureKey || e.code !== 'KeyN') return;
+      e.stopImmediatePropagation();
+      this._capture(e);
+    }, true);
     window.addEventListener('keydown', (e) => {
       // In browser full screen, Esc only leaves full screen (as browsers do when they keep the key):
       // it must not also pause, close a menu or cancel a bind on the same press.
@@ -58,12 +67,7 @@ class Input {
         if (!e.repeat) { try { document.exitFullscreen?.()?.catch?.(() => {}); } catch { /* already leaving */ } }
         return;
       }
-      if (this.captureKey) {
-        e.preventDefault();
-        if (!e.repeat) this.captureKey(e.code);
-        this.lastDevice = 'keyboard';
-        return;
-      }
+      if (this.captureKey) { this._capture(e); return; }
       const acts = actionsOf(e.code);
       if (!e.repeat && acts.length && this.gestureHook) {
         try { this.gestureHook(acts, e); } catch { /* the press still reaches the game */ }
@@ -87,6 +91,9 @@ class Input {
     });
     window.addEventListener('keyup', (e) => {
       this.codes.delete(e.code);
+      // macOS sends no keyup for a letter released while Cmd is held: forget the held keys with Cmd,
+      // except the modifiers, whose keyups do arrive. A key still down comes back with its next repeat.
+      if (META_KEYS.has(e.code)) for (const c of this.codes) if (!/^(Shift|Control|Alt)/.test(c)) this.codes.delete(c);
       this._recompute();
     });
     window.addEventListener('blur', () => { this.codes.clear(); this._recompute(); });
@@ -126,11 +133,18 @@ class Input {
     if (this.held('right')) x += 1;
     if (this.held('up')) y += 1;
     if (this.held('down')) y -= 1;
-    if (this.pad.axes[0] || this.pad.axes[1]) { x = this.pad.axes[0]; y = -this.pad.axes[1]; }
+    // Held keys (and the D-pad) win over the stick, which may be drifting past its dead zone.
+    if ((this.pad.axes[0] || this.pad.axes[1]) && !DIRECTIONS.some((d) => this.held(d))) { x = this.pad.axes[0]; y = -this.pad.axes[1]; }
     const m = Math.hypot(x, y);
     if (m > 1) { x /= m; y /= m; }
     this.state.x = x;
     this.state.y = y;
+  }
+
+  _capture(e) {
+    e.preventDefault();
+    if (!e.repeat) this.captureKey(e.code);
+    this.lastDevice = 'keyboard';
   }
 
   _recompute() {

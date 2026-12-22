@@ -80,7 +80,8 @@ export class ControlsScreen {
     }
     this._apply(next);
     this.audio?.play?.('ui_confirm');
-    this.stopListening(res.swapped ? `${label}: ${actionLabel(action).toUpperCase()} · swapped with ${actionLabel(res.swapped).toUpperCase()}` : `${label}: ${actionLabel(action).toUpperCase()}`);
+    const other = res.swapped && actionLabel(res.swapped).toUpperCase();
+    this.stopListening(`${label}: ${actionLabel(action).toUpperCase()}${other ? ` · ${res.kept ? 'taken from' : 'swapped with'} ${other}` : ''}${res.kept ? ' · ESC still pauses' : ''}`);
     return res;
   }
 
@@ -108,7 +109,7 @@ export class ControlsScreen {
     if (r.kind !== 'bind') return false;
     const { device, slot } = COLS[this.col];
     const next = clone(this.controls);
-    if (!unbind(next, device, r.action, slot)) { this.msg = slot === 0 ? 'The first slot cannot be empty' : 'Nothing to clear'; this.draw(); return false; }
+    if (!unbind(next, device, r.action, slot)) { this.msg = this.controls[device][r.action]?.[slot] === 'Escape' ? 'ESC always pauses' : slot === 0 ? 'The first slot cannot be empty' : 'Nothing to clear'; this.draw(); return false; }
     this._apply(next);
     this.msg = 'Cleared';
     this.audio?.play?.('ui_move');
