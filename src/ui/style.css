@@ -350,9 +350,9 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .key { display: inline-block; background: var(--cream); color: var(--ink); border-radius: 6px; padding: 0 7px; margin: 0 2px; font-weight: 800; box-shadow: 0 3px 0 var(--ink); font-size: 0.85em; }
 
 /* ---------- Banner / toasts ---------- */
-.banner { position: absolute; top: 28%; width: 100%; text-align: center; font-family: var(--font-display); font-size: 76px; color: var(--gold); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); transform: scale(0); transition: transform 0.4s cubic-bezier(.2,1.6,.4,1); }
+.banner { position: absolute; top: 28%; width: 100%; text-align: center; font-family: var(--font-display); font-size: min(76px, 11.5vw); /* SCRATCHPOST fits, also in the wider fallback font */ color: var(--gold); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); transform: scale(0); transition: transform 0.4s cubic-bezier(.2,1.6,.4,1); }
 .banner.show { transform: scale(1); }
-.banner small { display: block; font-size: 34px; color: var(--cream); }
+.banner small { display: block; font-size: min(34px, 5.5vw); color: var(--cream); }
 /* the boss-fight "FIGHT!": small, in a band clear of the boss (UI.banner with avoidBoss), and quick */
 .banner.edge { top: auto; bottom: 5%; font-size: 52px; -webkit-text-stroke: 2.5px var(--ink); text-shadow: 0 4px 0 var(--ink); transition: transform 0.25s cubic-bezier(.2,1.4,.4,1); }
 .banner.edge.high { top: 24%; bottom: auto; }
@@ -539,6 +539,12 @@ button.ctl-cell { min-width: 0; }
   .exchange-panel .ex-amt { font-size: 40px; }
   .exchange-panel .ex-nudge { font-size: 24px; padding: 8px; }
   /* Tickets and lives fill the first line: masks (and the chain count) take the second, the boss bar the third. */
+  /* Smaller icons, so a long Ticket count keeps clear of the lives. */
+  .hud-tickets, .hud-lives { font-size: 26px; }
+  .hud-tickets { left: 10px; }
+  .hud-tickets img { width: 60px; }
+  .hud-lives { right: 10px; }
+  .hud-lives img { width: 48px; height: 48px; }
   .hud-mask { top: 84px; }
   .hud-mask .pip { width: 34px; height: 34px; }
   .hud-chain { top: 80px; left: 12px; font-size: 24px; }
