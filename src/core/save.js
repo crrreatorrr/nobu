@@ -71,6 +71,7 @@ function fresh() {
     seenIntro: false,
     finished: false,
     seenCh2: false,
+    seenFinale: false,       // the Queen's ending was shown (or skipped)
     heardVoice: false,       // the unnamed line in the first Cone fight, once per playthrough
     lastLevel: 1,
     tutorials: {},
@@ -236,6 +237,7 @@ function sanitize(d) {
   d.seenIntro = d.seenIntro === true;
   d.heardVoice = d.heardVoice === true;
   d.finished = d.finished === true;
+  d.seenFinale = d.seenFinale === true;
   d.playthrough = whole(d.playthrough);
   Object.assign(d, migrateTrialLayouts(d.trials, d.trialsClassic));
   d.bestDogs = countMap(d.bestDogs);
@@ -301,6 +303,8 @@ function readWhole(raw) {
   try {
     const src = isObj(raw) ? clone(raw) : {};
     linearVolumesToCurve(src);
+    // Saves from before this flag: the Queen was only saved as beaten on the way to her ending.
+    if (!('seenFinale' in src)) src.seenFinale = isObj(src.beaten) && src.beaten[5] === true;
     return sanitize({ ...fresh(), ...migrateSave(src) });
   } catch {
     return sanitize(fresh());
@@ -311,7 +315,7 @@ function readWhole(raw) {
 
 // Story progress belongs to one playthrough: NEW GAME clears it.
 const STORY_FIELDS = ['unlocked', 'open', 'beaten', 'bones', 'bestDogs', 'boneBoard', 'dogsFreed', 'bestChain',
-  'chainBadges', 'remix', 'kennel', 'bonus', 'colorBones', 'secretSeen', 'seenIntro', 'finished', 'seenCh2', 'heardVoice', 'tutorials'];
+  'chainBadges', 'remix', 'kennel', 'bonus', 'colorBones', 'secretSeen', 'seenIntro', 'finished', 'seenCh2', 'seenFinale', 'heardVoice', 'tutorials'];
 // Trial and mastery records are permanent: NEW GAME keeps them.
 const MASTERY_FIELDS = ['trials', 'trialsClassic', 'bossMedals', 'perfect', 'rush', 'gauntlets'];
 const SETTINGS_FIELDS = ['masterVol', 'musicVol', 'sfxVol', 'ambVol', 'volCurve', 'muted', 'rumble', 'nobuModel', 'pixelated', 'godMode', 'reduceMenuMotion'];
@@ -374,6 +378,7 @@ function mergeStory(a, b) {
     seenIntro: a.seenIntro || b.seenIntro,
     finished: a.finished || b.finished,
     seenCh2: a.seenCh2 || b.seenCh2,
+    seenFinale: a.seenFinale || b.seenFinale,
     heardVoice: a.heardVoice || b.heardVoice,
     tutorials: union(a.tutorials, b.tutorials),
   };

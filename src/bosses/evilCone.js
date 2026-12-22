@@ -17,6 +17,7 @@ import { releaseObject, summon } from '../world/release.js';
 import { damp, rand, clamp } from '../core/util.js';
 import { RUG_PATTERNS } from './coneArena.js';
 import { CONE_STAGE_POWERS } from '../story/script.js';
+import { IDLE_DROP } from './idleDrop.js';
 
 const ARENA_R = 12.5;
 // Stage 3 used to reach its first overheat 28 s after a retry, after a Supernova (spiral and a chain
@@ -304,6 +305,10 @@ export class EvilCone extends Boss {
   }
 
   hideBeams() { for (const b of this.beams) b.hide(); }
+
+  // Smog covers the floor: Nobu has to wait on a pedestal.
+  get holdingSpotIsRight() { return this.ulting || !!this.arena?.smog; }
+  idleDropShot(x, y, z) { return this.proj.dropCone(x, y, z, IDLE_DROP.delay, IDLE_DROP.size); }
 
   ai(dt) {
     const p = this.player;

@@ -10,6 +10,7 @@ import { BOSS, BOSS_PHASE_CHECKPOINTS, FLOOR, ULT_CHARGE } from '../config/diffi
 import { chainBlocked, clearChain, pickChain, startChain, endAttack } from './chain.js';
 import { segmentDistanceSq, segmentBoxTime } from './geometry.js';
 import { CageCover } from './arena.js';
+import { IDLE_DROP, idleDrop, resetIdleDrop } from './idleDrop.js';
 import { pullToward as pullBossToward } from './vortex.js';
 import { own, releaseObject } from '../world/release.js';
 
@@ -389,6 +390,7 @@ export class Projectiles {
       } else if (pr.kind === 'drop') {
         pr.t += dt;
         const k = Math.min(1, pr.t / pr.delay);
+        if (pr.deck?.enabled && !pr.landed) { pr.groundY = pr.deck.max.y; pr.marker.position.y = pr.groundY + 0.05; }
         // the falling cone's shadow widens and darkens as it drops
         pr.marker.scale.setScalar(0.5 + k * 0.5);
         pr.marker.material.opacity = MARKER_OPACITY * (0.5 + k * 0.5);
@@ -697,6 +699,7 @@ export class Boss extends Entity {
   // Transformation cinematic for a new stage. Resolves when the animation is done.
   evolve(n) {
     this.clearChain();
+    resetIdleDrop(this);
     return new Promise((resolve) => {
       this.evolving = { n, t: 0, resolve, burst: false };
       this.cue('sfx_boss_evolve_charge');
@@ -867,6 +870,7 @@ export class Boss extends Entity {
   // restart the current phase after Nobu dies (phase checkpoints)
   resetToPhase(phase) {
     this.clearChain();
+    resetIdleDrop(this);
     this.phase = phase;
     this.hp = this.maxHp - (phase - 1) * this.phaseHp;
     this.vulnerable = false;
@@ -902,7 +906,7 @@ export class Boss extends Entity {
     this.stageAura(dt);
     // gauge full: a warning shimmer until the boss gets the chance to unleash it
     if (this.ultReady && this.active && this.flashT <= 0 && Math.random() < dt * 12) this.fx.sparkle(this.pos.x + rand(-1.2, 1.2), this.pos.y + rand(0, 2.5), this.pos.z + rand(-1.2, 1.2), { count: 1, color: 0xffe14a, size: 0.5, speed: 1, up: 2 });
-    if (this.active && !this.defeated) this.ai(dt);
+    if (this.active && !this.defeated) { this.ai(dt); idleDrop(this, dt); }
     else if (this.defeated) this.defeatAnim?.(dt);
     else this.idleAnim?.(dt);
     this.obj.position.copy(this.pos);
@@ -910,6 +914,10 @@ export class Boss extends Entity {
   }
 
   ai() {}
+  /** True while the current attack's answer is to hold one spot, so the idle drop waits. */
+  get holdingSpotIsRight() { return this.ulting; }
+  /** What falls on Nobu when he stands still. */
+  idleDropShot(x, y, z) { return this.proj.falling(x, z, { groundY: y, delay: IDLE_DROP.delay, r: IDLE_DROP.size }); }
   onTouch(p) { if (!this.vulnerable && !this.defeated && this.active) p.hurt('angel', this.pos.x, this.pos.z); }
   onBite(p) { if (this.vulnerable) this.damage(p); }
   onStomp(p) { if (this.vulnerable) this.damage(p); else this.onTouch(p); }

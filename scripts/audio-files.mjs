@@ -7,7 +7,6 @@
 export const SYNTH_ONLY = Object.freeze({
   ui_dialog_blip: 'dialogue typewriter blip, a synth sound by design',
   ui_dialog_blip_low: 'low dialogue blip, a synth sound by design',
-  sfx_boss_cone_summon: 'not recorded yet (A-02): plays the synth double jump',
 });
 
 /**

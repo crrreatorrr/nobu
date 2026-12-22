@@ -22,7 +22,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 function eligible() {
-  Object.assign(save.data, { seenCh2: true, finished: true, secretSeen: false,
+  Object.assign(save.data, { seenCh2: true, finished: true, seenFinale: true, secretSeen: false,
     colorBones: { red: true, blue: true, green: true, yellow: true, purple: true } });
   for (const def of Object.values(LEVELS).filter(d => d.shipped && !d.meta)) {
     save.data.beaten[def.id] = true;

@@ -28,6 +28,7 @@ import { newBossRun } from '../src/bosses/medals.js';
 import { makeKit, makeTrack, turtle } from '../src/levels/kit.js';
 import { hub } from '../src/hub/hubBridge.js';
 import { save, PROGRESS_KEY } from '../src/core/save.js';
+import { CHAPTER2, ENDING, QUEEN_ENDING } from '../src/story/script.js';
 import { resetWorld } from './helpers.js';
 
 const noop = () => {};
@@ -54,7 +55,7 @@ function makeGame() {
   const screen = document.createElement('div');
   const game = Object.assign(Object.create(Game.prototype), {
     state: 'play', _pendingMainUnlocks: [], flyingMasks: [], loadout: { effects: {}, cosmeticSlots: () => ({}) },
-    _worldLine: () => '', _showComplete: vi.fn(), _drawMap: vi.fn(), applyKennelTint: noop,
+    _worldLine: () => '', _showComplete: vi.fn(), _drawMap: vi.fn(), applyKennelTint: noop, titleScene: {}, _refreshTitleNobu: noop,
     mask: { attach: noop, setLevel: noop, snapTo: noop, update: noop },
     ui: new Proxy({ screen, talking: false, setScreen(html) { screen.innerHTML = html; }, fade: vi.fn(async () => {}), say: vi.fn(async () => {}) }, { get: (o, k) => o[k] ?? (o[k] = vi.fn()) }),
   });
@@ -132,7 +133,7 @@ describe('B-01: leaving after the last hit', () => {
     const next = { 1: 2, 2: 3, 3: 4, 4: 6 }[level];
     const announced = [...game._pendingMainUnlocks];
     expect(announced).toEqual(level >= 3 && next ? [next] : []);
-    save.data.seenCh2 = save.data.secretSeen = true;
+    save.data.finished = save.data.seenFinale = save.data.seenCh2 = save.data.secretSeen = true; // as the credits leave them
     game.toMap(level);
     expect(game._drawMap.mock.lastCall[0].length).toBe(0); // drained by the visit
   });
@@ -158,13 +159,66 @@ describe('B-01: leaving after the last hit', () => {
     expect([save.data.tickets, game._showComplete.mock.calls.length]).toEqual([paid, 1]);
   });
 
-  it('leaving after the Cone still opens Chapter 2\'s scene', async () => {
-    const { game, s } = fixture(3);
-    await lastHit(s);
-    game._quitLevel((x) => game.toMap(x.level));
-    await vi.runAllTimersAsync();
-    expect(save.data.seenCh2).toBe(true);
-    expect(game.playCutscene).toHaveBeenCalledOnce();
+  // The ending used to be lost here: `finished` was saved at the last hit, so the next map visit
+  // went straight to Chapter 2 (Level 3) or showed nothing (Level 5).
+  describe.each([[3, ENDING], [5, QUEEN_ENDING]])('Level %i: the ending waits for a player who left', (level, ending) => {
+    const shown = (game) => game.playCutscene.mock.calls.map(([panels]) => panels);
+    /** Beats the level, leaves at once, and returns the game that next opens the map. */
+    async function leaveAtOnce(how) {
+      const { game, s } = fixture(level);
+      if (level === 5) Object.assign(save.data, { finished: true, seenCh2: true });
+      game.toCredits = vi.fn(Game.prototype.toCredits);
+      game.playCutscene = vi.fn();
+      await lastHit(s);
+      LEAVE[how](game, s);
+      await vi.runAllTimersAsync();
+      if (how === 'reload') game.toMap(level);
+      return game;
+    }
+    it.each(Object.keys(LEAVE))('%s: the ending, then the credits, once', async (how) => {
+      const game = await leaveAtOnce(how);
+      expect(shown(game)).toEqual([ending]);
+      expect(stored().beaten[level]).toBe(true); // the win did not wait
+      game.playCutscene.mock.calls[0][1](); // the scene ends or is skipped
+      expect(game.toCredits).toHaveBeenCalledOnce();
+      expect(game.state).toBe('credits');
+      reload();
+      game.playCutscene.mockClear();
+      game.toMap(level);
+      expect(shown(game)).toEqual(level === 3 ? [CHAPTER2] : []);
+      expect(save.data.tickets).toBe(9);
+      expect(hub.bank).toHaveBeenCalledOnce();
+    });
+    it('a reload during the ending shows it again', async () => {
+      const game = await leaveAtOnce('reload');
+      reload();
+      game.playCutscene.mockClear();
+      game.toMap(level);
+      expect(shown(game)).toEqual([ending]);
+    });
+    it('a normal finish does not repeat it', async () => {
+      const { game, s } = fixture(level);
+      await lastHit(s);
+      await vi.runAllTimersAsync();
+      game.session = null;
+      game.toCredits(); // after the results
+      Object.assign(save.data, { seenCh2: true });
+      game.playCutscene.mockClear();
+      game.toMap(level);
+      expect(game.playCutscene).not.toHaveBeenCalled();
+    });
+  });
+
+  it('a save from before the flag does not get the Queen\'s ending again', () => {
+    Object.assign(save.data, { finished: true, seenCh2: true, beaten: { 3: true, 5: true } });
+    save.write();
+    const old = stored(); delete old.seenFinale;
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(old));
+    reload();
+    expect(save.data.seenFinale).toBe(true);
+    const game = makeGame();
+    game.toMap(5);
+    expect(game.playCutscene).not.toHaveBeenCalled();
   });
 });
 
