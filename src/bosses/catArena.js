@@ -3,6 +3,7 @@ import { Assets } from '../art/assets.js';
 import { Entity } from '../entities/entity.js';
 import { toon } from '../player/nobuPrims.js';
 import { onCatStageDispose, disposeProcedural } from './catResources.js';
+import { blinkOn } from '../core/motion.js';
 
 // Cat's rectangular edge band is independent of the shared square ArenaTiles.
 // Exact coverage: 21m permanent centre, 2m edge, total25m. Corner tiles belong
@@ -60,7 +61,7 @@ export class CatArena extends Entity {
       if (t.timer === null && this.player.body.grounded && this.player.body.ground === t.solid) t.timer = 0;
       if (t.timer === null) continue;
       t.timer += dt;
-      if (t.timer < .6) t.mesh.material.emissive.setHex(Math.floor(t.timer * 16) % 2 ? 0x882211 : 0);
+      if (t.timer < .6) t.mesh.material.emissive.setHex(blinkOn(Math.floor(t.timer * 16) % 2) ? 0x882211 : 0);
       else { t.solid.enabled = false; t.mesh.position.y = -.15 - Math.min(8, (t.timer - .6) * 12); }
       if (t.timer >= 4.6) this._restore(t);
     }

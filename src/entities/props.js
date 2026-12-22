@@ -19,6 +19,7 @@ import { seeThrough } from '../world/seeThrough.js';
 import { COCONUT_CAP_PER_CLEAR, rawTicketsForWhole } from '../config/tickets.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { switchCrate, pulseSwitches } from './switchCrate.js';
+import { blinkOn } from '../core/motion.js';
 
 
 // Box mesh with the theme's platform texture and non-stretched UVs.
@@ -628,7 +629,7 @@ export class Crusher extends Entity {
     this.head.position.y = y;
     this.fade(dt, { w: this.w, h: 1.5, d: this.d, y }, { w: 0.72, h: 8, d: 0.72, y: y + 1.5 }); // head, piston
     const alarm = c > 0.5 && c < 0.8;
-    this.lampMat.color.setHex(alarm && (this.t * 8) % 1 < 0.5 ? 0xff3030 : 0x551111);
+    this.lampMat.color.setHex(alarm && blinkOn((this.t * 8) % 1 < 0.5) ? 0xff3030 : 0x551111);
     this.warn.material.opacity = 0.3 + (c > 0.5 && c < 0.8 ? 0.5 : 0);
     this.dangerous = y < 1.3 && c >= 0.72;
     this.box.min.y = this.pos.y + y; this.box.max.y = this.pos.y + y + 1.2;

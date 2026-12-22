@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { damp, rand } from '../core/util.js';
 import { PointSet } from '../bosses/threats.js';
+import { reducedMotion } from '../core/motion.js';
 
 const _v = new THREE.Vector3();
 const _fitSet = new PointSet();
@@ -328,7 +329,7 @@ export class GameCamera {
     this.cam.position.copy(this.pos);
     if (this.shakeT > 0) {
       this.shakeT -= dt;
-      const a = this.shakeAmp * Math.max(0, this.shakeT / this.shakeDur);
+      const a = reducedMotion() ? 0 : this.shakeAmp * Math.max(0, this.shakeT / this.shakeDur);
       this.cam.position.x += this.random(-a, a);
       this.cam.position.y += this.random(-a, a);
       this.cam.position.z += this.random(-a, a) * 0.5;

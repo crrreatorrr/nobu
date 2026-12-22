@@ -14,6 +14,7 @@ import { toon } from '../player/nobuPrims.js';
 import { audio } from '../audio/audio.js';
 import { damp, rand, clamp } from '../core/util.js';
 import { summon } from '../world/release.js';
+import { blinkOn } from '../core/motion.js';
 
 const ARENA = 11;
 const _v = new THREE.Vector3();
@@ -586,7 +587,7 @@ export class MechaBird extends Boss {
       }
       case 'escort': {
         this.setFlap(12,.4);this.faceTo(this.P,dt);this.animate(dt);
-        for(const d of this.drones)d.visible=d.obj.visible=Math.floor(this.stateT*16)%2===0;
+        for(const d of this.drones)d.visible=d.obj.visible=blinkOn(Math.floor(this.stateT*16)%2===0);
         if(this.stateT>=this.tele(.6)){for(const d of this.drones)d.visible=d.obj.visible=true;this.endAttack();}
         break;
       }

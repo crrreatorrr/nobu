@@ -19,3 +19,11 @@ export const TUNING = {
   FLOP_SPEED: 30,
   STOMP_BOUNCE: 10.5,
 };
+// The jump arcs above were tuned at 60 fps, one gravity step per frame. With shorter steps the same numbers
+// jump higher (4% at 240 fps), so liftFor() is the climb speed, for this step's move only, that keeps the
+// tuned arc. Longer steps stay as they are: frameSteps() splits slow frames, and none reaches 1/40 s.
+const TUNED_STEP = 1 / 60;
+export function liftFor(g, dt) {
+  const d = dt - TUNED_STEP;
+  return d > -1e-6 ? 0 : g * d / 2;
+}

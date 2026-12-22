@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Entity } from '../entities/entity.js';
 import { toon } from '../player/nobuPrims.js';
+import { blinkOn } from '../core/motion.js';
 
 // A landed cage remains cover without creating a solid through its captive.
 // Keep projectile cover separate from the hollow physical bars. An occupied
@@ -101,7 +102,7 @@ export class ArenaTiles extends Entity {
       if (!tile.duration) continue;
       tile.timer += dt;
       if (tile.timer < 0.5) {
-        tile.mesh.material.emissive.setHex(Math.floor(tile.timer * 16) % 2 ? 0x771122 : 0);
+        tile.mesh.material.emissive.setHex(blinkOn(Math.floor(tile.timer * 16) % 2) ? 0x771122 : 0);
       } else {
         tile.solid.enabled = false;
         tile.mesh.position.y = -0.15 - Math.min(8, (tile.timer - 0.5) * 12);

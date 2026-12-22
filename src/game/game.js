@@ -109,12 +109,6 @@ export function frameSteps(sec) {
   const steps = Math.max(1, Math.round(total / STEP_SEC));
   return { steps, dt: total / steps };
 }
-/** Between two steps of one frame: a press counts once, but one that a hitstop step carried goes on to the next step. */
-function nextStep() {
-  const carried = [...input.pressedQ];
-  input.clear();
-  for (const act of carried) input._pressed.add(act);
-}
 
 /**
  * True from the moment a level, a mode or the Kennel is chosen until it takes over the screen (the
@@ -329,7 +323,7 @@ export class Game {
   loop(now, manual = false) {
     try {
       if (!this.crash.halted) {
-        const { steps, dt } = frameSteps((now - this.last) / 1000);
+        const from = this.last, { steps, dt } = frameSteps((now - from) / 1000);
         this.last = now;
         input.poll();
         if (this.held || this.still || this._hubExiting || this.pictureLost) {
@@ -339,8 +333,11 @@ export class Game {
           if (!this.still) this.render();
         } else {
           if (input.anyPressed()) audio.unlock();
+          const split = steps > 1 && this.state === 'play'; // menus take every press at once
+          if (split) input.splitFrame(from, now);
           for (let i = 0; i < steps; i++) {
-            if (i) nextStep();
+            if (i) input.nextStep();
+            if (split) input.step(i + 1 < steps ? from + (now - from) * (i + 1) / steps : now);
             this.update(dt);
             if (!i && input.deviceSwitched()) this.refreshPrompts();
             this.ui.popupHold = this.state !== 'play' || !!this.sysMenu || !!this.controlsScreen; // tutorial cards wait, hidden, behind the pause menu and other screens

@@ -112,15 +112,18 @@ describe('E-17: menus are real controls', () => {
 describe('E-16: the system reduce-motion setting', () => {
   const system = (matches) => vi.stubGlobal('matchMedia', () => ({ matches, addEventListener() {} }));
   const row = () => { const g = game(); g.showTrail('settings'); g.trail.category = 'General'; g.drawTrail(); return root.querySelector('[data-action="motion"]'); };
-  it('is used, and Settings says where it comes from', async () => {
+  // Round 2: the row used to be locked while the device asked for less motion. The player's choice now wins.
+  it('is the default, and the player can override it both ways', async () => {
     const { applyReducedMotion } = await import('../src/game/trailMenus.js');
+    const shown = () => document.documentElement.classList.contains('trail-reduced-motion');
     system(true); applyReducedMotion();
-    expect(document.documentElement.classList.contains('trail-reduced-motion')).toBe(true);
-    expect(row().textContent).toMatch(/On.*Set by your device/);
-    expect(save.data.reduceMenuMotion).toBe(false); // the player's own setting stays as it was
+    expect(shown()).toBe(true);
+    expect(row().textContent).toMatch(/Reduce motion.*Device \(On\)/); expect(row().disabled).toBe(false);
+    row().click(); expect(save.data.reduceMotion).toBe('on'); expect(shown()).toBe(true); expect(row().textContent).toMatch(/On/);
+    row().click(); expect(save.data.reduceMotion).toBe('off'); expect(shown()).toBe(false); expect(row().textContent).toMatch(/Off/);
+    row().click(); expect(save.data.reduceMotion).toBe('auto'); expect(shown()).toBe(true);
     system(false); applyReducedMotion();
-    expect(document.documentElement.classList.contains('trail-reduced-motion')).toBe(false);
-    expect(row().disabled).toBe(false);
+    expect(shown()).toBe(false); expect(row().textContent).toMatch(/Device \(Off\)/);
   });
 });
 

@@ -692,12 +692,27 @@ function isTerminal(code) {
   return code === 'idempotency_mismatch' || code === 'amount_over_rule' || code === 'zero_value' || code === 'unknown_reason' || code.endsWith('_cap');
 }
 
-// SDK 0.13.0 keeps unacked writes in `hub-outbox-scoped`, one row per (player, game, key) under an
+// The SDK (0.13.0 and later) keeps unacked writes in `hub-outbox-scoped`, one row per (player, game, key) under an
 // `id` key path, and only drains the 0.12.0 `hub-outbox` (key path `key`) into it at init. A row the
 // drain could not move stays in the old database, so nobu reads both, the scoped one first.
 const OUTBOX_DBS = [HUB_OUTBOX_DB_SCOPED, HUB_OUTBOX_DB].filter(Boolean);
 
+// Some browsers neither open nor refuse the database when site data is blocked. The SDK stops waiting
+// after 2 s (0.16.1); so do nobu's own reads and deletes, or a refused reward would wait forever.
+// `work` keeps running: a delete still happens if the answer comes late.
+const OUTBOX_SILENT_MS = 2000;
+let silentOutbox = 0;
+function outboxAnswer(work) {
+  return new Promise((resolve, reject) => {
+    let late = false;
+    const timer = setTimeout(() => { late = true; silentOutbox += 1; reject(new Error('outbox did not answer')); }, OUTBOX_SILENT_MS);
+    const settle = (fn) => (value) => { clearTimeout(timer); if (late) silentOutbox -= 1; fn(value); };
+    work().then(settle(resolve), settle(reject));
+  });
+}
+
 async function openWrites(name, mode) {
+  if (silentOutbox > 0) throw new Error('outbox did not answer');
   if (typeof indexedDB === 'undefined' || !indexedDB.databases) throw new Error('no idb');
   const dbs = await indexedDB.databases();
   if (!dbs.some((db) => db.name === name)) throw new Error('no outbox');
@@ -740,16 +755,19 @@ function isOwnOutboxRow(row) {
 async function firstOutboxKey() {
   for (const name of OUTBOX_DBS) {
     try {
-      const { db, store, tx } = await openWrites(name, 'readonly');
-      const key = await new Promise((resolve) => {
-        const req = store.getAll();
-        req.onsuccess = () => {
-          const rows = req.result || [];
-          resolve(rows.find(isOwnOutboxRow)?.key || null);
-        };
-        req.onerror = () => resolve(null);
+      const key = await outboxAnswer(async () => {
+        const { db, store, tx } = await openWrites(name, 'readonly');
+        const found = await new Promise((resolve) => {
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const rows = req.result || [];
+            resolve(rows.find(isOwnOutboxRow)?.key || null);
+          };
+          req.onerror = () => resolve(null);
+        });
+        await txDone(tx, db);
+        return found;
       });
-      await txDone(tx, db);
       if (key) return key;
     } catch {
       /* no such outbox here; try the next */
@@ -764,15 +782,17 @@ async function forgetOutbox(key) {
   if (!key) return;
   for (const name of OUTBOX_DBS) {
     try {
-      const { db, store, tx } = await openWrites(name, 'readwrite');
-      const req = store.getAll();
-      req.onsuccess = () => {
-        const path = typeof store.keyPath === 'string' ? store.keyPath : 'key';
-        for (const row of req.result || []) {
-          if (isOwnOutboxRow(row) && row.key === key && row[path] != null) store.delete(row[path]);
-        }
-      };
-      await txDone(tx, db);
+      await outboxAnswer(async () => {
+        const { db, store, tx } = await openWrites(name, 'readwrite');
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const path = typeof store.keyPath === 'string' ? store.keyPath : 'key';
+          for (const row of req.result || []) {
+            if (isOwnOutboxRow(row) && row.key === key && row[path] != null) store.delete(row[path]);
+          }
+        };
+        await txDone(tx, db);
+      });
     } catch {
       /* the row stays queued and the next init tries again */
     }

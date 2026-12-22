@@ -7,6 +7,7 @@ import { toon } from '../player/nobuPrims.js';
 import { textTexture } from '../entities/fx.js';
 import { QUEEN_TICKER_TEXT } from '../story/script.js';
 import { queenHazardsPaused, queenProceduralCleanup } from './queenResources.js';
+import { blinkOn } from '../core/motion.js';
 
 export const QUEEN_OUTER = Object.freeze(
   Array.from({ length: 12 }, (_, i) =>
@@ -100,7 +101,7 @@ export class QueenRing extends Entity {
         }
       }
       tile.mesh.material.emissive.setHex(
-        this.hotT > 0 || (tile.elapsed > 0 && tile.elapsed < 0.5 && Math.floor(tile.elapsed * 16) % 2)
+        this.hotT > 0 || (tile.elapsed > 0 && tile.elapsed < 0.5 && blinkOn(Math.floor(tile.elapsed * 16) % 2))
           ? 0x992244
           : 0
       );

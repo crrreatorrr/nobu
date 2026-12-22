@@ -3,7 +3,7 @@ import { audio } from '../audio/audio.js';
 import { save } from '../core/save.js';
 import { MASTERY_TEXT, REWARD_TEXT } from '../story/script.js';
 import { tallyPlan } from './tally.js';
-import { reducedMotion } from './trailMenus.js';
+import { reducedMotion } from '../core/motion.js';
 import { drawTally, soundTally } from './tallyView.js';
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 

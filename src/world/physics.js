@@ -153,7 +153,7 @@ export function moveBody(world, body, dt) {
 
   slideHorizontal(world, body, dx, dz, wasGrounded);
   // --- Y axis
-  body.pos.y += body.vel.y * dt;
+  body.pos.y += (body.vel.y + (body.lift || 0)) * dt; // lift: Nobu's frame rate correction (config/movement.js)
   const hits = world.query(body.pos.x - body.hw, Math.min(prevBottom, body.pos.y), body.pos.z - body.hd,
     body.pos.x + body.hw, Math.max(prevBottom, body.pos.y) + body.h, body.pos.z + body.hd, scratch);
   let landed = null, ceiling = null;

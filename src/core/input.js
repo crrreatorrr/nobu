@@ -37,6 +37,11 @@ class Input {
     this.lastDevice = 'keyboard'; // 'keyboard' or 'pad': picks which control prompts are shown
     this._shownDevice = 'keyboard';
     this._deviceSwitched = false;
+    // Key changes with their times, so a slow frame's steps each see the keys as they were then (splitFrame).
+    this._log = [];               // since the last poll: { t, down, acts }
+    this._events = [];            // this frame's, not reached by a step yet
+    this._atStep = null;          // actions held at the current step, or null for "now"
+    this._wasDown = this.down; this._atPoll = this.down; // held at the previous and this poll
 
     this.codes = new Set();
     this._god9 = null;
@@ -86,6 +91,7 @@ class Input {
       }
       this.codes.add(e.code);
       this._recompute();
+      this._note(e, e.repeat ? [] : acts);
       if (!e.repeat) this.anyKeyQ = true;
       this.lastDevice = 'keyboard';
     });
@@ -95,8 +101,9 @@ class Input {
       // except the modifiers, whose keyups do arrive. A key still down comes back with its next repeat.
       if (META_KEYS.has(e.code)) for (const c of this.codes) if (!/^(Shift|Control|Alt)/.test(c)) this.codes.delete(c);
       this._recompute();
+      this._note(e);
     });
-    window.addEventListener('blur', () => { this.codes.clear(); this._recompute(); });
+    window.addEventListener('blur', (e) => { this.codes.clear(); this._recompute(); this._note(e); });
     window.addEventListener('pointerdown', () => { this.anyKeyQ = true; });
   }
 
@@ -108,6 +115,8 @@ class Input {
     this.anyKeyQ = false;
     this._rawKeys = this.rawKeysQ;
     this.rawKeysQ = new Set();
+    this._events = this._log; this._log = []; this._atStep = null;
+    this._wasDown = this._atPoll; this._atPoll = this.down;
 
     // Gamepad: polled every frame (hot-plug safe), latched on connect. See gamepad.js.
     let pads;
@@ -141,6 +150,36 @@ class Input {
     this.state.y = y;
   }
 
+  _note(e, acts = []) { this._log.push({ t: e.timeStamp, down: this.down, acts }); }
+
+  /**
+   * The frame from `from` to `to` (ms) runs as several steps: from now on step(t) says which one is
+   * running, and each key press and release counts in the step it happened in. Without this, a tap at
+   * 10 fps is either held for a whole frame or not at all. A pad is read once per frame and stays as it is.
+   */
+  splitFrame(from, to) {
+    // An event can be handled just after the frame's own time. Times far outside it are on another clock.
+    if (!this._events.length || this._events.some((e) => !(e.t >= from - 50 && e.t <= to + 50))) { this._events = []; return; }
+    this._atStep = this._wasDown;
+    for (const e of this._events) { e.t = Math.min(e.t, to); for (const a of e.acts) this._pressed.delete(a); }
+  }
+  /** The step that ends at `t` (ms) of a split frame. */
+  step(t) {
+    while (this._events.length && this._events[0].t <= t) {
+      const e = this._events.shift();
+      this._atStep = e.down;
+      for (const a of e.acts) this._pressed.add(a);
+    }
+    if (!this._events.length) this._atStep = null;
+  }
+  /** Between two steps of one frame: a press counts once, but one that a hitstop step carried goes on to the next step. */
+  nextStep() {
+    const carried = [...this.pressedQ], events = this._events, atStep = this._atStep;
+    this.clear();
+    this._events = events; this._atStep = atStep;
+    for (const act of carried) this._pressed.add(act);
+  }
+
   _capture(e) {
     e.preventDefault();
     if (!e.repeat) this.captureKey(e.code);
@@ -166,7 +205,7 @@ class Input {
   /** Load the saved bindings (missing or unreadable storage gives the defaults) and apply them. */
   loadBindings(storage) { this.setBindings(loadControls(storage)); return this.controls; }
 
-  held(a) { return this.down.has(a) || this.pad.held.has(a); }
+  held(a) { return (this._atStep || this.down).has(a) || this.pad.held.has(a); }
   /** A key code pressed this frame, whatever it is bound to (controller settings navigation). */
   rawKey(code) { return this._rawKeys.has(code); }
   /** A raw pad button index pressed this frame. */
@@ -199,6 +238,7 @@ class Input {
   releaseAll() { this.codes.clear(); this._recompute(); this._god9 = null; this.clear(); }
   clear() {
     this._pressed = new Set(); this._anyPressed = false; this.pressedQ.clear(); this.anyKeyQ = false; this._padLost = false;
+    this._events = []; this._log = []; this._atStep = null; this._atPoll = this.down;
     this._rawKeys = new Set(); this.rawKeysQ.clear(); this._padButtons = new Set(); this._padDirs = new Set();
   }
 }

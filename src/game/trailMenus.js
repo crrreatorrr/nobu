@@ -3,6 +3,7 @@ import '../ui/trail.css';
 import { audio } from '../audio/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
+import { MOTION_CHOICES, reducedMotion, systemMotion } from '../core/motion.js';
 import { buttonLabel, keyLabel, saveControls, setDeadzone } from '../core/controls.js';
 import { LEVELS, MAP_ORDER, isOpen, levelDef } from '../levels/registry.js';
 import { MAIN_STORY_ORDER } from './mainProgression.js';
@@ -19,9 +20,6 @@ const updateOption = (key, value) => {
   save.data[key] = value;
   save.write();
 };
-// "Reduce menu motion" is on when the player turned it on here or asked for it in the system settings.
-const systemMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-export const reducedMotion = () => save.data.reduceMenuMotion || !!systemMotion()?.matches;
 export const applyReducedMotion = () => {
   document.documentElement.classList.toggle('trail-reduced-motion', reducedMotion());
 };
@@ -154,15 +152,16 @@ function settingsRows(g, category) {
   return [
     action(
       'motion',
-      'Reduce menu motion',
+      'Reduce motion',
       () => {
-        updateOption('reduceMenuMotion', !save.data.reduceMenuMotion);
+        const next = MOTION_CHOICES[(MOTION_CHOICES.indexOf(save.data.reduceMotion) + 1) % MOTION_CHOICES.length];
+        save.data.reduceMenuMotion = next === 'on';
+        updateOption('reduceMotion', next);
         applyReducedMotion();
       },
       {
-        value: toggleText(reducedMotion()),
-        locked: !!systemMotion()?.matches,
-        detail: systemMotion()?.matches ? 'Set by your device.' : '',
+        value: save.data.reduceMotion === 'auto' ? 'Device (' + toggleText(reducedMotion()) + ')' : toggleText(reducedMotion()),
+        detail: 'Calms menus, camera shake and flashes.',
       },
     ),
     action('god', 'God Mode', () => g.toggleGod(), {
