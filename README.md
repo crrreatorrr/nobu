@@ -245,6 +245,21 @@ scoped to player and variant, with network retries; an accepted acknowledgement 
 holds that time or a better one.
 The map can show Classic records and a total of all six current trial bests once each exists.
 
+### The ghost of your best run
+
+The fastest finished run of each trial is recorded on this device, and the next attempt shows it as a
+see-through blue Nobu. Settings → Display → **Time trial ghost** turns it off; runs are still recorded, so turning
+it on later shows one at once.
+
+- It is only a picture (`src/game/ghost.js`): it reads the player and the clock and changes neither. It has no
+  collision, sound or particles, and medals, records and the public board never see it.
+- It follows the trial clock, so it shows where the best run was at this time. Where that run's Freeze Pack
+  held the clock, it catches up at up to four times its speed.
+- A God Mode run is never kept. A run over five minutes has no ghost.
+- It keeps its own best time. A record set before this feature, or on another device, has no ghost until a run is
+  finished here, and that first run is kept even if it is slower than the record.
+- It fades out close to Nobu and to the camera, so it never covers the way ahead.
+
 ## Saves and New Game
 
 Progress belongs to whoever earned it (`src/core/save.js`):
@@ -256,6 +271,11 @@ Progress belongs to whoever earned it (`src/core/save.js`):
   the cloud) merges and only keeps or improves records.
 - **Settings** (volumes, rumble, model, pixels, reduced motion, God Mode) stay with this browser
   (`nobu-saviour-dog-settings-v1`).
+- **Device settings** (picture quality, on-screen buttons, ghost on/off) describe this screen, not the player, so
+  they have their own key (`nobu-saviour-dog-device-v1`, `src/core/device.js`) and never sync.
+- **Ghosts** are one key per trial (`nobu-saviour-dog-ghost-v1:<variant>`, `src/game/ghostStore.js`), usually under
+  20 KB each. They are not part of the progress save or its cloud copy, New Game keeps them, and a damaged or
+  unknown one counts as no ghost.
 - **Hub Tickets** are paid only for clears played inside a hub session (opened from the hub). A clear
   in a standalone tab keeps its local Tickets (and their extra lives) but queues nothing for the hub, so
   a later hub visit does not bank it. A session whose hub is briefly unreachable still queues its clears.

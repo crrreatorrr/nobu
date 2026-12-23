@@ -4,6 +4,7 @@ import { fencePost } from '../world/decor.js';
 import { crowdLayout } from './kennelData.js';
 import {addGauntletPhotos} from './gauntletPhotos.js';
 import { audio } from '../audio/audio.js';
+import { graphics } from '../core/graphics.js';
 import { dogVoice } from '../entities/dogVoice.js';
 
 const yardBarkGap = (rng) => 1.5 + rng() * 2.5;
@@ -35,7 +36,7 @@ export class KennelYard {
       for (const x of [-6, 6]) make(new THREE.BoxGeometry(.08, .08, 8), 0xc89058, new THREE.Vector3(x, y, 0));
     }
     this.gauntletPhotos=addGauntletPhotos(this.scene,data,this.resources);
-    const lowEnd = game.renderer.capabilities.maxTextures < 16 || data.pixelated || game.renderer.getPixelRatio() < (globalThis.devicePixelRatio || 1);
+    const lowEnd = graphics.tier() === 'low' || game.renderer.capabilities.maxTextures < 16 || data.pixelated || game.renderer.getPixelRatio() < (globalThis.devicePixelRatio || 1);
     const layout = crowdLayout(data, registry, lowEnd); this.hidden = layout.hidden;
     this.dogs = layout.dogs.map((dog) => {
       let model = Assets.model(`model_dog_${dog.breed}_free`, .9);

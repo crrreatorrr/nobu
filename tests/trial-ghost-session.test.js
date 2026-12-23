@@ -1,0 +1,316 @@
+// The time trial ghost inside real trials: it is only a picture, so a trial must come out the same with the
+// ghost on, off, broken or blocked. The recording itself is covered by tests/trial-ghost.test.js.
+import * as THREE from 'three';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('../src/art/assets.js', () => ({ Assets: { glb: null, has: () => false, model: () => null, animate: () => null, aspect: () => 1,
+  tex: () => new THREE.Texture({ width: 16, height: 16 }), tiled: () => new THREE.Texture({ width: 16, height: 16 }), url: () => '' } }));
+vi.mock('../src/audio/audio.js', () => ({ audio: new Proxy({ musicTime: () => null }, { get: (o, k) => o[k] ?? (() => {}) }) }));
+import { Assets } from '../src/art/assets.js';
+import { Session } from '../src/game/session.js';
+import { RushSession } from '../src/game/rushSession.js';
+import { GhostRecorder, TrialGhost } from '../src/game/ghost.js';
+import { encodeGhost, ghosts, GHOST_PREFIX } from '../src/game/ghostStore.js';
+import { mulberry32 } from '../src/game/rng.js';
+import { Stage } from '../src/world/stage.js';
+import { Player } from '../src/player/player.js';
+import { Backpack } from '../src/entities/breakables.js';
+import { FreezePack } from '../src/entities/secrets.js';
+import { TicketSystem } from '../src/entities/tickets.js';
+import { hub } from '../src/hub/hubBridge.js';
+import { input } from '../src/core/input.js';
+import { save } from '../src/core/save.js';
+import { device } from '../src/core/device.js';
+import { resetWorld } from './helpers.js';
+
+const noop = () => {}, DT = 1 / 60, KEY = GHOST_PREFIX + '4';
+const sessions = [];
+const ctx = new Proxy({ measureText: () => ({ width: 100 }), createLinearGradient: () => ({ addColorStop: noop }), createRadialGradient: () => ({ addColorStop: noop }), getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) }, { get: (o, k) => k === 'then' ? undefined : o[k] ?? noop });
+beforeEach(() => {
+  resetWorld();
+  vi.useFakeTimers();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('');
+  vi.spyOn(hub, 'beginAttempt').mockResolvedValue({ id: 'ghost', ok: false });
+  vi.spyOn(hub, 'startCarry').mockImplementation(noop);
+  vi.spyOn(hub, 'bank').mockResolvedValue({ ok: true });
+  vi.spyOn(hub, 'playerId').mockReturnValue('ghost-player');
+  vi.spyOn(hub, 'submitScore').mockResolvedValue(true);
+  console.warn.mockClear();
+  Assets.glb = null;
+  save.data.beaten = { 1: true, 2: true, 3: true, 4: true, 5: true };
+  device.set('ghost', true);
+  input.state = { x: 0, y: 0 }; input._pressed = new Set(); input.down.clear();
+});
+afterEach(() => {
+  for (const s of sessions.splice(0)) s.dispose();
+  ghosts.unsaved.clear();
+  vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks();
+  vi.spyOn(console, 'warn').mockImplementation(noop); // as tests/setup.js left it
+  input.state = { x: 0, y: 0 }; input._pressed.clear(); input.down.clear();
+});
+
+function makeGame() {
+  const ui = new Proxy({ talking: false, fade: async () => {}, say: async () => {}, hideLoading: async () => {} }, { get: (o, k) => o[k] ?? noop });
+  const game = { state: 'play', ui, trialDone: vi.fn(), loadout: { effects: {}, cosmeticSlots: () => ({}) }, onFlop: noop,
+    camera: { cam: new THREE.PerspectiveCamera(60), basis: { right: { x: 1, z: 0 }, forward: { x: 0, z: -1 } }, opts: {}, snap: noop, setMode: noop, endCinematic: noop, shake: noop, update: noop },
+    mask: { attach: noop, setLevel: noop, snapTo: noop, update: noop }, fx: new Proxy({}, { get: () => noop }) };
+  game.camera.cam.position.set(0, 4, 30);
+  game.camera.cam.updateMatrixWorld();
+  game.player = new Player(game);
+  game.onPlayerDeath = (type) => game.session.onPlayerDeath(type);
+  return game;
+}
+/** A flat level 4 trial: real stage, player, packs and Freeze Packs, no authored geometry. */
+function trial({ start = true, ...modes } = { trial: true }) {
+  const game = makeGame(), s = game.session = modes.rushSession ? new RushSession(game) : new Session(game, 4, modes.rushSession ? {} : modes);
+  sessions.push(s);
+  const stage = game.stage = s.stage = new Stage(game, 4);
+  const tickets = game.tickets = s.tickets = new TicketSystem(game, stage);
+  tickets.finalize();
+  s.projectiles = { clear: noop, update: noop }; s.loading = s.busy = false; s.breakablesTotal = 11;
+  stage.block(-20, -1, -20, 20, 0, 20);
+  for (let i = 0; i < 11; i++) stage.add(new Backpack(stage, i === 10 ? 0 : -15 + i * 3, 0, i === 10 ? -4 : -10));
+  s._attachActors({ spawn: new THREE.Vector3(), facing: Math.PI, camera: { mode: 'arena' } });
+  if (s.trial && start) s._setupTrial();
+  return { game, s, stage, p: game.player, root: () => stage.scene.getObjectByName('trial-ghost') };
+}
+/** A stored best run that stays `away` from the player, so its ghost is always in view. */
+function storeBest(ms = 60000, away = -14) {
+  const p = { pos: new THREE.Vector3(0, 0, away), facing: 0, mode: 'normal', body: { grounded: true }, jumpT: 1, landT: 1, flipT: -1, biteT: -1 };
+  const rec = new GhostRecorder('4', p);
+  let clock = 0;
+  while (clock * 1000 < ms - 1e-6) { clock += DT; p.pos.x = Math.sin(clock) * 6; rec.step(DT, clock, p); }
+  const text = encodeGhost(rec.finish(ms, p));
+  expect(text).toBeTruthy();
+  localStorage.setItem(KEY, text);
+  return text;
+}
+const step = (f, secs) => { for (let i = 0; i < Math.round(secs / DT); i++) { f.s.update(DT); input._pressed.clear(); } };
+
+/** Plays the same scripted trial: running, jumps, bites, slides, a Freeze Pack and a death. */
+async function play(f, secs = 26) {
+  vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+  vi.spyOn(Math, 'random').mockImplementation(mulberry32(7));
+  const { s, p } = f, seen = { visible: 0 };
+  for (let i = 0; s.trialT < secs && i < 4000; i++) {
+    const a = i * DT;
+    input.state = { x: Math.cos(a) * 0.9, y: Math.sin(a) * 0.9 };
+    input._pressed = new Set(i % 90 === 0 ? ['jump'] : i % 90 === 20 ? ['jump'] : i % 130 === 60 ? ['slide'] : i % 70 === 40 ? ['bite'] : []);
+    if (i === 300) f.stage.entities.find((e) => e instanceof FreezePack && !e.consumed).onBite(p);
+    if (i === 600) { p.die('angel'); await vi.advanceTimersByTimeAsync(3000); }
+    s.update(DT);
+    if (f.root()?.visible) seen.visible++;
+  }
+  input.state = { x: 0, y: 0 }; input._pressed.clear();
+  s.reachBossGate();
+  await vi.advanceTimersByTimeAsync(50);
+  Math.random.mockRestore();
+  return { visible: seen.visible, result: {
+    trialT: s.trialT, freezeMs: s.freezeMs, deaths: s.deaths, at: p.pos.toArray(), lives: save.data.lives, tickets: save.data.tickets,
+    done: f.game.trialDone.mock.calls.map(([, ...rest]) => rest), trials: structuredClone(save.data.trials), submitted: hub.submitScore.mock.calls,
+    entities: f.stage.entities.map((e) => [e.constructor.name, ...e.pos.toArray(), !!e.broken, !!e.dead]),
+  } };
+}
+/** The whole trial from a clean save, with one thing different about the ghost. */
+async function whole(change = noop) {
+  resetWorld();
+  hub.submitScore.mockClear();
+  save.data.beaten = { 1: true, 2: true, 3: true, 4: true, 5: true };
+  device.set('ghost', true);
+  storeBest();
+  change();
+  const f = trial();
+  const out = await play(f);
+  out.kept = JSON.parse(localStorage.getItem(KEY)).ms;
+  f.s.dispose();
+  return out;
+}
+
+describe('a trial', () => {
+  it('comes out the same with the ghost on, off, broken and blocked', async () => {
+    const on = await whole();
+    expect(on.visible).toBeGreaterThan(600); // or the comparison would prove nothing
+    expect(on.result).toMatchObject({ deaths: 1, done: [[on.result.trialT, 'platinum', true]] });
+    expect(on.result.submitted).toHaveLength(1);
+    expect(on.result.freezeMs).toBeGreaterThan(0);
+    expect(on.kept).toBe(Math.round(on.result.trialT * 1000));
+
+    const off = await whole(() => device.set('ghost', false));
+    expect(off.visible).toBe(0);
+    expect(off.kept).toBe(on.kept); // recorded all the same
+    expect(off.result).toEqual(on.result);
+
+    console.warn.mockClear();
+    const broken = await whole(() => { vi.spyOn(GhostRecorder.prototype, 'step').mockImplementation(() => { throw new Error('recorder'); }); });
+    GhostRecorder.prototype.step.mockRestore();
+    expect(broken.visible).toBe(0);
+    expect(broken.kept).toBe(60000);
+    expect(broken.result).toEqual(on.result);
+    expect(console.warn.mock.calls.filter(([m]) => String(m).includes('[ghost]'))).toHaveLength(1);
+
+    const refused = await whole(() => { vi.spyOn(ghosts, 'load').mockImplementation(() => { throw new Error('storage'); }); });
+    ghosts.load.mockRestore();
+    expect(refused.result).toEqual(on.result);
+  });
+
+  it('saves the ghost only after the result is saved, banked and posted', async () => {
+    const order = [], f = trial();
+    vi.spyOn(ghosts, 'save').mockImplementation(() => { order.push('ghost'); throw new Error('disk'); });
+    const write = save.write.bind(save);
+    vi.spyOn(save, 'write').mockImplementation((...a) => { order.push('save'); return write(...a); });
+    hub.submitScore.mockImplementation(async () => { order.push('score'); });
+    await play(f);
+    expect(order.at(-1)).toBe('ghost');
+    expect(order).toContain('save');
+    expect(order.filter((x) => x === 'score')).toHaveLength(1);
+    expect(f.game.trialDone).toHaveBeenCalledOnce();
+    ghosts.save.mockRestore(); save.write.mockRestore();
+  });
+
+  it('never keeps a God Mode run, not even one that switched it off again', async () => {
+    const f = trial();
+    step(f, 1);
+    save.data.godMode = true; step(f, 0.1); save.data.godMode = false;
+    await play(f);
+    expect(f.game.trialDone).toHaveBeenCalledOnce();
+    expect(localStorage.getItem(KEY)).toBe(null);
+  });
+
+  it('drops an abandoned run', () => {
+    const text = storeBest(), f = trial();
+    step(f, 30);
+    f.s.dispose();
+    expect(localStorage.getItem(KEY)).toBe(text);
+  });
+});
+
+describe('what the ghost is', () => {
+  it('is a see-through copy outside the entities, casting no shadow and leaving the real Nobu alone', () => {
+    storeBest();
+    const f = trial(), before = f.stage.entities.length;
+    step(f, 1);
+    const root = f.root(), mine = new Set();
+    expect(root.visible).toBe(true);
+    expect(f.stage.entities).toHaveLength(before);
+    expect(f.stage.entities.some((e) => e.obj === root)).toBe(false);
+    f.p.root.traverse((o) => { if (o.isMesh) mine.add(o.material); });
+    let parts = 0;
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      parts++;
+      expect(o.castShadow).toBe(false);
+      expect(mine.has(o.material)).toBe(false);
+      expect(o.material.transparent).toBe(true);
+      // One pass fills the depth buffer unseen, the other draws the colour and leaves the depth alone.
+      expect(o.material.colorWrite).toBe(!o.material.depthWrite);
+      expect(o.renderOrder).toBe(o.material.depthWrite ? 30 : 31);
+      if (o.material.colorWrite) expect(o.material.opacity).toBeCloseTo(0.35, 2);
+    });
+    expect(parts).toBeGreaterThan(20);
+    for (const m of mine) if (m.isMeshToonMaterial) expect([m.transparent, m.opacity]).toEqual([false, 1]);
+  });
+
+  it('fades out beside the player and in front of the camera, and ends with its recording', () => {
+    storeBest(30000);
+    const f = trial(), at = () => f.s.trialGhost.play.pos;
+    step(f, 2);
+    expect(f.root().visible).toBe(true);
+    f.p.pos.copy(at()); f.s._ghost('tick', 0);
+    expect(f.root().visible).toBe(false);
+    f.p.pos.set(0, 0, 0);
+    f.game.camera.cam.position.copy(at()).add(new THREE.Vector3(0, 1, 1)); f.game.camera.cam.updateMatrixWorld();
+    f.s._ghost('tick', 0);
+    expect(f.root().visible).toBe(false);
+    f.game.camera.cam.position.set(0, 4, 30); f.game.camera.cam.updateMatrixWorld();
+    step(f, 27);
+    expect(f.root().visible).toBe(true);
+    step(f, 1.2);
+    expect(f.root().visible).toBe(false);
+  });
+
+  it('shows and hides at once when the setting changes behind the pause menu', () => {
+    storeBest();
+    device.set('ghost', false);
+    const f = trial();
+    step(f, 2);
+    expect(f.root()).toBeUndefined();
+    device.set('ghost', true);
+    expect(f.root().visible).toBe(true);
+    expect(f.root().position.x).toBeCloseTo(Math.sin(2) * 6, 1);
+    device.set('ghost', false);
+    expect(f.root().visible).toBe(false);
+    step(f, 1);
+    expect(f.root().visible).toBe(false);
+    device.set('ghost', true);
+    expect(f.root().visible).toBe(true);
+    expect(f.root().position.x).toBeCloseTo(Math.sin(3) * 6, 1);
+    f.s.dispose();
+    device.set('ghost', false); device.set('ghost', true); // nothing listens any more
+    expect(f.root()).toBeUndefined();
+    expect(console.warn.mock.calls.filter(([m]) => String(m).includes('[ghost]'))).toEqual([]);
+  });
+
+  it('stays hidden when the setting is switched on after the finish', async () => {
+    storeBest();
+    const f = trial();
+    step(f, 2);
+    f.s.reachBossGate();
+    expect(f.root().visible).toBe(false);
+    device.set('ghost', false); device.set('ghost', true);
+    expect(f.root().visible).toBe(false);
+    expect(console.warn.mock.calls.filter(([m]) => String(m).includes('[ghost]'))).toEqual([]);
+  });
+
+  it('is there for the shader warm-up, before the clock starts', async () => {
+    storeBest();
+    const f = trial({ trial: true, start: false });
+    f.s.def = { ...f.s.def, build: (g, stage) => { stage.block(-9, -1, -9, 9, 0, 9); return { spawn: new THREE.Vector3(), facing: 0, camera: { mode: 'arena' } }; } };
+    let warmed = null;
+    f.s._warmUp = async () => { warmed = f.s.stage.scene.getObjectByName('trial-ghost'); };
+    const starting = f.s.startLevel();
+    await vi.advanceTimersByTimeAsync(500);
+    await starting;
+    expect(warmed).toBeTruthy();
+    expect(f.s.stage.scene.getObjectByName('trial-ghost')).toBe(warmed);
+    expect(f.s.trialRunning).toBe(true);
+  });
+
+  it.each([['story', {}], ['remix', { remix: true }], ['Boss Rush', { rushSession: true }], ['a Box Gauntlet', { gauntlet: true }]])(
+    'is not in %s', (_name, { gauntlet, ...modes }) => {
+      storeBest();
+      const made = vi.spyOn(TrialGhost.prototype, 'prepare');
+      const f = trial(modes);
+      if (gauntlet) f.s.def = { ...f.s.def, gauntlet: true };
+      step(f, 1);
+      expect(made).not.toHaveBeenCalled();
+      expect(f.s.trialGhost).toBeUndefined();
+      expect(f.root()).toBeUndefined();
+    });
+
+  it('frees only its own things: the scan and its picture belong to the real Nobu too', () => {
+    const bones = ['Hips', 'Head', 'LeftUpLeg', 'RightArm'].map((name) => Object.assign(new THREE.Bone(), { name }));
+    bones.slice(1).forEach((b) => bones[0].add(b));
+    const geometry = new THREE.BoxGeometry(1, 1.5, 1), n = geometry.attributes.position.count, map = new THREE.Texture();
+    geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4));
+    geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(n * 4).map((_, i) => (i % 4 ? 0 : 1)), 4));
+    const skin = new THREE.SkinnedMesh(geometry, new THREE.MeshStandardMaterial({ map }));
+    skin.add(bones[0]); skin.bind(new THREE.Skeleton(bones));
+    Assets.glb = { scene: new THREE.Group().add(skin) };
+    storeBest();
+    const f = trial(), root = f.root(), freed = [];
+    expect(f.p.modelKind).toBe('glb');
+    const watch = (thing, name) => thing.addEventListener('dispose', () => freed.push(name));
+    watch(geometry, 'shared geometry'); watch(map, 'shared picture');
+    const nobu = f.p.model.allMeshes[0];
+    watch(nobu.material, "Nobu's material");
+    const skins = [];
+    root.traverse((o) => { if (o.isSkinnedMesh) skins.push(o); });
+    expect(skins).toHaveLength(2);
+    expect(skins.every((o) => o.geometry === geometry && o.material.map === map && o.skeleton !== nobu.skeleton)).toBe(true);
+    for (const o of skins) { watch(o.material, 'ghost material'); vi.spyOn(o.skeleton, 'dispose'); }
+    f.s._ghost('dispose');
+    expect(freed).toEqual(['ghost material', 'ghost material']);
+    expect(skins[0].skeleton.dispose).toHaveBeenCalled();
+    expect(root.parent).toBe(null);
+  });
+});

@@ -35,11 +35,14 @@ export function bindMenu(root, sel, select) {
 // Confirm (Enter, Space, pad A/Start) or Bite, as every NOBU menu reads it.
 const CONFIRM_ACTS = ['confirm', 'jump', 'bite'];
 
-/** Results screens: a small "ESC: menu" corner tip (added once; refreshPrompts rewrites it for a pad). */
+/**
+ * Results screens: the "ESC: menu" corner tip (added once; refreshPrompts rewrites it for a pad or touch).
+ * A button for a click or a tap. Tab skips it: Enter goes on from the results, and Esc is the key for this.
+ */
 export function ensureMenuTip(ui) {
   const screen = ui?.screen;
   if (!screen?.querySelector || screen.querySelector('.menu-tip')) return;
-  screen.insertAdjacentHTML('beforeend', `<div class="hint menu-tip">${input.prompt(HINTS.resultsMenu)}</div>`);
+  screen.insertAdjacentHTML('beforeend', `<button type="button" tabindex="-1" class="hint menu-tip">${input.prompt(HINTS.resultsMenu)}</button>`);
 }
 
 const SYS_RESUME = { map: 'BACK TO MAP', kennel: 'BACK TO KENNEL', complete: 'CONTINUE' };
@@ -169,6 +172,11 @@ export const MENU_METHODS = {
   _onMenuClick(e) {
     if (this.held || this._hubExiting || this.leavingSession || this.isEntering()) return;
     if (this.controlsScreen) { if (this.controlsScreen.click(e)) input.clear(); return; }
+    if (e.target?.closest?.('.menu-tip') && !this.sysMenu && this.state === 'complete' && this.completeNext) {
+      input.clear();
+      this.openSystemMenu('complete');
+      return;
+    }
     const el = e.target?.closest?.('[data-mi]');
     const kind = el?.closest('[data-menu]')?.dataset.menu;
     if (!kind || (this.trail && !this.sysMenu)) return;
@@ -186,6 +194,6 @@ export const MENU_METHODS = {
     if (it.id === 'fullscreen') fullscreen.toggle(true); // inside the click: the browser allows it
     activate();
     if (it.id === 'fullscreen') this.refreshPrompts(); // the selection moved to the clicked item
-    input.clear(); // the click's pointerdown counted as "any key"
+    input.clear(); // nothing pressed along with the click may act on the screen it opened
   },
 };

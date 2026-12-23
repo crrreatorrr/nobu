@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { rand, pick, canvasTex } from '../core/util.js';
 import { CALM_FLASH, calmCount, reducedMotion } from '../core/motion.js';
+import { TIERS, graphics } from '../core/graphics.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -259,6 +260,21 @@ export class FX {
     }), 220);
     this.flashes = new GlowPool(scene, flashTexture(), 24, false);
     this.rings = new GlowPool(scene, ringTexture(), 32, true);
+    /** Low picture quality: thinner clouds and showers of particles (see _shown). */
+    this.fewer = TIERS[graphics.tier()].fewer;
+    this.motes = 0;
+  }
+
+  /**
+   * Whether particle `i` of a burst of `count` is drawn. At low quality every second one of a burst, and
+   * every second mote in the air, is left out. A particle made alone or in a group of two or three can be
+   * a boss's or a vent's warning, and rings and flashes mark danger: those are always drawn. The caller
+   * still makes the particle first, so Math.random gives the game the same numbers in every quality.
+   */
+  _shown(i, count, ambient = false) {
+    if (!this.fewer) return true;
+    if (ambient) return this.motes++ % 2 === 0;
+    return count < 4 || i % 2 === 0;
   }
 
   update(dt) {
@@ -278,22 +294,25 @@ export class FX {
     for (let i = 0; i < count; i++) {
       const a = rand(0, Math.PI * 2);
       const s = rand(0.3, 1) * speed;
-      this.debris.spawn({
+      const p = {
         x: x + rand(-0.2, 0.2), y: y + rand(0, 0.4), z: z + rand(-0.2, 0.2),
         vx: Math.cos(a) * s, vy: rand(0.4, 1) * up + 2, vz: Math.sin(a) * s,
         rx: rand(0, 6), ry: rand(0, 6), sx: rand(-12, 12), sy: rand(-12, 12),
         size: size * rand(0.6, 1.4), color: pick(colors), life: life * rand(0.7, 1.2), max: life * 1.2,
         g: 22, floor: floor ?? y - 0.05,
-      });
+      };
+      if (this._shown(i, count)) this.debris.spawn(p);
     }
   }
 
-  // One smoke card. `colors` is a list of hex stops over its life (fire -> soot, etc).
-  smokeCard(x, y, z, { vx = 0, vy = 0, vz = 0, size = 0.5, life = 1, colors = [0xffffff], grow = 0.7, g = -0.5, drag = 0.94, alpha = 1, fadeAt = 0.4, delay = 0, spin } = {}) {
-    this.smoke.spawn({
+  // One smoke card. `colors` is a list of hex stops over its life (fire -> soot, etc). `i` and `count`:
+  // its place in a burst; `ambient`: only dust in the air (see _shown).
+  smokeCard(x, y, z, { vx = 0, vy = 0, vz = 0, size = 0.5, life = 1, colors = [0xffffff], grow = 0.7, g = -0.5, drag = 0.94, alpha = 1, fadeAt = 0.4, delay = 0, spin, i = 0, count = 1, ambient = false } = {}) {
+    const p = {
       x, y, z, vx, vy, vz, size, life, max: life, colors, grow, g, drag, alpha, fadeAt, delay,
       rot: rand(0, Math.PI * 2), spin: spin ?? rand(-1.6, 1.6), cell: Math.floor(Math.random() * 4),
-    });
+    };
+    if (this._shown(i, count, ambient)) this.smoke.spawn(p);
   }
 
   // Soft cartoon smoke puffs (the general-purpose "poof").
@@ -305,7 +324,7 @@ export class FX {
       const r = rand(0, 0.3);
       this.smokeCard(x + Math.cos(a) * r, y + rand(0, 0.45), z + Math.sin(a) * r, {
         vx: Math.cos(a) * sp, vy: up * rand(0.5, 1.2), vz: Math.sin(a) * sp,
-        size: size * rand(0.75, 1.3), life: life * rand(0.8, 1.2) + 0.2, colors, grow, g, alpha, delay: delay ? delay * rand(0.5, 1.5) : 0,
+        size: size * rand(0.75, 1.3), life: life * rand(0.8, 1.2) + 0.2, colors, grow, g, alpha, delay: delay ? delay * rand(0.5, 1.5) : 0, i, count,
       });
     }
   }
@@ -317,7 +336,7 @@ export class FX {
       const sp = speed * rand(0.3, 1);
       this.smokeCard(x + rand(-0.15, 0.15), y + rand(0.02, 0.15), z + rand(-0.15, 0.15), {
         vx: Math.cos(a) * sp + dirX, vy: rand(0.3, 0.9), vz: Math.sin(a) * sp + dirZ,
-        size: size * rand(0.7, 1.25), life: life * rand(0.8, 1.2), colors: [color], grow: 1.3, g: 0.4, drag: 0.9, alpha: 0.9, fadeAt: 0.25,
+        size: size * rand(0.7, 1.25), life: life * rand(0.8, 1.2), colors: [color], grow: 1.3, g: 0.4, drag: 0.9, alpha: 0.9, fadeAt: 0.25, i, count,
       });
     }
   }
@@ -354,7 +373,7 @@ export class FX {
       const sp = radius * rand(2.2, 3);
       this.smokeCard(x + Math.cos(a) * 0.4, y + 0.15, z + Math.sin(a) * 0.4, {
         vx: Math.cos(a) * sp, vy: rand(0.4, 1.2), vz: Math.sin(a) * sp,
-        size: size * rand(0.8, 1.2), life: rand(0.45, 0.65), colors: [color], grow: 1.1, g: 0, drag: 0.88, fadeAt: 0.3,
+        size: size * rand(0.8, 1.2), life: rand(0.45, 0.65), colors: [color], grow: 1.1, g: 0, drag: 0.88, fadeAt: 0.3, i, count,
       });
     }
   }
@@ -369,14 +388,14 @@ export class FX {
       const a = rand(0, Math.PI * 2), el = rand(0.1, 1.2), sp = rand(2.5, 5.5) * r;
       this.smokeCard(x + Math.cos(a) * 0.3, y + 0.5, z + Math.sin(a) * 0.3, {
         vx: Math.cos(a) * Math.cos(el) * sp, vy: Math.sin(el) * sp + 1.5, vz: Math.sin(a) * Math.cos(el) * sp,
-        size: rand(0.65, 1.0) * r, life: rand(0.75, 1.05), colors: [0xfff4c0, 0xffa030, 0xd8402a, 0x3a3038], grow: 0.9, g: -2, drag: 0.88, fadeAt: 0.5,
+        size: rand(0.65, 1.0) * r, life: rand(0.75, 1.05), colors: [0xfff4c0, 0xffa030, 0xd8402a, 0x3a3038], grow: 0.9, g: -2, drag: 0.88, fadeAt: 0.5, i, count: 12,
       });
     }
     for (let i = 0; i < 7; i++) {
       const a = rand(0, Math.PI * 2);
       this.smokeCard(x + Math.cos(a) * rand(0.2, 0.9) * r, y + rand(0.6, 1.4) * r, z + Math.sin(a) * rand(0.2, 0.9) * r, {
         vx: Math.cos(a) * 0.8, vy: rand(1.8, 3), vz: Math.sin(a) * 0.8,
-        size: rand(0.8, 1.15) * r, life: rand(1.3, 1.8), colors: [0x6a5a68, 0x9a90a8], grow: 1.2, g: -0.6, drag: 0.95, alpha: 0.9, delay: rand(0.12, 0.3), fadeAt: 0.35,
+        size: rand(0.8, 1.15) * r, life: rand(1.3, 1.8), colors: [0x6a5a68, 0x9a90a8], grow: 1.2, g: -0.6, drag: 0.95, alpha: 0.9, delay: rand(0.12, 0.3), fadeAt: 0.35, i, count: 7,
       });
     }
     this.sparkle(x, y + 0.6, z, { count: 16, color: 0xffb040, size: 0.7, speed: 7, up: 4, life: 0.7 });
@@ -390,7 +409,7 @@ export class FX {
       const a = rand(0, Math.PI * 2), sp = rand(0.8, 2.2) * size;
       this.smokeCard(x + Math.cos(a) * 0.3, y + 0.1, z + Math.sin(a) * 0.3, {
         vx: Math.cos(a) * sp, vy: rand(4, 7.5) * size, vz: Math.sin(a) * sp,
-        size: rand(0.3, 0.5) * size, life: rand(0.55, 0.8), colors: [0xffffff, 0xbfe8ff], grow: 0.5, g: 14, drag: 0.97, fadeAt: 0.45,
+        size: rand(0.3, 0.5) * size, life: rand(0.55, 0.8), colors: [0xffffff, 0xbfe8ff], grow: 0.5, g: 14, drag: 0.97, fadeAt: 0.45, i, count: 10,
       });
     }
     this.sparkle(x, y + 0.3, z, { count: 12, color: 0xbfeaff, size: 0.45, speed: 3, up: 7, life: 0.7 });
@@ -402,22 +421,24 @@ export class FX {
     for (let i = 0; i < count; i++) {
       const a = rand(0, Math.PI * 2);
       const s = rand(1.5, 5);
-      this.confetti.spawn({
+      const p = {
         x, y, z, vx: Math.cos(a) * s, vy: rand(6, 11), vz: Math.sin(a) * s,
         rx: rand(0, 6), ry: rand(0, 6), sx: rand(-14, 14), sy: rand(-14, 14),
         size: rand(0.12, 0.2), color: pick(colors), life: rand(1.6, 2.6), max: 2.6, g: 9, drag: 0.985,
-      });
+      };
+      if (this._shown(i, count)) this.confetti.spawn(p);
     }
   }
 
-  sparkle(x, y, z, { count = 10, color = 0xffe680, size = 0.5, speed = 3, life = 0.6, up = 2 } = {}) {
+  sparkle(x, y, z, { count = 10, color = 0xffe680, size = 0.5, speed = 3, life = 0.6, up = 2, ambient = false } = {}) {
     count = calmCount(count);
     for (let i = 0; i < count; i++) {
       const a = rand(0, Math.PI * 2);
-      this.sparks.spawn({
+      const p = {
         x, y, z, vx: Math.cos(a) * speed * rand(0.3, 1), vy: up * rand(0.2, 1.4), vz: Math.sin(a) * speed * rand(0.3, 1),
         rx: 0, ry: 0, sx: 0, sy: 0, size: size * rand(0.6, 1.2), color, life: life * rand(0.6, 1.1), max: life, g: 2, drag: 0.95,
-      });
+      };
+      if (this._shown(i, count, ambient)) this.sparks.spawn(p);
     }
   }
 }

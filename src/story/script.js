@@ -367,8 +367,6 @@ export const TRIAL_TEXT = { classicBest: 'Classic best', classicWorld: 'Classic 
 export const ENVIRONMENT_TEXT = { rising: "IT'S RISING!" };
 // NOBU-009: this browser refuses to keep the save (storage full or blocked). A hub account's
 // progress still reaches its cloud save, so its wording says so.
-/** Title screen, on a phone or tablet with no keyboard or controller. */
-export const TOUCH_TEXT = 'Nobu needs real buttons to run, jump and bite! Connect a keyboard or a controller to play.';
 /** Shown over everything while the browser has taken the graphics context away. */
 export const PICTURE_TEXT = 'The picture went out. Waiting for it to come back… If it stays dark, reload the page.';
 /** Ending credits: the files in public/audio (docs/audio/generation_log.jsonl), with a synth behind them. */
@@ -448,7 +446,7 @@ export const SECTION_TEXT = {
 export const BIRD_STAGE_POWERS = { 2: 'Feather volleys · laser eye · cage drop · wind lanes', 3: 'Homing missiles · egg bombs · drone escort · laser combos' };
 
 export const KENNEL_TEXT = {
-  back: 'BACK', toMap: 'LEVEL MAP', prev: 'Previous', next: 'Next',
+  back: 'BACK', toMap: 'LEVEL MAP', menu: 'MENU', prev: 'Previous', next: 'Next',
   title: 'THE KENNEL', mapDescription: 'Your rescued pack is waiting in the yard.', mapControls: 'SPACE / ENTER enter · ESC menu', names: { jukebox: 'JUKEBOX', buddy: 'BUDDY', fur: 'FUR', gallery: 'GALLERY', sniffer: 'SNIFFER', golden: 'GOLDEN KENNEL' },
   count: (freed, total) => `${freed}/${total} dogs rescued`, needed: (n) => `${n} dogs to go:`, more: (n) => `+${n} more dogs`,
   badges: 'CHOMP CHAIN BADGES', goldenTitle: 'GOLDEN KENNEL', goldenSpeaker: 'SPROTO MASK',

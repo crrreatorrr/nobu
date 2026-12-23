@@ -20,7 +20,7 @@ import { rushAvailable } from './rushArenas.js';
 import { Session, LEVEL_NAMES, TRIAL_TARGETS, fmtTime, ownsAsyncLifecycle, isPipelineSession } from './session.js';
 import { trialLayout, trialVariant } from '../config/trials.js';
 import { remixAvailable, sessionModes } from './remix.js';
-import { REMIX_TEXT, MOVES, MOVES_TEXT, TUTORIALS, KENNEL_NOBU, COLOR_BONE_NOBU, BONE_PICKUP_NOBU, BONUS_CLEAR_NOBU, SAVE_TEXT, PICTURE_TEXT, CREDITS_SOUND, TOUCH_TEXT } from '../story/script.js';
+import { REMIX_TEXT, MOVES, MOVES_TEXT, TUTORIALS, KENNEL_NOBU, COLOR_BONE_NOBU, BONE_PICKUP_NOBU, BONUS_CLEAR_NOBU, SAVE_TEXT, PICTURE_TEXT, CREDITS_SOUND } from '../story/script.js';
 import { nextMainLevel, isFinalStoryLevel, unlockFollowingMain } from './mainProgression.js';
 import { chapterMapPaths, chapterMapMarkup } from './chapterMapPaths.js';
 import { LEVELS, MAP_ORDER, levelDef, isOpen } from '../levels/registry.js';
@@ -40,7 +40,6 @@ import { trialTargetLine, eligibleTrialLine, bossMedalPanel, perfectPaw } from '
 import { applyFurTint } from '../player/furTint.js';
 import { fullscreen } from '../ui/fullscreen.js';
 import { graphics } from '../core/graphics.js';
-import { needsTouchNote, watchForControls } from '../ui/touchNote.js';
 import { TRAIL_METHODS, notebook, signpost, trailList, bindTrailList, applyReducedMotion, onSystemMotion } from './trailMenus.js';
 import { MENU_METHODS, MAIN_MENU, CONTROLS, exitHub, fullscreenItems, menuHtml, bindMenu, ensureMenuTip } from './menus.js';
 
@@ -192,6 +191,8 @@ export class Game {
     this.still = false;
     /** Feedback handle (src/hub/feedback.js), set by main.js. Absent in tests. */
     this.feedback = null;
+    /** On-screen controls (src/ui/touchControls.js), set by main.js. Absent in tests. */
+    this.touch = null;
     /** True while the browser has taken the graphics context away: nothing updates, a note is up. */
     this.pictureLost = false;
     window.addEventListener('resize', () => this.resize());
@@ -201,17 +202,22 @@ export class Game {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { void save.flush(); this.playerAway(); } });
     window.addEventListener('blur', () => this.playerAway());
     window.addEventListener('focus', () => this.playerBack());
-    watchForControls();
     // three.js rebuilds its own state after a restore; the game only has to wait for it.
     canvas.addEventListener('webglcontextlost', () => this.setPictureLost(true));
     canvas.addEventListener('webglcontextrestored', () => this.setPictureLost(false));
     // Dialogue takes a click as well as confirm. The feedback window sits outside these two elements.
     window.addEventListener('pointerdown', (e) => {
-      if (e.button === 0 && !this.held && !this.ui?.modalOpen && (e.target === canvas || uiRoot.contains(e.target))) this.ui?.clickDialog();
+      if (e.button === 0 && !this.held && !this.ui?.modalOpen && (e.target === canvas || uiRoot.contains(e.target))) this.pressAnywhere(e);
     });
     window.addEventListener('beforeunload', (e) => {
       if (this.unloadWarns()) { e.preventDefault(); e.returnValue = ''; }
     });
+  }
+
+  /** A click or a finger on the picture: turns the dialogue line, or skips a death card. */
+  pressAnywhere(e) {
+    if (this.ui?.talking) { input.usePointer(e); this.ui.clickDialog(); }
+    else if (e.pointerType === 'touch' && this.state === 'play' && this.session?.dying) input.press(['confirm'], e);
   }
 
   /** Closing the tab mid-level (playing or paused) asks first: the level's Tickets are not banked yet. */
@@ -292,7 +298,7 @@ export class Game {
     input.gestureHook = (acts) => this._menuGesture(acts);
     // FULL SCREEN labels follow the browser, including Esc or F11 leaving full screen.
     fullscreen.onChange(() => { if (this.ui) this.refreshPrompts(); });
-    fullscreen.onRefused = () => this.ui?.banner('FULL SCREEN', input.prompt('Press ENTER, click it, or press F11', 'Click it with the mouse, or press F11'), 2.2);
+    fullscreen.onRefused = () => this.ui?.banner('FULL SCREEN', input.prompt('Press ENTER, click it, or press F11', 'Click it with the mouse, or press F11', 'Tap it again'), 2.2);
     this.ui.godBadge(save.data.godMode, hub.inSession);
     this.loadout = new Loadout();
     const unavailable = this.loadout.resync();
@@ -349,6 +355,7 @@ export class Game {
           }
           this.render();
         }
+        this.touch?.update();
         fullscreen.reset(); // a FULL SCREEN keydown no menu frame consumed
         this.crash.frameOk();
       }
@@ -377,7 +384,7 @@ export class Game {
     this.last = performance.now();
   }
 
-  // Redraw the open menu so its control prompts match the device just used (keyboard or pad), and
+  // Redraw the open menu so its control prompts match the device just used (keyboard, pad or touch), and
   // so FULL SCREEN shows the browser's state.
   refreshPrompts() {
     if (this.controlsScreen) { this.controlsScreen.draw(); return; }
@@ -606,7 +613,7 @@ export class Game {
     this.titleSel = Math.min(this.titleSel, items.length - 1);
     let status = save.hasProgress() ? BONE_TEXT.goodBoyPercent(goodBoyPercent(save.data, LEVELS).total) : 'Bark Jungle · Trailhead';
     if (!save.storageOk()) status += ` · ${this._savesToHub() ? SAVE_TEXT.noteHub : SAVE_TEXT.noteLocal}`;
-    this.ui.setScreen(signpost('Nobu: Saviour Dog', trailList('title', items, this.titleSel), status, needsTouchNote() ? TOUCH_TEXT : ''), 'trail-scenic');
+    this.ui.setScreen(signpost('Nobu: Saviour Dog', trailList('title', items, this.titleSel), status), 'trail-scenic');
     bindTrailList(this, 'title', this.titleSel);
   }
 
@@ -820,11 +827,14 @@ export class Game {
     this.ui.setScreen(`<div class="map-layout"><div class="map-scroll" tabindex="-1"><div class="map-surface"><div class="map-island"><div class="map-bg" style="background-image:url('${Assets.url('level_map')}')"></div>${chapterMapMarkup(chapterMapPaths(d,LEVELS,fresh))}${nodes}</div></div></div><div class="map-details">${this.exchangeOpen ? '' : info}</div></div>${exchange}`);
     if (this.ui.screen?.querySelector && !this.exchangeOpen) {
       const details = this.ui.screen.querySelector('.map-details');
-      details?.insertAdjacentHTML('afterbegin', '<div class="trail-atlas-nav"><button data-atlas="back">Trail junction</button><button data-atlas="select">Select stage</button></div>');
+      details?.insertAdjacentHTML('afterbegin', '<div class="trail-atlas-nav"><button data-atlas="back">Trail junction</button><button data-atlas="select">Select stage</button>' +
+        `${available ? `<button data-atlas="remix" data-keep="remix" aria-pressed="${!!this.mapRemix}">Smog Remix: ${this.mapRemix ? 'On' : 'Off'}</button>` : ''}<button data-atlas="menu">Menu</button></div>`);
       for (const el of this.ui.screen.querySelectorAll('.map-node:not(.locked)')) {
         el.onclick = () => { this.mapSel = MAP_ORDER.find(id => String(id) === el.dataset.level); this._drawMap(); };
       }
       this.ui.screen.querySelector('[data-atlas="back"]')?.addEventListener('click', () => this.leaveAtlas());
+      this.ui.screen.querySelector('[data-atlas="remix"]')?.addEventListener('click', () => this._toggleRemix());
+      this.ui.screen.querySelector('[data-atlas="menu"]')?.addEventListener('click', () => this.openSystemMenu('map'));
       this.ui.screen.querySelector('[data-atlas="select"]')?.addEventListener('click', () => {
         if (this.mapSel === 'kennel') this.openKennel();
         else { this.mapJunction = true; this.showTrail('modes'); }
@@ -1000,9 +1010,7 @@ export class Game {
     if (this.exchangeOpen) { this.updateExchange(); return; }
     if (input.pressed('wardrobe')) { audio.play('ui_confirm'); this.openWardrobe('map'); return; }
     const d = save.data;
-    if (input.pressed('remix') && remixAvailable(d, levelDef(this.mapSel))) {
-      this.mapRemix = !this.mapRemix; audio.play('ui_move'); this._drawMap(); return;
-    }
+    if (input.pressed('remix') && remixAvailable(d, levelDef(this.mapSel))) { this._toggleRemix(); return; }
     const open = MAP_ORDER.filter((n) => isOpen(n, d));
     const i = open.indexOf(this.mapSel);
     if (input.pressed('right') || input.pressed('up')) { if (i < open.length - 1) { this.mapSel = open[i + 1]; audio.play('ui_move'); this._drawMap(); } }
@@ -1022,6 +1030,9 @@ export class Game {
     // Esc / B: the map's menu (MAIN MENU, hub, CONTROLLER SETTINGS, FULL SCREEN). Pad Start plays (confirm, above).
     if (input.pressed('pause') || input.pressed('back')) this.openSystemMenu('map');
   }
+
+  /** The atlas shows the selected level's Smog Remix, or the level itself again. */
+  _toggleRemix() { this.mapRemix = !this.mapRemix; audio.play('ui_move'); this._drawMap(); }
 
   /** Island atlas -> trail junction. */
   leaveAtlas() { this.mapJunction = true; this._drawMap(); }

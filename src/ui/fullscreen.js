@@ -7,8 +7,24 @@
 // code then runs activate() on its next frame: that is a no-op after a gesture toggle, and the only
 // call for a gamepad press, which the browser may refuse (no key or click recently). The refusal is
 // caught; onRefused tells the player to use a key, a click or F11.
+import { touchOnly } from '../core/device.js';
 
 const doc = () => (typeof document === 'undefined' ? null : document);
+
+// A phone turns to landscape while it is full screen, and is free again after, however the player left.
+// Browsers that cannot turn the screen refuse; the game plays upright too.
+const turned = new WeakSet();
+function turnWithFullscreen(d) {
+  if (!touchOnly() || turned.has(d)) return;
+  turned.add(d);
+  d.addEventListener('fullscreenchange', () => {
+    const orientation = globalThis.screen?.orientation;
+    try {
+      if (d.fullscreenElement) orientation?.lock?.('landscape')?.catch?.(() => {});
+      else orientation?.unlock?.();
+    } catch { /* not allowed here */ }
+  });
+}
 
 export const fullscreen = {
   _handled: false,
@@ -25,6 +41,7 @@ export const fullscreen = {
     const d = doc();
     if (!d || !this.supported()) return false;
     if (gesture) this._handled = true;
+    turnWithFullscreen(d);
     try {
       const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen({ navigationUI: 'hide' });
       p?.catch?.((err) => { if (!d.fullscreenElement) this.onRefused?.(err); });
