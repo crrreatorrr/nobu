@@ -6,6 +6,7 @@ import { World, Solid } from './physics.js';
 import { releaseObject } from './release.js';
 import { advanceBeatClocks } from '../entities/boxes.js';
 import { audio } from '../audio/audio.js';
+import { TIERS, graphics } from '../core/graphics.js';
 
 // Particle emitter kinds that also keep a 3D loop alive (SOUND_ARCHITECTURE.md §5.4).
 const EMITTER_LOOPS = Object.freeze({ steam: 'sfx_world_steam_loop', bubble: 'sfx_world_vat_bubble_loop' });
@@ -193,13 +194,11 @@ export class Stage {
     this.scene.add(hemi);
     const sun = new THREE.DirectionalLight(t.sun, t.sunI);
     sun.position.set(-0.5, 1, 0.6);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
     const sc = sun.shadow.camera;
     sc.left = -18; sc.right = 18; sc.top = 18; sc.bottom = -18; sc.near = 1; sc.far = 70;
     sun.shadow.bias = -0.0008;
-    sun.shadow.normalBias = 0.03;
     this.sun = sun;
+    this._sunShadow(TIERS[graphics.forStage()].shadow);
     this.scene.add(sun);
     this.scene.add(sun.target);
     // soft rim light from behind so characters pop off the background
@@ -252,6 +251,28 @@ export class Stage {
       this.sky.updateMatrixWorld();
     };
     this.scene.add(this.sky);
+  }
+
+  /** The sun's shadow map, `size` pixels square, or no sun shadows (0). */
+  _sunShadow(size) {
+    const { sun } = this, { shadow } = sun;
+    if (sun.castShadow === size > 0 && (!size || shadow.mapSize.x === size)) return;
+    // The old map would stay on the GPU; three.js makes one of the new size for the next frame.
+    shadow.dispose();
+    shadow.map = shadow.mapPass = null;
+    sun.castShadow = size > 0;
+    if (!size) return;
+    shadow.mapSize.set(size, size);
+    shadow.normalBias = 0.03 * 2048 / size; // larger shadow pixels need more room before they stripe a wall
+  }
+
+  /** Picture quality changed. The player's own choice shows at once, in the stage that is running. */
+  applyGraphics() {
+    // A step 'auto' made itself waits for the next stage: new shadows recompile the shaders, which hitches.
+    if (graphics.stepping) return;
+    const { shadow, fewer } = TIERS[graphics.tier()];
+    this._sunShadow(shadow);
+    if (this.game.fx) this.game.fx.fewer = fewer;
   }
 
   // ---------- geometry authoring ----------
@@ -464,11 +485,11 @@ export class Stage {
     if (k === 'river') {
       const forward = this.track?.tangent(player.body?.s ?? 0) ?? new THREE.Vector3(0, 0, -1);
       forward.y = 0; forward.normalize();
-      fx.smokeCard(x, y, z, { vx: forward.x * .4, vz: forward.z * .4, vy: .04, size: .16 * 1.4, colors: [0x9a8aa8], life: 2.5, g: 0, drag: 1, grow: 0, alpha: .45 });
+      fx.smokeCard(x, y, z, { vx: forward.x * .4, vz: forward.z * .4, vy: .04, size: .16 * 1.4, colors: [0x9a8aa8], life: 2.5, g: 0, drag: 1, grow: 0, alpha: .45, ambient: true });
     }
-    else if (k === '1' || k === 'boss1') fx.sparkle(x, y, z, { count: 1, color: Math.random() < 0.5 ? 0xfff6a0 : 0xffb0e0, size: 0.18, speed: 0.4, up: 0.3, life: 2.5 });
-    else if (k === '2' || k === 'boss2') fx.sparkle(x, y, z, { count: 1, color: 0xffd8a0, size: 0.14, speed: 0.8, up: 0.1, life: 2 });
-    else fx.sparkle(x, p.y + Math.random() * 1.5, z, { count: 1, color: Math.random() < 0.5 ? 0xff9a4a : 0xb070ff, size: 0.16, speed: 0.3, up: 1.5, life: 1.6 });
+    else if (k === '1' || k === 'boss1') fx.sparkle(x, y, z, { count: 1, color: Math.random() < 0.5 ? 0xfff6a0 : 0xffb0e0, size: 0.18, speed: 0.4, up: 0.3, life: 2.5, ambient: true });
+    else if (k === '2' || k === 'boss2') fx.sparkle(x, y, z, { count: 1, color: 0xffd8a0, size: 0.14, speed: 0.8, up: 0.1, life: 2, ambient: true });
+    else fx.sparkle(x, p.y + Math.random() * 1.5, z, { count: 1, color: Math.random() < 0.5 ? 0xff9a4a : 0xb070ff, size: 0.16, speed: 0.3, up: 1.5, life: 1.6, ambient: true });
   }
 
   _emit(dt, player) {
@@ -535,7 +556,7 @@ export class Stage {
       if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
       // Skinned models are clones with their own skeleton and bone texture.
       if (o.isSkinnedMesh && !visitors.has(o)) o.skeleton?.dispose();
-      // Each stage's sun owns a 2048 x 2048 shadow map: left alone it stays on the GPU for good.
+      // Each stage's sun owns a shadow map (2048 x 2048 at High): left alone it stays on the GPU for good.
       if (o.isLight) o.shadow?.dispose?.();
     });
     // Nobu, the mask and every asset model share their geometry with copies in other scenes (the

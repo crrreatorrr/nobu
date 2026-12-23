@@ -3,6 +3,8 @@ import '../ui/trail.css';
 import { audio } from '../audio/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
+import { device } from '../core/device.js';
+import { graphics } from '../core/graphics.js';
 import { MOTION_CHOICES, reducedMotion, systemMotion } from '../core/motion.js';
 import { buttonLabel, keyLabel, saveControls, setDeadzone } from '../core/controls.js';
 import { LEVELS, MAP_ORDER, isOpen, levelDef } from '../levels/registry.js';
@@ -24,7 +26,11 @@ export const applyReducedMotion = () => {
   document.documentElement.classList.toggle('trail-reduced-motion', reducedMotion());
 };
 export const onSystemMotion = (fn) => systemMotion()?.addEventListener?.('change', fn);
+const QUALITY = { high: 'High', medium: 'Medium', low: 'Low' };
+const TOUCH_LABEL = { auto: 'Automatic', on: 'Always', off: 'Off' };
+const SIZE_LABEL = { small: 'Small', normal: 'Normal', large: 'Large' };
 const menuHint = () => {
+  if (input.lastDevice === 'touch') return 'Tap to choose';
   const pad = input.lastDevice === 'pad',
     names = pad ? input.controls.pad : input.controls.keys;
   const label = pad ? buttonLabel : keyLabel;
@@ -38,12 +44,11 @@ const menuHint = () => {
   );
 };
 
-export function signpost(title, menu, note = '', touchNote = '') {
+export function signpost(title, menu, note = '') {
   return (
     '<section class="trail-junction"><header><span>NOBU / SAVIOUR DOG</span><h1>' +
     esc(title) +
     '</h1></header>' +
-    (touchNote ? '<p class="trail-hint touch-note" role="note">' + esc(touchNote) + '</p>' : '') +
     menu +
     (note ? '<p class="trail-hint">' + esc(note) + '</p>' : '') +
     '</section>'
@@ -101,6 +106,14 @@ function settingsRows(g, category) {
     ];
   if (category === 'Display')
     return [
+      action('graphics', 'Picture quality', () => device.cycle('graphics'), {
+        value: device.get('graphics') === 'auto' ? 'Automatic (' + QUALITY[graphics.tier()] + ')' : QUALITY[device.get('graphics')],
+        detail: 'Lower runs smoother on phones.',
+      }),
+      action('ghost', 'Time trial ghost', () => device.cycle('ghost'), {
+        value: toggleText(device.get('ghost')),
+        detail: 'Race your best run on this device.',
+      }),
       action(
         'pixel',
         'PS1 pixels',
@@ -126,6 +139,11 @@ function settingsRows(g, category) {
     ];
   if (category === 'Controls')
     return [
+      action('touch', 'Touch buttons', () => device.cycle('touch'), { value: TOUCH_LABEL[device.get('touch')] }),
+      action('touchSize', 'Touch button size', () => device.cycle('touchSize'), { value: SIZE_LABEL[device.get('touchSize')] }),
+      action('touchHand', 'Touch buttons on the', () => device.cycle('touchHand'), {
+        value: device.get('touchHand') === 'left' ? 'Left' : 'Right',
+      }),
       action(
         'rumble',
         'Controller vibration',
@@ -418,7 +436,7 @@ export const TRAIL_METHODS = {
     this.ui.setModal(
       model.sign ? signpost(model.title, rows, menuHint()) : notebook(model.title, tabHtml + rows, model.note),
       'trail-overlay ' + (model.sign ? 'trail-scenic' : 'trail-paper'),
-      { raw: true },
+      { raw: true, list: `${this.trail.page}/${this.trail.category}` },
     );
     const modal = this.ui.modal;
     if (!modal?.querySelectorAll) return;

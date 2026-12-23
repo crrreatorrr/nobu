@@ -26,6 +26,23 @@ afterEach(() => { input.clear(); input.captureKey = null; vi.restoreAllMocks(); 
 const game = (extra = {}) => Object.assign(Object.create(Game.prototype), { ui, state: 'title', session: null }, extra);
 
 describe('A-01: tutorial cards', () => {
+  it('waits, with its time stopped, while someone talks over the touch layout', () => {
+    ui.tutorial('jump');
+    ui.update(0.1);
+    const left = ui.popupT;
+    void ui.say([['nobu', 'Woof.']]);
+    ui.update(0.1);
+    expect(ui.popup.classList.contains('held')).toBe(false); // beside the dialogue on a computer
+    expect(ui.popupT).toBeCloseTo(left - 0.1);
+    document.documentElement.classList.add('touch-controls');
+    ui.update(5);
+    expect(ui.popup.classList.contains('held')).toBe(true);
+    expect(ui.popupT).toBeCloseTo(left - 0.1);
+    ui.dialog = null;
+    ui.update(0.1);
+    expect(ui.popup.classList.contains('held')).toBe(false);
+    expect(ui.popup.classList.contains('show')).toBe(true);
+  });
   it('every card a level, entity or session asks for has a text', () => {
     const missing = new Set();
     for (const dir of ['levels', 'entities', 'game', 'bosses', 'player']) for (const file of readdirSync(`src/${dir}`).filter((f) => f.endsWith('.js'))) {

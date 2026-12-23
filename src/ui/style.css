@@ -9,7 +9,15 @@
   --green: #4cd964;
   --font-display: 'Luckiest Guy', 'Arial Black', Impact, sans-serif;
   --font-body: 'Baloo 2', 'Trebuchet MS', 'Arial Rounded MT Bold', sans-serif;
+  /* 1% of the height on show. On a phone vh also counts what the browser's own bars cover. */
+  --vh: 1vh;
+  /* A phone's rounded corners, camera cut-out and home bar. 0 on a computer. */
+  --st: env(safe-area-inset-top, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
 }
+@supports (height: 1dvh) { :root { --vh: 1dvh; } }
 
 * { box-sizing: border-box; }
 
@@ -22,9 +30,18 @@ html, body {
   font-family: var(--font-body);
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* The page itself never moves: no zoom, no pull-to-refresh (see also src/ui/pageGuards.js). */
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
 }
 
-#app { position: fixed; inset: 0; }
+/* Every touch belongs to the game. Only the lists named under "Lists that scroll" take a drag. */
+#app { position: fixed; inset: 0; touch-action: none; }
+#ui img { -webkit-user-drag: none; }
 
 #game {
   position: absolute;
@@ -33,6 +50,7 @@ html, body {
   height: 100%;
   display: block;
   image-rendering: pixelated;
+  touch-action: none;
 }
 
 #ui { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -64,16 +82,16 @@ html, body {
 }
 .hud-slot.show { opacity: 1; transform: translate(0, 0) !important; }
 .hud-slot img { filter: drop-shadow(0 3px 0 var(--ink)); }
-.hud-tickets { top: 18px; left: 22px; transform: translate(-140%, 0); }
+.hud-tickets { top: calc(18px + var(--st)); left: calc(22px + var(--sl)); transform: translate(-140%, 0); }
 .hud-tickets img { width: 92px; height: auto; transform: rotate(-8deg); }
-.hud-lives { top: 14px; right: 22px; transform: translate(140%, 0); }
+.hud-lives { top: calc(14px + var(--st)); right: calc(22px + var(--sr)); transform: translate(140%, 0); }
 .hud-lives img { width: 70px; height: 70px; object-fit: contain; }
-.hud-mask { top: 10px; left: 50%; margin-left: -60px; width: 120px; justify-content: center; transform: translate(0, -160%); }
+.hud-mask { top: calc(10px + var(--st)); left: 50%; margin-left: -60px; width: 120px; justify-content: center; transform: translate(0, -160%); }
 .hud-mask .pips { display: flex; gap: 4px; }
 .hud-mask .pip { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; border: 3px solid var(--ink); background: #2a0f40; opacity: 0.35; }
 .hud-mask .pip.on { opacity: 1; box-shadow: 0 0 14px 4px rgba(255,214,90,0.9); }
 .hud-mask .pip img { width: 100%; height: 100%; object-fit: cover; }
-.hud-dogs { bottom: 18px; left: 22px; transform: translate(-160%, 0); font-size: 34px; }
+.hud-dogs { bottom: calc(18px + var(--sb)); left: calc(22px + var(--sl)); transform: translate(-160%, 0); font-size: 34px; }
 .hud-dogs img { width: 64px; height: 64px; object-fit: contain; }
 .hud-bones { bottom: 18px; right: 22px; transform: translate(160%, 0); font-size: 34px; }
 .hud-bones img { width: 64px; height: 64px; object-fit: contain; }
@@ -83,10 +101,10 @@ html, body {
 /* ---------- Boss bar ---------- */
 #bossbar {
   position: absolute;
-  top: 66px;
+  top: calc(66px + var(--st));
   left: 50%;
   width: min(440px, 60vw);
-  transform: translate(-50%, -260%);
+  transform: translate(-50%, calc(-260% - var(--st)));
   transition: transform 0.5s cubic-bezier(.2,1.3,.4,1), opacity 0.18s;
   display: flex;
   align-items: center;
@@ -96,7 +114,7 @@ html, body {
 /* the boss is behind the bar (a wind-up at the top of the frame): let it show through */
 #bossbar.ghost { opacity: 0.28; }
 /* an arena whose boss stands at the top centre all fight (the Queen): the bar goes to the top left */
-#bossbar.dock-left { left: 22px; top: 104px; width: min(300px, 34vw); transform: translate(-140%, 0); }
+#bossbar.dock-left { left: calc(22px + var(--sl)); top: calc(104px + var(--st)); width: min(300px, 34vw); transform: translate(-140%, 0); }
 #bossbar.dock-left.show { transform: translate(0, 0); }
 #bossbar img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 3px 0 var(--ink)); }
 #bossbar .bb-body { flex: 1; }
@@ -118,8 +136,8 @@ html, body {
 #textbox {
   position: absolute;
   left: 50%;
-  bottom: 24px;
-  width: min(980px, 94vw);
+  bottom: calc(24px + var(--sb));
+  width: min(980px, 94vw, calc(100vw - 2 * max(var(--sl), var(--sr)) - 12px));
   min-height: 190px;
   transform: translate(-50%, 140%);
   transition: transform 0.35s cubic-bezier(.2,1.2,.4,1);
@@ -155,6 +173,8 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  padding: var(--st) var(--sr) var(--sb) var(--sl);
   pointer-events: none;
 }
 .screen.dim { background: rgba(10, 0, 20, 0.6); }
@@ -180,20 +200,20 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 }
 
 /* ---------- Pause: MOVES page ---------- */
-.moves { width: min(860px, 92vw); max-height: 68vh; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.moves { width: min(860px, 92vw); max-height: calc(68 * var(--vh)); overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .move-group { font-family: var(--font-display); font-size: 20px; color: var(--gold); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; margin-top: 6px; }
 .move-row { display: flex; gap: 12px; align-items: baseline; background: rgba(40, 10, 70, 0.75); border-radius: 10px; padding: 4px 12px; font-size: 17px; font-weight: 800; line-height: 1.2; color: var(--cream); }
 .move-row b { flex: none; width: 150px; font-family: var(--font-display); font-weight: 400; font-size: 19px; color: var(--cream); }
 @media (max-height: 620px) { .move-row { font-size: 14px; padding: 2px 10px; } .move-row b { font-size: 16px; width: 130px; } .move-group { font-size: 16px; margin-top: 3px; } }
 
 /* ---------- Title ---------- */
-.press-start { position: absolute; bottom: 12vh; width: 100%; text-align: center; font-family: var(--font-display); font-size: 48px; color: var(--gold); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink); animation: blink 1.1s infinite; }
-.title-footer { position: absolute; bottom: 3vh; width: 100%; text-align: center; font-size: 18px; font-weight: 800; color: var(--cream); text-shadow: 0 2px 0 #000; }
+.press-start { position: absolute; bottom: calc(12 * var(--vh)); width: 100%; text-align: center; font-family: var(--font-display); font-size: 48px; color: var(--gold); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink); animation: blink 1.1s infinite; }
+.title-footer { position: absolute; bottom: calc(3 * var(--vh)); width: 100%; text-align: center; font-size: 18px; font-weight: 800; color: var(--cream); text-shadow: 0 2px 0 #000; }
 
 /* ---------- Cutscene ---------- */
 .cut-panel {
   position: absolute;
-  inset: 4vh 6vw 26vh 6vw;
+  inset: max(calc(4 * var(--vh)), var(--st)) max(6vw, var(--sr)) calc(26 * var(--vh)) max(6vw, var(--sl));
   background-size: cover;
   background-position: center;
   border: 8px solid var(--ink);
@@ -207,9 +227,9 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .cut-caption {
   position: absolute;
   left: 50%;
-  bottom: 4vh;
+  bottom: max(calc(4 * var(--vh)), calc(6px + var(--sb)));
   transform: translateX(-50%);
-  width: min(1000px, 90vw);
+  width: min(1000px, 90vw, calc(100vw - 2 * max(var(--sl), var(--sr)) - 12px));
   background: var(--cream);
   color: var(--ink);
   border: 5px solid var(--ink);
@@ -221,12 +241,12 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
   box-shadow: 8px 8px 0 var(--ink);
 }
 .cut-caption .speaker { font-family: var(--font-display); color: var(--purple-2); font-size: 26px; display: block; }
-.cut-skip { position: absolute; top: 2vh; right: 2vw; font-size: 18px; font-weight: 800; color: var(--cream); text-shadow: 0 2px 0 #000; opacity: 0.8; }
+.cut-skip { position: absolute; top: calc(2 * var(--vh)); right: 2vw; font-size: 18px; font-weight: 800; color: var(--cream); text-shadow: 0 2px 0 #000; opacity: 0.8; }
 
 /* ---------- Level select map ---------- */
 .map-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
-.map-layout { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px; box-sizing: border-box; }
-.map-scroll { position: relative; flex: 1; min-height: min(240px, 35vh); overflow: auto; pointer-events: auto; touch-action: pan-x pan-y; }
+.map-layout { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: max(12px, var(--st)) max(12px, var(--sr)) max(12px, var(--sb)) max(12px, var(--sl)); box-sizing: border-box; }
+.map-scroll { position: relative; flex: 1; min-height: min(240px, calc(35 * var(--vh))); overflow: auto; pointer-events: auto; }
 .map-surface { position: relative; width: 100%; min-width: 1080px; height: 100%; min-height: 680px; }
 .map-island { position: absolute; inset: 100px 70px 20px; }
 .map-island .map-bg { background-size: 100% 100%; }
@@ -245,7 +265,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .map-details .sub-title { font-size: clamp(24px, 3vw, 34px); }
 /* Short windows (960x540): tighter lines so the panel fits beside the map's minimum viewport. */
 @media (max-height: 620px) {
-  .map-layout { gap: 6px; padding: 6px 12px; }
+  .map-layout { gap: 6px; padding-block: max(6px, var(--st)) max(6px, var(--sb)); }
   .map-details .map-panel { padding: 6px 14px; }
   .map-details .hint { font-size: 15px; line-height: 1.2; }
   .map-details .sub-title { font-size: 22px; }
@@ -268,7 +288,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .map-node .bone { position: absolute; top: -46px; width: 52px; filter: drop-shadow(0 3px 0 var(--ink)); }
 .map-node .nobu-marker { position: absolute; top: -92px; width: 80px; animation: hop 0.6s infinite alternate ease-in-out; filter: drop-shadow(0 4px 0 rgba(0,0,0,0.5)); }
 @keyframes hop { to { transform: translateY(-10px); } }
-.map-panel { position: absolute; bottom: 3vh; left: 50%; transform: translateX(-50%); background: rgba(40, 10, 70, 0.88); border: 5px solid var(--orange); border-radius: 20px; padding: 14px 28px; text-align: center; box-shadow: 0 6px 0 var(--ink); min-width: min(620px, 90vw); }
+.map-panel { position: absolute; bottom: calc(3 * var(--vh)); left: 50%; transform: translateX(-50%); background: rgba(40, 10, 70, 0.88); border: 5px solid var(--orange); border-radius: 20px; padding: 14px 28px; text-align: center; box-shadow: 0 6px 0 var(--ink); min-width: min(620px, 90vw); }
 .exchange-panel { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); background: rgba(40, 10, 70, 0.94); border: 5px solid var(--orange); border-radius: 20px; padding: 16px 28px; text-align: center; box-shadow: 0 6px 0 var(--ink); min-width: min(520px, 92vw); z-index: 3; }
 .exchange-panel .ex-step { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 8px 0; }
 .exchange-panel .ex-amt { font-family: var(--font-display); font-size: 54px; color: var(--gold); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; min-width: 3.2ch; }
@@ -277,7 +297,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 
 .wardrobe-panel {
   position: absolute;
-  left: 4vw;
+  left: max(4vw, calc(8px + var(--sl)));
   top: 50%;
   transform: translateY(-50%);
   background: rgba(40, 10, 70, 0.92);
@@ -300,7 +320,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 
 /* ---------- Level complete ---------- */
 .complete-wrap { display: flex; align-items: center; gap: 4vw; }
-.complete-nobu { height: 62vh; filter: drop-shadow(0 10px 0 rgba(0,0,0,0.5)); animation: dance 0.5s infinite alternate ease-in-out; }
+.complete-nobu { height: calc(62 * var(--vh)); filter: drop-shadow(0 10px 0 rgba(0,0,0,0.5)); animation: dance 0.5s infinite alternate ease-in-out; }
 @keyframes dance { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-8px); } }
 .stats { display: flex; flex-direction: column; gap: 12px; }
 .stat-row { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-size: 40px; color: var(--cream); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); opacity: 0; transform: translateX(40px); transition: all 0.35s cubic-bezier(.2,1.3,.4,1); }
@@ -313,13 +333,13 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 /* ---------- Death card ---------- */
 .death-card { display: flex; flex-direction: column; align-items: center; gap: 4px; transform: scale(0.6) rotate(-6deg); opacity: 0; transition: all 0.4s cubic-bezier(.2,1.5,.4,1); }
 .death-card.show { transform: scale(1) rotate(-2deg); opacity: 1; }
-.death-card img { height: 44vh; max-width: 70vw; object-fit: contain; filter: drop-shadow(0 10px 0 rgba(0,0,0,0.5)); }
+.death-card img { height: calc(44 * var(--vh)); max-width: 70vw; object-fit: contain; filter: drop-shadow(0 10px 0 rgba(0,0,0,0.5)); }
 
 /* ---------- Tutorial pop-up ---------- */
 .popup {
   position: absolute;
-  top: 110px;
-  right: 24px;
+  top: calc(110px + var(--st));
+  right: calc(24px + var(--sr));
   width: min(380px, 40vw);
   background: rgba(40, 10, 70, 0.92);
   border: 5px solid var(--orange);
@@ -336,7 +356,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 /* a screen (pause, wardrobe, results) is up: the card waits out of sight and its timer is stopped */
 .popup.held { visibility: hidden; }
 /* while a banner is up the card sits low, so the banner never runs underneath it */
-.popup.dodge { top: auto; bottom: 20px; }
+.popup.dodge { top: auto; bottom: calc(20px + var(--sb)); }
 .popup img { width: 110px; height: 110px; object-fit: contain; flex: none; }
 .popup .p-title { font-family: var(--font-display); font-size: 26px; color: var(--gold); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; }
 .popup .p-text { font-size: 19px; font-weight: 800; line-height: 1.2; }
@@ -374,9 +394,9 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .credits { max-width: 900px; text-align: center; font-size: 24px; font-weight: 800; line-height: 1.5; text-shadow: 0 2px 0 #000; }
 /* Ending credits: the lines sit on a panel in the menu style, so they read over the ending picture,
    and the whole block keeps to the top while Nobu dances at the lower right. */
-.credits-screen { position: absolute; top: 4vh; left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1.5vh; }
-.credits-panel { box-sizing: border-box; max-width: min(900px, 92vw); font-size: clamp(15px, 3.2vh, 24px); background: rgba(40, 10, 70, 0.86); border: 4px solid var(--orange); border-radius: 18px; padding: 8px 22px; box-shadow: 0 5px 0 var(--ink); }
-.press-start.credits-press { bottom: 4vh; left: 0; width: auto; padding: 0 4vw; text-align: left; font-size: clamp(26px, 6vh, 48px); }
+.credits-screen { position: absolute; top: calc(4 * var(--vh)); left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: calc(1.5 * var(--vh)); }
+.credits-panel { box-sizing: border-box; max-width: min(900px, 92vw); font-size: clamp(15px, calc(3.2 * var(--vh)), 24px); background: rgba(40, 10, 70, 0.86); border: 4px solid var(--orange); border-radius: 18px; padding: 8px 22px; box-shadow: 0 5px 0 var(--ink); }
+.press-start.credits-press { bottom: calc(4 * var(--vh)); left: 0; width: auto; padding: 0 4vw; text-align: left; font-size: clamp(26px, calc(6 * var(--vh)), 48px); }
 
 @media (max-width: 900px) {
   .hud-slot { font-size: 32px; }
@@ -388,7 +408,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 
 /* ---------- God mode badge ---------- */
 .god-badge {
-  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: calc(14px + var(--sb)); left: 50%; transform: translateX(-50%);
   font-family: var(--font-display); font-size: 22px; letter-spacing: 2px; color: #ffe14a;
   -webkit-text-stroke: 1.5px var(--ink); text-shadow: 0 0 10px rgba(255, 214, 90, 0.85);
   pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 5;
@@ -406,7 +426,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 
 /* ---------- Time trial clock ---------- */
 .trial-timer {
-  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: calc(14px + var(--st)); left: 50%; transform: translateX(-50%);
   font-family: var(--font-display); font-size: 40px; color: var(--gold);
   -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink);
   pointer-events: none; display: none; z-index: 5;
@@ -414,7 +434,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .trial-timer.on { display: block; }
 
 /* ---------- Kennel panel (src/game/kennel.js) ---------- */
-.kennel-panel { position: absolute; left: 3%; top: 3%; box-sizing: border-box; max-width: max(45%, min(320px, 94%)); max-height: 90vh; overflow: auto; background: #12051fcc; padding: 18px; border-radius: 12px; pointer-events: auto; text-align: center; }
+.kennel-panel { position: absolute; left: max(3%, calc(6px + var(--sl))); top: max(3%, var(--st)); box-sizing: border-box; max-width: max(45%, min(320px, 94%)); max-height: calc(90 * var(--vh)); overflow: auto; background: #12051fcc; padding: 18px; border-radius: 12px; pointer-events: auto; text-align: center; }
 .kennel-panel p { text-align: left; }
 .kennel-panel .big-title { font-size: min(84px, 8.7vw); } /* "KENNEL" stays inside the panel, also in the wider fallback font */
 .kennel-panel .menu { padding-inline: 10px; }
@@ -442,7 +462,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 }
 
 /* Reward feedback uses the existing HUD and board art. */
-.hud-chain { top: 98px; left: 48px; font-size: 34px; transform: translate(-180%, 0); color: #7fd4ff; }
+.hud-chain { top: calc(98px + var(--st)); left: calc(48px + var(--sl)); font-size: 34px; transform: translate(-180%, 0); color: #7fd4ff; }
 .tally-stats { max-width: 55vw; }
 .tally-stats .stat-row { font-size: clamp(22px, 3.4vw, 40px); }
 .tally-stats .stat-row img { width: 52px; height: 52px; }
@@ -456,7 +476,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .perfect-stamp.show { animation: bone-stamp .3s both; color: #fff1a8; }
 
 /* ---------- crash panel (src/ui/crashPanel.js) ---------- */
-.crash-panel { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 5, 31, 0.7); pointer-events: auto; }
+.crash-panel { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: max(16px, var(--st)) max(16px, var(--sr)) max(16px, var(--sb)) max(16px, var(--sl)); background: rgba(18, 5, 31, 0.7); pointer-events: auto; }
 .crash-card { max-width: 420px; padding: 22px 28px; border-radius: 18px; background: linear-gradient(var(--purple-2), var(--purple)); border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); text-align: center; }
 .crash-title { font-family: var(--font-display); font-size: 40px; color: var(--gold); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
 .crash-detail { margin: 8px 0 18px; font-size: 18px; color: var(--cream); }
@@ -474,32 +494,32 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .screen.modal { z-index: 4; }
 .screen.modal:not(.show) { display: none; }
 .sys-panel {
-  display: flex; flex-direction: column; align-items: center; max-height: 94vh; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; max-height: calc(94 * var(--vh)); min-height: 0;
   background: rgba(40, 10, 70, 0.94); border: 5px solid var(--orange); border-radius: 20px;
   padding: 16px 20px; box-shadow: 0 6px 0 var(--ink); pointer-events: auto;
 }
-.sys-panel .big-title { font-size: clamp(40px, 9vh, 72px); }
+.sys-panel .big-title { font-size: clamp(40px, calc(9 * var(--vh)), 72px); }
 .sys-panel .menu { margin-top: 12px; gap: 4px; }
-.sys-panel .menu-item { font-size: clamp(22px, 4.6vh, 36px); }
-.menu-tip { position: absolute; top: 2vh; right: 2vw; font-size: 18px; opacity: 0.85; }
+.sys-panel .menu-item { font-size: clamp(22px, calc(4.6 * var(--vh)), 36px); }
+.menu-tip { position: absolute; top: max(calc(2 * var(--vh)), var(--st)); right: max(2vw, var(--sr)); font-size: 18px; opacity: 0.85; }
 
 /* Game over: five items under the death card */
-.screen.gameover-screen .death-card img { height: 30vh; }
-.screen.gameover-screen .big-title { font-size: clamp(44px, 9vh, 84px); }
+.screen.gameover-screen .death-card img { height: calc(30 * var(--vh)); }
+.screen.gameover-screen .big-title { font-size: clamp(44px, calc(9 * var(--vh)), 84px); }
 .screen.gameover-screen .menu { margin-top: 10px; gap: 2px; }
-.screen.gameover-screen .menu-item { font-size: clamp(22px, 4.4vh, 38px); }
+.screen.gameover-screen .menu-item { font-size: clamp(22px, calc(4.4 * var(--vh)), 38px); }
 
 /* ---------- CONTROLLER SETTINGS (src/ui/controlsScreen.js) ---------- */
 .ctl-panel {
-  display: flex; flex-direction: column; width: min(1100px, 96vw); max-height: 96vh; min-height: 0;
+  display: flex; flex-direction: column; width: min(1100px, 96vw); max-height: calc(96 * var(--vh)); min-height: 0;
   background: rgba(40, 10, 70, 0.96); border: 5px solid var(--orange); border-radius: 20px;
   padding: 12px 18px; box-shadow: 0 6px 0 var(--ink); pointer-events: auto;
 }
-.ctl-panel .sub-title { font-size: clamp(24px, 5vh, 34px); }
+.ctl-panel .sub-title { font-size: clamp(24px, calc(5 * var(--vh)), 34px); }
 .ctl-list { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--orange) transparent; margin: 4px 0; }
 .ctl-row {
   display: grid; grid-template-columns: minmax(150px, 1.7fr) repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center;
-  padding: 3px 8px; border-radius: 10px; font-size: clamp(14px, 2.4vh, 18px); font-weight: 800; cursor: pointer;
+  padding: 3px 8px; border-radius: 10px; font-size: clamp(14px, calc(2.4 * var(--vh)), 18px); font-weight: 800; cursor: pointer;
 }
 .ctl-row.sel { background: rgba(255, 194, 26, 0.16); }
 .ctl-head { cursor: default; font-family: var(--font-display); font-weight: 400; color: var(--gold); letter-spacing: 1px; }
@@ -520,9 +540,9 @@ button.ctl-row { width: 100%; text-align: left; }
 button.ctl-cell { min-width: 0; }
 .ctl-bar { display: inline-block; width: 140px; height: 10px; border: 2px solid var(--ink); border-radius: 6px; background: #2a0f40; overflow: hidden; }
 .ctl-bar span { display: block; height: 100%; background: var(--gold); }
-.ctl-msg { min-height: 1.3em; font-size: clamp(14px, 2.3vh, 18px); color: var(--gold); }
-.ctl-hint { font-size: clamp(14px, 2.3vh, 18px); }
-.ctl-fixed { font-size: clamp(12px, 1.9vh, 15px); opacity: 0.75; font-weight: 700; }
+.ctl-msg { min-height: 1.3em; font-size: clamp(14px, calc(2.3 * var(--vh)), 18px); color: var(--gold); }
+.ctl-hint { font-size: clamp(14px, calc(2.3 * var(--vh)), 18px); }
+.ctl-fixed { font-size: clamp(12px, calc(1.9 * var(--vh)), 15px); opacity: 0.75; font-weight: 700; }
 
 /* ---------- Narrow windows (a 390 px phone held upright) ----------
    Fixes overflow only: menus, panels and the tutorial card stay inside the window. */
@@ -541,16 +561,18 @@ button.ctl-cell { min-width: 0; }
   /* Tickets and lives fill the first line: masks (and the chain count) take the second, the boss bar the third. */
   /* Smaller icons, so a long Ticket count keeps clear of the lives. */
   .hud-tickets, .hud-lives { font-size: 26px; }
-  .hud-tickets { left: 10px; }
+  .hud-tickets { left: calc(10px + var(--sl)); }
   .hud-tickets img { width: 60px; }
-  .hud-lives { right: 10px; }
+  .hud-lives { right: calc(10px + var(--sr)); }
   .hud-lives img { width: 48px; height: 48px; }
-  .hud-mask { top: 84px; }
+  .hud-mask { top: calc(84px + var(--st)); }
   .hud-mask .pip { width: 34px; height: 34px; }
-  .hud-chain { top: 80px; left: 12px; font-size: 24px; }
-  #bossbar, #bossbar.dock-left { top: 122px; }
+  .hud-chain { top: calc(80px + var(--st)); left: calc(12px + var(--sl)); font-size: 24px; }
+  /* The clock's usual place is between the Tickets and the lives, where there is no room left. */
+  .trial-timer { top: calc(84px + var(--st)); left: auto; right: calc(10px + var(--sr)); transform: none; font-size: 26px; }
+  #bossbar, #bossbar.dock-left { top: calc(122px + var(--st)); }
   /* This low, its own slide-out would leave it hanging in view while hidden. */
-  #bossbar:not(.show):not(.dock-left) { transform: translate(-50%, -200px); }
+  #bossbar:not(.show):not(.dock-left) { transform: translate(-50%, calc(-200px - var(--st))); }
   .wardrobe-panel { left: 8px; right: 8px; min-width: 0; }
   .ctl-panel { padding: 10px 8px; }
   .ctl-row { grid-template-columns: minmax(92px, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 3px; padding: 3px 4px; }
@@ -558,4 +580,280 @@ button.ctl-cell { min-width: 0; }
   .ctl-wide > *, .ctl-value { min-width: 0; overflow: hidden; }
   .ctl-value { gap: 4px; }
   .ctl-bar { width: 56px; }
+}
+
+/* ---------- Lists that scroll ----------
+   Each takes a drag along its own way and keeps it (a list at its end never moves the page). Inside
+   #app nothing else does. .moves needs the pointer too: a finger cannot scroll what it cannot touch. */
+.menu, .moves, .ctl-list, .kennel-panel, .map-details, .wardrobe-panel, .exchange-panel, .tally-stats, .crash-card { touch-action: pan-y; overscroll-behavior: contain; }
+.map-scroll { touch-action: pan-x pan-y; overscroll-behavior: contain; }
+.moves { pointer-events: auto; }
+
+/* ---------- Fingers ----------
+   Everything that takes a tap is at least 44 px high. A mouse keeps the tighter rows. */
+@media (pointer: coarse) {
+  .menu-item[data-mi], .kennel-panel button, .exchange-panel button, .crash-button,
+  .map-details .trail-atlas-nav button, button.ctl-cell, .ctl-wide, .ctl-value button { min-height: 44px; }
+  .kennel-panel .kennel-arrow, .exchange-panel .ex-nudge, .ctl-value button { min-width: 44px; }
+  .sys-panel .menu, .screen.gameover-screen .menu { gap: 6px; }
+}
+
+/* ---------- Phones on their side (568 x 320 to 932 x 430) ----------
+   One screen at a time is on show, so each block only has to fit its own screen into about 300 px. */
+@media (max-height: 480px) {
+  .big-title { font-size: 40px; -webkit-text-stroke-width: 2px; text-shadow: 0 3px 0 var(--ink); }
+  .sub-title { font-size: 21px; text-shadow: 0 2px 0 var(--ink); }
+  .hint { font-size: 14px; line-height: 1.25; }
+  .key { font-size: 0.95em; padding: 0 5px; }
+  /* Results write their time and medals larger than the title, inline. */
+  .screen > .big-title[style*="font-size"] { font-size: 44px !important; }
+  .press-start { font-size: 30px; }
+  .title-footer, .menu-tip { font-size: 13px; }
+
+  /* HUD (see "On-screen buttons" for the layout around those) */
+  .hud-slot, .hud-dogs, .hud-chain { font-size: 24px; gap: 6px; -webkit-text-stroke-width: 1.5px; text-shadow: 0 2px 0 var(--ink); }
+  .hud-tickets { top: calc(10px + var(--st)); left: calc(12px + var(--sl)); }
+  .hud-tickets img { width: 52px; }
+  .hud-lives { top: calc(8px + var(--st)); right: calc(12px + var(--sr)); }
+  .hud-lives img, .hud-dogs img { width: 40px; height: 40px; }
+  .hud-dogs { bottom: calc(8px + var(--sb)); left: calc(12px + var(--sl)); }
+  .hud-chain { top: calc(52px + var(--st)); left: calc(16px + var(--sl)); }
+  .hud-mask { top: calc(8px + var(--st)); }
+  .hud-mask .pip { width: 28px; height: 28px; border-width: 2px; }
+  #bossbar { top: calc(42px + var(--st)); width: min(300px, 40vw); gap: 6px; }
+  #bossbar.dock-left { top: calc(88px + var(--st)); left: calc(12px + var(--sl)); width: min(220px, 30vw); }
+  #bossbar img { width: 34px; height: 34px; }
+  #bossbar .bb-name { font-size: 13px; }
+  #bossbar .bb-track { height: 13px; border-width: 2px; }
+  #bossbar .bb-phase { font-size: 12px; }
+  /* Under the lives: the masks and the boss bar hold the top centre. */
+  .trial-timer { top: calc(52px + var(--st)); left: auto; right: calc(12px + var(--sr)); transform: none; font-size: 22px; -webkit-text-stroke-width: 1.5px; text-shadow: 0 2px 0 var(--ink); }
+  .popup { top: calc(84px + var(--st)); right: calc(12px + var(--sr)); width: min(320px, 42vw); padding: 8px 10px; gap: 8px; border-width: 3px; border-radius: 14px; }
+  .popup.dodge { bottom: calc(10px + var(--sb)); }
+  .popup img { width: 48px; height: 48px; }
+  .popup .p-title { font-size: 17px; line-height: 1.1; -webkit-text-stroke-width: 1px; }
+  .popup .p-text { font-size: 14px; line-height: 1.2; }
+  .banner { top: max(24%, 96px); font-size: min(44px, 8vw); -webkit-text-stroke-width: 2px; text-shadow: 0 3px 0 var(--ink); }
+  .banner small { font-size: 18px; }
+  .banner.edge { font-size: 30px; }
+  .banner.edge.high { top: max(24%, 96px); }
+  .banner.edge small { font-size: 15px; }
+  .god-badge { bottom: calc(4px + var(--sb)); font-size: 14px; line-height: 1.1; }
+  .god-tally, .god-hub { font-size: 12px; }
+  .notice { top: 26%; font-size: 15px; padding: 10px 16px; }
+
+  /* Dialogue */
+  #textbox { bottom: calc(8px + var(--sb)); min-height: 108px; padding: 16px 30px 16px 20px; gap: 12px; }
+  #textbox .tb-portrait { width: 68px; height: 68px; }
+  #textbox .tb-name { font-size: 18px; margin-bottom: 0; -webkit-text-stroke-width: 1px; }
+  #textbox .tb-text { font-size: 16px; min-height: 40px; }
+  #textbox .tb-next { right: 26px; bottom: 16px; font-size: 16px; }
+
+  /* Cutscene */
+  .cut-panel { bottom: calc(96px + var(--sb)); border-width: 4px; box-shadow: 0 0 0 3px var(--cream), 0 6px 0 3px var(--ink); }
+  .cut-caption { bottom: calc(6px + var(--sb)); padding: 6px 14px; border-width: 3px; font-size: 16px; line-height: 1.2; box-shadow: 4px 4px 0 var(--ink); }
+  .cut-caption .speaker { font-size: 16px; }
+  .cut-skip { top: calc(26px + var(--st)); right: calc(146px + var(--sr)); font-size: 13px; } /* on the picture, beside the Skip button */
+
+  /* MOVES: the list gives way, its Back button never does. The title keeps off the edge of the glass. */
+  .screen:has(> .moves) { padding-block: max(8px, var(--st)) max(6px, var(--sb)); }
+  .moves { flex: 0 1 auto; max-width: 100%; min-height: 0; max-height: none; margin-top: 4px; }
+  .moves ~ .trail-done { flex: none; margin-top: 6px; }
+  .moves ~ .hint { flex: none; margin-top: 2px !important; }
+
+  /* Atlas: the map and the details side by side, each with the whole height. */
+  .map-layout { flex-direction: row; }
+  .map-scroll { min-width: 0; min-height: 0; }
+  .map-details { flex: 0 0 min(44%, 340px); }
+  .map-details .map-panel { padding: 6px 10px; border-width: 3px; border-radius: 12px; }
+  .map-details .hint { font-size: 14px; }
+  .map-details .trail-atlas-nav { position: sticky; top: 0; z-index: 1; padding-bottom: 6px; }
+  .exchange-panel { top: 50%; max-height: calc(100 * var(--vh) - 12px); overflow-y: auto; pointer-events: auto; padding: 8px 18px; border-width: 3px; }
+  .exchange-panel .ex-step { margin: 2px 0; }
+  .exchange-panel .ex-amt { font-size: 34px; }
+  .exchange-panel .ex-nudge { font-size: 22px; }
+  .exchange-panel .menu-item { font-size: 22px; }
+
+  .wardrobe-panel { max-height: calc(100 * var(--vh) - 12px); overflow-y: auto; pointer-events: auto; padding: 8px 16px 0; border-width: 3px; }
+  .wardrobe-ranked, .wardrobe-offline { margin: 2px auto; font-size: 14px; }
+  .ward-row { margin-top: 4px; }
+  .ward-slot { font-size: 12px; }
+  .ward-item { font-size: 20px; -webkit-text-stroke-width: 1px; }
+  .ward-fx { font-size: 14px; line-height: 1.2; }
+  .wardrobe-panel > .hint { margin-block: 0 8px !important; }
+
+  .kennel-panel { max-height: calc(100 * var(--vh) - 16px); padding: 8px 14px 0; }
+  .kennel-panel .big-title { font-size: 32px; }
+  .kennel-panel .menu { margin-top: 4px; gap: 4px; }
+  .kennel-panel .menu-item { font-size: 21px; }
+  .kennel-panel p { margin: 6px 0; font-size: 14px; line-height: 1.3; }
+  .kennel-panel .kennel-gallery { max-height: calc(48 * var(--vh)) !important; object-fit: contain; }
+
+  /* Results: a long tally scrolls beside Nobu, the title and "press any key" stay. */
+  .complete-wrap { flex: 0 1 auto; min-height: 0; gap: 3vw; }
+  .complete-nobu { height: min(200px, calc(56 * var(--vh))); }
+  .tally-stats { max-width: 60vw; max-height: calc(100 * var(--vh) - 90px - var(--sb)); overflow: hidden auto; pointer-events: auto; scrollbar-width: thin; gap: 2px; padding-right: 6px; }
+  .tally-stats > * { flex: none; }
+  .tally-stats .stat-row { font-size: 19px; gap: 8px; -webkit-text-stroke-width: 1.5px; text-shadow: 0 2px 0 var(--ink); }
+  .tally-stats .stat-row img { width: 28px; height: 28px; }
+  .tally-stats .bone-board { margin: 4px 0 !important; }
+  .tally-hint { min-height: 0; max-width: none; }
+  .complete-wrap ~ .hint { flex: none; margin-top: 4px !important; }
+
+  /* Game over: the picture on one side, the rows on the other. */
+  .screen.gameover-screen { display: grid; grid-template: 1fr auto auto 1fr / minmax(0, 5fr) minmax(0, 7fr); justify-items: center; column-gap: 8px; }
+  .screen.gameover-screen .death-card { align-self: end; }
+  .screen.gameover-screen .death-card img { height: calc(40 * var(--vh)); max-width: 40vw; }
+  .screen.gameover-screen .big-title { font-size: clamp(30px, 7vw, 54px); }
+  .screen.gameover-screen .sub-title { font-size: 16px; -webkit-text-stroke-width: 1.5px; }
+  .screen.gameover-screen .menu { grid-area: 1 / 2 / -1 / 3; align-self: center; margin: 0; max-height: calc(100 * var(--vh) - 8px); padding: 6px 16px; }
+  .screen.gameover-screen .menu-item, .sys-panel .menu-item { font-size: 21px; }
+
+  .sys-panel { max-height: calc(100 * var(--vh) - 12px); padding: 8px 16px; border-width: 3px; }
+  .sys-panel .big-title { flex: none; font-size: 28px; }
+  .sys-panel .menu { margin-top: 4px; }
+  .sys-panel .hint { flex: none; margin-top: 4px !important; }
+
+  .ctl-panel { width: 100%; max-height: calc(100 * var(--vh) - 8px); padding: 6px 12px; border-width: 3px; border-radius: 12px; }
+  .ctl-panel .sub-title { font-size: 18px; }
+  .ctl-panel .hint, .ctl-fixed { flex: none; }
+  .ctl-msg, .ctl-hint { font-size: 13px; line-height: 1.2; }
+  .ctl-fixed { font-size: 12px; line-height: 1.15; }
+
+  .level-load { gap: 8px; }
+  .level-load .ll-kicker { font-size: 20px; }
+  .level-load .ll-title { font-size: clamp(30px, 7vw, 54px); }
+  .loading { gap: 10px; }
+  .credits-panel { line-height: 1.3; }
+  .crash-card { padding: 12px 22px; }
+  .crash-title { font-size: 28px; }
+  .crash-detail { margin: 4px 0 10px; font-size: 16px; }
+  .crash-button { font-size: 21px; }
+}
+
+/* Either way up: a list's own way out stays in view, also under the bindings (solid, because
+   the rows pass behind it). */
+@media (max-height: 480px), (max-width: 480px) {
+  .ctl-row { font-size: 13px; }
+  .ctl-cell small { font-size: 12px; }
+  .ctl-list { scroll-padding-bottom: 52px; }
+  .ctl-list > .ctl-action:last-child { position: sticky; bottom: 0; background: #2f0f52; }
+  .ctl-list > .ctl-action.sel:last-child { background: #59370f; }
+  .crash-card { max-height: 100%; overflow-y: auto; }
+  /* Done and Back stay in view in the two panels that scroll as a whole. */
+  .wardrobe-panel, .kennel-panel { padding-bottom: 0; }
+  .wardrobe-panel > .trail-done, .kennel-panel > .trail-done { position: sticky; bottom: 0; z-index: 1; margin-block: 6px; }
+  .sound-hint { bottom: calc(6px + var(--sb)) !important; font-size: 13px !important; max-width: 94vw; }
+}
+
+/* ---------- Phones held upright (390 x 844) ---------- */
+@media (max-width: 480px) {
+  .hint { font-size: 16px; }
+  .sub-title { font-size: 24px; }
+  .big-title { font-size: min(52px, 13vw); }
+  .screen > .hint, .screen > .sub-title { padding-inline: 10px; }
+  .menu-tip, .title-footer { font-size: 13px; }
+  #textbox { min-height: 132px; padding: 20px 30px 20px 20px; gap: 10px; }
+  #textbox .tb-portrait { width: 68px; height: 68px; }
+  #textbox .tb-name { font-size: 20px; }
+  #textbox .tb-text { font-size: 17px; }
+  #textbox .tb-next { right: 26px; bottom: 20px; font-size: 17px; }
+  .cut-caption { font-size: 18px; padding: 10px 14px; border-width: 4px; box-shadow: 4px 4px 0 var(--ink); }
+  .cut-caption .speaker { font-size: 18px; }
+  .cut-skip { right: calc(140px + var(--sr)); font-size: 13px; } /* beside the Skip button, not under it */
+  .move-row { flex-wrap: wrap; gap: 0 12px; font-size: 15px; }
+  .move-row b { width: 100%; }
+  .moves ~ .trail-done { margin-top: 10px; }
+  .wardrobe-panel { max-height: calc(92 * var(--vh)); overflow-y: auto; pointer-events: auto; }
+  .exchange-panel { max-height: calc(94 * var(--vh)); overflow-y: auto; pointer-events: auto; }
+  /* The dogs stay in view under the panel. */
+  .kennel-panel { max-width: none; right: calc(6px + var(--sr)); max-height: calc(58 * var(--vh)); }
+  .complete-wrap { flex: 0 1 auto; min-height: 0; flex-direction: column; gap: 8px; }
+  .complete-nobu { height: calc(28 * var(--vh)); flex: none; }
+  .tally-stats { max-width: 92vw; min-height: 0; overflow: hidden auto; pointer-events: auto; gap: 6px; }
+  .tally-stats > * { flex: none; }
+  .tally-stats .stat-row { font-size: 24px; }
+  .tally-stats .stat-row img { width: 40px; height: 40px; }
+  .tally-hint { max-width: none; min-height: 0; }
+}
+
+/* ---------- On-screen buttons (src/ui/touch.css) ----------
+   html.touch-controls is on while they show: the stick rests in the bottom corner of the moving hand,
+   the buttons fill --touch-cluster in the other bottom corner, and PAUSE is in the top corner above them.
+   touch-left swaps the sides. The HUD keeps to the top, clear of all three and of Nobu, who is in the
+   middle of the lower half: one line for Tickets, masks and lives, then the dogs, the chain and the clock. */
+html.touch-controls {
+  --hud: clamp(24px, 5.4vmin, 36px);                      /* the HUD's text; its pictures follow it */
+  --hud-l: calc(12px + var(--sl));
+  --hud-r: calc(70px + var(--sr));                        /* PAUSE: 44 px and a gap on both sides */
+  --line-1: calc(8px + var(--st));
+  --line-2: calc(12px + 1.7 * var(--hud) + var(--st));
+  --line-3: calc(16px + 3.3 * var(--hud) + var(--st));
+}
+html.touch-controls.touch-left { --hud-l: calc(70px + var(--sl)); --hud-r: calc(12px + var(--sr)); }
+html.touch-controls .hud-slot { font-size: var(--hud); gap: 6px; -webkit-text-stroke-width: 1.5px; text-shadow: 0 2px 0 var(--ink); }
+html.touch-controls .hud-tickets { top: var(--line-1); left: var(--hud-l); }
+html.touch-controls .hud-tickets img { width: calc(2.1 * var(--hud)); }
+html.touch-controls .hud-lives { top: var(--line-1); right: var(--hud-r); }
+html.touch-controls .hud-lives img { width: calc(1.6 * var(--hud)); height: calc(1.6 * var(--hud)); }
+html.touch-controls .hud-dogs { top: var(--line-2); bottom: auto; left: var(--hud-l); font-size: calc(0.85 * var(--hud)); }
+html.touch-controls .hud-dogs img { width: calc(1.5 * var(--hud)); height: calc(1.5 * var(--hud)); }
+html.touch-controls .hud-chain { top: calc(var(--line-2) + 2px); left: calc(var(--hud-l) + 4 * var(--hud)); }
+html.touch-controls .hud-mask { top: var(--line-1); }
+html.touch-controls .hud-mask .pip { width: calc(1.15 * var(--hud)); height: calc(1.15 * var(--hud)); border-width: 2px; }
+html.touch-controls .trial-timer { top: var(--line-2); left: auto; right: var(--hud-r); transform: none; font-size: calc(0.9 * var(--hud)); -webkit-text-stroke-width: 1.5px; text-shadow: 0 2px 0 var(--ink); }
+html.touch-controls #bossbar { top: calc(var(--line-1) + 1.4 * var(--hud)); width: min(360px, 40vw); }
+html.touch-controls #bossbar.dock-left { top: var(--line-3); left: var(--hud-l); width: min(260px, 30vw); }
+/* Left-handed, the button cluster reaches up to that place: the bar docks on the stick's side instead. */
+html.touch-controls.touch-left #bossbar.dock-left { left: auto; right: var(--hud-r); }
+html.touch-controls.touch-left #bossbar.dock-left:not(.show) { transform: translate(140%, 0); }
+html.touch-controls .god-badge { bottom: calc(2px + var(--sb)); font-size: 14px; line-height: 1.1; }
+html.touch-controls .god-badge div { font-size: 12px; }
+
+/* The tutorial card hangs from the top edge, in the space beside the button cluster. */
+html.touch-controls .popup, html.touch-controls .popup.dodge {
+  top: var(--line-2); bottom: auto; right: calc(var(--touch-cluster, 200px) + 16px + var(--sr));
+  width: min(340px, 42vw); padding: 7px 10px; gap: 8px; border-width: 3px; border-radius: 14px;
+}
+html.touch-controls.touch-left .popup, html.touch-controls.touch-left .popup.dodge { right: auto; left: calc(var(--touch-cluster, 200px) + 16px + var(--sl)); }
+html.touch-controls .popup:not(.show) { transform: translateY(calc(-100% - 100px - var(--st))); }
+html.touch-controls .popup img { width: 44px; height: 44px; }
+html.touch-controls .popup .p-title { font-size: 17px; line-height: 1.1; -webkit-text-stroke-width: 1px; }
+html.touch-controls .popup .p-text { font-size: 14px; line-height: 1.2; }
+html.touch-controls #bossbar.show ~ .popup { top: calc(var(--line-3) + 8px); }
+html.touch-controls #bossbar.show.dock-left ~ .popup { top: var(--line-2); width: min(340px, 28vw); }
+html.touch-controls #bossbar.show ~ .popup img { display: none; }
+
+/* Banners: above Nobu, and under the tutorial card while there is one. The "FIGHT!" of a boss keeps its
+   two bands: a slim one on the bottom edge, between the thumbs, or a high one under the boss bar. */
+html.touch-controls .banner { top: max(24%, var(--line-3)); font-size: min(44px, 8vw); -webkit-text-stroke-width: 2px; text-shadow: 0 3px 0 var(--ink); }
+html.touch-controls .banner small { font-size: 17px; }
+html.touch-controls .banner.edge { top: auto; bottom: calc(4px + var(--sb)); font-size: 28px; }
+html.touch-controls .banner.edge.high { top: max(24%, var(--line-3)); bottom: auto; }
+html.touch-controls .popup.show.dodge ~ .banner { top: calc(var(--line-2) + 100px); font-size: 26px; }
+html.touch-controls .popup.show.dodge ~ .banner small { font-size: 14px; }
+
+/* A line of dialogue goes to the top too: at the bottom it would lie under both thumbs. */
+html.touch-controls #textbox { top: var(--line-1); bottom: auto; width: min(760px, calc(100vw - 140px - 2 * max(var(--sl), var(--sr)))); }
+html.touch-controls #textbox:not(.show) { transform: translate(-50%, calc(-120% - 20px)); }
+
+@media (max-height: 360px) {
+  /* 568 x 320: the words need the width of the picture. */
+  html.touch-controls .popup img { display: none; }
+  html.touch-controls .popup .p-title { font-size: 15px; }
+  html.touch-controls .popup .p-text { font-size: 13px; }
+}
+@media (max-width: 520px) {
+  /* Upright: the masks take the second line, the boss bar the third, and the card the whole width below. */
+  html.touch-controls .hud-mask { top: var(--line-2); }
+  html.touch-controls .hud-mask .pips { gap: 2px; }
+  html.touch-controls .hud-chain { top: var(--line-3); left: var(--hud-l); }
+  html.touch-controls .trial-timer { top: calc(var(--line-2) + 6px); right: calc(12px + var(--sr)); font-size: 20px; }
+  html.touch-controls #bossbar, html.touch-controls #bossbar.dock-left { top: var(--line-3); width: min(300px, 62vw); }
+  html.touch-controls .popup, html.touch-controls .popup.dodge,
+  html.touch-controls.touch-left .popup, html.touch-controls.touch-left .popup.dodge,
+  html.touch-controls #bossbar.show ~ .popup, html.touch-controls #bossbar.show.dock-left ~ .popup { top: calc(var(--line-3) + 56px); left: 12px; right: 12px; width: auto; }
+  html.touch-controls .popup.show.dodge ~ .banner { top: calc(var(--line-3) + 160px); }
+  html.touch-controls #textbox { top: calc(62px + var(--st)); width: 94vw; }
+  html.touch-controls #textbox:not(.show) { transform: translate(-50%, calc(-120% - 80px)); }
 }

@@ -56,6 +56,7 @@ export class Kennel {
     else if (act === 'next') this.step(1);
     else if (act === 'choose') this.activate();
     else if (act === 'back') { if (this.mode === 'main') this.leave(); else this.closeMode(); }
+    else if (act === 'menu') this.game.openSystemMenu('kennel');
     else { this.mode = act; this.choice = 0; this._modeSound(act); this.draw(); }
   }
   update(dt, input) {
@@ -95,7 +96,7 @@ export class Kennel {
       const active = this.mode === 'buddy' ? save.data.kennel.buddy || 'none' : save.data.kennel.tint || 'none';
       content = `<div class="sub-title">${esc(c.names[this.mode])}</div><div class="menu-item sel">${prev} ${esc(c.labels?.[selected] || selected)} ${next}${this.mode !== 'jukebox' && active === selected ? ' ✓' : ''}</div>${button('choose', this.mode === 'jukebox' ? c.play : c.choose, 'hint')}`;
     }
-    this.game.ui.setScreen(`<div class="kennel-panel"><div class="big-title">${esc(c.title)}</div><div class="hint">${esc(c.count(this.status.freed, this.status.total))}${this.yard.hidden ? ` · ${esc(c.more(this.yard.hidden))}` : ''}</div>${content}<div class="hint">${esc(this.mode === 'main' && c.mainControls ? c.mainControls : c.controls)}</div>${this.mode === 'golden' ? '' : button('back', (this.mode === 'main' ? c.toMap : c.back) || 'BACK', 'trail-done')}</div>`);
+    this.game.ui.setScreen(`<div class="kennel-panel"><div class="big-title">${esc(c.title)}</div><div class="hint">${esc(c.count(this.status.freed, this.status.total))}${this.yard.hidden ? ` · ${esc(c.more(this.yard.hidden))}` : ''}</div>${content}<div class="hint">${esc(this.mode === 'main' && c.mainControls ? c.mainControls : c.controls)}</div>${this.mode === 'golden' ? '' : button('back', (this.mode === 'main' ? c.toMap : c.back) || 'BACK', 'trail-done')}${this.mode === 'main' && this.game.openSystemMenu ? ` ${button('menu', c.menu || 'MENU', 'trail-done')}` : ''}</div>`, '', { list: `kennel/${this.mode}` });
     const screen = this.game.ui.screen;
     for (const el of screen.querySelectorAll('[data-act]')) el.addEventListener('click', () => this.click(el.dataset.act));
     const options = [...screen.querySelectorAll('[data-kennel]')];

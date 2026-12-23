@@ -100,7 +100,11 @@ export class ControlsScreen {
       if (buttons.includes(PAD.B)) { this.stopListening('Cancelled'); return; }
     }
     if (l.t >= LISTEN_TIMEOUT_SEC) this.stopListening('Cancelled');
-    else if (Math.floor(l.t) !== Math.floor(l.t - dt)) this.draw(); // countdown
+    else {
+      // The countdown changes in place: a redraw would take the buttons away from under a click.
+      const count = this.ui.modal?.querySelector?.('.ctl-count'), left = String(Math.ceil(LISTEN_TIMEOUT_SEC - l.t));
+      if (count && count.textContent !== left) count.textContent = left;
+    }
   }
 
   // ---------- other rows ----------
@@ -194,12 +198,18 @@ export class ControlsScreen {
     if (key('Enter', 'NumpadEnter', 'Space') || i.padButton(PAD.A) || i.padButton(PAD.START)) this.activate();
   }
 
-  /** Mouse: a cell binds, a row toggles or adjusts, Back closes. */
+  /** Mouse and touch: a cell binds (or clears, while it waits), a row toggles or adjusts, Back closes. */
   click(e) {
     if (this.resetChoice != null) {
       const choice = e.target?.closest?.('[data-reset-choice]');
       if (choice) this.finishReset(choice.dataset.resetChoice === '1');
       return !!choice;
+    }
+    const wait = this.listening && e.target?.closest?.('[data-ctl-wait]');
+    if (wait) {
+      this.stopListening('Cancelled');
+      if (wait.dataset.ctlWait === 'clear') this.clearSelected();
+      return true;
     }
     const el = e.target?.closest?.('[data-ctl-row]');
     if (!el) return false;
@@ -244,20 +254,22 @@ export class ControlsScreen {
       if (r.kind === 'reset') return `<button type="button" class="ctl-row ctl-wide ctl-action${sel}" data-ctl-row="${ri}"><span class="ctl-name">RESET TO DEFAULTS</span></button>`;
       return `<button type="button" class="ctl-row ctl-wide ctl-action${sel}" data-ctl-row="${ri}"><span class="ctl-name">BACK</span></button>`;
     }).join('');
-    const pad = this.input.lastDevice === 'pad';
+    const pad = this.input.lastDevice === 'pad', touch = this.input.lastDevice === 'touch';
     const l = this.listening;
+    const cancel = touch ? '' : ` · ESC${pad && l?.device === 'keys' ? ' / B' : ''} cancel`;
+    // While a slot waits, these do what Esc and DEL do. Tab and the arrows never reach them: every key goes to the slot.
+    const wait = (id, label) => `<button type="button" tabindex="-1" data-ctl-wait="${id}">${label}</button>`;
     const hint = l
-      ? (l.device === 'keys'
-        ? `Press a key for ${esc(actionLabel(l.action).toUpperCase())} · ESC${pad ? ' / B' : ''} cancel · ${Math.ceil(LISTEN_TIMEOUT_SEC - l.t)}`
-        : `Press a button for ${esc(actionLabel(l.action).toUpperCase())} · ESC cancel · ${Math.ceil(LISTEN_TIMEOUT_SEC - l.t)}`)
-      : pad ? 'D-pad choose · A bind / toggle · X clear · B back' : '↑ ↓ ← → choose · ENTER bind / toggle · DEL clear · ESC back';
+      ? `<span class="ctl-listen">Press a ${l.device === 'keys' ? 'key' : 'button'} for ${esc(actionLabel(l.action).toUpperCase())}${cancel} · <span class="ctl-count">${Math.ceil(LISTEN_TIMEOUT_SEC - l.t)}</span>${wait('clear', 'Clear')}${wait('cancel', 'Cancel')}</span>`
+      : pad ? 'D-pad choose · A bind / toggle · X clear · B back'
+        : touch ? 'Tap a slot to change or clear it' : '↑ ↓ ← → choose · ENTER bind / toggle · DEL clear · ESC back';
     return `<div class="ctl-panel">
       <div class="sub-title">CONTROLLER SETTINGS</div>
       <div class="ctl-row ctl-head"><div class="ctl-name">ACTION</div>${COLS.map((c) => `<div class="ctl-cell">${c.head}</div>`).join('')}</div>
       <div class="ctl-list">${rows}</div>
       <div class="hint ctl-msg">${esc(this.msg)}</div>
       <div class="hint ctl-hint">${hint}</div>
-      <div class="hint ctl-fixed">Left stick moves · right stick peeks the camera · D-pad and left stick always move through menus · 9 9 God Mode · N N feedback</div>
+      <div class="hint ctl-fixed">Left stick moves · right stick peeks the camera · D-pad and left stick always move through menus${touch ? '' : ' · 9 9 God Mode · N N feedback'}</div>
     </div>`;
   }
 
@@ -293,14 +305,17 @@ export class ControlsScreen {
       buttons[this.resetChoice]?.focus();
       return;
     }
-    this.ui.setModal(this.html(), 'controls-screen', { raw: true });
+    this.ui.setModal(this.html(), 'controls-screen', { raw: true, list: 'controls' });
     this._syncFocus();
     // Keep the selected row in view inside the list (never scroll the page).
     const list = this.ui.modal?.querySelector?.('.ctl-list');
     const sel = list?.querySelector?.('.ctl-row.sel');
     if (list && sel && list.clientHeight) {
+      // On a small screen BACK sticks to the bottom edge, over the rows: the padding is its height.
+      const covered = sel === list.lastElementChild ? 0 : parseFloat(getComputedStyle(list).scrollPaddingBottom) || 0;
+      const bottom = sel.offsetTop + sel.offsetHeight - (list.clientHeight - covered);
       if (sel.offsetTop < list.scrollTop) list.scrollTop = sel.offsetTop;
-      else if (sel.offsetTop + sel.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = sel.offsetTop + sel.offsetHeight - list.clientHeight;
+      else if (bottom > list.scrollTop) list.scrollTop = bottom;
     }
   }
 }

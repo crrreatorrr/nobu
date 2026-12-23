@@ -1,10 +1,12 @@
-// Keyboard + Gamepad input with per-frame edge detection.
+// Keyboard, gamepad and touch input with per-frame edge detection.
 // Actions: left/right/up/down (analog-ish), jump, bite, slide, bark, dash, pause, confirm, back,
 // and the map shortcuts (trial, gauntlet, remix, wardrobe, exchange, hub, sniffer).
-// The pad layout, deadzones, latch and menu auto-repeat live in gamepad.js; prompts in prompts.js.
+// The pad layout, deadzones, latch and menu auto-repeat live in gamepad.js; prompts in prompts.js;
+// the on-screen buttons and stick in src/ui/touchControls.js.
 import { PadReader, PAD_TUNING } from './gamepad.js';
-import { padPrompt } from './prompts.js';
+import { padPrompt, touchPrompt } from './prompts.js';
 import { defaultControls, keymapOf, padLayoutOf, loadControls } from './controls.js';
+import { touchOnly } from './device.js';
 
 // keyboard code -> actions. Built from the player's bindings (src/core/controls.js, edited in
 // CONTROLLER SETTINGS); the defaults are the README layout.
@@ -13,6 +15,15 @@ let KEYMAP = keymapOf(defaultControls());
 const actionsOf = (code) => KEYMAP[code] || [];
 const DIRECTIONS = ['left', 'right', 'up', 'down'];
 const META_KEYS = new Set(['MetaLeft', 'MetaRight', 'OSLeft', 'OSRight']);
+const SIDE_BUTTONS = /^(Audio|Volume|Media|Browser|Power|Sleep|WakeUp)/; // a phone's own buttons send keydown too
+const TEXT_FIELD = 'textarea, input:not([type="range"]), [contenteditable]'; // the on-screen keyboard types here
+// What a press on belongs to: it is not "any key", and its click must arrive. #touch is the layer of on-screen buttons.
+const CONTROL = 'button, a, input, select, textarea, summary, label, [role="button"], [contenteditable], .map-node, [data-ctl-row], #touch';
+const TAP_SLOP = 12;      // px a finger may move and still tap; further is a scroll
+const SETTLE_POLLS = 12;  // frames from a finger lifting to its click
+const targetOf = (e) => e.composedPath?.()[0] ?? e.target;
+export const onTextField = (e) => !!targetOf(e)?.matches?.(TEXT_FIELD);
+const onControl = (e) => !!targetOf(e)?.closest?.(CONTROL);
 
 // Typing 9 twice quickly (main row or numpad) queues the 'god' action: God Mode on/off mid-game.
 export const GOD_KEYS = new Set(['Digit9', 'Numpad9']);
@@ -24,18 +35,24 @@ export function godCombo(pending, t) {
 
 class Input {
   constructor() {
-    this.down = new Set();        // actions currently held (keyboard)
-    this.pressedQ = new Set();    // actions pressed since last frame (keyboard)
+    this.down = new Set();        // actions currently held (keyboard and touch)
+    this.pressedQ = new Set();    // actions pressed since last frame (keyboard and touch)
     this.anyKeyQ = false;
     this.pad = { axes: [0, 0], held: new Set(), prev: new Set(), connected: false };
-    this.look = [0, 0];           // right stick after its deadzone (x right, y down): camera peek
+    this.look = [0, 0];           // right stick (or a finger) after its deadzone (x right, y down): camera peek
+    /** On-screen controls: the actions each finger holds, and the two sticks (x right, y down). */
+    this.touch = { fingers: new Map(), stick: [0, 0], look: [0, 0] };
+    this._pointers = new Map();   // every finger or mouse button down: pointerId -> { x, y, tap }
+    this._settle = 0;             // frames left until the last lifted finger's click has arrived
+    this._swallow = false;        // the touch that just ended was a tap on no control: it must not click
     this._padLost = false;
     this.padReader = new PadReader();
     this.state = { x: 0, y: 0 };
     this._pressed = new Set();
     this._anyPressed = false;
-    this.lastDevice = 'keyboard'; // 'keyboard' or 'pad': picks which control prompts are shown
-    this._shownDevice = 'keyboard';
+    this.lastDevice = touchOnly() ? 'touch' : 'keyboard'; // 'keyboard', 'pad' or 'touch': picks which control prompts are shown
+    this._shownDevice = this.lastDevice;
+    this._pointerSwitch = false;  // a finger or the mouse changed lastDevice, not a key or the pad
     this._deviceSwitched = false;
     // Key changes with their times, so a slow frame's steps each see the keys as they were then (splitFrame).
     this._log = [];               // since the last poll: { t, down, acts }
@@ -92,8 +109,10 @@ class Input {
       this.codes.add(e.code);
       this._recompute();
       this._note(e, e.repeat ? [] : acts);
+      // A phone's volume button, or typing in a text field, is not a player who picked up a keyboard.
+      if (this._ownKey(e)) return;
       if (!e.repeat) this.anyKeyQ = true;
-      this.lastDevice = 'keyboard';
+      this._keyboardUsed();
     });
     window.addEventListener('keyup', (e) => {
       this.codes.delete(e.code);
@@ -103,9 +122,68 @@ class Input {
       this._recompute();
       this._note(e);
     });
-    window.addEventListener('blur', (e) => { this.codes.clear(); this._recompute(); this._note(e); });
-    window.addEventListener('pointerdown', () => { this.anyKeyQ = true; });
+    window.addEventListener('blur', (e) => { this.codes.clear(); this._pointers.clear(); this.touchRelease(e); });
+    window.addEventListener('pointerdown', (e) => this._pointerDown(e));
+    window.addEventListener('pointerup', (e) => this._pointerUp(e));
+    window.addEventListener('pointercancel', (e) => { this._pointers.delete(e.pointerId); }); // the browser took it for a scroll
+    window.addEventListener('touchend', (e) => this._touchEnd(e), { passive: false });
+    window.addEventListener('touchcancel', (e) => this._touchEnd(e));
   }
+
+  // ---------- pointers ----------
+  // A mouse press is "any key" at once. A finger is only when it lifts in place, so scrolling a list is
+  // not. A press on a button never is: the button's own click does the work, and a screen redrawn by
+  // "any key" first would take the button away before that click.
+  _pointerDown(e) {
+    const finger = e.pointerType === 'touch', tap = !onControl(e);
+    this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, tap });
+    this._swallow = false;
+    const device = finger ? 'touch' : e.pointerType === 'mouse' && this.lastDevice === 'touch' ? 'keyboard' : this.lastDevice;
+    if (device !== this.lastDevice) { this.lastDevice = device; this._pointerSwitch = true; }
+    if (tap && !finger) this.anyKeyQ = true;
+  }
+  _pointerUp(e) {
+    const p = this._pointers.get(e.pointerId);
+    this._pointers.delete(e.pointerId);
+    if (!p) return;
+    this._settle = SETTLE_POLLS;
+    if (e.pointerType !== 'touch' || !p.tap || Math.hypot(e.clientX - p.x, e.clientY - p.y) > TAP_SLOP) return;
+    this._swallow = true;
+    if (!p.used) this.anyKeyQ = true;
+  }
+  _touchEnd(e) {
+    // The browser sends a tap's click after this, to whatever is under the finger by then: without this,
+    // the tap that ends one screen could press a button of the next. Only inside the game's own page.
+    if (this._swallow && e.cancelable && e.target?.closest?.('#app')) e.preventDefault();
+    this._swallow = false;
+    if (e.touches?.length === 0) this._pointers.clear(); // a browser can lose a pointerup
+  }
+  /** This press has already done something (it turned a dialogue line): it is not "any key" as well. */
+  usePointer(e) { const p = this._pointers.get(e.pointerId); if (p) p.used = true; }
+
+  // ---------- on-screen controls (src/ui/touchControls.js) ----------
+  /** Finger `id` now holds the actions `acts` (none: it lifted), and has just pressed `pressed`. */
+  finger(id, acts, pressed, e) {
+    if (acts.length) this.touch.fingers.set(id, acts); else this.touch.fingers.delete(id);
+    this.press(pressed, e);
+  }
+  /** Presses actions without holding them. Counts in the simulation step it happened in, like a key. */
+  press(acts, e) {
+    for (const a of acts) this.pressedQ.add(a);
+    this._recompute();
+    if (e) this._note(e, acts);
+  }
+  /** Lets go of everything the fingers hold. */
+  touchRelease(e) {
+    this.touch.fingers.clear();
+    this.touch.stick = [0, 0]; this.touch.look = [0, 0];
+    this._recompute();
+    if (e) this._note(e);
+  }
+
+  /** While touch is the device: a keydown that is no sign of a keyboard. */
+  _ownKey(e) { return this.lastDevice === 'touch' && (!e.code || SIDE_BUTTONS.test(e.code) || onTextField(e)); }
+  _keyboardUsed() { this.lastDevice = 'keyboard'; this._pointerSwitch = false; }
 
   // Called once per frame before game update.
   poll(now = (typeof performance !== 'undefined' ? performance.now() : Date.now())) {
@@ -126,15 +204,19 @@ class Input {
     this.pad.held = frame.held;
     this.pad.axes = frame.move;
     this.pad.connected = frame.connected;
-    this.look = frame.look;
+    this.look = this.touch.look[0] || this.touch.look[1] ? this.touch.look : frame.look;
     this._padLost = frame.lost && this.lastDevice === 'pad'; // only if the player was using it
     for (const a of frame.pressed) this._pressed.add(a);
     this._padButtons = frame.buttons || new Set();
     this._padDirs = new Set([...frame.pressed].filter((a) => a === 'up' || a === 'down' || a === 'left' || a === 'right'));
     if (frame.any) this._anyPressed = true; // buttons only: a stick push is not "any key"
-    if (frame.active) this.lastDevice = 'pad';
-    this._deviceSwitched = this.lastDevice !== this._shownDevice;
-    this._shownDevice = this.lastDevice;
+    if (frame.active) { this.lastDevice = 'pad'; this._pointerSwitch = false; }
+    // The switch redraws the open menu. While a finger or the mouse is on a button that would replace the
+    // button and lose its click, so the switch it caused is announced once the click is over.
+    const clicking = this._pointerSwitch && (this._pointers.size > 0 || this._settle > 0);
+    if (this._settle > 0) this._settle--;
+    this._deviceSwitched = !clicking && this.lastDevice !== this._shownDevice;
+    if (!clicking) { this._shownDevice = this.lastDevice; this._pointerSwitch = false; }
 
     // Movement vector: x = right, y = up (screen space)
     let x = 0, y = 0;
@@ -142,8 +224,9 @@ class Input {
     if (this.held('right')) x += 1;
     if (this.held('up')) y += 1;
     if (this.held('down')) y -= 1;
-    // Held keys (and the D-pad) win over the stick, which may be drifting past its dead zone.
-    if ((this.pad.axes[0] || this.pad.axes[1]) && !DIRECTIONS.some((d) => this.held(d))) { x = this.pad.axes[0]; y = -this.pad.axes[1]; }
+    // Held keys (and the D-pad) win over the sticks: a pad's may be drifting past its dead zone. A finger does not drift.
+    const stick = this.touch.stick[0] || this.touch.stick[1] ? this.touch.stick : this.pad.axes;
+    if ((stick[0] || stick[1]) && !DIRECTIONS.some((d) => this.held(d))) { x = stick[0]; y = -stick[1]; }
     const m = Math.hypot(x, y);
     if (m > 1) { x /= m; y /= m; }
     this.state.x = x;
@@ -175,7 +258,7 @@ class Input {
   /** Between two steps of one frame: a press counts once, but one that a hitstop step carried goes on to the next step. */
   nextStep() {
     const carried = [...this.pressedQ], events = this._events, atStep = this._atStep;
-    this.clear();
+    this._clearFrame();
     this._events = events; this._atStep = atStep;
     for (const act of carried) this._pressed.add(act);
   }
@@ -183,12 +266,13 @@ class Input {
   _capture(e) {
     e.preventDefault();
     if (!e.repeat) this.captureKey(e.code);
-    this.lastDevice = 'keyboard';
+    if (!this._ownKey(e)) this._keyboardUsed();
   }
 
   _recompute() {
     this.down = new Set();
     for (const c of this.codes) for (const a of actionsOf(c)) this.down.add(a);
+    for (const acts of this.touch.fingers.values()) for (const a of acts) this.down.add(a);
   }
 
   /**
@@ -218,13 +302,16 @@ class Input {
   anyPressed() { return this._anyPressed; }
   // Confirm in menus: Enter, Space (jump) or pad A/Start
   confirmPressed() { return this.pressed('confirm') || this.pressed('jump'); }
-  // True for the one frame after the player switches between keyboard and pad.
+  /** The device the open menu was last drawn for: lastDevice, once the click that changed it is over. */
+  get shownDevice() { return this._shownDevice; }
+  // True for the one frame after the player switches between keyboard, pad and touch.
   deviceSwitched() { return this._deviceSwitched; }
   // True on the frame the gamepad disappears (unplugged, battery, Bluetooth drop).
   padLost() { return this._padLost; }
-  // Control prompt for the last device used: prompt(text) rewrites keyboard phrases for a pad
-  // player; prompt(keyboardText, padText) picks one.
-  prompt(kb, pad) {
+  // Control prompt for the last device used: prompt(text) rewrites keyboard phrases for a pad or
+  // touch player; prompt(keyboardText, padText, touchText) picks one (no touchText: the rewrite).
+  prompt(kb, pad, touch) {
+    if (this.lastDevice === 'touch') return touch === undefined ? touchPrompt(kb) : touch;
     if (this.lastDevice !== 'pad') return kb;
     return pad === undefined ? padPrompt(kb) : pad;
   }
@@ -234,9 +321,11 @@ class Input {
   carry(actions) { for (const a of this._pressed) if (!actions || actions.includes(a)) this.pressedQ.add(a); }
   /** Forgets this frame's presses of the given actions. */
   drop(actions) { for (const a of actions) this._pressed.delete(a); }
-  // Forget every held key and queued press (the feedback window swallows the keyups).
-  releaseAll() { this.codes.clear(); this._recompute(); this._god9 = null; this.clear(); }
-  clear() {
+  // Forget every held key, finger and queued press (the feedback window swallows the keyups).
+  releaseAll() { this.codes.clear(); this.touchRelease(); this._god9 = null; this.clear(); }
+  /** Forgets this frame's presses. A finger still down from before is not "any key" when it lifts. */
+  clear() { this._clearFrame(); for (const p of this._pointers.values()) p.used = true; }
+  _clearFrame() {
     this._pressed = new Set(); this._anyPressed = false; this.pressedQ.clear(); this.anyKeyQ = false; this._padLost = false;
     this._events = []; this._log = []; this._atStep = null; this._atPoll = this.down;
     this._rawKeys = new Set(); this.rawKeysQ.clear(); this._padButtons = new Set(); this._padDirs = new Set();

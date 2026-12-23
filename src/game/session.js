@@ -43,6 +43,7 @@ import { settleClear } from './clearSettlement.js';
 import { bankAttempt, HUB_BOSSES, reportBossDefeat } from './hubRewards.js';
 import { COCONUT_CAP_PER_CLEAR, rawTicketsForWhole, wholeTicketsFromRaw } from '../config/tickets.js';
 import { TRIAL_TARGETS, trialMedal, fmtTime, trialLayout, trialVariant } from '../config/trials.js';
+import { TrialGhost } from './ghost.js';
 
 // After a skipped death card, Jump and Bite presses are swallowed this long, so mashing through the card does not act.
 const RESPAWN_GUARD_SEC = 0.3, RESPAWN_GUARD_ACTIONS = ['jump', 'bite', 'confirm'];
@@ -334,6 +335,7 @@ export class Session {
     this._attachActors(info);
     this.breakablesTotal = stage.entities.filter((e) => e instanceof Breakable && e.countable).length;
     this.dogsTotal = stage.entities.filter((e) => e instanceof ConedDog).length;
+    if (this.trial) this._ghost('prepare');
     ui.loadingProgress(0.8, 'Warming up...');
     await this._warmUp();
     if (abandoned()) return false;
@@ -388,6 +390,22 @@ export class Session {
     this._trialFrozen = false;
     this.trialRunning = true;
     this.game.ui.trialTime(fmtTime(0), false);
+    this._ghost('prepare');
+    this._ghost('start');
+  }
+
+  // The best run's ghost (ghost.js) is only a picture of it: an error there is reported once and ends the
+  // ghost for this run, never the trial. Every call to it comes through here.
+  _ghost(method, a, b) {
+    if (this._ghostOff || (!this.trialGhost && method !== 'prepare')) return;
+    try {
+      this.trialGhost ||= new TrialGhost(this);
+      this.trialGhost[method](a, b);
+    } catch (err) {
+      this._ghostOff = true;
+      console.warn('[ghost] switched off for this run', err);
+      try { this.trialGhost?.dispose(); } catch { /* already reported */ }
+    }
   }
 
   // ---------- Treat Tray bonus round ----------
@@ -537,6 +555,7 @@ export class Session {
     audio.play(medal ? 'sfx_pickup_1up' : 'sfx_pickup_checkpoint');
     if (best) audio.play('stg_new_record');
     this._afterFadeOut(() => { if (this._pipelineCurrent(stage, null, epoch)) g.trialDone(this, t, medal, best); });
+    this._ghost('finish', ms, godUsed); // last: the result is saved, banked and posted by now
   }
 
   _startChase(s, delay, first, { banner = true } = {}) {
@@ -1310,6 +1329,7 @@ export class Session {
         this._trialFrozen = frozen;
         g.ui.trialTime(fmtTime(this.trialT), frozen);
       }
+      this._ghost('tick', dt);
     }
     const tr = this.stage.track;
     if (tr && !g.player.dead) {
@@ -1364,6 +1384,7 @@ export class Session {
     this._cancelGoalRain();
     clearGauntletLook(this.game.player);
     if (this.def?.gauntlet) audio.setRate(1);
+    this._ghost('dispose'); // before the stage, which frees whatever is still in its scene
     if (this.stage) this.stage.dispose();
   }
 }

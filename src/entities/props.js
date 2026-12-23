@@ -12,6 +12,8 @@ import { Solid } from '../world/physics.js';
 import { Assets } from '../art/assets.js';
 import { toon } from '../player/nobuPrims.js';
 import { canvasTex, rand, pick } from '../core/util.js';
+import { input } from '../core/input.js';
+import { TOUCH_SIGNS } from '../core/prompts.js';
 import { audio } from '../audio/audio.js';
 import { makeShadow, textSprite } from './fx.js';
 import { TUNING } from '../player/player.js';
@@ -768,14 +770,15 @@ export function conveyorStrip(stage, track, span) {
   stage.add({ pos: m.position.clone().copy(v), alwaysActive: true, interactive: false, update(dt) { tex.offset.y += (dt * speed) / 1.5; } });
 }
 
-// Wooden sign with a canvas message.
+// Wooden sign with a canvas message, painted for the device in use when the level is built.
 export function sign(stage, x, y, z, lines, { yaw = 0, color = '#7a4a22' } = {}) {
+  const text = input.lastDevice === 'touch' ? lines.map((l) => TOUCH_SIGNS[l] ?? l) : lines;
   const tex = canvasTex(256, 160, (g) => {
     g.fillStyle = color; g.fillRect(0, 0, 256, 160);
     g.strokeStyle = '#3a2210'; g.lineWidth = 10; g.strokeRect(5, 5, 246, 150);
     g.fillStyle = '#fff6e3'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '30px Luckiest Guy, Arial Black, sans-serif';
-    lines.forEach((l, i) => g.fillText(l, 128, 80 + (i - (lines.length - 1) / 2) * 38));
+    text.forEach((l, i) => g.fillText(l, 128, 80 + (i - (text.length - 1) / 2) * 38));
   });
   stage.ownTexture?.(tex);
   const grp = new THREE.Group();
