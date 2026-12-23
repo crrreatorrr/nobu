@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // A release key exported in the shell must not reach the tests: they cover the localhost fallback.
+    env: { VITE_NAKAMA_SERVER_KEY: '' },
     setupFiles: ['./tests/setup.js'],
     include: ['tests/**/*.test.js'],
     testTimeout: 20000,

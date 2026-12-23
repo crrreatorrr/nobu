@@ -35,5 +35,8 @@ jobs:
       - name: Test
         run: npm test --if-present
 
+      # A made-up key makes this a release build, so vite.config.js checks it for development values.
       - name: Build
         run: npm run build
+        env:
+          VITE_NAKAMA_SERVER_KEY: ci-build-placeholder-not-a-server-key

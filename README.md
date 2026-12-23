@@ -353,6 +353,7 @@ title, the map (`I` / LB) or the pause menu. Each slot holds one item. In Ranked
 Items come from the hub session, so the wardrobe says so when NOBU has no hub connection. A production
 build needs `VITE_NAKAMA_SERVER_KEY`; under `vite dev`, or when a build is served from `localhost`
 (for example from the dev hub's `public/play/nobu/`), NOBU uses the local stack's stock key instead.
+A build given a key leaves the stock key out, and fails if a development value is still in `dist/`.
 
 | Item | Slot | Unlocked by | While equipped |
 | --- | --- | --- | --- |
