@@ -26,6 +26,7 @@ import { createProgressStore } from '@metaverse/hub-sdk';
 import { TRIAL_FLOOR_MS, TRIAL_LEVELS, LOCAL_TRIAL_LEVELS, trialMedal, trialLayout, trialVariant } from '../config/trials.js';
 import { LEVEL_IDS, LEVEL_DOGS } from '../levels/metadata.js';
 import { trialMastery, mergeTrialMastery } from '../game/mastery.js';
+import { dropGhosts } from '../game/ghostStore.js';
 import { KENNEL_MILESTONES, kennelUnlocks } from '../game/progress.js';
 import { TUTORIALS } from '../story/script.js';
 import { withOriginLock } from './originLock.js';
@@ -428,7 +429,14 @@ export const progressModel = { empty: () => normalizeProgress(null), normalize: 
 // Looked up on each call, so a browser without storage (or a test's stub) is handled where used.
 const browserStorage = {
   getItem: (k) => globalThis.localStorage.getItem(k),
-  setItem: (k, v) => globalThis.localStorage.setItem(k, v),
+  setItem: (k, v) => {
+    try {
+      globalThis.localStorage.setItem(k, v);
+    } catch (err) {
+      if (!dropGhosts()) throw err; // full: the save matters more than the time trial ghosts
+      globalThis.localStorage.setItem(k, v);
+    }
+  },
   removeItem: (k) => globalThis.localStorage.removeItem(k),
 };
 

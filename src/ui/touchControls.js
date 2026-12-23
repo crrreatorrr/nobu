@@ -192,8 +192,9 @@ export class TouchControls {
 
   _take(e, f) {
     try { this.el.setPointerCapture(e.pointerId); } catch { /* already lifted */ }
-    // One stick and one camera drag: the newest finger has it.
-    if (f.kind === 'stick' || f.kind === 'look') for (const [id, other] of this.fingers) if (other.kind === f.kind) this.fingers.delete(id);
+    // One stick and one camera drag: the newest finger has it. The one before waits, and gets it back when that one
+    // lifts: a palm that brushes the glass must not leave Nobu standing under a thumb that never let go.
+    if (f.kind === 'stick' || f.kind === 'look') for (const other of this.fingers.values()) if (other.kind === f.kind) other.waits = true;
     this.fingers.set(e.pointerId, f);
     if (f.kind === 'button') this._hold(e.pointerId, f, f.hit, e);
     else if (f.kind !== 'pause') this._drag(f, e.clientX, e.clientY);
@@ -214,6 +215,9 @@ export class TouchControls {
       if (hit.act !== f.on && hit.d <= 0) this._hold(e.pointerId, f, hit.act, e);
       else if (f.on && hit.d > HOLD_SLOP) this._hold(e.pointerId, f, null, e);
       else return;
+    } else if (f.waits) {
+      f.px = e.clientX; f.py = e.clientY;
+      return;
     } else if (f.kind !== 'pause') this._drag(f, e.clientX, e.clientY);
     this._draw();
   }
@@ -223,9 +227,12 @@ export class TouchControls {
     const f = this.fingers.get(e.pointerId);
     if (!f) return;
     this.fingers.delete(e.pointerId);
-    if (f.kind === 'stick') input.touch.stick = [0, 0];
-    else if (f.kind === 'look') input.touch.look = [0, 0];
-    else if (f.kind === 'button') this._hold(e.pointerId, f, null, e);
+    if (f.waits) return; // the newer finger goes on
+    if (f.kind === 'stick' || f.kind === 'look') {
+      const next = [...this.fingers.values()].filter((other) => other.kind === f.kind).pop();
+      if (next) { next.waits = false; this._drag(next, next.px, next.py); }
+      else input.touch[f.kind] = [0, 0];
+    } else if (f.kind === 'button') this._hold(e.pointerId, f, null, e);
     else if (lifted) {
       const r = this.pause.getBoundingClientRect(), { clientX: x, clientY: y } = e;
       if (x >= r.left - SLOP && x <= r.right + SLOP && y >= r.top - SLOP && y <= r.bottom + SLOP) input.press(['pause'], e);
@@ -258,7 +265,7 @@ export class TouchControls {
     let stick = null;
     const down = new Set();
     for (const f of this.fingers.values()) {
-      if (f.kind === 'stick') stick = f;
+      if (f.kind === 'stick' && !f.waits) stick = f;
       for (const a of f.acts || []) down.add(a);
       if (f.kind === 'pause') down.add('pause');
     }

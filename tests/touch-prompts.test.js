@@ -3,24 +3,27 @@ import { afterEach, expect, test } from 'vitest';
 import { HINTS, TOUCH_PROMPTS, touchPrompt } from '../src/core/prompts.js';
 import { BUTTONS } from '../src/ui/touchControls.js';
 import { input } from '../src/core/input.js';
-import { BETWEEN, GAUNTLET_TEXT, KENNEL_TEXT, LEVEL_INTRO, MOVES, REMIX_TEXT, REWARD_TEXT, RUSH_TEXT, TUTORIALS } from '../src/story/script.js';
+import { TUTORIALS } from '../src/story/script.js';
+import { scriptTexts, writtenTexts } from './shown-text.js';
 
-const KEYS = /\b(SPACE|Space|ENTER|ESC|Esc|SHIFT|Shift|CTRL|Ctrl|BACKSPACE|F11|L or E|J or|any key|ANY KEY|LEFT|RIGHT|Arrows|WASD|[GRTIXH]:)\b|[◀▶↑↓←→]/;
+const KEYS = /\b(SPACE|Space|ENTER|ESC|Esc|SHIFT|Shift|CTRL|Ctrl|BACKSPACE|F11|L or E|J or|any key|ANY KEY|LEFT|RIGHT|Arrows|WASD|[GRTIXH]:|Hold DOWN)\b|[◀▶↑↓←→]/;
 const PAD = /\b(START|VIEW|LB|RB|LT|RT|D-pad|Gamepad|button|BUTTON|Right stick)\b/;
 
-function prompts() {
-  const out = [...Object.values(HINTS), 'Steer ◀ ▶ · SPACE hops', 'PRESS ANY KEY'];
-  for (const t of [...Object.values(TUTORIALS), ...MOVES]) if (t?.text) out.push(t.text);
-  for (const lines of [...Object.values(LEVEL_INTRO), ...Object.values(BETWEEN)]) for (const [, text] of lines) out.push(text);
-  for (const k of ['mapControls', 'continue', 'play', 'choose', 'controls', 'mainControls']) out.push(KENNEL_TEXT[k]);
-  return [...out, RUSH_TEXT.controls, RUSH_TEXT.continue, REMIX_TEXT.controls, GAUNTLET_TEXT.enter, GAUNTLET_TEXT.continue, REWARD_TEXT.continue];
-}
+const prompts = () => [...Object.values(HINTS), 'PRESS ANY KEY', ...scriptTexts(), ...writtenTexts()];
 afterEach(() => { input.lastDevice = 'keyboard'; });
 
 test('no known prompt keeps a key or a pad button', () => {
-  // "the BITE button" is ours; "Press any button" is the pad's.
-  const left = prompts().map((t) => touchPrompt(t)).filter((p) => KEYS.test(p) || PAD.test(p.replace(/the [A-Z]+ button/g, '')));
+  // "the BITE button" is ours and the red one a boss's; "Press any button" is the pad's.
+  const left = prompts().map((t) => touchPrompt(t)).filter((p) => KEYS.test(p) || PAD.test(p.replace(/the ([A-Z]+ |red )?button/g, '')));
   expect(left).toEqual([]);
+});
+
+test('the texts come from the source: a banner written anywhere is among them', () => {
+  const written = writtenTexts();
+  expect(written.length).toBeGreaterThan(40);
+  expect(written.filter((t) => t === 'Hold ↓ / S toward the camera')).toHaveLength(2); // chaser.js and session.js
+  expect(touchPrompt('Hold ↓ / S toward the camera')).toBe('Pull the stick down, toward the camera');
+  expect(touchPrompt(TUTORIALS.chase.text)).toBe('The camera turns around. Pull the stick DOWN.');
 });
 
 test('every key cap in a tutorial is a button that is on the screen', () => {

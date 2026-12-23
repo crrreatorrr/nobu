@@ -57,6 +57,7 @@ export const PAD_PROMPTS = [
   [k('SPACE'), k('A')],
   [k('J'), k('X')],
   // dialogue and banners (plain text)
+  ['Hold ↓ / S', 'Hold ↓'],
   ['Bite with J or SHIFT', 'Bite with X'],
   ['Ctrl or K, then SPACE', 'B, then A'],
   ['Ctrl or K', 'B'],
@@ -105,6 +106,8 @@ export const TOUCH_PROMPTS = [
   [`${k('SPACE')} to jump, again`, `Tap ${k('JUMP')}, and again`],
   [k('SPACE'), k('JUMP')],
   // dialogue and banners (plain text)
+  ['Hold ↓ / S', 'Pull the stick down,'],
+  ['Hold DOWN', 'Pull the stick DOWN'],
   ['Steer with LEFT / RIGHT', 'Steer with the stick'],
   ['◀ ▶ steer', 'Steer with the stick'],
   ['Steer ◀ ▶', 'Steer with the stick'],
