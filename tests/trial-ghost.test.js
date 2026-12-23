@@ -78,6 +78,9 @@ describe('format', () => {
     ['a time that is not a number', change({ ms: 'fast' })], ['a time its samples do not cover', change({ ms: 60000 })],
     ['holds that are not a list', change({ holds: 7 })], ['a broken hold', change({ holds: [[5000]] })],
     ['a hold after the finish', change({ holds: [[99000, 2000]] })], ['too many holds', change({ holds: Array(500).fill([0, 0]) })],
+    ['cuts that are not a list', change({ cuts: undefined })], ['a broken cut', change({ cuts: [[5000, 1, 2]] })],
+    ['a cut to nowhere', change({ cuts: [[5000, 0, 0, 0, 0, null, 0]] })], ['a cut after the finish', change({ cuts: [[99000, 0, 0, 0, 0, 0, 0]] })],
+    ['cuts out of order', change({ cuts: [[5000, 0, 0, 0, 0, 0, 0], [4000, 0, 0, 0, 0, 0, 0]] })], ['too many cuts', change({ cuts: Array(500).fill([0, 0, 0, 0, 0, 0, 0]) })],
   ])('ignores %s, and the next good run may replace it', (_name, damaged) => {
     expect(decodeGhost(damaged, '4')).toBe(null);
     if (damaged !== null) localStorage.setItem(key, damaged);
@@ -238,6 +241,29 @@ describe('playback', () => {
     expect(Math.max(...seen)).toBeGreaterThan(79);
     expect(seen.at(-1)).toBeLessThan(42);
     expect(seen.filter((x) => x > 42 && x < 79)).toEqual([]);
+  });
+
+  // The clock stands still while Nobu is dead, so a respawn lies between two frames of it: he is at the one place in
+  // the first and at the other in the next. A respawn at every place within a sample step, at three frame rates.
+  it.each([30, 60, 144])('is where he was in every frame around a respawn, at %i frames a second', (fps) => {
+    let worst = 0, checked = 0;
+    for (let phase = 0; phase < 12; phase++) {
+      const dt = 1 / fps, p = nobu(), rec = new GhostRecorder('4', p), path = [];
+      let clock = 0, life = 0;
+      const go = (secs) => { for (const end = clock + secs; clock < end - 1e-9;) { p.pos.x += 8 * dt; rec.step(dt, clock += dt, p, life); path.push([clock, p.pos.x]); } };
+      go(10 + phase / 100);
+      p.pos.x -= 20.6; life++;              // back to the checkpoint
+      go(0.15);
+      p.pos.x += 30;                        // and soon through a warp
+      go(20);
+      const ghost = new GhostPlayback(decodeGhost(encodeGhost(rec.finish(Math.round(clock * 1000), p)), '4'));
+      for (const [t, x] of path) {
+        ghost.advance(dt, t);
+        worst = Math.max(worst, Math.abs(ghost.pos.x - x)); checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(10_000);
+    expect(worst).toBeLessThan(0.3); // one frame of running at 30 frames a second
   });
 
   it('ends with the recording', () => {

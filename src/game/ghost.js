@@ -10,7 +10,7 @@ import { trialVariant, trialVariantInfo } from '../config/trials.js';
 import { createNobuModel } from '../player/player.js';
 import { NobuAnimator } from '../player/nobuAnim.js';
 import { MOON_JUMP } from '../player/moonJump.js';
-import { GHOST_MAX_HOLDS, GHOST_MAX_SAMPLES, GHOST_SLACK_SECS, GHOST_STEP, ghostDuration, ghosts } from './ghostStore.js';
+import { GHOST_MAX_CUTS, GHOST_MAX_HOLDS, GHOST_MAX_SAMPLES, GHOST_SLACK_SECS, GHOST_STEP, ghostDuration, ghosts } from './ghostStore.js';
 
 // A sample's pose byte: a posture in the low bits, flags above it.
 const POSTURE = Object.freeze({ normal: 0, slide: 1, flopWind: 2, flopFall: 3, flopLand: 4, hang: 5, raft: 6, crouch: 7 });
@@ -21,6 +21,7 @@ const EVENT = Object.freeze({ jump: 1, flip: 2, bite: 4, land: 8, bark: 16, skid
 
 // Nobu's fastest move is the 30 m/s belly flop, and the Dust Dash is 20 m/s: anything past 60 m/s is a teleport.
 const SNAP_SPEED = 60;
+const SAME_TIME = 1e-6; // s; a cut this close to a sample is at it
 const SNAP_TICK = 3; // m; never less than this in one frame, so a shove out of a wall is not a teleport
 /** Playback catches up at up to this many times normal speed on what was recorded while the clock was held. */
 export const CATCH_UP = 4;
@@ -55,6 +56,7 @@ export class GhostRecorder {
     this.events = new Uint8Array(GHOST_MAX_SAMPLES);
     this.holdAt = [];
     this.holdSecs = [];
+    this.cuts = [];     // { at, from, to }: a respawn or a warp, between two samples
     this.t = 0;         // running time
     this.clock = 0;
     this.full = false;  // too long to keep
@@ -97,6 +99,7 @@ export class GhostRecorder {
     this.life = life;
     this.round = round;
     if (cut) { // the timers were reset by the respawn: they are not events
+      this._cut(dt, p);
       this.cut = true;
       this.fresh = 0;
       this.last.copy(p.pos);
@@ -114,6 +117,12 @@ export class GhostRecorder {
     this.last.copy(p.pos);
   }
 
+  /** He left one place for another within this frame: before its sample, if it has one, which is at the new place. */
+  _cut(dt, p) {
+    if (this.cuts.length >= GHOST_MAX_CUTS) { this.full = true; return; }
+    this.cuts.push({ at: Math.min(this.t + dt / 2, this.n * GHOST_STEP), from: this.last.toArray(), to: p.pos.toArray() });
+  }
+
   _hold(dt) {
     const i = this.holdAt.length - 1;
     if (i >= 0 && this.holdAt[i] === this.clock) this.holdSecs[i] += dt;
@@ -125,8 +134,8 @@ export class GhostRecorder {
   finish(ms, p) {
     while (!this.full && (this.n - 1) * GHOST_STEP < this.t - 1e-9) this._push(p, 1);
     if (this.full || Math.abs(ghostDuration({ ms, holdSecs: this.holdSecs }) - this.t) > GHOST_SLACK_SECS) return null;
-    const { variant, n, pos, yaw, pose, events, holdAt, holdSecs } = this;
-    return { variant, ms, n, pos, yaw, pose, events, holdAt, holdSecs };
+    const { variant, n, pos, yaw, pose, events, holdAt, holdSecs, cuts } = this;
+    return { variant, ms, n, pos, yaw, pose, events, holdAt, holdSecs, cuts };
   }
 }
 
@@ -145,7 +154,8 @@ export class GhostPlayback {
     this.duration = ghostDuration(run);
     this.pos = new THREE.Vector3();
     this.t = 0;       // running time shown
-    this.k = 0;       // nearest sample: its posture is shown
+    this.k = 0;       // nearest sample on this side of a cut: its posture is shown
+    this.cut = 0;     // cuts passed
     this.done = false;
     this.yaw = 0;
     this.raft = false;
@@ -170,10 +180,29 @@ export class GhostPlayback {
     st.landT += moved; st.jumpT += moved; st.barkT += moved; st.flopT += moved;
     if (st.flipT >= 0 && (st.flipT += moved / 0.42) >= 1) st.flipT = -1;
     if (st.biteT >= 0 && (st.biteT += moved / TUNING.BITE_TIME) >= 1) st.biteT = -1;
-    const k = Math.min(this.run.n - 1, Math.round(this.t / GHOST_STEP));
+    const { cuts, n } = this.run;
+    while (this.cut < cuts.length && cuts[this.cut].at <= this.t) this.cut++;
+    // The cuts between the two samples around now: the last one passed, and the next to come.
+    const i = Math.min(n - 2, Math.floor(this.t / GHOST_STEP)), past = cuts[this.cut - 1], next = cuts[this.cut];
+    const after = past?.at > i * GHOST_STEP + SAME_TIME ? past : null, before = next?.at <= (i + 1) * GHOST_STEP + SAME_TIME ? next : null;
+    const k = after ? i + 1 : before ? i : Math.min(n - 1, Math.round(this.t / GHOST_STEP));
     while (this.k < k) this._posture(++this.k);
-    this._place(moved);
+    if (after || before) this._placeByCut(i, after, before);
+    else this._place(moved);
     return moved;
+  }
+
+  /** Between two samples with a cut in between: on to where it took him from, or on from where it put him. */
+  _placeByCut(i, after, before) {
+    const { pos, yaw } = this.run, st = this.st;
+    const start = after ? after.at : i * GHOST_STEP, end = before ? before.at : (i + 1) * GHOST_STEP;
+    const f = end > start ? clamp((this.t - start) / (end - start), 0, 1) : 1;
+    for (let axis = 0; axis < 3; axis++) {
+      const a = after ? after.to[axis] : pos[i * 3 + axis], b = before ? before.from[axis] : pos[i * 3 + 3 + axis];
+      this.pos.setComponent(axis, a + (b - a) * f);
+    }
+    this.yaw = yaw[after ? i + 1 : i];
+    if (after) st.speed = st.vy = 0; // else he goes on as he was
   }
 
   _posture(k) {
@@ -197,12 +226,12 @@ export class GhostPlayback {
   }
 
   _place(moved) {
-    const { pos, yaw, pose, n } = this.run, st = this.st;
+    const { pos, yaw, n } = this.run, st = this.st;
     const u = clamp(this.t / GHOST_STEP, 0, n - 1), i = Math.min(n - 2, Math.floor(u)), f = u - i, a = i * 3, b = a + 3;
     const dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2];
     const limit = SNAP_SPEED * GHOST_STEP;
-    if (pose[i + 1] & FLAG.cut || dx * dx + dy * dy + dz * dz > limit * limit) {
-      const k = f < 0.5 ? a : b; // a death or a warp: here or there, never on the way
+    if (dx * dx + dy * dy + dz * dz > limit * limit) {
+      const k = f < 0.5 ? a : b; // no move of his: here or there, never on the way
       this.pos.set(pos[k], pos[k + 1], pos[k + 2]);
       this.yaw = yaw[k / 3];
       st.speed = st.vy = 0;

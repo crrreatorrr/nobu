@@ -5,6 +5,7 @@
 //     n,                          samples, one every GHOST_STEP seconds of running time
 //     o: [x, y, z], q,            position = o + q * uint16
 //     holds: [[ms, ms], ...],     where Freeze Packs held the clock: clock time, length
+//     cuts: [[ms, x, y, z, x, y, z], ...],  respawns and warps: running time, from where to where in cm
 //     d }                         base64: n * uint16 xyz, then n yaw, n pose and n event bytes
 //
 // Running time is the clock plus every hold so far. Reading is defensive: anything damaged is no ghost.
@@ -17,11 +18,12 @@ export const GHOST_STEP = 0.1;
 export const GHOST_MAX_SECS = 300;
 export const GHOST_MAX_SAMPLES = Math.round(GHOST_MAX_SECS / GHOST_STEP) + 1;
 export const GHOST_MAX_HOLDS = 64;
+export const GHOST_MAX_CUTS = 64;
 /** How far the samples may disagree with the clock: rounding to ms, once per hold. */
 export const GHOST_SLACK_SECS = 0.05;
 
 const SAMPLE_BYTES = 9;
-const MAX_TEXT = Math.ceil(GHOST_MAX_SAMPLES * SAMPLE_BYTES / 3) * 4 + 4096;
+const MAX_TEXT = Math.ceil(GHOST_MAX_SAMPLES * SAMPLE_BYTES / 3) * 4 + 8192;
 const MAX_ORIGIN = 10_000, MIN_QUANTUM = 0.01, MAX_QUANTUM = 0.1;
 const TAU = Math.PI * 2;
 
@@ -67,7 +69,8 @@ export function encodeGhost(run) {
   bytes.set(run.events.subarray(0, n), n * 8);
   const holds = [];
   for (let i = 0; i < run.holdSecs.length; i++) holds.push([Math.round(run.holdAt[i] * 1000), Math.round(run.holdSecs[i] * 1000)]);
-  const text = JSON.stringify({ v: GHOST_VERSION, variant, ms, n, o, q, holds, d: toBase64(bytes) });
+  const cuts = run.cuts.map((c) => [Math.round(c.at * 1000), ...[...c.from, ...c.to].map((v) => Math.round(v * 100))]);
+  const text = JSON.stringify({ v: GHOST_VERSION, variant, ms, n, o, q, holds, cuts, d: toBase64(bytes) });
   return decodeGhost(text, variant) ? text : null; // never store what could not be read back
 }
 
@@ -77,7 +80,7 @@ export function decodeGhost(text, variant) {
     if (typeof text !== 'string' || text.length > MAX_TEXT) return null;
     const raw = JSON.parse(text);
     if (raw?.v !== GHOST_VERSION || raw.variant !== variant || !trialVariantInfo(variant) || !trialMsInBounds(variant, raw.ms)) return null;
-    const { ms, n, o, q, holds, d } = raw;
+    const { ms, n, o, q, holds, cuts: rawCuts, d } = raw;
     if (!Number.isInteger(n) || n < 2 || n > GHOST_MAX_SAMPLES) return null;
     if (!Array.isArray(o) || o.length !== 3 || !o.every((v) => Number.isFinite(v) && Math.abs(v) <= MAX_ORIGIN)) return null;
     if (!Number.isFinite(q) || q <= 0 || q > MAX_QUANTUM || !Array.isArray(holds) || holds.length > GHOST_MAX_HOLDS) return null;
@@ -93,6 +96,14 @@ export function decodeGhost(text, variant) {
     // The samples must cover the clock and its holds, no more and no less.
     const spare = (n - 1) * GHOST_STEP - ghostDuration({ ms, holdSecs });
     if (spare < -GHOST_SLACK_SECS || spare > GHOST_STEP + GHOST_SLACK_SECS) return null;
+    if (!Array.isArray(rawCuts) || rawCuts.length > GHOST_MAX_CUTS) return null;
+    const cuts = [];
+    for (const cut of rawCuts) {
+      if (!Array.isArray(cut) || cut.length !== 7 || !cut.every((v) => Number.isInteger(v) && Math.abs(v) <= MAX_ORIGIN * 100)) return null;
+      const at = cut[0] / 1000;
+      if (at < (cuts.at(-1)?.at ?? 0) || at > (n - 1) * GHOST_STEP + GHOST_SLACK_SECS) return null;
+      cuts.push({ at, from: cut.slice(1, 4).map((v) => v / 100), to: cut.slice(4).map((v) => v / 100) });
+    }
     if (typeof d !== 'string') return null;
     const bytes = atob(d);
     if (bytes.length !== n * SAMPLE_BYTES) return null;
@@ -103,7 +114,7 @@ export function decodeGhost(text, variant) {
       pose[i] = bytes.charCodeAt(n * 7 + i);
       events[i] = bytes.charCodeAt(n * 8 + i);
     }
-    return { variant, ms, n, pos, yaw, pose, events, holdAt, holdSecs };
+    return { variant, ms, n, pos, yaw, pose, events, holdAt, holdSecs, cuts };
   } catch {
     return null;
   }
