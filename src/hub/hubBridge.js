@@ -43,7 +43,9 @@ const HUB_URL = import.meta.env.VITE_HUB_URL || '/hub/';
 // `vite dev` falls back to the compose default, like the hub. So does a build served
 // from this machine: the dev hub serves a NOBU build from its public/play/nobu/, and
 // metaverse-hub's server/scripts/dev-env.sh keeps Nakama's stock key for local stacks.
-const LOCAL_SERVER_KEY = 'defaultkey';
+// A build given a key never needs it, and the hub refuses to publish a dist holding it: the
+// condition is known at build time, so the bundler drops the text (vite.config.js checks).
+const LOCAL_SERVER_KEY = import.meta.env.VITE_NAKAMA_SERVER_KEY ? '' : 'defaultkey';
 const LOOPBACK_HOST = /^(localhost|[\w-]+\.localhost|127(?:\.\d{1,3}){3}|\[::1\]|::1)$/i;
 
 export function nakamaServerKey({ envKey, dev, hostname } = {}) {

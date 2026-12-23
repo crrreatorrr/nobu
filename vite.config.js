@@ -68,6 +68,35 @@ const slimSounds = {
   },
 };
 
+// Development values that metaverse-hub's deploy/scripts/check-dist-secrets.sh refuses in a dist.
+const DEV_VALUES = ['defaultkey', 'localdb', 'localhttpkey', 'defaulthttpkey', 'defaultencryptionkey',
+  'defaultrefreshencryptionkey', 'dev-ticket-hmac-key', 'dev-recovery-pepper', 'dev-audit-key'];
+
+// Build-only: a build given a server key is a release, so it fails if any file of it holds one of
+// those values. A build without a key keeps the practice key for localhost (src/hub/hubBridge.js).
+let releaseBuild = false;
+const noDevValues = {
+  name: 'no-dev-values',
+  apply: 'build',
+  configResolved(config) { releaseBuild = !!config.env.VITE_NAKAMA_SERVER_KEY; },
+  writeBundle: {
+    order: 'post', // after ship-assets
+    handler(options) {
+      if (!releaseBuild) return;
+      const out = options.dir || 'dist';
+      const hits = [];
+      for (const entry of fs.readdirSync(out, { recursive: true, withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const file = path.join(entry.parentPath, entry.name);
+        const bytes = fs.readFileSync(file);
+        const found = DEV_VALUES.filter((value) => bytes.includes(value));
+        if (found.length) hits.push(`${path.relative(out, file)}: ${found.join(', ')}`);
+      }
+      if (hits.length) throw new Error(`development values in a build with a server key:\n${hits.join('\n')}`);
+    },
+  },
+};
+
 // Production is served at /nobu/. Local `vite` dev is mounted at /play/nobu/.
 // VITE_BASE overrides either one. It is not applied to VITE_HUB_URL: Exit to Hub
 // stays on the hub origin path (default /hub/#from=nobu).
@@ -82,7 +111,7 @@ function viteBase(command, mode, isPreview) {
 
 export default defineConfig(({ command, mode, isPreview }) => ({
   base: viteBase(command, mode, isPreview),
-  plugins: [devShot, shipAssets, slimSounds],
+  plugins: [devShot, shipAssets, slimSounds, noDevValues],
   define: { __NOBU_VERSION__: JSON.stringify(buildVersion()) },
   build: {
     rollupOptions: {
