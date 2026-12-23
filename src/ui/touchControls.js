@@ -27,6 +27,7 @@ const STICK_TOP = 0.18;   // of the height: above it is the HUD
 const LOOK_RADIUS = 70, LOOK_DEADZONE = 0.1;
 const EDGE = 4;           // px a thumb cannot reach at the edge of the glass
 const TURN_MS = 5000, TURN_MAX_WIDTH = 600; // the "turn your phone" line, on phones only
+const PAUSE_ONLY = 'pause'; // what `shown` says when "Touch buttons" is Off
 const ROLLS = ['jump', 'bite']; // rolled onto from SLIDE, these keep SLIDE held: Moon Jump, slide-jump, Dust Dash
 
 /** Whether the level takes input right now: not in a menu, a dialogue, a loading screen or a death. */
@@ -52,7 +53,7 @@ export class TouchControls {
     this.game = game;
     this.fingers = new Map(); // pointerId -> { kind: 'stick' | 'look' | 'button' | 'pause', ... }
     this.parked = new Set();  // stick thumbs still down when the layer went away: they pick up again when it returns
-    this.shown = '';          // the buttons on show, or '' while the layer is hidden
+    this.shown = '';          // the buttons on show, PAUSE_ONLY, or '' while the layer is hidden
     this.turnUntil = null;    // when the "turn your phone" line goes away; null until it has been shown
 
     this.el = el('div', '');
@@ -116,24 +117,33 @@ export class TouchControls {
     root.classList.toggle('touch-left', this.left);
   }
 
-  /** Every frame, after the game's own update: shows what fits this moment and hides the rest. */
+  /**
+   * Every frame, after the game's own update: shows what fits this moment and hides the rest.
+   * `touch-controls` on <html> lays the HUD out around the buttons (style.css). It stays for the whole
+   * level, pause menu included, so the HUD does not jump each time a dialogue or a death hides them.
+   * With "Touch buttons" Off, a player whose device is touch still gets PAUSE: without it nothing in a
+   * level leads back to that setting. The HUD keeps clear of it, or it would cover the lives.
+   */
   update(now = performance.now()) {
     const mode = device.get('touch'), root = document.documentElement.classList;
-    const on = mode !== 'off' && (mode === 'on' || input.lastDevice === 'touch') && playable(this.game);
-    const shown = on ? buttonsFor(this.game.player).join(' ') : '';
+    const wanted = mode === 'on' || input.lastDevice === 'touch', bare = mode === 'off';
+    const inLevel = wanted && (this.game.state === 'play' || this.game.state === 'pause');
+    if (inLevel !== this.inLevel) root.toggle('touch-controls', this.inLevel = inLevel);
+    const on = wanted && playable(this.game);
+    const shown = !on ? '' : bare ? PAUSE_ONLY : buttonsFor(this.game.player).join(' ');
     if (shown !== this.shown) {
       this.shown = shown;
       const list = shown.split(' ');
       for (const [act, n] of Object.entries(this.buttons)) n.hidden = !list.includes(act);
+      this.ring.hidden = bare;
       this.el.classList.toggle('on', on);
-      root.toggle('touch-controls', on);
       if (!on) this.release();
-      else for (const [id, f] of this.fingers) if (f.on && !list.includes(f.on)) { this._hold(id, f, null); }
+      else for (const [id, f] of this.fingers) if (f.on && !list.includes(f.on)) this._hold(id, f, null);
     }
     const touching = input.shownDevice === 'touch';
     if (touching !== this.touching) root.toggle('touch-device', this.touching = touching);
 
-    const upright = on && innerHeight > innerWidth && innerWidth < TURN_MAX_WIDTH;
+    const upright = on && !bare && innerHeight > innerWidth && innerWidth < TURN_MAX_WIDTH;
     if (upright) this.turnUntil ??= now + TURN_MS;
     const turn = upright && now < this.turnUntil ? 'Turn your phone sideways for a wider view' : '';
     if (turn !== this.turn.textContent) this.turn.textContent = turn;
@@ -161,6 +171,7 @@ export class TouchControls {
 
   /** What a finger landing here is for, or null. */
   _start(x, y) {
+    if (this.shown === PAUSE_ONLY) return null;
     this.box = this.safe.getBoundingClientRect();
     const side = this.left ? x >= innerWidth * (1 - STICK_WIDTH) : x <= innerWidth * STICK_WIDTH;
     const stick = side && y > innerHeight * STICK_TOP;

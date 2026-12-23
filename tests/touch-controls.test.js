@@ -60,26 +60,53 @@ describe('when the layer shows', () => {
     ['without a picture', { pictureLost: true }], ['dying', { session: { dying: true } }], ['leaving for the hub', { _hubExiting: Promise.resolve() }],
   ])('is gone %s, and whatever it held is let go', (_, change) => {
     expect(layer.classList.contains('on')).toBe(true);
-    expect(root.contains('touch-controls')).toBe(true);
     down(1, { x: 100, y: 250 }); move(1, { x: 152, y: 250 }); down(2, on('jump'));
     Object.assign(game, change);
     touch.update();
     expect(layer.classList.contains('on')).toBe(false);
-    expect(root.contains('touch-controls')).toBe(false);
     nothingHeld();
     down(3, on('jump')); expect(heldNow()).toEqual([]);
   });
 
-  it('follows the device in Automatic, and the setting at once in Always and Off', () => {
+  it('keeps the HUD\'s layout (html.touch-controls) through a dialogue, a death and the pause menu, and drops it on the map', () => {
+    const laidOut = (change) => { Object.assign(game, change); touch.update(); return root.contains('touch-controls'); };
+    expect(laidOut({})).toBe(true);
+    down(1, on('jump'));
+    expect(laidOut({ ui: { talking: true } })).toBe(true);
+    expect(layer.classList.contains('on')).toBe(false); nothingHeld();
+    expect(laidOut({ ui: {}, session: { dying: true } })).toBe(true);
+    expect(laidOut({ session: {}, state: 'pause' })).toBe(true);
+    expect(laidOut({ state: 'map' })).toBe(false);
+    expect(laidOut({ state: 'play' })).toBe(true);
+    input.lastDevice = 'keyboard'; expect(laidOut({})).toBe(false);
+  });
+
+  it('follows the device in Automatic, and the setting at once in Always', () => {
     input.lastDevice = 'keyboard'; touch.update();
     expect(layer.classList.contains('on')).toBe(false);
     device.set('touch', 'on');
     expect(layer.classList.contains('on')).toBe(true);
-    input.lastDevice = 'touch';
-    down(1, on('jump'));
+  });
+
+  it('Off: a touch player keeps PAUSE alone, and no finger moves, looks or presses anything', () => {
+    down(1, { x: 100, y: 250 }); move(1, { x: 152, y: 250 }); down(2, on('jump'));
+    device.set('touch', 'off'); nothingHeld();
+    expect(layer.classList.contains('on')).toBe(true);
+    expect([...Object.values(touch.buttons), touch.ring].every((n) => n.hidden)).toBe(true); expect(touch.pause.hidden).toBe(false);
+    expect(root.contains('touch-controls')).toBe(true); // the HUD makes room for PAUSE
+    move(1, { x: 160, y: 250 }); up(1, {}); up(2, {}); // the fingers that were down
+    down(1, { x: 100, y: 250 }); move(1, { x: 152, y: 250 }); down(2, on('jump')); down(3, { x: 500, y: 150 }); move(3, { x: 570, y: 150 }); poll();
+    expect([...input._pressed]).toEqual([]); nothingHeld();
+    pointer('pointerdown', touch.pause, { id: 4, x: 740, y: 30 }); up(4, { x: 740, y: 30 }); poll(); expect(input.pressed('pause')).toBe(true);
+    device.set('touch', 'auto'); expect(touch.ring.hidden).toBe(false); expect(touch.buttons.jump.hidden).toBe(false);
+  });
+
+  it('Off: a keyboard or pad player sees nothing', () => {
     device.set('touch', 'off');
-    expect(layer.classList.contains('on')).toBe(false);
-    nothingHeld();
+    for (const other of ['keyboard', 'pad']) {
+      input.lastDevice = other; touch.update();
+      expect(layer.classList.contains('on')).toBe(false); expect(root.contains('touch-controls')).toBe(false);
+    }
   });
 
   it('offers only the buttons that do something', () => {
@@ -108,7 +135,7 @@ describe('the stick', () => {
   it('trails a thumb that goes past the edge, so turning back is quick', () => {
     down(1, { x: 100, y: 250 });
     expect(stick({ x: 250, y: 250 })[0]).toBeCloseTo(1);
-    expect(stick({ x: 190, y: 250 })[0]).toBeLessThan(0); // the base followed to 198
+    expect(stick({ x: 172, y: 250 })[0]).toBeLessThan(-0.3); // the base followed to 198
   });
 
   it('still reaches full tilt towards an edge the thumb landed next to', () => {
@@ -135,7 +162,7 @@ describe('the stick', () => {
 
 describe('the buttons', () => {
   it('press by distance: a little outside counts, between two the nearer one, further out turns the camera', () => {
-    const cases = [[on('jump', 0, -50), 'jump'], [on('jump', -39, 4), 'jump'], [on('slide', 0, 40), 'slide'], [on('dash', -38), 'dash']];
+    const cases = [[on('jump', 35, 35), 'jump'], [on('jump', -41, 4), 'jump'], [on('jump', -44, 4), 'slide'], [on('slide', 0, 40), 'slide'], [on('dash', -38), 'dash']];
     for (const [p, act] of cases) { down(1, p); expect(heldNow(), act).toEqual([act]); up(1, p); }
     down(1, { x: 500, y: 200 }); expect(heldNow()).toEqual([]);
     move(1, { x: 535, y: 200 }); poll(); expect(input.look[0]).toBeCloseTo((0.5 - 0.1) / 0.9); expect(input.look[1]).toBe(0);

@@ -1,6 +1,8 @@
 /* The on-screen controls (touchControls.js, which hit-tests with the same numbers: --x, --y and --r are
    px from the bottom corner on the button side, at normal size). --touch-scale and .touch-left come from
-   there too. The layer sits under #ui, so the HUD is drawn over it and lets touches through. */
+   there too. The layer sits under #ui, so the HUD is drawn over it and lets touches through.
+   #touch.on is the layer on show; html.touch-controls, which style.css lays the HUD out by, stays on for
+   the whole level while touch is in use, through dialogues, deaths and the pause menu. */
 #touch {
   position: absolute; inset: 0; visibility: hidden; pointer-events: none;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -52,8 +54,9 @@
 }
 .touch-ring.on .touch-knob { transform: translate(calc(-50% + var(--kx)), calc(-50% + var(--ky))); }
 
+/* Shown only on an upright phone: 16 px above BITE, the topmost button (151 px at normal size), clear of the tutorial card. */
 .touch-turn {
-  position: absolute; left: 50%; top: 22%; transform: translateX(-50%); width: max-content; max-width: 86%;
+  position: absolute; left: 50%; bottom: calc(151px * var(--s) + 16px); transform: translateX(-50%); width: max-content; max-width: 86%;
   padding: 6px 14px; border-radius: 12px; background: rgba(26, 10, 36, 0.75); color: var(--cream);
   font-size: 16px; font-weight: 800; text-align: center; pointer-events: none;
 }

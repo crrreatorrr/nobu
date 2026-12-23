@@ -493,8 +493,10 @@ export class UI {
       if (this.hudPinned && key !== 'chain') continue;
       if (s.timer > 0) { s.timer -= dt; if (s.timer <= 0) s.el.classList.remove('show'); }
     }
-    this.popup.classList.toggle('held', !!this.popupHold);
-    if (this.popupT > 0 && !this.popupHold) {
+    // With the touch layout the card and a line of dialogue share the top of the screen: the card waits.
+    const held = !!this.popupHold || (!!this.dialog && document.documentElement.classList.contains('touch-controls'));
+    this.popup.classList.toggle('held', held);
+    if (this.popupT > 0 && !held) {
       this.popupT -= dt;
       this.popupAge = (this.popupAge || 0) + dt;
       if (this.popupT <= 0) {

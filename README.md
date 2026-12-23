@@ -117,7 +117,9 @@ button is used. They show only while the level takes input; dialogue, menus and 
   so a quick tap still counts, and still makes a short hop, when frames are slow.
 - Everything is let go when a touch is cancelled, the page loses focus or is hidden, the phone is turned, or a menu opens.
 - **Settings → Controls** has Touch buttons (Automatic, Always, Off), their size (Small, Normal, Large) and their side
-  (Right, Left). Controls and HUD keep clear of a phone's rounded corners, camera cut-out and home bar.
+  (Right, Left). Off still leaves the pause button to a touch player, so the setting can be reached again.
+- Controls and HUD keep clear of a phone's rounded corners, camera cut-out and home bar.
+- Prompts name the on-screen buttons. The wooden signs beside a trail are painted for the device in use as the level loads.
 - The page does not zoom, scroll or pull to refresh under the thumbs (`src/ui/pageGuards.js` and `touch-action`).
   Held upright the game still plays, and suggests once per visit to turn the phone. FULL SCREEN turns it
   sideways where the browser allows that; Safari on iPhone does not offer full screen to web pages.
