@@ -653,9 +653,10 @@ button.ctl-cell { min-width: 0; }
   .cut-panel { bottom: calc(96px + var(--sb)); border-width: 4px; box-shadow: 0 0 0 3px var(--cream), 0 6px 0 3px var(--ink); }
   .cut-caption { bottom: calc(6px + var(--sb)); padding: 6px 14px; border-width: 3px; font-size: 16px; line-height: 1.2; box-shadow: 4px 4px 0 var(--ink); }
   .cut-caption .speaker { font-size: 16px; }
-  .cut-skip { right: calc(140px + var(--sr)); font-size: 13px; } /* beside the Skip button, not under it */
+  .cut-skip { top: calc(26px + var(--st)); right: calc(146px + var(--sr)); font-size: 13px; } /* on the picture, beside the Skip button */
 
-  /* MOVES: the list gives way, its Back button never does. */
+  /* MOVES: the list gives way, its Back button never does. The title keeps off the edge of the glass. */
+  .screen:has(> .moves) { padding-block: max(8px, var(--st)) max(6px, var(--sb)); }
   .moves { flex: 0 1 auto; max-width: 100%; min-height: 0; max-height: none; margin-top: 4px; }
   .moves ~ .trail-done { flex: none; margin-top: 6px; }
   .moves ~ .hint { flex: none; margin-top: 2px !important; }

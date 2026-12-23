@@ -119,6 +119,9 @@ export const TOUCH_PROMPTS = [
   ['SPACE hops', 'JUMP hops'],
 ];
 
+/** The wooden signs beside the trail that show a key: their whole line for a touch player. */
+export const TOUCH_SIGNS = { 'J / SHIFT': 'TAP BITE', 'SPACE x2': 'TAP x2', 'SPACE': 'TAP JUMP', '◀ ▶ STEER': 'STICK STEERS' };
+
 function rewrite(text, pairs) {
   if (typeof text !== 'string') return text;
   let out = text;
