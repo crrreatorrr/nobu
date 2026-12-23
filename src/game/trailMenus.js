@@ -436,7 +436,7 @@ export const TRAIL_METHODS = {
     this.ui.setModal(
       model.sign ? signpost(model.title, rows, menuHint()) : notebook(model.title, tabHtml + rows, model.note),
       'trail-overlay ' + (model.sign ? 'trail-scenic' : 'trail-paper'),
-      { raw: true },
+      { raw: true, list: `${this.trail.page}/${this.trail.category}` },
     );
     const modal = this.ui.modal;
     if (!modal?.querySelectorAll) return;

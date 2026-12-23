@@ -14,7 +14,11 @@ import { Stage } from '../src/world/stage.js';
 
 const store = { getItem: () => null, setItem() {} };
 const choose = (tier) => device.set('graphics', tier, store);
-beforeEach(() => { device.load(store); });
+beforeEach(() => {
+  device.load(store);
+  const gradient = { addColorStop() {} };
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(new Proxy({}, { get: (o, k) => o[k] ?? (() => gradient) }));
+});
 afterEach(() => { vi.restoreAllMocks(); device.load(store); });
 
 describe('the stage', () => {

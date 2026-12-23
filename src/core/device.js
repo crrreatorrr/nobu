@@ -70,9 +70,16 @@ class DeviceSettings {
 
 export const device = new DeviceSettings();
 
-/** A phone or tablet: touch points and nothing that points finely or hovers, so not a laptop with a touch screen. */
+const PHONE_PX = 500; // the short side of the screen: phones are narrower, laptops and tablets are not
+
+/**
+ * A phone or tablet: touch points and nothing that points finely or hovers, so not a laptop with a touch
+ * screen. A phone with a pen reports both, so a phone-sized screen meant for fingers counts as well.
+ */
 export function touchOnly() {
-  const match = globalThis.matchMedia;
-  return (globalThis.navigator?.maxTouchPoints || 0) > 0 && !!match
-    && !match.call(globalThis, '(any-pointer: fine)').matches && !match.call(globalThis, '(any-hover: hover)').matches;
+  const { matchMedia: match, navigator: nav, screen } = globalThis;
+  if (!(nav?.maxTouchPoints > 0) || !match) return false;
+  const is = (query) => match.call(globalThis, query).matches;
+  const side = Math.min(screen?.width || Infinity, screen?.height || Infinity);
+  return (side <= PHONE_PX && is('(pointer: coarse)')) || (!is('(any-pointer: fine)') && !is('(any-hover: hover)'));
 }

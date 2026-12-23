@@ -41,6 +41,20 @@ export function scrollMenuToSel(root) {
   }
 }
 
+// The parts of a screen that scroll and are drawn again after each tap.
+const LISTS = '.trail-leaf, .ctl-list, .wardrobe-panel, .kennel-panel';
+/**
+ * Puts markup in a layer. `list` names the list it shows: when the layer already shows that one, it stays
+ * scrolled where it was, so the row that was tapped does not move away from under the finger.
+ */
+function fill(layer, html, list) {
+  const top = list && layer.shownList === list ? layer.querySelector(LISTS)?.scrollTop : 0;
+  layer.innerHTML = html;
+  layer.shownList = list;
+  const el = top ? layer.querySelector(LISTS) : null;
+  if (el) el.scrollTop = top;
+}
+
 export const LOADING_MIN_MS = 150;
 export const LOADING_FADE_MS = 150;
 export const GOD_HUB_NOTE = 'Hub Tickets & Relics disabled';
@@ -451,18 +465,18 @@ export class UI {
   }
 
   // ---------- screens ----------
-  setScreen(html, cls = '') {
+  setScreen(html, cls = '', { list } = {}) {
     this.screen.className = `screen ${cls}`;
-    this.screen.innerHTML = input.prompt(html); // pad players see pad buttons in control prompts
+    fill(this.screen, input.prompt(html), list); // pad players see pad buttons in control prompts
     scrollMenuToSel(this.screen);
   }
   clearScreen() { this.screen.className = 'screen'; this.screen.innerHTML = ''; }
 
   /** Modal layer (system menu, controller settings). `raw` skips the pad prompt rewrite. */
-  setModal(html, cls = '', { raw = false } = {}) {
+  setModal(html, cls = '', { raw = false, list } = {}) {
     this.screen.inert = true;
     this.modal.className = `screen modal show ${cls}`;
-    this.modal.innerHTML = raw ? html : input.prompt(html);
+    fill(this.modal, raw ? html : input.prompt(html), list);
     scrollMenuToSel(this.modal);
   }
   clearModal() { this.screen.inert = false; this.modal.className = 'screen modal'; this.modal.innerHTML = ''; }

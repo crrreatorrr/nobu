@@ -35,6 +35,7 @@ export class Graphics {
   constructor() {
     this.listeners = new Set();
     this.auto = null;     // the quality 'auto' uses this visit, once something asked for it
+    this.phone = null;    // whether this is a phone or tablet, once asked
     this.fixed = false;   // 'auto' has stopped adapting for this visit
     this.trial = null;    // { from, before, live }: a step down that has not proved itself yet
     /** True while onChange listeners hear about a step 'auto' made itself: only the pixel ratio may follow at once. */
@@ -72,7 +73,8 @@ export class Graphics {
 
   /** Called once per frame with its real length in ms, and whether a level was running. */
   frame(ms, playing) {
-    if (this.fixed || device.get('graphics') !== 'auto') return;
+    // A computer keeps the full picture, however slow: there a lower quality is the player's own choice.
+    if (this.fixed || device.get('graphics') !== 'auto' || !(this.phone ??= touchOnly())) return;
     if (!playing) { if (this.played) this._restart(); return; }
     if (!(ms > 0) || ms > STALL_MS) return;
     this.played += ms;

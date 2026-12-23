@@ -139,6 +139,9 @@ function pressFocused(game) {
   return true;
 }
 
+/** The atlas shows the selected level's Smog Remix, or the level itself again. */
+function toggleRemix(game) { game.mapRemix = !game.mapRemix; audio.play('ui_move'); game._drawMap(); }
+
 // Exit to Hub waits this long at most for the cloud save before leaving the page.
 export const EXIT_FLUSH_MS = 800;
 
@@ -833,7 +836,7 @@ export class Game {
         el.onclick = () => { this.mapSel = MAP_ORDER.find(id => String(id) === el.dataset.level); this._drawMap(); };
       }
       this.ui.screen.querySelector('[data-atlas="back"]')?.addEventListener('click', () => this.leaveAtlas());
-      this.ui.screen.querySelector('[data-atlas="remix"]')?.addEventListener('click', () => this._toggleRemix());
+      this.ui.screen.querySelector('[data-atlas="remix"]')?.addEventListener('click', () => toggleRemix(this));
       this.ui.screen.querySelector('[data-atlas="menu"]')?.addEventListener('click', () => this.openSystemMenu('map'));
       this.ui.screen.querySelector('[data-atlas="select"]')?.addEventListener('click', () => {
         if (this.mapSel === 'kennel') this.openKennel();
@@ -1010,7 +1013,7 @@ export class Game {
     if (this.exchangeOpen) { this.updateExchange(); return; }
     if (input.pressed('wardrobe')) { audio.play('ui_confirm'); this.openWardrobe('map'); return; }
     const d = save.data;
-    if (input.pressed('remix') && remixAvailable(d, levelDef(this.mapSel))) { this._toggleRemix(); return; }
+    if (input.pressed('remix') && remixAvailable(d, levelDef(this.mapSel))) { toggleRemix(this); return; }
     const open = MAP_ORDER.filter((n) => isOpen(n, d));
     const i = open.indexOf(this.mapSel);
     if (input.pressed('right') || input.pressed('up')) { if (i < open.length - 1) { this.mapSel = open[i + 1]; audio.play('ui_move'); this._drawMap(); } }
@@ -1030,9 +1033,6 @@ export class Game {
     // Esc / B: the map's menu (MAIN MENU, hub, CONTROLLER SETTINGS, FULL SCREEN). Pad Start plays (confirm, above).
     if (input.pressed('pause') || input.pressed('back')) this.openSystemMenu('map');
   }
-
-  /** The atlas shows the selected level's Smog Remix, or the level itself again. */
-  _toggleRemix() { this.mapRemix = !this.mapRemix; audio.play('ui_move'); this._drawMap(); }
 
   /** Island atlas -> trail junction. */
   leaveAtlas() { this.mapJunction = true; this._drawMap(); }
@@ -1354,7 +1354,7 @@ export class Game {
       banner += `<div class="wardrobe-offline">${esc(note)}</div>`;
     }
     this.ui.setScreen(`<div class="wardrobe-panel"><div class="sub-title">WARDROBE</div>${banner}${rows}
-      <button class="trail-done" type="button">Done</button><div class="hint" style="margin-top:14px">${HINTS.wardrobe}</div></div>`, 'dim');
+      <button class="trail-done" type="button">Done</button><div class="hint" style="margin-top:14px">${HINTS.wardrobe}</div></div>`, 'dim', { list: 'wardrobe' });
     this.ui.screen?.querySelector?.('.trail-done')?.addEventListener('click', () => this.closeWardrobe());
     for (const [i, row] of Array.from(this.ui.screen?.querySelectorAll?.('.ward-row') || []).entries()) {
       if (this.loadout.options(slots[i]).length > 1) {

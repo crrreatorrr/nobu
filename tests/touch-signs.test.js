@@ -26,7 +26,7 @@ it('names the on-screen buttons on touch, and the keys otherwise', () => {
 });
 
 it('covers every sign that shows a key', () => {
-  const levels = readdirSync('src/levels').map((f) => readFileSync(`src/levels/${f}`, 'utf8')).join('\n');
+  const levels = readdirSync('src/levels', { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => readFileSync(`src/levels/${f}`, 'utf8')).join('\n');
   const inline = [...levels.matchAll(/\.sign\([^[\n]*\[([^\]]+)\]/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((q) => q[1]));
   const lines = [...inline, ...Object.values(L6_TEXT.signs).flat()];
   expect(lines).toContain('J / SHIFT');

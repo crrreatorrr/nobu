@@ -137,8 +137,8 @@ game reads one input and never knows which device it came from.
 | Low | At most 0.5 million | Off; the round shadow under each character stays | Half of the decorative ones; warnings are always whole |
 
 **Automatic**, the default, starts at High on a computer, Medium on a phone or tablet, and Low on a phone that reports
-little memory. After a few seconds of play slower than about 36 frames a second it goes one step down, and goes back if that
-did not help. Changing the setting applies at once.
+little memory. On a phone or tablet, after a few seconds of play slower than about 36 frames a second it goes one step down,
+and goes back if that did not help. On a computer it stays at High. Changing the setting applies at once.
 
 ### Earned moves
 

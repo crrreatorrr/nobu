@@ -305,14 +305,17 @@ export class ControlsScreen {
       buttons[this.resetChoice]?.focus();
       return;
     }
-    this.ui.setModal(this.html(), 'controls-screen', { raw: true });
+    this.ui.setModal(this.html(), 'controls-screen', { raw: true, list: 'controls' });
     this._syncFocus();
     // Keep the selected row in view inside the list (never scroll the page).
     const list = this.ui.modal?.querySelector?.('.ctl-list');
     const sel = list?.querySelector?.('.ctl-row.sel');
     if (list && sel && list.clientHeight) {
+      // On a small screen BACK sticks to the bottom edge, over the rows: the padding is its height.
+      const covered = sel === list.lastElementChild ? 0 : parseFloat(getComputedStyle(list).scrollPaddingBottom) || 0;
+      const bottom = sel.offsetTop + sel.offsetHeight - (list.clientHeight - covered);
       if (sel.offsetTop < list.scrollTop) list.scrollTop = sel.offsetTop;
-      else if (sel.offsetTop + sel.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = sel.offsetTop + sel.offsetHeight - list.clientHeight;
+      else if (bottom > list.scrollTop) list.scrollTop = bottom;
     }
   }
 }

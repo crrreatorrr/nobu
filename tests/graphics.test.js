@@ -123,6 +123,16 @@ describe('auto adapts to slow play', () => {
     expect(heard).toEqual([['low', true], ['medium', true]]);
   });
 
+  it('never touches the picture on a computer, however slow', () => {
+    laptop();
+    g = new Graphics();
+    g.onChange(() => heard.push(g.tier()));
+    g.pixelRatio(1920, 1080, { dpr: 1 });
+    play(60, 60);
+    expect(g.tier()).toBe('high');
+    expect(heard).toEqual([]);
+  });
+
   it('leaves smooth play alone, also with a few hitches', () => {
     for (let i = 0; i < 40; i++) { play(16.7, 1); g.frame(900, true); g.frame(120, true); }
     expect(heard).toEqual([]);
