@@ -39,6 +39,7 @@ import { kennelStatus, missingSecrets, selectedTint } from './kennelData.js';
 import { trialTargetLine, eligibleTrialLine, bossMedalPanel, perfectPaw } from './masteryView.js';
 import { applyFurTint } from '../player/furTint.js';
 import { fullscreen } from '../ui/fullscreen.js';
+import { graphics } from '../core/graphics.js';
 import { needsTouchNote, watchForControls } from '../ui/touchNote.js';
 import { TRAIL_METHODS, notebook, signpost, trailList, bindTrailList, applyReducedMotion, onSystemMotion } from './trailMenus.js';
 import { MENU_METHODS, MAIN_MENU, CONTROLS, exitHub, fullscreenItems, menuHtml, bindMenu, ensureMenuTip } from './menus.js';
@@ -194,6 +195,7 @@ export class Game {
     /** True while the browser has taken the graphics context away: nothing updates, a note is up. */
     this.pictureLost = false;
     window.addEventListener('resize', () => this.resize());
+    graphics.onChange(() => { this.resize(); this.session?.stage?.applyGraphics?.(); });
     // Another tab saved progress; a hidden page pushes account progress before it may close.
     window.addEventListener('storage', (e) => save.storageChanged(e.key));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { void save.flush(); this.playerAway(); } });
@@ -257,7 +259,7 @@ export class Game {
   resize() {
     const w = innerWidth, h = innerHeight;
     const pix = save.data.pixelated;
-    const ratio = pix ? Math.min(1, 900 / w) : Math.min(devicePixelRatio, 1.5);
+    const ratio = graphics.pixelRatio(w, h, { pixelated: pix, dpr: devicePixelRatio });
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
     this.canvas.style.imageRendering = pix ? 'pixelated' : 'auto';
@@ -325,6 +327,7 @@ export class Game {
       if (!this.crash.halted) {
         const from = this.last, { steps, dt } = frameSteps((now - from) / 1000);
         this.last = now;
+        graphics.frame(now - from, this.state === 'play' && !this.held && !this.session?.loading);
         input.poll();
         if (this.held || this.still || this._hubExiting || this.pictureLost) {
           // Feedback window open (or no graphics context): keep the picture, drop every press, advance nothing. While its

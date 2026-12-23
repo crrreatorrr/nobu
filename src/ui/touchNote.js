@@ -1,3 +1,5 @@
+import { touchOnly } from '../core/device.js';
+
 // The title screen's line for touch-only devices: NOBU has no touch controls, so it asks for a
 // keyboard or a controller. The first sign of either takes the line away for the rest of the visit.
 const NOT_KEYBOARD = /^(Audio|Volume|Media|Browser|Power|Sleep|WakeUp)/; // a phone's or tablet's own side buttons
@@ -7,10 +9,6 @@ let found = false;
 const padConnected = () => {
   try { return [...(navigator.getGamepads?.() || [])].some((pad) => pad && pad.connected !== false); } catch { return false; }
 };
-/** Touch points and nothing that points finely or hovers: a phone or tablet, not a laptop with a touch screen. */
-const touchOnly = () => navigator.maxTouchPoints > 0
-  && !!globalThis.matchMedia && !matchMedia('(any-pointer: fine)').matches && !matchMedia('(any-hover: hover)').matches;
-
 /** Whether the title should show the line now. */
 export const needsTouchNote = () => !found && touchOnly() && !padConnected();
 
