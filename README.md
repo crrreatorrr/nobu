@@ -21,9 +21,9 @@ not a dependency of this repo.
 
 ## Controls
 
-Play on the keyboard or on any standard-mapping gamepad (Xbox, PlayStation or Switch Pro buttons
-by position) with no setup. Plug a pad in at any time; the last device used decides
-whether on-screen prompts show keys or buttons.
+Play on the keyboard, on any standard-mapping gamepad (Xbox, PlayStation or Switch Pro buttons
+by position) or by touch, with no setup. Plug a pad in at any time; the last device used decides
+whether on-screen prompts show keys, pad buttons or the on-screen buttons. Touch has its own section below.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
@@ -95,6 +95,52 @@ loads (such as the hub's portal confirm) is ignored until released. Unplugging t
 a level, or leaving the window or tab, pauses it. The left stick has a 0.2 radial deadzone by default (CONTROLLER SETTINGS changes it) and the right stick 0.15; held menu
 directions repeat after 350 ms, then every 120 ms. The layout lives in `src/core/gamepad.js` and
 the prompt rewrites in `src/core/prompts.js`.
+
+### Touch
+
+On a phone or tablet the on-screen controls appear with the first touch and go away when a key or a pad
+button is used. They show only while the level takes input; dialogue, menus and maps are tapped directly.
+
+| Action | Touch |
+| --- | --- |
+| Move | Put a thumb down anywhere on the lower left: the stick appears there. A small push walks, a full push runs |
+| Jump, Bite, Slide / Belly Flop | JUMP, BITE, SLIDE |
+| Mega Bark; Clown Collar air dash | BARK and DASH, shown once Nobu has them |
+| Zoomies | Hold SLIDE |
+| Moon Jump, slide-jump, Dust Dash | Roll the thumb from SLIDE onto JUMP or BITE without lifting it: SLIDE stays held |
+| Look around (camera peek) | Drag anywhere else on the button side |
+| Pause | The pause button in the top corner |
+| Dialogue, cutscenes, death card, results | Tap; cutscenes also have a Skip button, results a MENU button |
+| Menus, maps, wardrobe, Kennel, Ticket exchange | Tap an item; drag a long list |
+
+- Every finger is followed on its own, so moving, jumping and biting at once works. A press is timed like a key,
+  so a quick tap still counts, and still makes a short hop, when frames are slow.
+- Everything is let go when a touch is cancelled, the page loses focus or is hidden, the phone is turned, or a menu opens.
+- **Settings → Controls** has Touch buttons (Automatic, Always, Off), their size (Small, Normal, Large) and their side
+  (Right, Left). Controls and HUD keep clear of a phone's rounded corners, camera cut-out and home bar.
+- The page does not zoom, scroll or pull to refresh under the thumbs (`src/ui/pageGuards.js` and `touch-action`).
+  Held upright the game still plays, and suggests once per visit to turn the phone. FULL SCREEN turns it
+  sideways where the browser allows that; Safari on iPhone does not offer full screen to web pages.
+- God Mode's quick 9 9 is a switch in Settings → General. The hub's feedback window is in the pause menu.
+
+The layer is `src/ui/touchControls.js` with `touch.css`. It puts what the fingers hold into `src/core/input.js`, so the
+game reads one input and never knows which device it came from.
+
+### Picture quality
+
+**Settings → Display → Picture quality** changes only what is drawn, never the simulation (`src/core/graphics.js`).
+
+| Quality | Pixels drawn | Sun shadows | Particles |
+| --- | --- | --- | --- |
+| High | Up to 1.5 per CSS pixel | 2048 map | All |
+| Medium | At most 0.9 million | 1024 map | All |
+| Low | At most 0.5 million | Off; the round shadow under each character stays | Half of the decorative ones; warnings are always whole |
+
+**Automatic**, the default, starts at High on a computer, Medium on a phone or tablet, and Low on a phone that reports
+little memory. After a few seconds of play slower than about 36 frames a second it goes one step down, and goes back if that
+did not help. Changing the setting applies at once.
+
+### Earned moves
 
 | Earned move | Unlock | Input |
 | --- | --- | --- |
@@ -325,6 +371,9 @@ src/
   main.js              boot (+ dev-only test helpers in dev.js)
   game/game.js         renderer, main loop, title/map/cutscene/pause/complete/game-over/ending states
   game/session.js      one level + its boss/goal: checkpoints, lives, masks, stats; Rush and Remix helpers
+  game/ghost.js        the time trial ghost: recording, playback and looks; ghostStore.js keeps it on this device
+  core/                input.js (keyboard, pad and touch as one input), save.js, device.js (settings of this screen),
+                       graphics.js (picture quality)
   world/track.js       spline track: (d, lateral) coordinates, ground spans, ramps, walls, water, meshes
   world/physics.js     AABB solids + track collision for bodies
   world/stage.js       scene, lights + shadows, sky, merged decor (with wind sway), steam/bubble emitters
@@ -342,7 +391,8 @@ src/
   hub/                 hubBridge.js (SDK wrapper, Ticket outbox), scoreQueue.js (offline trial score queue),
                        feedback.js (adapter for the hub SDK's feedback window: N twice)
   config/              tickets.js (Ticket tuning), trials.js (trial board, bounds, medal targets)
-  ui/                  HUD, text boxes, pop-ups, menus (DOM)
+  ui/                  HUD, text boxes, pop-ups, menus (DOM); touchControls.js (on-screen stick and buttons),
+                       pageGuards.js (no zoom or scroll under the thumbs)
   audio/               Web Audio engine: recorded music and effects (public/audio), with a synth behind them
   story/script.js      all dialogue, cutscene text, tutorials, death captions
 ```

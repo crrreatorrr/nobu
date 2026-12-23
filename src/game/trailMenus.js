@@ -44,12 +44,11 @@ const menuHint = () => {
   );
 };
 
-export function signpost(title, menu, note = '', touchNote = '') {
+export function signpost(title, menu, note = '') {
   return (
     '<section class="trail-junction"><header><span>NOBU / SAVIOUR DOG</span><h1>' +
     esc(title) +
     '</h1></header>' +
-    (touchNote ? '<p class="trail-hint touch-note" role="note">' + esc(touchNote) + '</p>' : '') +
     menu +
     (note ? '<p class="trail-hint">' + esc(note) + '</p>' : '') +
     '</section>'
