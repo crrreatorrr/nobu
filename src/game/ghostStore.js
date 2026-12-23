@@ -12,6 +12,9 @@
 import { trialMsInBounds, trialVariantInfo } from '../config/trials.js';
 
 export const GHOST_PREFIX = 'nobu-saviour-dog-ghost-v1:';
+/** Characters of storage left free after a ghost is written: several times the whole save, which must always fit. */
+export const GHOST_ROOM = 65_536;
+const ROOM_KEY = `${GHOST_PREFIX}room`; // only while save() measures
 export const GHOST_VERSION = 1;
 export const GHOST_STEP = 0.1;
 /** A run longer than this (running time, seconds) has no ghost, which bounds memory and storage. */
@@ -120,6 +123,18 @@ export function decodeGhost(text, variant) {
   }
 }
 
+/** Deletes every stored ghost, to make room for something that matters more. True when there was one. */
+export function dropGhosts() {
+  try {
+    const storage = globalThis.localStorage;
+    const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((key) => key?.startsWith(GHOST_PREFIX));
+    for (const key of keys) storage.removeItem(key);
+    return keys.length > 0;
+  } catch {
+    return false; // blocked
+  }
+}
+
 export class GhostStore {
   // The getter is called on every use: a browser that blocks site data throws on `localStorage` itself.
   constructor(storage = () => globalThis.localStorage) {
@@ -142,7 +157,10 @@ export class GhostStore {
     const best = this.load(run.variant);
     if (best && best.ms <= run.ms) return false;
     try {
-      this.storage().setItem(GHOST_PREFIX + run.variant, text); // a full quota throws and leaves the old one
+      const storage = this.storage();
+      storage.setItem(ROOM_KEY, ' '.repeat(text.length + GHOST_ROOM)); // too little room throws and leaves the old one
+      storage.removeItem(ROOM_KEY);
+      storage.setItem(GHOST_PREFIX + run.variant, text);
       this.unsaved.delete(run.variant);
     } catch {
       this.unsaved.set(run.variant, decodeGhost(text, run.variant));

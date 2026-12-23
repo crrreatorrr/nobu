@@ -113,7 +113,8 @@ button is used. They show only while the level takes input; dialogue, menus and 
 | Dialogue, cutscenes, death card, results | Tap; cutscenes also have a Skip button, results a MENU button |
 | Menus, maps, wardrobe, Kennel, Ticket exchange | Tap an item; drag a long list |
 
-- Every finger is followed on its own, so moving, jumping and biting at once works. A press is timed like a key,
+- Every finger is followed on its own, so moving, jumping and biting at once works. If a second finger or a palm takes the
+  stick, the thumb that had it gets it back when that one lifts. A press is timed like a key,
   so a quick tap still counts, and still makes a short hop, when frames are slow.
 - Everything is let go when a touch is cancelled, the page loses focus or is hidden, the phone is turned, or a menu opens.
 - **Settings → Controls** has Touch buttons (Automatic, Always, Off), their size (Small, Normal, Large) and their side
@@ -323,7 +324,8 @@ Progress belongs to whoever earned it (`src/core/save.js`):
   they have their own key (`nobu-saviour-dog-device-v1`, `src/core/device.js`) and never sync.
 - **Ghosts** are one key per trial (`nobu-saviour-dog-ghost-v1:<variant>`, `src/game/ghostStore.js`), usually under
   20 KB each. They are not part of the progress save or its cloud copy, New Game keeps them, and a damaged or
-  unknown one counts as no ghost.
+  unknown one counts as no ghost. A ghost is stored only while 64 KB stay free after it, and all of them are deleted
+  if the save would not fit otherwise.
 - **Hub Tickets** are paid only for clears played inside a hub session (opened from the hub). A clear
   in a standalone tab keeps its local Tickets (and their extra lives) but queues nothing for the hub, so
   a later hub visit does not bank it. A session whose hub is briefly unreachable still queues its clears.

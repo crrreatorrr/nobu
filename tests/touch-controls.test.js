@@ -188,6 +188,29 @@ describe('the buttons', () => {
     up(1, {}); up(2, {}); up(3, {}); nothingHeld();
   });
 
+  it.each([
+    ['stick', { x: 100, y: 250 }, { x: 152, y: 250 }, { x: 60, y: 330 }, () => input.state.x],
+    ['camera', { x: 500, y: 150 }, { x: 570, y: 150 }, { x: 420, y: 90 }, () => input.look[0]],
+  ])('the %s goes back to the thumb that had it when a palm that brushed the glass lifts', (_name, from, to, palm, tilt) => {
+    down(1, from); move(1, to); poll(); expect(tilt()).toBeCloseTo(1);
+    down(2, palm); poll(); expect(tilt()).toBe(0); // the newest finger has it
+    pointer('pointercancel', layer, { id: 2, ...palm }); poll();
+    expect(tilt()).toBeCloseTo(1);                 // and the thumb never moved
+    down(3, palm); move(1, { ...to, x: from.x - 60 }); poll(); expect(tilt()).toBe(0);
+    up(3, palm); poll(); expect(tilt()).toBeLessThan(-0.8); // where the thumb is by now
+    up(1, {}); nothingHeld();
+  });
+
+  it('a waiting thumb that lifts takes nothing from the finger that has the stick, and three take turns', () => {
+    down(1, { x: 100, y: 250 }); move(1, { x: 152, y: 250 });
+    down(2, { x: 200, y: 200 }); move(2, { x: 148, y: 200 }); poll(); expect(input.state.x).toBeCloseTo(-1);
+    up(1, {}); poll(); expect(input.state.x).toBeCloseTo(-1);
+    down(3, { x: 100, y: 250 }); move(3, { x: 152, y: 250 }); down(4, { x: 60, y: 330 }); poll(); expect(input.state.x).toBe(0);
+    up(4, {}); poll(); expect(input.state.x).toBeCloseTo(1);
+    up(3, {}); poll(); expect(input.state.x).toBeCloseTo(-1);
+    up(2, {}); nothingHeld();
+  });
+
   it('a thumb that rolls from SLIDE onto JUMP or BITE presses it and keeps SLIDE; rolling back presses nothing', () => {
     down(1, on('slide')); poll(); expect(input.pressed('slide')).toBe(true);
     move(1, on('jump')); poll();
