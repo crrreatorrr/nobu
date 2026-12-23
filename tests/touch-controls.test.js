@@ -264,7 +264,7 @@ describe('PAUSE', () => {
 it('held upright on a phone, one line asks to turn it, for a few seconds and once per visit', () => {
   const line = () => touch.turn.textContent;
   touch.update(0); expect(line()).toBe('');
-  turnTo(H, W); touch.update(100); expect(line()).toBe('Turn your phone sideways for a wider view');
+  turnTo(H, W); touch.update(100); expect(line()).toBe('Turn your phone for a wider view');
   down(1, { x: 100, y: 500 }); move(1, { x: 152, y: 500 }); poll(); expect(input.state.x).toBeCloseTo(1); // and it plays
   touch.update(4000); expect(line()).not.toBe('');
   touch.update(5200); expect(line()).toBe('');

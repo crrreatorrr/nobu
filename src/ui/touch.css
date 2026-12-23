@@ -54,11 +54,11 @@
 }
 .touch-ring.on .touch-knob { transform: translate(calc(-50% + var(--kx)), calc(-50% + var(--ky))); }
 
-/* Shown only on an upright phone: 16 px above BITE, the topmost button (151 px at normal size), clear of the tutorial card. */
+/* Shown only on an upright phone: just above BITE, the topmost button (151 px at normal size): one line, under Nobu's feet and clear of the tutorial card. */
 .touch-turn {
-  position: absolute; left: 50%; bottom: calc(151px * var(--s) + 16px); transform: translateX(-50%); width: max-content; max-width: 86%;
-  padding: 6px 14px; border-radius: 12px; background: rgba(26, 10, 36, 0.75); color: var(--cream);
-  font-size: 16px; font-weight: 800; text-align: center; pointer-events: none;
+  position: absolute; left: 50%; bottom: calc(151px * var(--s) + 8px); transform: translateX(-50%); width: max-content; max-width: 86%;
+  padding: 3px 12px; border-radius: 12px; background: rgba(26, 10, 36, 0.75); color: var(--cream);
+  font-size: 15px; font-weight: 800; text-align: center; pointer-events: none;
 }
 .touch-turn:empty { display: none; }
 

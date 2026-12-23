@@ -145,7 +145,7 @@ export class TouchControls {
 
     const upright = on && !bare && innerHeight > innerWidth && innerWidth < TURN_MAX_WIDTH;
     if (upright) this.turnUntil ??= now + TURN_MS;
-    const turn = upright && now < this.turnUntil ? 'Turn your phone sideways for a wider view' : '';
+    const turn = upright && now < this.turnUntil ? 'Turn your phone for a wider view' : '';
     if (turn !== this.turn.textContent) this.turn.textContent = turn;
   }
 
