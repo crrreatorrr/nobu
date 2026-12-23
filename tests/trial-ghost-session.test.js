@@ -204,7 +204,7 @@ describe('what the ghost is', () => {
       // One pass fills the depth buffer unseen, the other draws the colour and leaves the depth alone.
       expect(o.material.colorWrite).toBe(!o.material.depthWrite);
       expect(o.renderOrder).toBe(o.material.depthWrite ? 30 : 31);
-      if (o.material.colorWrite) expect(o.material.opacity).toBeCloseTo(0.35, 2);
+      if (o.material.colorWrite) expect(o.material.opacity).toBeCloseTo(0.65, 2);
     });
     expect(parts).toBeGreaterThan(20);
     for (const m of mine) if (m.isMeshToonMaterial) expect([m.transparent, m.opacity]).toEqual([false, 1]);

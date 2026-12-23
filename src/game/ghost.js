@@ -25,8 +25,9 @@ const SNAP_TICK = 3; // m; never less than this in one frame, so a shove out of 
 /** Playback catches up at up to this many times normal speed on what was recorded while the clock was held. */
 export const CATCH_UP = 4;
 
-const OPACITY = 0.35;
-const TINT = new THREE.Color(0x9fd8ff), GLOW = new THREE.Color(0x1b4c86);
+// Bright enough to follow over dark grass on a phone, still see-through. At 0.35 and a darker glow it was lost there.
+const OPACITY = 0.65;
+const TINT = new THREE.Color(0x9fd8ff), GLOW = new THREE.Color(0x2f7fe0);
 // Distances (m) over which it fades in, so it never covers the player or fills the lens.
 const PLAYER_NONE = 0.7, PLAYER_FULL = 2.2, CAMERA_NONE = 1.5, CAMERA_FULL = 4.5;
 const RAFT_LIFT = 0.42; // setPlayerRide's default; no raft changes it
