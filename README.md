@@ -360,8 +360,8 @@ remain. In a hub account, New Game starts a new playthrough on every device the 
   ACCOUNT** for a guest, and nothing for a signed-in player. It is not offered in a level, so no run can be lost.
   The save is stored first, then the page goes to the hub's own sign-in and comes back to the address it had,
   with nothing of the sign-in left in it. Changing one's mind there changes nothing here. Where the browser keeps
-  no save and no account gets it, the game asks **Leave without saving?** first, but only when something was played
-  that would be lost (`save.onlyHere()`). **Keep playing** has the focus.
+  no save, and the hub account does not have all of it either, the game asks **Leave without saving?** before it
+  goes, but only when something was played that would be lost (`save.onlyHere()`). **Keep playing** has the focus.
 - **Old progress.** After an arrival from the hub, the title or the map asks whether this browser's progress
   may be added to the account. **Add it** merges it, best of both, and never takes anything
   away from the account (`progressImport` in `src/core/save.js`). It moves no Tickets, sends no trial time, boss or

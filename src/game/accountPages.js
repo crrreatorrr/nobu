@@ -141,11 +141,12 @@ export const ACCOUNT_METHODS = {
 
   /**
    * To the hub's sign-in page and back to this address. Offered where no run can be lost: the title and the map.
-   * Where the browser does not keep the save and no account gets it, the player is asked first. `told`: he knows.
+   * Where neither the browser nor the hub has the whole save by then, the player is asked first. `told`: he knows.
    */
   leaveToSignIn(told = false) {
-    if (!told && !this._savesToHub() && save.onlyHere()) return open(this, leavePage(this));
     return this.exitToHub(() => {
+      // Asked only now: the hub has just had its chance to take the save.
+      if (!told && save.onlyHere()) { open(this, leavePage(this)); return false; }
       if (!hub.signIn()) return false;
       // "Back" to this page as the browser kept it: the player may be signed in by now, so it loads again.
       window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.reload(); }, { once: true });

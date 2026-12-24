@@ -578,6 +578,8 @@ let data = fresh();
 let store = null;
 let unsubscribe = null;
 let currentOwner = 'device';
+let hubCopy = null;       // an account's progress as the hub last confirmed it, see save.onlyHere
+let lastSync = null;
 let localBase = null;     // see mergeLocal
 let walletHolder = null;  // the running session, see save.holdWallet
 let committing = false;
@@ -688,16 +690,20 @@ function adoptStoredTickets() {
 }
 
 function onStoreChange() {
-  const owner = store.owner();
+  const owner = store.owner(), sync = store.sync();
   if (ownerId(owner) !== currentOwner) {
     // Another owner: its progress and local part replace this one's. Nothing carries over.
     currentOwner = ownerId(owner);
+    hubCopy = null;
     adoptProgress(store.get());
     adoptLocal(readLocal(owner));
   } else {
     // Same owner (another tab, the cloud, or this write): keep unsaved changes, add what arrived.
     adoptProgress(mergeProgress(normalizeProgress(data), store.get()));
   }
+  // The word turns to 'synced' only with the hub's answer. It stays when something new is not sent yet.
+  if (sync === 'synced' && lastSync !== 'synced') hubCopy = store.get();
+  lastSync = sync;
   if (!committing) for (const listener of listeners) listener();
 }
 
@@ -713,6 +719,7 @@ function openStore() {
     onError: (error) => console.warn('[save] progress could not sync with the hub', error),
   });
   currentOwner = ownerId(store.owner());
+  hubCopy = lastSync = null;
   unsubscribe = store.subscribe(onStoreChange);
 }
 
@@ -868,16 +875,16 @@ export const save = {
   /**
    * Whether this page has progress or Tickets that are in no storage: not in this browser's, and for a hub
    * account not in its cloud save either. They are gone when the page is left. What has only been seen (the
-   * intro, a tutorial) does not count.
+   * intro, a tutorial) does not count. After save.flush() this is the last word for an account.
    */
   onlyHere() {
     if (storageOk) return false;
-    const owner = store.owner();
-    if (owner.kind !== 'device') return store.sync() !== 'synced';
-    const kept = normalizeProgress(readJson(PROGRESS_KEY) ?? readLegacySave());
+    const owner = store.owner(), device = owner.kind === 'device';
+    const kept = normalizeProgress(device ? readJson(PROGRESS_KEY) ?? readLegacySave() : readJson(`${PROGRESS_KEY}@${owner.playerId}`));
     // After NEW GAME nothing of the older story is missed.
-    const base = mergeProgress(kept, { ...progressModel.empty(), playthrough: data.playthrough });
-    return worth(normalizeProgress(data)) !== worth(base) || data.tickets > (readLocal(owner)?.tickets ?? 0);
+    const base = mergeProgress(hubCopy ? mergeProgress(kept, hubCopy) : kept, { ...progressModel.empty(), playthrough: data.playthrough });
+    // An account's Tickets are the hub's to keep.
+    return worth(normalizeProgress(data)) !== worth(base) || (device && data.tickets > localBase.tickets);
   },
   /** listener(ok) whenever storageOk() changes. Returns an unsubscribe. */
   onStorage(listener) { storageListeners.add(listener); return () => storageListeners.delete(listener); },

@@ -43,6 +43,16 @@ async function signIn(page, opts = {}) {
 }
 /** A tab that was closed: only what the device keeps is left. */
 const closeTab = () => sessionStorage.clear();
+/** The player comes back to the tab, and the SDK asks whether the session still runs. */
+const asks = () => { hub.advance(61_000); document.dispatchEvent(new Event('visibilitychange')); };
+/** Nothing more gets into this browser's storage. */
+function noRoom() {
+  const real = Storage.prototype.setItem;
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function setItem(...args) {
+    if (this === globalThis.localStorage) throw new DOMException('full', 'QuotaExceededError');
+    return real.apply(this, args);
+  });
+}
 
 /** How often the page had left already, each time the hub had stored a save. Before the page is opened. */
 function whenSaved(page) {
@@ -169,14 +179,6 @@ describe('signing in', () => {
 
   describe('in a browser that cannot save', () => {
     const asked = (page) => page.text().includes(T.leaveText);
-    /** Nothing more gets into this browser's storage. */
-    function noRoom() {
-      const real = Storage.prototype.setItem;
-      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function setItem(...args) {
-        if (this === globalThis.localStorage) throw new DOMException('full', 'QuotaExceededError');
-        return real.apply(this, args);
-      });
-    }
     /** The intro, the map, and back to the title. */
     async function begun(page) {
       await page.click('Skip scene');
@@ -245,16 +247,81 @@ describe('signing in', () => {
       expect(page.went).toEqual([]);
     });
 
-    it('it never asks a guest: his progress goes to the hub', async () => {
+    it('Tickets of a new adventure count alone, however many the old one had', async () => {
+      devicePlay();
       noRoom();
-      hub.player('visitor').guest = true;
-      const page = await fromPlaza({ player: 'visitor' });
-      played();
-      page.game._drawTitleMenu();
-      await page.click('CREATE ACCOUNT');
-      await settle();
-      expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
-      expect(hub.calls('save.put').at(-1).body.data.beaten).toEqual({ 1: true });
+      const page = await openGame(hub);
+      await page.click('NEW GAME');
+      await page.ready();
+      await page.click('Start a new adventure');
+      await begun(page);
+      save.data.tickets += 120; // from a level that was left before the goal
+      save.write();
+      await page.click('SIGN IN');
+      expect(asked(page)).toBe(true);
+      expect(page.went).toEqual([]);
+    });
+
+    // The hub account has the save as soon as the hub has taken it, and not before.
+    describe.each([
+      ['a guest', 'CREATE ACCOUNT', async () => { hub.player(ME).guest = true; return fromPlaza(); }, async () => {}],
+      ['a player whose session has run out', 'SIGN IN', () => fromPlaza(), async (page) => {
+        hub.advance(6 * 3600_000 + 1000);
+        asks();
+        await page.ready();
+        await page.click(T.goOn);
+      }],
+    ])('%s', (_, label, arrive, then) => {
+      let page, down;
+      beforeEach(async () => {
+        noRoom();
+        down = cutWires(hub);
+        page = await arrive();
+        played();
+        await save.flush();
+        await then(page);
+        page.game.toTitle();
+        await page.frames();
+      });
+      const more = () => { save.data.beaten[2] = true; save.write(); };
+      const cut = () => down.add('save.get').add('save.put');
+
+      it.each([
+        ['the hub has everything', () => {}],
+        ['the hub has everything, but does not answer now', () => { cut(); }],
+        ['the hub takes the rest on the way out', () => { more(); }],
+        ['the hub did not answer before, but takes it on the way out', async () => { cut(); more(); await save.flush(); down.clear(); }],
+      ])('goes at once when %s', async (__, before) => {
+        await before();
+        await page.click(label);
+        await settle();
+        expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+        expect(hub.calls('save.put').at(-1).body.data.beaten).toEqual(save.data.beaten);
+      });
+
+      it.each([
+        ['refused', () => { cut(); }],
+        ['not answered at all', () => { const { rpc } = hub.client; hub.client.rpc = (id, ...rest) => (id.startsWith('save.') && down.size ? new Promise(() => {}) : rpc(id, ...rest)); cut(); }],
+      ])('is asked when the last save is %s, and staying keeps it', async (__, fail) => {
+        fail();
+        more();
+        await page.click(label);
+        await page.game._hubExiting;
+        expect(asked(page)).toBe(true);
+        expect(page.went).toEqual([]);
+        expect(document.activeElement.textContent).toBe(T.goOn);
+        await page.ready();
+        await page.press('back');
+        expect(page.game.unloadWarns()).toBe(false);
+        expect(save.data.beaten).toEqual({ 1: true, 2: true });
+        // He knows now, and may still go.
+        await page.click(label);
+        await page.game._hubExiting;
+        await page.ready();
+        await page.click(T.leave);
+        await page.game._hubExiting;
+        expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+      });
     });
   });
 
@@ -516,7 +583,6 @@ describe('this device\'s progress', () => {
 });
 
 describe('a session that ends', () => {
-  const asks = () => { hub.advance(61_000); document.dispatchEvent(new Event('visibilitychange')); };
   const ENDINGS = {
     expired: ['saved', async () => { hub.advance(6 * 3600_000 + 1000); }],
     superseded: ['saved', async () => { await openElsewhere(); }],
@@ -582,11 +648,7 @@ describe('a session that ends', () => {
     ['closed', () => SESSION_ENDED_TEXT.saved, { 1: true, 2: true }],
     ['signed_out', () => SAVE_TEXT.endedUnsaved, { 1: true }],
   ])('%s in a browser that cannot save: the words are true of what signing in brings back', async (reason, words, beaten) => {
-    const real = Storage.prototype.setItem;
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function setItem(...args) {
-      if (this === globalThis.localStorage) throw new DOMException('full', 'QuotaExceededError');
-      return real.apply(this, args);
-    });
+    noRoom();
     const page = await fromPlaza();
     save.data.beaten[1] = true;
     save.write();
@@ -601,6 +663,25 @@ describe('a session that ends', () => {
     const back = await openGame(hub, await hub.signIn(page.went[0]));
     await back.ready();
     expect(save.data.beaten).toEqual(beaten);
+  });
+
+  it.each([['nothing', false], ['a level', true]])('signed out in a browser that cannot save, %s played since: SIGN IN asks only when it would be lost', async (_, more) => {
+    noRoom();
+    const page = await fromPlaza();
+    save.data.beaten[1] = true;
+    save.write();
+    await save.flush();
+    await ENDINGS.signed_out[1]();
+    asks();
+    await page.ready();
+    await page.click(T.goOn);
+    page.game.toTitle();
+    await page.frames();
+    if (more) save.data.beaten[2] = true;
+    save.write();
+    await page.click('SIGN IN');
+    expect(page.text().includes(T.leaveText)).toBe(more);
+    expect(page.went).toHaveLength(more ? 0 : 1);
   });
 
   it.each([
