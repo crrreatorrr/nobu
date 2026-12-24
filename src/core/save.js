@@ -625,6 +625,15 @@ const localSnapshot = (playthrough) => ({ ...clone(pickLocal(data)), playthrough
 const paidLines = (l) => Math.max(l.lifeLine, Math.floor(l.tickets / 100));
 
 /**
+ * What another tab may have changed: this owner's stored local part. Null when it is from before the NEW GAME
+ * this tab plays (the browser was full and still has the old one): that wallet is over, and so is its record.
+ */
+function storedLocal() {
+  const disk = readLocal(store.owner());
+  return disk && disk.playthrough >= localBase.playthrough ? disk : null;
+}
+
+/**
  * What to store: the stored record plus what this tab changed since localBase. `disk` may hold what
  * another tab earned or spent meanwhile. A wallet started by a newer NEW GAME is left alone.
  */
@@ -653,7 +662,7 @@ const adoptFields = (from, keys) => { for (const k of keys) data[k] = clone(from
 
 /** Stores the local part. While a session holds the wallet, the working copy stays that session's own view. */
 function storeLocal(key, { replace = false } = {}) {
-  const disk = replace ? null : readLocal(store.owner());
+  const disk = replace ? null : storedLocal();
   const next = mergeLocal(disk);
   const text = JSON.stringify(next);
   let same = false;
@@ -673,7 +682,7 @@ function storeLocal(key, { replace = false } = {}) {
 
 /** Takes in what other tabs stored, keeping this tab's unsaved changes. True when the wallet changed. */
 function absorbLocal() {
-  const disk = walletHolder ? null : readLocal(store.owner());
+  const disk = walletHolder ? null : storedLocal();
   if (!disk) return false;
   const next = mergeLocal(disk), newer = disk.playthrough > localBase.playthrough;
   const changed = WALLET_FIELDS.some((k) => data[k] !== next[k]);
@@ -685,7 +694,7 @@ function absorbLocal() {
 
 /** Takes the stored Tickets as they are, dropping this tab's unsaved ones. */
 function adoptStoredTickets() {
-  const disk = readLocal(store.owner());
+  const disk = storedLocal();
   if (disk) data.tickets = localBase.tickets = disk.tickets;
 }
 
@@ -819,7 +828,7 @@ export const save = {
   },
   /** The hub's balance replaces the wallet, here and (on the next write) in storage: it is not a gain or a spend. */
   setTickets(balance) {
-    const disk = readLocal(store.owner());
+    const disk = storedLocal();
     data.tickets = balance;
     if (disk) localBase.tickets = disk.tickets;
   },
