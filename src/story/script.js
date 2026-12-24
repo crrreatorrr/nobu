@@ -378,6 +378,8 @@ export const SAVE_TEXT = {
   noteLocal: 'Progress cannot be saved in this browser',
   noteHub: 'This browser cannot save; progress saves to your hub account',
   ended: 'Your hub session has ended, and this browser cannot save. Progress lasts until you close the tab. Sign in to save to your account.',
+  // The hub takes no more saves from this page either: signing in leaves it, and what is only here is gone.
+  endedUnsaved: 'Your hub session has ended, and this browser cannot save. New progress is lost when you leave this page, also to sign in. Once signed in, your account saves again.',
 };
 export const BONE_TEXT = {
   destinations: { red: 'Bark Jungle', blue: 'Scratchpost Canyon', green: 'Pump & Dump Pipeline and Bark Jungle', purple: 'The Cone Factory', yellow: 'Scratchpost Canyon' },

@@ -232,12 +232,22 @@ describe('the Items page', () => {
     // What the hub account adds to the game (accountPages.js).
     const offer = () => Object.assign(g, { canSignIn: () => !items.session || items.status === 'ended', leaveToSignIn: vi.fn() });
     offer(); g.drawTrail(); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.noVisitSignIn[1]);
-    tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
+    later(); tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
     items.session = true; map(items); offer(); await open(); expect(rowOf('signin')).toBeNull(); expect(value('marina_anchor')).toBe('Owned');
     items.trouble.equipItem.push('session_closed'); tap(rowOf('marina_anchor')); await settled();
     items.end(); // the SDK learns the reason a moment later, and nobody has pressed anything
     expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.endedSignIn); expect($('.trail-book').textContent).not.toContain('Enter NOBU from the hub');
-    tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
+    later(); tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
+  });
+
+  it('a visit that ends on the open page puts no way out of the game under a tap meant for Back', async () => {
+    const items = map(new ItemsHub(wearable)); Object.assign(g, { canSignIn: () => items.status === 'ended', leaveToSignIn: vi.fn() }); await open();
+    const ids = () => [...document.querySelectorAll('.trail-rows [data-action]')].map((b) => b.dataset.action), before = ids(), back = rowOf('back');
+    pointer('pointerdown', back); items.end(); lift(back, { under: rowOf('signin') }); await settled();
+    expect(ids()).toEqual([...before, 'signin']); // Back and every other row keep their places
+    tap(rowOf('signin')); key('down'); key('confirm'); expect(g.leaveToSignIn).not.toHaveBeenCalled(); // and it hears nothing at first
+    later(); key('down'); expect(focused()).toBe('signin'); key('confirm'); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
+    tap(rowOf('back')); expect(g.trail.page).not.toBe('items');
   });
 
   it('says why without a hub visit, while connecting, and once the visit has ended', async () => {

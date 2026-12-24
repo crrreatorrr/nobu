@@ -7,6 +7,7 @@
 // Rows that cannot be chosen take the focus all the same: keys and pads scroll by it, and each says how to
 // get the item.
 import { audio } from '../audio/audio.js';
+import { QUIET_MS } from './accountPages.js';
 import { TARGET, competitiveRun, isTitle, sharedItems as items, usableHere } from '../hub/sharedItems.js';
 
 export const ITEMS_TEXT = Object.freeze({
@@ -58,6 +59,9 @@ export function itemsPage(g, back) {
   if (!listed) page.waited = true;
   // The list has just come under the player's finger: a tap on its way to Back must not put something on.
   else if (page.waited && !page.since) page.since = performance.now();
+  // The visit has just ended on the open page: a tap on its way to Back must not leave the game.
+  if (signIn && page.signIn === false) page.quietUntil = performance.now() + QUIET_MS;
+  page.signIn = signIn;
   let note = page.said || '';
   if (listed) {
     rows.push(...listed.map((def) => itemRow(g, def)));
@@ -68,8 +72,10 @@ export function itemsPage(g, back) {
   else if (items.state === 'failed') rows.push(said(T.failed));
   else rows.push(said([T.loading]));
   if (items.live && items.state === 'failed') rows.push(row('again', T.again, () => { page.said = ''; items.load(); }));
+  rows.push(back);
+  // The last row, as on the title: it can come while the page is open, and moves no other one.
   if (signIn) rows.push(row('signin', T.signIn, () => g.leaveToSignIn()));
-  return { title: T.title, rows: [...rows, back], note: note || (listed ? T.note : '') };
+  return { title: T.title, rows, note: note || (listed ? T.note : '') };
 }
 
 function itemRow(g, def) {

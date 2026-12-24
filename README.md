@@ -371,8 +371,9 @@ Signing in, the question about old progress, the notes about the session and the
   load asks again. Guests are not asked.
 - **The session ends** (time is up, another device took over, signed out). Play goes on without a break. The
   next menu says it once, with the hub's own words and a way to sign in again. "Saved" is only said when the
-  last save has arrived, and a browser that cannot store anything says so. Until then no reward and no
-  exchange is sent; what is played stays with the account and is there after signing in again.
+  last save has arrived. Until the next sign-in no reward and no exchange is sent; what is played stays with the
+  account and is there after signing in again. The one exception is a browser that cannot store anything, after a
+  sign-out: what is played then is gone when the page is left, also to sign in, and the note says so.
 - **Kennel Pup.** With every dog home, the hub gives this pet for the plaza, once per account. It counts from
   the save, so dogs freed earlier or on another device count too. A God Mode run sends nothing itself, but the
   dogs it saved count on the next visit. The game says "earned" only when the hub has confirmed it.
@@ -424,7 +425,8 @@ start, so a level never waits for the list; a list that did not load says so and
 
 Rows that cannot be chosen (locked, titles, or all of them once the visit has ended) still take the focus, so
 that keys and pads can scroll the whole list. Without a hub visit, or once it has ended, the page says how to
-come in, and offers **Sign in** where the title does ([Hub account](#hub-account)).
+come in, and offers **Sign in** where the title does ([Hub account](#hub-account)). That row is the last one:
+when the visit ends on the open page, Back keeps its place in the list, and no press counts for half a second.
 
 The code is `src/hub/sharedItems.js` (what is worn, owned and listed), `src/game/itemsMenu.js` (the page),
 `src/player/sharedLook.js` and `src/player/marinaAnchor.js`. All three looks are drawn in code until there is

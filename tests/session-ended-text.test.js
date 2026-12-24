@@ -28,8 +28,9 @@ it.each([
 it.each([
   ['the hub has all of it', { savesContinue: true }, 'synced', 'saved', SAVE_TEXT.noteHub],
   ['the last save did not arrive', { savesContinue: true }, 'offline', SAVE_TEXT.ended, SAVE_TEXT.noteHub],
-  ['the player signed out', { savesContinue: false }, 'error', SAVE_TEXT.ended, SAVE_TEXT.noteLocal],
-  ['the page loaded after signing out', { savesContinue: false, atLoad: true }, 'local', SAVE_TEXT.ended, SAVE_TEXT.noteLocal],
+  // The hub takes no more saves either, so signing in brings nothing of it to the account.
+  ['the player signed out', { savesContinue: false }, 'error', SAVE_TEXT.endedUnsaved, SAVE_TEXT.noteLocal],
+  ['the page loaded after signing out', { savesContinue: false, atLoad: true }, 'local', SAVE_TEXT.endedUnsaved, SAVE_TEXT.noteLocal],
 ])('in a browser that cannot save: %s', (_, state, sync, words, note) => {
   hub._sdk = { ...hub._sdk, sessionState: () => ({ status: 'ended', reason: 'closed', ...state }) };
   vi.spyOn(save, 'sync').mockReturnValue(sync);

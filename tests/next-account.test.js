@@ -9,6 +9,7 @@ import { ACCOUNT_TEXT } from '../src/game/accountPages.js';
 import { ITEMS_TEXT } from '../src/game/itemsMenu.js';
 import { LEVELS, levelDef } from '../src/levels/registry.js';
 import { LEVEL_DOGS } from '../src/levels/metadata.js';
+import { SAVE_TEXT } from '../src/story/script.js';
 import { resetWorld, SESSION_KEY } from './helpers.js';
 import { asGame, keysOf, newHub, next } from './hubNext.js';
 import { closePage, cutWires, openGame, settle } from './nextGame.js';
@@ -307,11 +308,11 @@ describe.skipIf(!next)('this device\'s progress', () => {
     expect(other.rows()).toContain(IMPORT_TEXT.decline);
   });
 
-  it('is added although the hub cannot be reached, says that it is still waiting, and gets there on the next visit', async () => {
+  it('is added although the hub does not take the save, says that it is still waiting, and gets there on the next visit', async () => {
     devicePlay();
     const down = cutWires(hub);
     const page = await asked();
-    down.add('save.put').add('save.get');
+    down.add('save.put');
     await page.click(IMPORT_TEXT.accept);
     await page.ready();
     expect(page.text()).toContain(T.pending);
@@ -327,6 +328,26 @@ describe.skipIf(!next)('this device\'s progress', () => {
     localStorage.clear();
     closeTab();
     await fromPlaza();
+    expect(save.data.beaten).toEqual({ 1: true, 2: true, 3: true });
+  });
+
+  // The SDK reads the account's save first. (The first preview of 0.17.0 did not, and said that it was waiting.)
+  it.skipIf(!next?.rewardWaits)('is not added while the hub cannot be reached at all: it says so, and asks again next time', async () => {
+    devicePlay();
+    const down = cutWires(hub), before = deviceCopy();
+    const page = await asked();
+    down.add('save.put').add('save.get');
+    await page.click(IMPORT_TEXT.accept);
+    await page.ready();
+    expect(page.text()).toContain(T.failed);
+    expect(save.data.beaten).toEqual({});
+    expect(deviceCopy()).toBe(before);
+    down.clear();
+    closeTab();
+    const later = await asked();
+    await later.click(IMPORT_TEXT.accept);
+    await later.ready();
+    expect(later.text()).toContain(T.imported);
     expect(save.data.beaten).toEqual({ 1: true, 2: true, 3: true });
   });
 
@@ -463,6 +484,32 @@ describe.skipIf(!next)('a session that ends', () => {
     await save.flush();
     expect(hub.calls('save.put').at(-1).body.data.beaten).toEqual({ 1: true, 2: true });
     expect(JSON.parse(deviceCopy()).beaten).toEqual({ 6: true });
+  });
+
+  // Then what is played after the end is only in this page. Signing in leaves the page, so the words must say it.
+  it.each([
+    ['closed', () => SESSION_ENDED_TEXT.saved, { 1: true, 2: true }],
+    ['signed_out', () => SAVE_TEXT.endedUnsaved, { 1: true }],
+  ])('%s in a browser that cannot save: the words are true of what signing in brings back', async (reason, words, beaten) => {
+    const real = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function setItem(...args) {
+      if (this === globalThis.localStorage) throw new DOMException('full', 'QuotaExceededError');
+      return real.apply(this, args);
+    });
+    const page = await fromPlaza();
+    save.data.beaten[1] = true;
+    save.write();
+    await save.flush();
+    await ENDINGS[reason][1]();
+    asks();
+    await page.ready();
+    expect(page.text()).toContain(words());
+    save.data.beaten[2] = true;
+    save.write();
+    await page.click(T.signIn);
+    const back = await openGame(hub, await hub.signIn(page.went[0]));
+    await back.ready();
+    expect(save.data.beaten).toEqual(beaten);
   });
 
   it.each([

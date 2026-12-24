@@ -812,7 +812,8 @@ class HubBridge {
     // Later saves go on, but that does not say that the last one arrived.
     const saved = state.savesContinue && !['offline', 'error'].includes(save.sync());
     const words = saved ? 'saved' : state.atLoad && !state.savesContinue ? 'loaded' : 'device';
-    const text = saved || save.storageOk() ? SESSION_ENDED_TEXT?.[words] : SAVE_TEXT.ended;
+    const text = saved || save.storageOk() ? SESSION_ENDED_TEXT?.[words]
+      : state.savesContinue ? SAVE_TEXT.ended : SAVE_TEXT.endedUnsaved;
     return { reason: state.reason, savesContinue: state.savesContinue, text: text ?? '' };
   }
 
