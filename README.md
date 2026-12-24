@@ -365,6 +365,8 @@ remain. In a hub account, New Game starts a new playthrough on every device the 
   no save, and the hub account does not have all of it either, the game asks **Leave without saving?** before it
   goes, but only when something was played that would be lost (`save.onlyHere()`), or Tickets that the hub has not
   paid yet (`hub.ticketsOnlyHere()`). **Keep playing** has the focus.
+- **Leaving for the hub.** **RETURN TO HUB** and **EXIT TO HUB** ask the same question by the same rules, from every
+  menu that has them. **Keep playing** goes back to that menu; a paused level is still there.
 - **Old progress.** After an arrival from the hub, the title or the map asks whether this browser's progress
   may be added to the account. **Add it** merges it, best of both, and never takes anything
   away from the account (`progressImport` in `src/core/save.js`). It moves no Tickets, sends no trial time, boss or

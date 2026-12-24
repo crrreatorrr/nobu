@@ -110,8 +110,9 @@ export const MENU_METHODS = {
     if (it.id === 'fullscreen') { this._toggleFullscreen(); return; }
     audio.play('ui_confirm');
     this.closeSystemMenu();
-    if (kind === 'kennel') this.kennel?.dispose?.();
-    if (kind === 'complete') this._leaveResults();
+    // On the way to the hub the player may still be asked, and stay: these screens wait for that.
+    if (kind === 'kennel' && it.id !== 'hub') this.kennel?.dispose?.();
+    if (kind === 'complete') this._leaveResults(it.id === 'hub');
     if (it.id === 'map') this.toMap('kennel');
     else if (it.id === 'title') this.toTitle();
     else if (it.id === 'hub') this.exitToHub();
@@ -121,12 +122,14 @@ export const MENU_METHODS = {
   /**
    * Leaving a results screen early skips what follows it (dialogue, the ending, the credits). The
    * save is already written by then, except the flags the credits set: "finished", which opens
-   * Chapter 2, and "seenFinale".
+   * Chapter 2, and "seenFinale". `stays`: the screen itself is left as it is.
    */
-  _leaveResults() {
+  _leaveResults(stays = false) {
     const next = this.completeNext;
-    this.completeNext = null;
-    if (this.ui?.screen?.style) this.ui.screen.style.background = '';
+    if (!stays) {
+      this.completeNext = null;
+      if (this.ui?.screen?.style) this.ui.screen.style.background = '';
+    }
     if (!next || next.bonus) return;
     const n = next.n;
     if (n === 3 || (n === 5 && levelDef(5)?.shipped) || isFinalStoryLevel(n, LEVELS)) {
