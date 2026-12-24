@@ -18,6 +18,13 @@ export function bankAttempt(session, { amount = session?.levelTickets, durable =
     .then(() => true, (err) => { console.warn('[hub] bank failed', err); return false; });
 }
 
+// Every dog is home since this clear: the hub's own reward for it. An assisted run sends nothing itself;
+// the save it leaves counts on the next visit (src/game/accountPages.js).
+export function reportKennelClear(session) {
+  if (!session || hubRewardsBlocked(session) || !session.clearResult?.st.kennelFresh?.includes('golden')) return;
+  session.game?.kennelDone?.();
+}
+
 // Story bosses the hub has a nobu.boss_defeated rule for (metaverse-hub item_grant.ts RULES and
 // game.event_rule): bird -> pet_mecha_sproto, cat -> pet_conehead_sproto, cone -> cones_tip.
 export const HUB_BOSSES = ['bird', 'cat', 'cone'];

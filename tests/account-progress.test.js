@@ -110,7 +110,8 @@ describe('account isolation', () => {
   });
 });
 
-describe('device progress never reaches an account', () => {
+// The one way in is the player's yes: tests/progress-import.test.js and tests/next-account.test.js.
+describe('device progress does not reach an account by itself', () => {
   it('play outside the hub stays in this browser, before and after a hub visit', async () => {
     save.load();
     save.data.beaten[1] = true;
@@ -247,7 +248,7 @@ describe('a hub visit that is still starting', () => {
 });
 
 describe('legacy keys', () => {
-  it('the save from before the store stays on the device and never reaches an account', async () => {
+  it('the save from before the store stays on the device and does not reach an account by itself', async () => {
     localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 3, beaten: { 1: true }, unlocked: 2, tickets: 44,
       trials: { 4: { ms: 59000, layout: 1, pid: 'someone-else' } }, sfxVol: 0.3 }));
     save.load();

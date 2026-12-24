@@ -27,7 +27,10 @@ import { LEVELS, MAP_ORDER, levelDef, isOpen } from '../levels/registry.js';
 import { RUSH_TEXT, MASTERY_TEXT, KENNEL_TEXT, REWARD_TEXT, BONE_TEXT, INTRO, RESCUE, ENDING, BETWEEN, TRIAL_TEXT, CHAPTER2, MAIN_UNLOCK_TEXT, QUEEN_ENDING, SECRET_ENDING, SECRET_ENDING_HINT, GAUNTLET_TEXT } from '../story/script.js';
 import { crashGuard } from '../core/crashGuard.js';
 import { hub, TICKETS_PER_VERSE, maxExchangeTickets } from '../hub/hubBridge.js';
+import { sharedItems } from '../hub/sharedItems.js';
 import { hubVisitStarting } from '@metaverse/hub-sdk';
+import { beginVisit } from '../hub/account.js';
+import { ACCOUNT_METHODS, signInRow } from './accountPages.js';
 
 import { runBones, boneContext, savedBoard } from './bones.js';
 import { nextGoal, savedGoalStats } from './hints.js';
@@ -279,6 +282,7 @@ export class Game {
   }
 
   async boot() {
+    beginVisit(); // first: it puts the player's own address back after a sign-in and drops a ticket that is not the hub's
     save.load();
     // A hub visit holds progress in memory until hub.init() knows the account (src/core/save.js).
     if (hubVisitStarting(HUB_GAME_ID)) save.hold();
@@ -414,6 +418,7 @@ export class Game {
     // CONTROLLER SETTINGS and the system menu sit on top of whatever screen opened them.
     if (this.controlsScreen) { this.controlsScreen.update(dt); return; }
     if (this.sysMenu) { this.updateSysMenu(dt); return; }
+    if (this.accountTick()) return;
     if (this.trail) { this.updateTrail(); return; }
     if (this.state !== 'play' && pressFocused(this)) return;
     switch (this.state) {
@@ -506,6 +511,7 @@ export class Game {
   _applyHubGear() {
     if (!this.loadout) return;
     const lost = this.loadout.resync();
+    sharedItems.load(); // in the background: what is worn is known already, from init
     this.player?.applyGear({ refill: false });
     this._dressTitleNobuGear();
     if (lost.length && this.ui) this.ui.banner('Gear unavailable', lost.join(', '), 2.4);
@@ -580,13 +586,13 @@ export class Game {
     items.push({ id: 'wardrobe', label: 'WARDROBE' });
     items.push({ id: 'settings', label: 'SETTINGS' });
     // Standalone too: exitToHub then opens the hub page (hub.exit falls back to its URL).
-    items.push(exitHub('RETURN TO HUB'));
+    items.push(exitHub('RETURN TO HUB'), ...signInRow());
     return items;
   }
 
   /** True when progress goes to a hub account's cloud save, so a browser that cannot save loses none. */
   _savesToHub() {
-    return save.owner().kind === 'account';
+    return save.owner().kind === 'account' && hub.sessionOver()?.savesContinue !== false;
   }
 
   /** A save this browser cannot keep (full or blocked storage): one banner, and a note on the title. */
@@ -646,6 +652,8 @@ export class Game {
       this.toMap(save.data.lastLevel ?? 1);
     } else if (it.id === 'hub') {
       this.exitToHub();
+    } else if (it.id === 'signin') {
+      this.leaveToSignIn();
     }
   }
 
@@ -887,6 +895,7 @@ export class Game {
 
   _exchangeHtml() {
     const view = hub.view();
+    this.exReach = view.reach;
     const pending = view.pending;
     const spendable = view.inSession ? hub.exchangeableTickets() : save.data.tickets;
     const max = maxExchangeTickets(spendable);
@@ -942,6 +951,7 @@ export class Game {
       return;
     }
     const view = hub.view();
+    if (view.reach !== this.exReach) this._drawMap(); // the session ended meanwhile: close EXCHANGE and say why
     if (view.pending || this.exBusy) return;
     const spendable = view.inSession ? hub.exchangeableTickets() : save.data.tickets;
     const max = maxExchangeTickets(spendable);
@@ -992,8 +1002,8 @@ export class Game {
   // then (the cap ran out, or the push failed) goes as a keepalive write that outlives the page;
   // after a flush that landed there is nothing left and no second write is sent. While it runs the loop only
   // renders (like the feedback hold): no menu or key can start something the navigation would cut
-  // off. A second press returns the same exit.
-  exitToHub() {
+  // off. A second press returns the same exit. `leave` makes the page change; false when it did not.
+  exitToHub(leave = () => hub.exit('exit_to_hub')) {
     if (this._hubExiting) return this._hubExiting;
     this._launchEpoch = (this._launchEpoch || 0) + 1;
     if (retiresOnLeave(this.session)) {
@@ -1003,7 +1013,7 @@ export class Game {
     this.hubExit = true;
     const exiting = this._hubExiting = flushBeforeExit(() => save.flush()).then(() => {
       save.flushKeepalive();
-      hub.exit('exit_to_hub');
+      if (leave() === false) this.hubExit = false;
     });
     exiting.finally(() => { if (this._hubExiting === exiting) this._hubExiting = null; });
     return exiting;
@@ -1644,4 +1654,4 @@ export class Game {
   }
 }
 
-Object.assign(Game.prototype, MENU_METHODS, TRAIL_METHODS);
+Object.assign(Game.prototype, MENU_METHODS, TRAIL_METHODS, ACCOUNT_METHODS);

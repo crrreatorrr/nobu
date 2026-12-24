@@ -1,5 +1,6 @@
 // The trail sign and notebook share one set of buttons for mouse, touch, keyboard and gamepad.
 import '../ui/trail.css';
+import { tooSoon } from './accountPages.js';
 import { audio } from '../audio/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
@@ -11,6 +12,7 @@ import { LEVELS, MAP_ORDER, isOpen, levelDef } from '../levels/registry.js';
 import { MAIN_STORY_ORDER } from './mainProgression.js';
 import { REMIX_TEXT, RUSH_TEXT } from '../story/script.js';
 import { remixAvailable } from './remix.js';
+import { itemsPage, itemsRow } from './itemsMenu.js';
 import { fullscreen } from '../ui/fullscreen.js';
 
 const sections = ['Audio', 'Display', 'Controls', 'General'];
@@ -195,6 +197,7 @@ function lockHint(id) {
 }
 function trailInfo(g) {
   const { page } = g.trail;
+  if (page === 'account') return g.trail.model;
   const back = action('back', 'Back', () => g.backTrail());
   if (page === 'overwrite')
     return {
@@ -247,6 +250,7 @@ function trailInfo(g) {
           g.dismissTrail();
           g.openWardrobe('map');
         }),
+        ...itemsRow(g),
         action('exchange', 'Ticket exchange', () => {
           g.dismissTrail();
           g.openExchange();
@@ -259,6 +263,7 @@ function trailInfo(g) {
         action('system', 'Map menu', () => g.openSystemMenu('map')),
       ],
     };
+  if (page === 'items') return itemsPage(g, back);
   if (page === 'stages')
     return {
       title: 'Choose a trail',
@@ -368,7 +373,7 @@ function itemHtml(it, i) {
     '" data-action="' +
     esc(it.id) +
     '"' +
-    (it.locked ? ' disabled' : '') +
+    (!it.locked ? '' : it.readable ? ' aria-disabled="true"' : ' disabled') +
     (it.current != null ? ' aria-pressed="' + it.current + '"' : '') +
     '><span>' +
     esc(it.label) +
@@ -391,6 +396,10 @@ export const TRAIL_METHODS = {
   },
   backTrail() {
     const { page } = this.trail;
+    if (page === 'account') {
+      this.closeAccountPage();
+      return;
+    }
     if (this.trail.parentSystem) {
       const { sys, trail } = this.trail.parentSystem;
       this.dismissTrail();
@@ -403,8 +412,8 @@ export const TRAIL_METHODS = {
       this.showTrail('stages', String(this.mapSel));
       return;
     }
-    if (page === 'stages') {
-      this.showTrail('junction', 'levels');
+    if (page === 'stages' || page === 'items') {
+      this.showTrail('junction', page === 'items' ? 'items' : 'levels');
       return;
     }
     if (page === 'junction') {
@@ -427,6 +436,7 @@ export const TRAIL_METHODS = {
         tabs.map(itemHtml).join('') +
         '</div>'
       : '';
+    const textHtml = model.text ? '<p class="trail-text">' + esc(model.text) + '</p>' : '';
     const rows =
       '<div class="' +
       (model.sign ? 'trail-planks' : 'trail-rows') +
@@ -434,7 +444,7 @@ export const TRAIL_METHODS = {
       model.rows.map((it, i) => itemHtml(it, tabs.length + i)).join('') +
       '</div>';
     this.ui.setModal(
-      model.sign ? signpost(model.title, rows, menuHint()) : notebook(model.title, tabHtml + rows, model.note),
+      model.sign ? signpost(model.title, rows, menuHint()) : notebook(model.title, textHtml + tabHtml + rows, model.note),
       'trail-overlay ' + (model.sign ? 'trail-scenic' : 'trail-paper'),
       { raw: true, list: `${this.trail.page}/${this.trail.category}` },
     );
@@ -460,10 +470,12 @@ export const TRAIL_METHODS = {
         };
     }
     selected?.focus({ preventScroll: true });
+    // The Items list comes while Back has the focus: it starts at its top, not at its end.
+    if (this.trail.page === 'items' && selected?.dataset.action === 'back') return;
     selected?.scrollIntoView?.({ block: 'nearest' });
   },
   activateTrail(it) {
-    if (!it || it.locked || it.range) return;
+    if (!it || it.locked || it.range || tooSoon(this.trail)) return;
     if (this.trail.page === 'junction') this.junctionFocus = it.id;
     audio.unlock();
     audio.play(it.id === 'back' ? 'ui_back' : 'menu');
@@ -480,6 +492,7 @@ export const TRAIL_METHODS = {
       this.drawTrail(it.id);
   },
   updateTrail() {
+    if (tooSoon(this.trail)) return;
     if (this.trail.page === 'junction') {
       for (const id of ['exchange', 'wardrobe', 'hub'])
         if (input.pressed(id)) {

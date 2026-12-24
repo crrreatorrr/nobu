@@ -8,6 +8,7 @@ import { feedbackContext, installGameFeedback } from '../src/hub/feedback.js';
 // The SDK's window is not under test here: keep the options NOBU passes to it.
 const installed = vi.hoisted(() => ({ options: null }));
 vi.mock('@metaverse/hub-sdk', async (importOriginal) => ({
+  ...(await import('./sdkLater.js')).later,
   ...(await importOriginal()),
   installFeedback: (options) => {
     installed.options = options;

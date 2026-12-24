@@ -10,6 +10,7 @@ import { levelDef, LEVELS } from '../levels/registry.js';
 import { isFinalStoryLevel } from './mainProgression.js';
 import { fullscreen } from '../ui/fullscreen.js';
 import { ControlsScreen } from '../ui/controlsScreen.js';
+import { signInRow } from './accountPages.js';
 
 export const MAIN_MENU = { id: 'title', label: 'MAIN MENU' };
 export const CONTROLS = { id: 'controls', label: 'CONTROLLER SETTINGS' };
@@ -59,6 +60,7 @@ export const MENU_METHODS = {
       { id: 'settings', label: 'SETTINGS' },
       CONTROLS,
       ...fullscreenItems(),
+      ...(kind === 'map' ? signInRow() : []),
     ];
   },
 
@@ -113,6 +115,7 @@ export const MENU_METHODS = {
     if (it.id === 'map') this.toMap('kennel');
     else if (it.id === 'title') this.toTitle();
     else if (it.id === 'hub') this.exitToHub();
+    else if (it.id === 'signin') this.leaveToSignIn();
   },
 
   /**

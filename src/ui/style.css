@@ -713,6 +713,11 @@ button.ctl-cell { min-width: 0; }
   .sys-panel .big-title { flex: none; font-size: 28px; }
   .sys-panel .menu { margin-top: 4px; }
   .sys-panel .hint { flex: none; margin-top: 4px !important; }
+  /* Up to eight rows: in two columns none is out of sight. */
+  @media (min-width: 560px) {
+    .sys-panel .menu { display: block; columns: 2; column-gap: 36px; padding: 6px 20px; }
+    .sys-panel .menu-item { display: block; margin: 0 auto 4px; break-inside: avoid; }
+  }
 
   .ctl-panel { width: 100%; max-height: calc(100 * var(--vh) - 8px); padding: 6px 12px; border-width: 3px; border-radius: 12px; }
   .ctl-panel .sub-title { font-size: 18px; }

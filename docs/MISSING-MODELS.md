@@ -220,7 +220,7 @@ Common facts for rows 1 to 8:
     (`src/player/accessories.js:15-32`).
 - **Drawn today:** that procedural hat (`src/player/accessories.js:142-146`, fallback when the GLB is missing).
 - **See it:** equip Wizard Hat in the wardrobe (title, map `I` / LB, or pause). It is offered only with a hub
-  session that owns the Tinubu's Crown or Breakwater Coin Relic (`src/gear/loadout.js:36-41`,
+  session that owns the Archmage's Crown or Breakwater Coin Relic (`src/gear/loadout.js:36-41`,
   `README.md:270-284`). Not reachable standalone.
 - **Evidence:** `ls public/assets/models/nobu_wizard_hat.glb`; `grep -c model_nobu_wizard_hat
   public/assets/manifest.json` prints 0.

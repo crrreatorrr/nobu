@@ -322,7 +322,7 @@ Progress belongs to whoever earned it (`src/core/save.js`):
 - **Progress** (unlocks, clears, dogs, bones, trials, medals, Gauntlet claims) is kept by the hub SDK's
   progress store. Play outside the hub keeps it in this browser (`nobu-saviour-dog-progress-v1`). In a
   hub session it belongs to the hub account (`nobu-saviour-dog-progress-v1@<playerId>` plus the account's
-  cloud save), so it loads on any device and a new account starts empty. Every copy (tabs, devices,
+  cloud save), so it loads on any device; a new account starts empty and may take over this browser's progress once. Every copy (tabs, devices,
   the cloud) merges and only keeps or improves records.
 - **Settings** (volumes, rumble, model, pixels, reduced motion, God Mode) stay with this browser
   (`nobu-saviour-dog-settings-v1`).
@@ -339,8 +339,10 @@ Progress belongs to whoever earned it (`src/core/save.js`):
   buddy and fur) can go down, so they never sync. Each owner keeps its own copy in this browser
   (`nobu-saviour-dog-local-v1`, or `...@<playerId>` for an account).
 
-The single save from before (`nobu-saviour-dog-save-v1`, version 3) is now only read: its progress stays
-with this browser and never moves into an account, and it seeds this browser's settings and wallet once.
+This browser's progress moves into an account in one way only: the player says yes to the question under
+[Hub account](#hub-account). Then it is merged in, and the copy in this browser stays as it is. The single
+save from before (`nobu-saviour-dog-save-v1`, version 3) is only read: it is part of this browser's progress,
+and it seeds this browser's settings and wallet once.
 Older saves migrate without renaming released dog IDs; previous trial layouts are archived as Classic.
 Unreadable data is backed up at `nobu-saviour-dog-save-v1.corrupt`.
 
@@ -351,6 +353,33 @@ goes back, "Start a new adventure" starts over. A fresh save starts at once.
 current/Classic trial records, boss medals, Perfect Runs, Rush records and Gauntlet progress, including
 its one-time reward claims. Model/render/audio preferences, God Mode and equipped-item choices also
 remain. In a hub account, New Game starts a new playthrough on every device the account plays on. Start with God Mode off when pursuing eligible records.
+
+## Hub account
+
+Signing in, the question about old progress, the notes about the session and the Kennel Pup need hub SDK
+0.17.0 (`src/hub/nextSdk.js`). With an older SDK nothing of this shows, and the game is as it was.
+
+- **Sign in.** The title and the map's system menu have **SIGN IN** when there is no hub session, **CREATE
+  ACCOUNT** for a guest, and nothing for a signed-in player. It is not offered in a level, so no run can be lost.
+  The save is stored first, then the page goes to the hub's own sign-in and comes back to the address it had,
+  with nothing of the sign-in left in it. Changing one's mind there changes nothing here.
+- **Old progress.** After an arrival from the hub, the title or the map asks whether this browser's progress
+  may be added to the account. **Add it** merges it, best of both, and never takes anything
+  away from the account (`progressImport` in `src/core/save.js`). It moves no Tickets, sends no trial time, boss or
+  reward, and whether a Gauntlet reward was already claimed stays as the account has it.
+  **Not mine** is final for this account on this device. **Not now** stores nothing, so the next page
+  load asks again. Guests are not asked.
+- **The session ends** (time is up, another device took over, signed out). Play goes on without a break. The
+  next menu says it once, with the hub's own words and a way to sign in again. "Saved" is only said when the
+  last save has arrived. Until the next sign-in no reward and no exchange is sent; what is played stays with the
+  account and is there after signing in again. The one exception is a browser that cannot store anything, after a
+  sign-out: what is played then is gone when the page is left, also to sign in, and the note says so.
+- **Kennel Pup.** With every dog home, the hub gives this pet for the plaza, once per account. It counts from
+  the save, so dogs freed earlier or on another device count too. A God Mode run sends nothing itself, but the
+  dogs it saved count on the next visit. The game says "earned" only when the hub has confirmed it.
+
+These pages (`src/game/accountPages.js`) open only over the title or the map, never during play, and ignore
+every key and tap for their first half second.
 
 ## Wardrobe and hub items
 
@@ -363,7 +392,7 @@ A build given a key leaves the stock key out, and fails if a development value i
 
 | Item | Slot | Unlocked by | While equipped |
 | --- | --- | --- | --- |
-| Wizard Hat | Head | Tinubu's Crown (Sproto) | Spell Bark: Mega Bark unlocked, longer (9 m vs 6.5 m), wider and faster. Spell Bark does not damage bosses; fights are retained. |
+| Wizard Hat | Head | Archmage's Crown (Sproto) | Spell Bark: Mega Bark unlocked, longer (9 m vs 6.5 m), wider and faster. Spell Bark does not damage bosses; fights are retained. |
 | Wizard Hat II | Head | Breakwater Coin (Sproto Arcade) | Same as the Wizard Hat: Spell Bark, and the same hat mesh. |
 | Champion's Crown | Head | Tidebreaker Belt (Sproto Fighter) | Triple jump (one more air jump) and a 1.4x bite radius (0.95 m to 1.33 m). |
 | Golden Collar | Neck | Genesis Block Shard (People's Bitcoin) | Absorbs one hit per spawn or checkpoint. Pits still kill. |
@@ -374,6 +403,35 @@ NOBU's own Relic, so it unlocks nothing here. Items live in `src/gear/catalog.js
 Tripo model (`public/assets/models/nobu_champions_crown.glb`, asset id `model_nobu_champions_crown`). The other
 meshes are procedural (`src/player/accessories.js`) until a GLB is added as `public/assets/models/<item id>.glb`
 under the asset id `model_<item id>`. Every item keeps its procedural mesh as the fallback when its GLB is missing.
+
+### Items from the other games
+
+Three things won in the hub's other games can be used here. They are not wardrobe gear: the hub keeps
+them, and nothing about them is written to the save. The Island map has an **Items** plank beside the
+Wardrobe. It lists them with the hub's own names and texts, the player's titles (chosen in the plaza), and
+the Kennel Pup, which this game gives for use in others.
+
+| Item | Slot | Won in | Here |
+| --- | --- | --- | --- |
+| Speed Trail | `trail` | HPOS10I | A look: a ribbon of light behind Nobu. A trail won in the Box Gauntlets is not drawn with it. |
+| Racing Stripes | `raft` | Sproto Racer | A look: stripes on the raft. |
+| Marina Anchor | `raft` | Sproto Coop Battle | A perk: saves one fall off the raft per level run. |
+
+The Anchor puts Nobu back on the water before the drop. That costs no life, counts as a death for Good Boy
+and Perfect, and does not mark the run as assisted. It is off, and not drawn, in time trials, Smog Remix,
+Boss Rush, Box Gauntlets and Ranked. Looks stay on everywhere, and a run or a fight with them is tick for
+tick the same as without (`tests/shared-same-run.test.js`). What is worn comes with the hub's answer at the
+start, so a level never waits for the list; a list that did not load says so and is never shown as empty.
+
+Rows that cannot be chosen (locked, titles, or all of them once the visit has ended) still take the focus, so
+that keys and pads can scroll the whole list. Without a hub visit, or once it has ended, the page says how to
+come in, and offers **Sign in** where the title does ([Hub account](#hub-account)). That row is the last one:
+when the visit ends on the open page, Back keeps its place in the list, and no press counts for half a second.
+
+The code is `src/hub/sharedItems.js` (what is worn, owned and listed), `src/game/itemsMenu.js` (the page),
+`src/player/sharedLook.js` and `src/player/marinaAnchor.js`. All three looks are drawn in code until there is
+art for them. The hub calls for this come with hub SDK 0.17.0: with an older SDK, or a hub without items,
+there is no Items plank and nothing is worn.
 
 ## Code map
 
@@ -400,7 +458,8 @@ src/
   art/procedural.js    code-drawn textures for the bonus stages and the newer tutorial icons
   gear/                hub Relic items: catalog, ownership (from hub init), local loadout
   hub/                 hubBridge.js (SDK wrapper, Ticket outbox), scoreQueue.js (offline trial score queue),
-                       feedback.js (adapter for the hub SDK's feedback window: N twice)
+                       feedback.js (adapter for the hub SDK's feedback window: N twice), account.js (signing in,
+                       the Kennel Pup); its pages are game/accountPages.js
   config/              tickets.js (Ticket tuning), trials.js (trial board, bounds, medal targets)
   ui/                  HUD, text boxes, pop-ups, menus (DOM); touchControls.js (on-screen stick and buttons),
                        pageGuards.js (no zoom or scroll under the thumbs)

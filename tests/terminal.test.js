@@ -7,12 +7,12 @@ import { creditedEarnTotal, hubError, sdk } from './sdkState.js';
 const TERMINAL = [
   'idempotency_mismatch',
   'amount_over_rule',
-  'verse_cap',
-  'session_ticket_cap',
-  'earn_cap',
-  'tickets_cap',
   'unknown_reason',
 ];
+
+// A full cap is no answer for good: the same key is paid once there is room, and a new key for Tickets
+// that were sent could pay them twice (docs/contracts/sign-in-import.md §3.4 in metaverse-hub).
+const CAPS = ['session_ticket_cap', 'daily_ticket_cap', 'verse_cap', 'earn_cap', 'tickets_cap'];
 
 const TRANSPORT = ['rpc_failed', 'rejected', 'network_error'];
 
@@ -39,6 +39,28 @@ describe('case 7: terminal errors stop, transport errors stay queued', () => {
     await hub.flush();
     expect(sdk.calls.earn.filter(mine)).toHaveLength(attemptSends.length);
     expect(creditedEarnTotal()).toBeLessThanOrEqual(30);
+  });
+
+  it.each(CAPS)('earn %s waits under its key, and the same key pays it later', async (code) => {
+    const attempt = await hub.beginAttempt(1);
+    sdk.earnError = hubError(code, `${code} from hub`);
+    await hub.bank(attempt.id, 30, true);
+
+    // The first 20 were sent: they stay. The other 10 never were: they are free for the carry.
+    expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 30, acked: false, dropped: false, refused: 20 });
+    expect(readHubStore().carry).toMatchObject({ amount: 10 });
+    expect(creditedEarnTotal()).toBe(0);
+    await hub.flush();
+    const sent = sdk.calls.earn.filter((call) => call.key.startsWith(attempt.id));
+    expect(sent.every((call) => call.key === `${attempt.id}:0` && call.amount === 20)).toBe(true);
+
+    sdk.earnError = null;
+    sdk.ticketBalance = { balance: 0, sessionCapLeft: 200, dailyCapLeft: 1000 };
+    await hub.flush();
+    await hub.flush();
+    expect(creditedEarnTotal()).toBe(30);
+    expect(sdk.earnLedger.get(`${attempt.id}:0`).amount).toBe(20);
+    expect(sdk.earnLedger.size).toBe(2);
   });
 
   it('banking the same attempt again after a terminal drop does not credit the tickets twice', async () => {

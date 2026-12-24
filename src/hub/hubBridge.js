@@ -2,8 +2,10 @@
 // the page when storage refuses it, NOBU-ON-007). Keys are written before any RPC. If the hub is unreachable, play continues
 // and unacked writes stay queued for the next init. Only clears played inside a
 // hub session are queued: standalone play keeps its Tickets locally and pays none.
-import { createHubSdk, HubEvent, HUB_OUTBOX_DB, HUB_OUTBOX_DB_SCOPED, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
+import { createHubSdk, HubEvent, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
+import { SESSION_ENDED_TEXT } from './nextSdk.js';
 import { save } from '../core/save.js';
+import { SAVE_TEXT } from '../story/script.js';
 import { CARRY_MAX, LEVEL_END_MAX_AMOUNT } from '../config/tickets.js';
 import { TRIAL_BOARD, trialLayout, trialVariant, canUploadTrial } from '../config/trials.js';
 import { enqueue as enqueueScore, flushQueue as flushScoreQueue, knownBest, retryDelay } from './scoreQueue.js';
@@ -18,7 +20,6 @@ const STORAGE_KEY = 'nobu-hub-writes-v2';
 const LEGACY_STORAGE_KEY = 'nobu-hub-writes-v1';
 const SESSION_KEY = 'hub:nobu:session';
 const LOCK_NAME = 'nobu-hub-writes';
-const OUTBOX_STORE = 'writes';
 // The SDK's own default (15 s), named here so the boot wait in game.js can be read against it.
 export const HUB_REQUEST_TIMEOUT_MS = 15_000;
 
@@ -34,7 +35,7 @@ export const MAX_EXCHANGE_TICKETS = VERSE_DAILY_CAP * TICKETS_PER_VERSE;
 
 // Origin path, not the Vite base. /nobu/ and /play/nobu/ both return to /hub/#from=nobu
 // unless VITE_HUB_URL sets another hub page.
-const HUB_URL = import.meta.env.VITE_HUB_URL || '/hub/';
+export const HUB_URL = import.meta.env.VITE_HUB_URL || '/hub/';
 
 // Nakama's client server key. Custom-auth ticket redeem sends it as Basic auth; it is
 // not the runtime HTTP key and not a secret. A production build takes
@@ -156,8 +157,12 @@ function sanitize(parsed) {
     // Frozen at the first save so a later cap change cannot reshape this earn's keys.
     const chunkSize = Math.floor(Number(rec.chunkSize));
     if (Number.isFinite(chunkSize) && chunkSize > 0) row.chunkSize = chunkSize;
-    // Halted: an earlier chunk was paid and a later one was refused. Do not retry it.
+    // Halted: a chunk was refused, and what comes after it moves to the carry.
     if (!dropped && rec.halted) row.halted = true;
+    // Refused: where the chunk ends that a Ticket cap refused, and the day of that. See `waitsForRoom`.
+    const refused = Math.floor(Number(rec.refused));
+    if (Number.isFinite(refused) && refused > 0) row.refused = Math.min(amount, refused);
+    if (carryDay(rec.day)) row.day = rec.day;
     store.earns[id] = row;
   }
   for (const [id, rec] of Object.entries(asRecord(parsed.held))) {
@@ -420,6 +425,9 @@ function mergeEarns(disk = {}, ours = {}) {
     if (parked > 0) row.parked = parked;
     if (chunkSize > 0) row.chunkSize = chunkSize;
     if (!dropped && (left?.halted || right?.halted)) row.halted = true;
+    const refused = Math.max(paidTickets(left?.refused), paidTickets(right?.refused));
+    if (refused > 0) row.refused = Math.min(amount, refused);
+    if (left?.day || right?.day) row.day = left?.day || right.day;
     out[id] = row;
   }
   return out;
@@ -580,6 +588,19 @@ function chunkKey(baseKey, index, count) {
   return `${baseKey}:${index}`;
 }
 
+// Tickets that were sent once keep their key and their amount, also after a refusal: the SDK may still
+// hold that key in its own outbox, and a second key for the same Tickets would be paid as well. So the
+// chunk a cap refused stays in its row (`refused` is where it ends, `credited` where it starts) and goes
+// out again under the same key when there is room. Only Tickets that were never sent get a new key.
+function waitsForRoom(row) {
+  return !!row && !row.dropped && !row.acked && paidTickets(row.refused) > paidTickets(row.credited);
+}
+
+// How far this row's Tickets are its own business, paid or waiting. What lies behind is free for the carry.
+function keptUnderKey(row) {
+  return Math.max(paidTickets(row?.credited), paidTickets(row?.refused));
+}
+
 function earnBaseId(id) {
   if (typeof id !== 'string') return id;
   const cut = id.lastIndexOf(':');
@@ -689,125 +710,19 @@ function errorInfo(err) {
   return { code, message };
 }
 
+function isCap(code) {
+  return typeof code === 'string' && code.endsWith('_cap');
+}
+
+// An exchange the hub has refused for good. It stays refused: sent again days later, when the wallet has
+// filled up, it would be a purchase nobody asked for any more.
+const EXCHANGE_REFUSED = new Set(['insufficient_tickets', 'below_rate', 'bad_amount', 'exchange_not_allowed']);
+/** An exchange that the end of the session stopped. */
+const NOT_EXCHANGED = 'Session ended. Nothing was exchanged.';
+
 function isTerminal(code) {
   if (typeof code !== 'string' || code === 'rpc_failed' || code === 'rejected') return false;
-  return code === 'idempotency_mismatch' || code === 'amount_over_rule' || code === 'zero_value' || code === 'unknown_reason' || code.endsWith('_cap');
-}
-
-// The SDK (0.13.0 and later) keeps unacked writes in `hub-outbox-scoped`, one row per (player, game, key) under an
-// `id` key path, and only drains the 0.12.0 `hub-outbox` (key path `key`) into it at init. A row the
-// drain could not move stays in the old database, so nobu reads both, the scoped one first.
-const OUTBOX_DBS = [HUB_OUTBOX_DB_SCOPED, HUB_OUTBOX_DB].filter(Boolean);
-
-// Some browsers neither open nor refuse the database when site data is blocked. The SDK stops waiting
-// after 2 s (0.16.1); so do nobu's own reads and deletes, or a refused reward would wait forever.
-// `work` keeps running: a delete still happens if the answer comes late.
-const OUTBOX_SILENT_MS = 2000;
-let silentOutbox = 0;
-function outboxAnswer(work) {
-  return new Promise((resolve, reject) => {
-    let late = false;
-    const timer = setTimeout(() => { late = true; silentOutbox += 1; reject(new Error('outbox did not answer')); }, OUTBOX_SILENT_MS);
-    const settle = (fn) => (value) => { clearTimeout(timer); if (late) silentOutbox -= 1; fn(value); };
-    work().then(settle(resolve), settle(reject));
-  });
-}
-
-async function openWrites(name, mode) {
-  if (silentOutbox > 0) throw new Error('outbox did not answer');
-  if (typeof indexedDB === 'undefined' || !indexedDB.databases) throw new Error('no idb');
-  const dbs = await indexedDB.databases();
-  if (!dbs.some((db) => db.name === name)) throw new Error('no outbox');
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(name);
-    req.onerror = () => reject(req.error || new Error('idb'));
-    req.onupgradeneeded = () => {
-      try { req.transaction.abort(); } catch { /* leave the SDK schema alone */ }
-      reject(new Error('upgrade'));
-    };
-    req.onsuccess = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(OUTBOX_STORE)) {
-        db.close();
-        reject(new Error('no store'));
-        return;
-      }
-      const tx = db.transaction(OUTBOX_STORE, mode);
-      resolve({ db, store: tx.objectStore(OUTBOX_STORE), tx });
-    };
-  });
-}
-
-function txDone(tx, db) {
-  return new Promise((resolve) => {
-    tx.oncomplete = () => { db.close(); resolve(); };
-    tx.onerror = () => { db.close(); resolve(); };
-    tx.onabort = () => { db.close(); resolve(); };
-  });
-}
-
-// Every game on the origin shares the SDK's outbox databases. Each row carries the `gameId` of
-// the session that queued it (SDK `sendOnce`), and the idempotency keys are bare UUIDs with no
-// game prefix, so `gameId` is the only owner mark. nobu picks and deletes only its own rows. A row
-// without `gameId` is never treated as nobu's.
-function isOwnOutboxRow(row) {
-  return !!row && row.gameId === GAME_ID;
-}
-
-async function firstOutboxKey() {
-  for (const name of OUTBOX_DBS) {
-    try {
-      const key = await outboxAnswer(async () => {
-        const { db, store, tx } = await openWrites(name, 'readonly');
-        const found = await new Promise((resolve) => {
-          const req = store.getAll();
-          req.onsuccess = () => {
-            const rows = req.result || [];
-            resolve(rows.find(isOwnOutboxRow)?.key || null);
-          };
-          req.onerror = () => resolve(null);
-        });
-        await txDone(tx, db);
-        return found;
-      });
-      if (key) return key;
-    } catch {
-      /* no such outbox here; try the next */
-    }
-  }
-  return null;
-}
-
-// Deletes nobu's rows for idempotency key `key`. In the scoped outbox the row's primary key is its
-// `id` (player, game and key), so rows are matched on their `key` field, never deleted by `key`.
-async function forgetOutbox(key) {
-  if (!key) return;
-  for (const name of OUTBOX_DBS) {
-    try {
-      await outboxAnswer(async () => {
-        const { db, store, tx } = await openWrites(name, 'readwrite');
-        const req = store.getAll();
-        req.onsuccess = () => {
-          const path = typeof store.keyPath === 'string' ? store.keyPath : 'key';
-          for (const row of req.result || []) {
-            if (isOwnOutboxRow(row) && row.key === key && row[path] != null) store.delete(row[path]);
-          }
-        };
-        await txDone(tx, db);
-      });
-    } catch {
-      /* the row stays queued and the next init tries again */
-    }
-  }
-}
-
-// Drop every outbox row this earn could have queued: the base key and each chunk key.
-async function forgetEarnOutbox(baseKey, amount, chunkSize) {
-  if (!baseKey) return;
-  const chunks = earnChunks(amount, chunkSize);
-  const keys = new Set([baseKey]);
-  for (const chunk of chunks) keys.add(chunkKey(baseKey, chunk.index, chunks.length));
-  for (const key of keys) await forgetOutbox(key);
+  return code === 'idempotency_mismatch' || code === 'amount_over_rule' || code === 'zero_value' || code === 'unknown_reason' || isCap(code);
 }
 
 function normalizeExchange(result) {
@@ -844,9 +759,11 @@ class HubBridge {
     this.serverBalance = null;
     this.serverDay = null;
     this.status = '';
+    this._late = false; // status is how an exchange went that was answered after the session had ended
     this.keyWarning = null; // shown instead of status: see missingServerKeyWarning
     this.serverKey = NAKAMA_SERVER_KEY;
     this._sdk = null;
+    this._signingIn = false;
     this._initing = null;
     this._carryJob = null;
     this._scoreJob = null;
@@ -878,8 +795,26 @@ class HubBridge {
     // Every hub request gives up after HUB_REQUEST_TIMEOUT_MS (SDK 0.12.0), so a hung init settles
     // as `timeout`: the visit plays on with progress released to this browser instead of held.
     if (!this._sdk) this._sdk = createHubSdk({ serverUrl: '', serverKey: this.serverKey, hubUrl: HUB_URL, requestTimeoutMs: HUB_REQUEST_TIMEOUT_MS,
-      assign: () => {} }); // the SDK navigates only in exit(), and exit() below does that itself
+      // The SDK navigates in signIn(), and in exit(), where exit() below does it itself.
+      assign: (url) => { if (this._signingIn) window.location.assign(url); } });
     return this._sdk;
+  }
+
+  /**
+   * The hub session of this visit has ended (hub-sdk 0.17.0): `{ reason, savesContinue, text }`, with the
+   * hub's words for the player, or NOBU's own where the browser keeps nothing. Play goes on, rewards wait
+   * for the next session, and the progress stays the account's (never save.release() here). Null while the
+   * session is live, and without one.
+   */
+  sessionOver() {
+    const state = this._sdk?.sessionState?.();
+    if (state?.status !== 'ended') return null;
+    // Later saves go on, but that does not say that the last one arrived.
+    const saved = state.savesContinue && !['offline', 'error'].includes(save.sync());
+    const words = saved ? 'saved' : state.atLoad && !state.savesContinue ? 'loaded' : 'device';
+    const text = saved || save.storageOk() ? SESSION_ENDED_TEXT?.[words]
+      : state.savesContinue ? SAVE_TEXT.ended : SAVE_TEXT.endedUnsaved;
+    return { reason: state.reason, savesContinue: state.savesContinue, text: text ?? '' };
   }
 
   // Resolves once init has fully finished, including the outbox, carry and score flushes.
@@ -939,37 +874,14 @@ class HubBridge {
     this.rejectionRemaining = null;
     this.serverBalance = null;
     this.serverDay = null;
-    for (let i = 0; i < 16; i++) {
-      try {
-        this.profile = await this.sdk.init(GAME_ID);
-        this._noteServerDay(this.profile);
-        this.reach = 'ready';
-        this.inSession = hasSession();
-        break;
-      } catch (err) {
-        const info = errorInfo(err);
-        if (isTerminal(info.code)) {
-          const key = await firstOutboxKey();
-          // A carry the session cap refused stays local and is tried again later.
-          if (info.code === 'session_ticket_cap' && isCarryEarn(key)) {
-            console.warn('[hub] carry kept after session cap', key || '', info.message);
-            await forgetOutbox(key);
-            continue;
-          }
-          console.warn('[hub] terminal error, dropping write', info.code, key || '', info.message);
-          // No nobu row to blame: the refused write belongs to another game (all games share
-          // one outbox), and we never touch it. SDK >= 0.6.1 already drops final refusals
-          // itself, so this path should not occur; play offline for this launch.
-          if (!key) { this.reach = 'offline'; break; }
-          await this._dropKey(key);
-          await forgetOutbox(key);
-          continue;
-        }
-        console.warn('[hub] unreachable, play continues', info.code, info.message);
-        this.reach = 'offline';
-        this.inSession = hasSession();
-        break;
-      }
+    try {
+      this.profile = await this.sdk.init(GAME_ID);
+      this._noteServerDay(this.profile);
+      this.reach = 'ready';
+      this.inSession = hasSession();
+    } catch (err) {
+      const info = errorInfo(err);
+      console.warn('[hub] unreachable, play continues', info.code, info.message);
     }
     if (this.reach !== 'ready') {
       this.reach = 'offline';
@@ -1043,13 +955,27 @@ class HubBridge {
     return Math.max(0, Math.floor(this.serverBalance));
   }
 
+  /** How an exchange went. */
+  _exchangeWent(status) {
+    this.status = status;
+    this._late = !!this.sessionOver();
+  }
+
+  // Once the session is over, that is why nothing can be exchanged, and how an exchange before it went is old
+  // news. One that was answered only after the end is not, and NOT_EXCHANGED names the end itself.
+  _statusLine(over) {
+    if (this.keyWarning) return this.keyWarning;
+    if (!over?.text || this.status === NOT_EXCHANGED) return this.status;
+    return this._late && this.status ? `${this.status.replace(/\.$/, '')}. ${over.text}` : over.text;
+  }
+
   view() {
-    const pending = pendingExchange();
+    const pending = pendingExchange(), over = this.sessionOver();
     return {
       pending,
-      status: pending ? 'Exchange pending' : this.keyWarning || this.status,
+      status: pending ? 'Exchange pending' : this._statusLine(over),
       verseCapLeft: this.verseCapLeft,
-      reach: this.reach,
+      reach: over && this.reach === 'ready' ? 'ended' : this.reach,
       inSession: this.inSession,
     };
   }
@@ -1097,7 +1023,7 @@ class HubBridge {
     if (attempt.settled) return;
     const existing = readStore().earns[attemptId];
     if (existing?.dropped) {
-      // The earn was refused. Park the haul before settling, or the tickets are lost.
+      // Refused for good. What was never sent is parked before settling, or the tickets are lost.
       await this._addCarry(Math.max(0, earned - paidTickets(existing.credited)), attemptId);
       return;
     }
@@ -1151,7 +1077,7 @@ class HubBridge {
     if (!carry || !(carry.amount > 0)) return;
     const prior = readStore().earns[carry.key];
     if (prior?.dropped) {
-      // That key can never be earned again. The amount stays, under a new key.
+      // That key can never be earned again. What it has not used up stays, under a new key.
       await this._replaceCarry(carry.key, carry.day);
       carry = readStore().carry;
       if (!carry || !(carry.amount > 0)) return;
@@ -1159,21 +1085,10 @@ class HubBridge {
     const fromKey = carry.key;
     const day = carry.day;
     const { accepted, code } = await this._bankAmount(fromKey, carry.amount);
-    // Session cap rejected this carry before any chunk was paid. Keep the amount
-    // locally. The refused key is dropped so the next try is a new earn, in
-    // chunks of at most LEVEL_END_MAX_AMOUNT, not a retry of the refused body
-    // and not a sum with a level clear. A cap after an earlier chunk was paid
-    // falls through: accepted is only the paid chunks, and the tail is re-keyed.
-    if (code === 'session_ticket_cap' && !(accepted > 0)) {
-      const row = readStore().earns[fromKey];
-      if (row && !row.dropped) {
-        await this._dropKey(fromKey);
-        await forgetEarnOutbox(fromKey, row.amount, row.chunkSize);
-        await this._replaceCarry(fromKey, day);
-      }
-      return;
-    }
-    if (accepted <= 0 && code && isTerminal(code)) {
+    // A cap is full. The carry stays as it is, under its key: some of it may have been sent before, with
+    // an answer that got lost or a row the SDK still holds. A new key here paid the same Tickets twice.
+    if (isCap(code)) return;
+    if (readStore().earns[fromKey]?.dropped) {
       console.warn('[hub] carry dropped', code, fromKey);
       await this._clearCarry(fromKey);
       return;
@@ -1304,6 +1219,7 @@ class HubBridge {
         : 'Open this game from the hub to exchange.';
       return this.view();
     }
+    if (this.sessionOver()) return this.view(); // the hub would refuse it: do not even write it down
     const whole = Math.floor(Number(tickets));
     if (!(whole > 0)) return this.view();
     const slot = { id: uuidv7(), tickets: whole, acked: false, dropped: false };
@@ -1323,7 +1239,7 @@ class HubBridge {
       }
       return this.view();
     }
-    await this._sendExchange(disk);
+    await this._sendExchange(disk, { first: true });
     return this.view();
   }
 
@@ -1349,6 +1265,20 @@ class HubBridge {
     }
   }
 
+  /** Leaves for the hub's sign-in page, which brings the player back to this address. False when that failed. */
+  signIn() {
+    this._signingIn = true;
+    try {
+      this.sdk.signIn(GAME_ID);
+      return true;
+    } catch (err) {
+      console.warn('[hub] sign-in failed', errorInfo(err).message);
+      return false;
+    } finally {
+      this._signingIn = false;
+    }
+  }
+
   async flush() {
     this._flushing = true;
     try {
@@ -1364,7 +1294,7 @@ class HubBridge {
       // `parked` is the part already handed to the carry or its queue.
       if (rec.halted) {
         if (!isCarryEarn(id)) await this._parkOnce(id, rec.amount);
-        continue;
+        if (!waitsForRoom(rec)) continue;
       }
       if (rec.acked) continue;
       const sent = await this._sendEarn(id);
@@ -1373,7 +1303,7 @@ class HubBridge {
         if (!isCarryEarn(id)) await this._parkOnce(id, row.amount);
         continue;
       }
-      const accepted = sent.ok || sent.queued ? (sent.accepted ?? rec.amount) : 0;
+      const accepted = sent.accepted ?? 0;
       // A carry earn is already the carry. Do not add its unsent amount on again.
       if (accepted < rec.amount && !isCarryEarn(id)) await this._addCarry(rec.amount - accepted, id);
     }
@@ -1410,21 +1340,24 @@ class HubBridge {
       await this._syncTicketAccount(undefined, { applyBalance: false });
     }
     const allowance = this._knownAllowance();
-    if (allowance === 0) return { accepted: 0, code: 'session_ticket_cap' };
+    // A row that exists may have been sent, so it is sent again whatever the cap says: the hub looks the
+    // key up first, and an earn whose answer got lost is answered now.
+    const open = readStore().earns[key];
+    if (!open && allowance === 0) return { accepted: 0, code: 'session_ticket_cap' };
     // The per-call ceiling is applied in _sendEarn. Carries up to CARRY_MAX and
     // any planned earn above LEVEL_END_MAX_AMOUNT go out as chunks of that size.
-    const planned = Math.min(earned, allowance ?? earned);
+    const planned = open ? open.amount : Math.min(earned, allowance ?? earned);
     if (!(planned > 0)) return { accepted: 0 };
     const committed = await this._commitEarn(key, planned);
     if (!committed) return { accepted: 0, code: 'persist' };
     if (committed.dropped) return { accepted: 0, code: 'dropped' };
-    if (committed.halted) return { accepted: committed.credited || 0, halted: true };
+    if (committed.halted) return { accepted: keptUnderKey(committed), halted: true };
     if (committed.acked) return { accepted: committed.amount };
     if (this.reach !== 'ready' || !this.inSession) return { accepted: committed.amount, queued: true };
     const sent = await this._sendEarn(key);
     if (sent.halted) return { accepted: sent.accepted ?? 0, halted: true, code: sent.code };
     if (sent.ok || sent.queued) return { accepted: sent.accepted ?? committed.amount, queued: !!sent.queued, code: sent.code };
-    return { accepted: 0, code: sent.code };
+    return { accepted: sent.accepted ?? 0, code: sent.code };
   }
 
   _carryStamp() {
@@ -1459,7 +1392,7 @@ class HubBridge {
       if (parking) {
         const row = s.earns[settleAttemptId];
         if (!row || row.dropped) return s;
-        const owed = Math.max(0, Math.floor(Number(parkEarned)) - paidTickets(row.credited));
+        const owed = Math.max(0, Math.floor(Number(parkEarned)) - keptUnderKey(row));
         const delta = owed - paidTickets(row.parked);
         if (delta > 0) {
           add = delta;
@@ -1523,6 +1456,10 @@ class HubBridge {
         s.carryClearedKey = s.carry.key;
         s.carry = null;
       }
+      // Refused Tickets wait as long as a carry does, no longer.
+      for (const row of Object.values(s.earns)) {
+        if (waitsForRoom(row) && row.day && row.day !== today) { row.dropped = true; row.acked = true; }
+      }
       return s;
     });
   }
@@ -1543,9 +1480,9 @@ class HubBridge {
     return writeMerged((s) => {
       if (!fromKey || s.carry?.key !== fromKey) return s;
       const row = s.earns[fromKey];
-      let paid = paidTickets(row?.credited);
+      let paid = row?.dropped ? paidTickets(row.credited) : keptUnderKey(row);
       // An open earn is still going to send its whole body. A halted or dropped
-      // earn will not, so only its credited part counts as paid.
+      // earn will not, so only the part it keeps counts.
       if (row && !row.dropped && !row.halted) paid = Math.max(paid, paidTickets(row.amount));
       const next = Math.min(CARRY_MAX, s.carry.amount - paid);
       if (!(next > 0)) return s;
@@ -1599,6 +1536,10 @@ class HubBridge {
         const next = paidTickets(patch.parked);
         if (next > 0) cur.parked = Math.max(paidTickets(cur.parked), next);
       }
+      if (patch.refused != null) {
+        cur.refused = Math.min(cur.amount, Math.max(paidTickets(cur.refused), paidTickets(patch.refused)));
+        if (!cur.day) cur.day = this._carryStamp();
+      }
       if (patch.halted) cur.halted = true;
       if (patch.acked && !cur.halted) cur.acked = true;
       return s;
@@ -1634,10 +1575,15 @@ class HubBridge {
     const rec = readStore().earns[id];
     if (!rec || !(rec.amount > 0)) return { ok: false, accepted: 0 };
     if (rec.acked && !rec.dropped) return { ok: true, accepted: rec.amount };
-    if (rec.halted) return { ok: false, accepted: rec.credited || 0, halted: true };
+    const waits = waitsForRoom(rec);
+    if (rec.halted && !waits) return { ok: false, accepted: keptUnderKey(rec), halted: true };
     if (rec.dropped || this.reach !== 'ready' || !this.inSession) return { queued: !rec.dropped, accepted: rec.dropped ? 0 : rec.amount };
-    const chunks = earnChunks(rec.amount, rec.chunkSize);
     let credited = Math.min(rec.amount, paidTickets(rec.credited));
+    const allowance = this._knownAllowance();
+    if (waits && allowance != null && allowance < rec.refused - credited) {
+      return { ok: false, accepted: keptUnderKey(rec), halted: !!rec.halted, code: 'session_ticket_cap' };
+    }
+    const chunks = earnChunks(rec.amount, rec.chunkSize);
     // Each chunk's earnTickets result updates the wallet and caps; tickets.balance is read once,
     // after the last chunk this call sent (it was one RPC per chunk: 20 for a 200-Ticket clear).
     let lastPaid = null, res = null;
@@ -1650,14 +1596,18 @@ class HubBridge {
       return res;
     } finally {
       // After a cap refusal _noteCap holds the newer caps: the last paid result would undo them.
-      const capped = typeof res?.code === 'string' && res.code.endsWith('_cap');
+      const capped = isCap(res?.code);
       if (lastPaid && !capped) await this._syncTicketAccount(lastPaid, { applyBalance });
     }
   }
 
   async _sendEarnChunks(id, rec, chunks, credited, paid, applyBalance = true) {
+    // The Tickets behind a halted row's refused chunk have moved to the carry.
+    const last = rec.halted ? paidTickets(rec.refused) : rec.amount;
     for (const chunk of chunks) {
-      if (credited >= chunk.offset + chunk.amount) continue;
+      const end = chunk.offset + chunk.amount;
+      if (credited >= end) continue;
+      if (chunk.offset >= last) break;
       const key = chunkKey(id, chunk.index, chunks.length);
       try {
         const result = await this.sdk.earnTickets(chunk.amount, EARN_REASON, key);
@@ -1668,7 +1618,7 @@ class HubBridge {
         }
         // Boundary, not +=, so an idempotent replay of this same chunk cannot
         // count the tickets twice. A retry that lost `credited` resends `key`.
-        credited = chunk.offset + chunk.amount;
+        credited = end;
         await this._markEarn(id, { credited });
         paid(result);
         const account = await this._syncTicketAccount(result, { query: false, applyBalance });
@@ -1677,29 +1627,32 @@ class HubBridge {
         if (!account.capsFromHook && !capsInPayload) this._spendAllowance(chunk.amount);
       } catch (err) {
         const info = errorInfo(err);
-        const cap = typeof info.code === 'string' && info.code.endsWith('_cap');
-        if (cap) await this._noteCap(err, info);
-        if (cap || isTerminal(info.code)) {
+        if (isCap(info.code)) {
+          await this._noteCap(err, info);
+          // Stop here, with this chunk under its key. A carry stays whole and goes on from this chunk;
+          // a level clear hands what it has not sent yet to the carry, which has a limit and a day.
+          const halted = !isCarryEarn(id);
+          await this._markEarn(id, { credited, refused: end, halted });
+          return { ok: false, accepted: end, halted, code: info.code };
+        }
+        if (isTerminal(info.code)) {
+          // This key is used up. `idempotency_mismatch` says it was paid, with another amount, and the
+          // other codes refuse the same Tickets under any key. Only an amount that is too large may try
+          // again in smaller parts.
+          const used = info.code === 'amount_over_rule' ? credited : end;
           if (credited > 0) {
-            // Stop the sequence. Later chunks are not sent. The refused chunk's
-            // outbox row is dropped so init will not replay it under this key;
-            // the caller carries that tail (and anything after it) instead.
-            await forgetOutbox(key);
-            await this._markEarn(id, { credited, halted: true });
-            return { ok: false, accepted: credited, halted: true, code: info.code };
+            // Later chunks are not sent. The caller carries them.
+            await this._markEarn(id, { credited: used, halted: true });
+            return { ok: false, accepted: used, halted: true, code: info.code };
           }
-          // The session cap rejected this carry outright. Leave the row unacked
-          // so a later session can earn the same local amount. Do not drop it.
-          if (cap && info.code === 'session_ticket_cap' && isCarryEarn(id)) {
-            return { ok: false, accepted: 0, code: info.code };
-          }
-          await this._failWrite(err, id);
-          return { ok: false, accepted: 0, code: info.code };
+          await this._failWrite(err, id, used);
+          return { ok: false, accepted: used, code: info.code };
         }
         console.warn('[hub] write not acked', info.code, key, info.message);
         return { queued: true, accepted: rec.amount, code: info.code };
       }
     }
+    if (rec.halted) return { ok: false, accepted: last, halted: true };
     await this._markEarn(id, { credited: rec.amount, acked: true });
     return { ok: true, accepted: rec.amount };
   }
@@ -1722,7 +1675,12 @@ class HubBridge {
     }
   }
 
-  async _sendExchange(slot) {
+  /**
+   * Sends the exchange that is stored. The Verse are bought only while the player is there to see it, so
+   * the slot stays only when an answer is missing: then the hub may have done it, and the same key asks.
+   * `first`: this key has not been sent before.
+   */
+  async _sendExchange(slot, { first = false } = {}) {
     const current = readStore().exchange;
     if (!current || current.id !== slot.id || current.acked || current.dropped) return;
     if (this.reach !== 'ready' || !this.inSession) return;
@@ -1730,6 +1688,7 @@ class HubBridge {
       const result = await this.sdk.exchange(current.tickets, current.id);
       this._noteVerseCap(result);
       const norm = normalizeExchange(result, current.tickets);
+      if (norm.receiptId === 'noop' && first) await this._forgetExchange(current.id); // no session: nothing was sent
       if (!norm.receiptId || norm.receiptId === 'noop') return;
       if (!hasSession()) return;
       await this._applyReceipt(current.id, norm);
@@ -1737,12 +1696,22 @@ class HubBridge {
     } catch (err) {
       // SDK 0.12.0 keeps the server's error fields in `details` (a Verse cap refusal names verseCapLeft).
       if (err?.details) this._noteVerseCap(err.details);
+      // 0.17.0 says whether it still holds the exchange. Then it may send it again, whatever this refusal was:
+      // the key stays, and no other amount goes out. If not, the session was over and nothing is left to answer.
+      if (err?.details?.queued === true) return;
+      if (err?.details?.queued === false) return this._forgetExchange(current.id);
+      if (EXCHANGE_REFUSED.has(err?.code)) return this._forgetExchange(current.id, 'Exchange failed.');
       const dropped = await this._failWrite(err, current.id);
       if (dropped && pendingExchange()?.id !== current.id) {
         const info = errorInfo(err);
-        this.status = info.code.endsWith('_cap') ? 'Daily Verse cap reached.' : 'Exchange failed.';
+        this._exchangeWent(info.code.endsWith('_cap') ? 'Daily Verse cap reached.' : 'Exchange failed.');
       }
     }
+  }
+
+  async _forgetExchange(id, status = NOT_EXCHANGED) {
+    await this._dropKey(id);
+    if (pendingExchange()?.id !== id) this._exchangeWent(status);
   }
 
   async _applyReceipt(slotId, norm) {
@@ -1770,7 +1739,7 @@ class HubBridge {
       save.write();
       this._notifyBalance();
     }
-    this.status = Number.isFinite(norm.verseCredited) ? `Verse +${norm.verseCredited}` : 'Exchanged';
+    this._exchangeWent(Number.isFinite(norm.verseCredited) ? `Verse +${norm.verseCredited}` : 'Exchanged');
   }
 
   _noteVerseCap(result) {
@@ -1778,24 +1747,25 @@ class HubBridge {
     if (norm.verseCapLeft != null) this.verseCapLeft = norm.verseCapLeft;
   }
 
-  async _failWrite(err, key) {
+  // `used`: how many of an earn's Tickets this key has used up. They never get another key.
+  async _failWrite(err, key, used = 0) {
     const info = errorInfo(err);
     if (!isTerminal(info.code)) {
       console.warn('[hub] write not acked', info.code, key, info.message);
       return false;
     }
     console.warn('[hub] acking and dropping write', info.code, key, info.message);
-    const base = earnBaseId(key);
-    const row = readStore().earns[base] || readStore().earns[key];
-    await this._dropKey(key);
-    if (base !== key) await this._dropKey(base);
-    await forgetEarnOutbox(base || key, row?.amount || 0, row?.chunkSize);
+    await this._dropKey(key, used);
     return true;
   }
 
-  _dropKey(key) {
+  _dropKey(key, used = 0) {
     return writeMerged((s) => {
-      if (s.earns[key]) s.earns[key] = { ...s.earns[key], dropped: true, acked: true };
+      const row = s.earns[key];
+      if (row) {
+        s.earns[key] = { ...row, dropped: true, acked: true };
+        if (used > 0) s.earns[key].credited = Math.max(paidTickets(row.credited), used);
+      }
       for (const rec of Object.values(s.relics)) {
         if (rec && rec.key === key) { rec.dropped = true; rec.acked = true; }
       }

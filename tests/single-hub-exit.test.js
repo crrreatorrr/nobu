@@ -8,7 +8,8 @@ import { resetHub, resetWorld, SESSION_KEY } from './helpers.js';
 // The vendored SDK itself (its browser navigation included), with its own offline hub.
 vi.mock('@metaverse/hub-sdk', async () => {
   const real = await import('../vendor/hub-sdk/dist/index.js');
-  return { ...real, createHubSdk: (env) => real.createHubSdk({ ...env, useMock: true }) };
+  const { later } = await import('./sdkLater.js');
+  return { ...later, ...real, createHubSdk: (env) => real.createHubSdk({ ...env, useMock: true }) };
 });
 
 const HUB = 'http://localhost:3000/hub/#from=nobu';

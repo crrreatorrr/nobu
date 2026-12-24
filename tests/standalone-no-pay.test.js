@@ -40,7 +40,7 @@ describe('standalone clears do not pay hub Tickets', () => {
     await hub.init();
     sdk.earnError = hubError('session_ticket_cap', 'cap');
     const attempt = await hub.beginAttempt(1);
-    await hub.bank(attempt.id, 30, attempt.ok);
+    await hub.bank(attempt.id, 50, attempt.ok); // 20 were sent and wait under their key, 30 are the carry
     sdk.earnError = null;
     const carry = readHubStore().carry;
     expect(carry).toMatchObject({ amount: 30 });
