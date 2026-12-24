@@ -295,8 +295,8 @@ holds that time or a better one.
 The map can show Classic records and a total of all six current trial bests once each exists.
 
 Each variant also has a **course number** (`COURSE` in `src/config/trialLayouts.js`), which goes up when a change
-to its level can change a time. The variant, its board and its records stay as they are. Nothing uses the number
-yet: it is there so that a later race against another player's ghost can tell whether both ran the same route.
+to its level can change a time. The variant, its board and its records stay as they are. The number tells whether
+another player's ghost ran the same route: a rival with another number is not shown.
 `tests/trial-course.test.js` pins a hash of each level (the ground, the walls, the finish and whatever moves,
 throws, pushes or chases, but not art or sound) and says what to do when one changes.
 
@@ -314,6 +314,34 @@ it on later shows one at once.
 - It keeps its own best time. A record set before this feature, or on another device, has no ghost until a run is
   finished here, and that first run is kept even if it is slower than the record.
 - It fades out close to Nobu and to the camera, so it never covers the way ahead.
+- A rival's run can take its place (`rivals` in `src/game/ghost.js`), for this visit only. One that cannot be read or
+  ran another course gives way to the own best, which a rival never changes.
+
+### Racing other players' ghosts
+
+On a visit from a hub that keeps ghosts (feature `ghosts.v1`, hub SDK 0.17.0), **Race against** stands under "Time
+trial" on the page of a trail. It lists the ghosts of friends and of the best on the board. The rival's name and time
+are in the banner at the start, and the results say who was faster. Ghosts give nothing: no Tickets, tags or records.
+
+- The start never waits for the hub. While the rival's run is not here, or cannot be read, the trial shows the own
+  best run, or no ghost where this device has none, and the row says which.
+- An answer of the hub that comes while a page is open leaves the list where the player has scrolled it. For a moment
+  after it a tap counts only for the row that was in its place before.
+- The own ghost goes to the hub after the score has its answer, and only if it is faster than the one there. A God Mode
+  run and a guest's run are never sent. A ghost that is not taken is not queued: a later fast run sends its own.
+- With the ghost switched off none is sent, only the time. One that the hub has already stays there. Where the hub
+  takes ghosts, the setting and the page say that the best run goes there with the player's name.
+- A new list comes when the page opens and when a trial against a rival starts. If the chosen rival is not in it, the
+  hub is asked for his ghost once more. If there is none (he may have blocked the player or been blocked), he is off
+  the page and the own best run is back, without a message. If he has only fallen out of the best, he stays chosen.
+- Nothing is drawn behind the feedback window. What came meanwhile is shown once it is closed.
+- The choice and the lists belong to this visit of this player. They are not saved, and go when the session ends.
+- Level 2 has no rivals, because its loose stones lie differently on every visit. Boss arenas have no ghosts at all.
+- Without such a hub, or with the ghost switched off, there is no row, and the game is as it was.
+
+The code is `src/hub/ghostRaces.js` (what is asked, chosen and sent) and `src/game/rivalMenu.js` (the row, the page
+and the words). `tests/ghostsHub.js` is a pretend hub that answers as `tests/ghosts-contract.json` says, which are the
+samples of the hub's contract for this game.
 
 ## Saves and New Game
 
@@ -457,6 +485,7 @@ src/
   art/procedural.js    code-drawn textures for the bonus stages and the newer tutorial icons
   gear/                hub Relic items: catalog, ownership (from hub init), local loadout
   hub/                 hubBridge.js (SDK wrapper, Ticket outbox), scoreQueue.js (offline trial score queue),
+                       ghostRaces.js (rivals for time trials; its page is game/rivalMenu.js),
                        feedback.js (adapter for the hub SDK's feedback window: N twice), account.js (signing in,
                        the Kennel Pup); its pages are game/accountPages.js
   config/              tickets.js (Ticket tuning), trials.js (trial board, bounds, medal targets)
