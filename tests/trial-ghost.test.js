@@ -315,9 +315,9 @@ describe('playback', () => {
 describe('a rival', () => {
   const course = courseNumber('4');
   const rival = (secs) => encodeGhost(record({ secs }).run);
-  /** Level 4's trial without the level, with an own best of 40 s: `finish` ends it after `secs`. */
-  function trial() {
-    localStorage.setItem(key, rival(40));
+  /** Level 4's trial without the level, with an own best of `best` s, 0 for none: `finish` ends it after `secs`. */
+  function trial(best = 40) {
+    if (best) localStorage.setItem(key, rival(best));
     const player = nobu(), session = { level: 4, trialT: 0, deaths: 0, godUsed: false, game: { player } };
     const ghost = new TrialGhost(session, new GhostStore());
     session._ghost = (method, value) => ghost[method](value);
@@ -339,6 +339,25 @@ describe('a rival', () => {
     const { run } = trial().finish(35); // slower than the rival, faster than the own best
     expect(stored()).toBe(encodeGhost(run));
     expect(decodeGhost(stored(), '4').ms).toBe(35000);
+  });
+
+  it('is shown also when he is slower than the own best', () => {
+    rivals.set('4', { text: rival(50), course });
+    const slow = trial(), own = stored();
+    expect(slow.shown).toBe(50000);
+    expect(slow.finish(45).race).toEqual({ winner: 'player', byMs: 5000 });
+    expect(stored()).toBe(own); // he was beaten, the own best was not
+  });
+
+  it('is shown also when there is no own best, and the run becomes the first one', () => {
+    rivals.set('4', { text: rival(30), course });
+    const first = trial(0);
+    expect(stored()).toBe(null);
+    expect(first.shown).toBe(30000);
+    const { run, race } = first.finish(35);
+    expect(race).toEqual({ winner: 'rival', byMs: 5000 });
+    expect(run.ms).toBe(35000);
+    expect(stored()).toBe(encodeGhost(run));
   });
 
   it.each([

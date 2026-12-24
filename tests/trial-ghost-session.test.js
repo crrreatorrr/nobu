@@ -293,7 +293,7 @@ describe('what the ghost is', () => {
 
   it('is the chosen rival when there is one, and the setting hides him too', () => {
     storeBest();
-    chooseRival(runText(50000, -18));
+    chooseRival(runText(70000, -18)); // slower than the own best, and shown all the same
     const f = trial();
     step(f, 1);
     expect(f.root().visible).toBe(true);
