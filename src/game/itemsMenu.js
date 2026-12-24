@@ -40,10 +40,6 @@ const SETTLE_MS = 350;
 const row = (id, label, run, extra = {}) => ({ id, label, run, ...extra });
 const said = ([label, detail]) => row('status', label, null, { locked: true, detail });
 
-// Signing in comes with the hub account (accountPages.js). Without it, or while it leads nowhere, the hub is
-// the only way in.
-const canSignIn = (g) => g.canSignIn?.() === true;
-
 /** The row of the Island map, or none where the hub has no items at all. */
 export function itemsRow(g) {
   return items.offered ? [row('items', T.title, () => openItems(g))] : [];
@@ -58,7 +54,7 @@ function openItems(g) {
 
 export function itemsPage(g, back) {
   const page = g.trail, listed = items.inventory ? items.listed() : null, rows = [];
-  const signIn = !items.live && canSignIn(g), ended = signIn ? T.endedSignIn : T.refused.no_session;
+  const signIn = !items.live && g.canSignIn(), ended = signIn ? T.endedSignIn : T.refused.no_session;
   if (!listed) page.waited = true;
   // The list has just come under the player's finger: a tap on its way to Back must not put something on.
   else if (page.waited && !page.since) page.since = performance.now();

@@ -1,15 +1,9 @@
-// The shared items against the hub SDK's own pretend hub, which comes with SDK 0.17.0. While an older SDK is
-// vendored these tests skip themselves; they start by themselves once vendor/ has it. Until then a preview
-// can be tried with HUB_SDK_NEXT=<folder of its dist> (vitest must be allowed to read it: server.fs). The same rules on this repo's own pretend hub, with
-// any SDK: tests/shared-items.test.js.
-import { existsSync } from 'node:fs';
-import path from 'node:path';
+// The shared items against the hub SDK's own pretend hub. See hubNextSdk.js for when these tests run. The same
+// rules on this repo's own pretend hub, with any SDK: tests/shared-items.test.js.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MARINA_ANCHOR, OWN_REWARD, RACING_STRIPES, SPEED_TRAIL, SharedItems, usableHere } from '../src/hub/sharedItems.js';
+import { next as sdk } from './hubNextSdk.js';
 
-const folder = [path.resolve('vendor/hub-sdk/dist'), process.env.HUB_SDK_NEXT].find((dir) => dir && existsSync(path.join(dir, 'mock/hub.js')));
-const load = (file) => import(/* @vite-ignore */ `/@fs${path.join(folder, file)}`);
-const sdk = folder ? { ...await load('index.js'), ...await load('entry/mock.js') } : null;
 const OWNED = [MARINA_ANCHOR, SPEED_TRAIL, RACING_STRIPES, OWN_REWARD, 'fighter_duelist_title'];
 
 /** NOBU opened from this hub, as src/hub/hubBridge.js has it after init. */

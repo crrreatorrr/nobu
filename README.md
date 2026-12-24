@@ -422,8 +422,8 @@ tick the same as without (`tests/shared-same-run.test.js`). What is worn comes w
 start, so a level never waits for the list; a list that did not load says so and is never shown as empty.
 
 Rows that cannot be chosen (locked, titles, or all of them once the visit has ended) still take the focus, so
-that keys and pads can scroll the whole list. Without a hub visit the page says how to come in. It also offers
-to sign in as soon as the game can do that (`canSignIn()` and `leaveToSignIn()`, which come with the hub account).
+that keys and pads can scroll the whole list. Without a hub visit, or once it has ended, the page says how to
+come in, and offers **Sign in** where the title does ([Hub account](#hub-account)).
 
 The code is `src/hub/sharedItems.js` (what is worn, owned and listed), `src/game/itemsMenu.js` (the page),
 `src/player/sharedLook.js` and `src/player/marinaAnchor.js`. All three looks are drawn in code until there is
