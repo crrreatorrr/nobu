@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { expect, test, vi } from 'vitest';
 import { COURSE, courseNumber } from '../src/config/trialLayouts.js';
 import { TRIAL_LEVELS, trialVariant } from '../src/config/trials.js';
+import { L1_COCONUT } from '../src/levels/data/l1-layout2.js';
 
 vi.mock('../src/art/assets.js', () => ({ Assets: { has: () => false, model: () => null, animate: () => null, aspect: () => 1, tex: () => new THREE.Texture(), tiled: () => new THREE.Texture(), url: () => '' } }));
 const gradient = { addColorStop() {} };
@@ -22,11 +23,11 @@ const random = vi.spyOn(Math, 'random');
 
 // What each course number stands for. Raise a number only when the route changed; pin the hash after every change.
 const PINNED = {
-  '1v2': { course: 1, hash: 'fe21ea6cac9aa27b' },
+  '1v2': { course: 1, hash: '388fe8af9c18d2d2' },
   '2v2': { course: 1, hash: '86da26ec283c0774' },
   '3v2': { course: 1, hash: '644ac58a523b5191' },
   4: { course: 1, hash: '521a0b5047d09f35' },
-  6: { course: 1, hash: 'b4bf29b31804e635' },
+  6: { course: 1, hash: '83059c0a8f937fec' },
   5: { course: 1, hash: 'c02e2dffa6141562' },
 };
 
@@ -41,7 +42,7 @@ const VALUES = ['A', 'B', 'airJumps', 'ambush', 'amp', 'arrow', 'at', 'axis', 'b
   'entryD', 'every', 'exit', 'exitD', 'exitPos', 'falls', 'float', 'group', 'h', 'height', 'home', 'hop', 'hopEvery', 'hover', 'kill',
   'kind', 'lanes', 'len', 'lift', 'max', 'maxHits', 'maxPump', 'min', 'n', 'off', 'on', 'openDuration', 'opts', 'oy', 'period',
   'phase', 'plateD', 'platforms', 'power', 'pull', 'push', 'r', 'radius', 'range', 'rate', 'secs', 'side', 'sign', 'size',
-  'skip', 'slippery', 'speed', 'speed0', 'startPos', 'step', 'still', 'supports', 'target', 'tell', 'top', 'trigger', 'triggerOnAnyTile',
+  'skip', 'slippery', 'speed', 'speed0', 'startPos', 'steer', 'step', 'still', 'supports', 'target', 'tell', 'top', 'trigger', 'triggerOnAnyTile',
   'u', 'u0', 'u1', 'until', 'variant', 'w', 'width', 'x', 'y', 'y0', 'y1', 'yaw', 'z'];
 
 // Whole thousandths. Computers may differ in the last digit of a sine; the odd offset keeps the round numbers
@@ -78,6 +79,10 @@ function facts({ g, stage, info }) {
   add('floor', track.spans); add('water', track.waters); add('warp', track.secrets);
   add('raft', stage.raftSpans); add('solid', stage.world.all);
   for (const e of stage.entities) if (e.box || e.solid || NO_BOX.has(e.constructor.name)) add(e.constructor.name, [e]);
+  // Two things keep a number that counts where VALUES cannot see it. A flipping plank has its phase only in its
+  // clock (which is a random number on many other things), and the giant coconut reads its head start on the way.
+  for (const e of stage.entities) if (e.constructor.name === 'FlipPlank') lines.push(`phase ${text(e.home)} ${text(e.t)}`);
+  if (stage.l1CoconutChase) lines.push(`coconut ${text([L1_COCONUT.checkpoint, L1_COCONUT.delay])}`);
   for (const { group } of stage.marketClock?.platforms || []) lines.push(`beat ${group} ${MARKET_PATTERNS[group]}`);
   // The finish is where the track ends the run. Tutorial cards on the track are not part of the course.
   let finished = 0;
@@ -114,7 +119,8 @@ The level behind trial ${variant} has changed.
 - Did the route change (the ground, a wall, the start or the finish, a Freeze Pack, or anything that moves, throws,
   pushes, blocks or chases)? Then raise its number in COURSE in src/config/trialLayouts.js, and in PINNED in
   tests/trial-course.test.js.
-- Is the route the same (the code was only tidied up, or a collectible moved)? Then leave the number as it is.
+- Is the route the same (the code was only tidied up, a collectible moved, or a new trigger on the track only plays
+  a sound)? Then leave the number as it is.
 In both cases pin the new hash in PINNED: '${hash}'
 `).toBe(PINNED[variant]?.hash);
 });
