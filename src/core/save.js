@@ -15,9 +15,14 @@
 //   the server balance anyway (src/hub/hubBridge.js). Tabs share one copy: each adds only what it
 //   earned or spent itself (mergeLocal), so an idle tab never puts an old wallet back.
 //
-// The single save NOBU used before (SAVE_KEY) is only read now. Its progress stays with this
-// browser (readLegacy merges it into the device copy, never into an account), and its settings and
-// wallet seed SETTINGS_KEY and LOCAL_KEY the first time those are missing.
+// The single save NOBU used before (SAVE_KEY) is only read now. Its progress belongs to this
+// browser (readLegacy merges it into the device copy), and its settings and wallet seed
+// SETTINGS_KEY and LOCAL_KEY the first time those are missing.
+//
+// This browser's progress reaches an account in one way only: the player says yes to the question
+// in src/game/accountPages.js, once per account. progressImport below decides what goes along.
+// Nothing that is worth something (wallet, lives, gear, "already paid" marks, times that could be
+// posted) is ever moved, and the copy in this browser stays as it is.
 //
 // `save.data` is the game's working copy of all three, as before. The game changes it and calls
 // `save.write()`, which commits progress through the store's `update` (so a change can only keep or
@@ -424,6 +429,57 @@ function toCloud(p) {
 
 export const progressModel = { empty: () => normalizeProgress(null), normalize: normalizeProgress, merge: mergeProgress, toCloud };
 
+// ---------------------------------------------------------------- this browser's progress into an account
+
+/** Story marks nobody would call progress: they go along with an import, but are no reason to ask. */
+const SEEN_FIELDS = ['kennel', 'secretSeen', 'seenIntro', 'seenCh2', 'seenFinale', 'heardVoice', 'tutorials'];
+const worth = (p) => canonical(Object.fromEntries(Object.entries(p).filter(([k]) => !SEEN_FIELDS.includes(k))));
+const futureDogs = (p) => Object.keys(p.dogsFreed).filter((id) => !KNOWN_DOGS.includes(id));
+
+/**
+ * The account's trial rows with the device's times added. An account row carries the player and the
+ * details its time was posted with, so it stays unless the device was faster.
+ */
+function importTrials(account, merged) {
+  const out = { ...merged };
+  for (const [id, own] of Object.entries(account)) {
+    const row = merged[id];
+    if (row.ms !== own.ms || (own.godUsed && !row.godUsed)) continue; // faster, or the same time without God Mode
+    out[id] = trialMastery(trialVariant(id, own.layout ?? 1), { ...own, bestEligibleMs: minTime(own.bestEligibleMs, row.bestEligibleMs) });
+  }
+  return out;
+}
+
+export const progressImport = {
+  /**
+   * The account's progress with this browser's added, or null when that adds nothing. Both sides
+   * count for the account's current playthrough: mergeProgress alone would let a browser where NEW
+   * GAME was pressed more often replace the account's whole story.
+   */
+  from(device, account) {
+    const d = normalizeProgress(device);
+    d.playthrough = account.playthrough;
+    // A time without a player is never posted.
+    for (const set of [d.trials, d.trialsClassic]) for (const row of Object.values(set)) row.pid = null;
+    for (const [id, row] of Object.entries(d.gauntlets)) row.firstPaid = account.gauntlets[id]?.firstPaid === true;
+    // Only so many unknown dogs are kept: the account's come first.
+    const unknown = futureDogs(d);
+    if (new Set([...futureDogs(account), ...unknown]).size > FUTURE_DOGS_MAX) for (const id of unknown) delete d.dogsFreed[id];
+    const next = mergeProgress(account, d);
+    next.trials = importTrials(account.trials, next.trials);
+    next.trialsClassic = importTrials(account.trialsClassic, next.trialsClassic);
+    return worth(next) === worth(account) ? null : next;
+  },
+  /** What is in this browser, for the question. */
+  summary(device) {
+    const d = normalizeProgress(device);
+    const size = (map) => Object.keys(map).length;
+    return [[size(d.beaten), 'level'], [size(d.dogsFreed), 'dog'], [size(d.bones), 'Golden Bone'],
+      [new Set([...Object.keys(d.trials), ...Object.keys(d.trialsClassic)]).size, 'trial time']]
+      .filter(([n]) => n > 0).map(([n, what]) => `${n} ${what}${n === 1 ? '' : 's'}`);
+  },
+};
+
 // ---------------------------------------------------------------- storage
 
 // Looked up on each call, so a browser without storage (or a test's stub) is handled where used.
@@ -653,6 +709,7 @@ function openStore() {
     storage: browserStorage,
     // Progress from before the store belongs to this browser only.
     readLegacy: () => { const legacy = readLegacySave(); return legacy ? pickProgress(legacy) : null; },
+    import: progressImport,
     onError: (error) => console.warn('[save] progress could not sync with the hub', error),
   });
   currentOwner = ownerId(store.owner());
@@ -788,6 +845,11 @@ export const save = {
     if (typeof store.flushKeepalive !== 'function') return false;
     try { return store.flushKeepalive() === true; } catch (err) { console.warn('[save] keepalive flush failed', err); return false; }
   },
+  /**
+   * The question whether this browser's progress may go to the account (hub-sdk 0.17.0), or null when
+   * there is nothing to ask. `accept()` answers 'imported', 'pending' or 'failed'. Never throws.
+   */
+  async importOffer() { return typeof store.importOffer === 'function' ? store.importOffer() : null; },
   owner() { return store.owner(); },
   sync() { return store.sync(); },
   /** Another tab changed localStorage. */
