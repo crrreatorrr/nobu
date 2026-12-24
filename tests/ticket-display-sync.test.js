@@ -25,7 +25,7 @@ describe('wallet and hub balance', () => {
   it('a carry banked at level start leaves the in-level wallet alone', async () => {
     sdk.earnError = hubError('session_ticket_cap', 'cap');
     const first = await hub.beginAttempt(1);
-    await hub.bank(first.id, 15, first.ok);
+    await hub.bank(first.id, 35, first.ok); // 20 wait under their own key, 15 are the carry
     sdk.earnError = null;
     expect(readHubStore().carry).toMatchObject({ amount: 15 });
 
