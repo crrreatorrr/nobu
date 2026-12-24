@@ -19,6 +19,7 @@ import { FreezePack } from '../src/entities/secrets.js';
 import { TicketSystem } from '../src/entities/tickets.js';
 import { hub } from '../src/hub/hubBridge.js';
 import { ghostRaces } from '../src/hub/ghostRaces.js';
+import { goalLine } from '../src/game/rivalMenu.js';
 import { input } from '../src/core/input.js';
 import { save } from '../src/core/save.js';
 import { device } from '../src/core/device.js';
@@ -432,6 +433,15 @@ describe('a race through the hub', () => {
   it('says nothing about a rival while the ghost is switched off', async () => {
     await visit(); device.set('ghost', false);
     expect((await started()).words).toBe(plain);
+  });
+
+  it('names the rival at the goal also when the ghost was switched on only during the run', async () => {
+    await visit(); device.set('ghost', false);
+    const f = await started(); device.set('ghost', true);
+    expect(f.s.trialGhost.play.run.ms).toBe(25000);
+    f.s._finishTrial();
+    expect([f.s.race.winner, f.s.rival]).toEqual(['player', { name: NAME, ms: 25000 }]);
+    expect(goalLine(f.s.rival, f.s.race)).toContain(html(NAME));
   });
 
   it('comes out the same as a trial without one, and only then sends the own ghost', async () => {

@@ -23,6 +23,7 @@ import { ghostRaces } from '../src/hub/ghostRaces.js';
 import { hub } from '../src/hub/hubBridge.js';
 import { GhostsHub, enterGhosts } from './ghostsHub.js';
 import { rivals } from '../src/game/ghost.js';
+import { GHOST_PREFIX } from '../src/game/ghostStore.js';
 import samples from './ghosts-contract.json';
 
 let ui, canvas, now, g;
@@ -309,12 +310,12 @@ describe('Race against', () => {
     clock = performance.now(); vi.spyOn(performance, 'now').mockImplementation(() => clock);
     vi.spyOn(console, 'info').mockImplementation(() => {}); device.set('ghost', true); ghostRaces._calls = {}; ghostRaces.follow();
   });
-  afterEach(() => { hub._sdk = null; hub.reach = 'offline'; ghostRaces.follow(); device.set('ghost', true); });
+  afterEach(() => { hub._sdk = null; hub.reach = 'offline'; ghostRaces.follow(); ghostRaces.listeners.clear(); device.set('ghost', true); });
 
   it('has its row under the time trial, and only where a rival can be raced', () => {
     trail(); expect(ids()).toEqual(MAIN); // without a hub
     const main = ui.modal.innerHTML;
-    visit(PEOPLE, { old: true }); expect(ui.modal.innerHTML).toBe(main); // the vendored SDK
+    visit(PEOPLE, { old: true }); expect(ui.modal.innerHTML).toBe(main); // an SDK from before 0.17.0
     enterGhosts(new GhostsHub(PEOPLE)).features = false; trail(); expect(ui.modal.innerHTML).toBe(main);
     enterGhosts(new GhostsHub(PEOPLE)); hub.reach = 'pending'; trail(); expect(ui.modal.innerHTML).toBe(main);
     enterGhosts(new GhostsHub(PEOPLE)).end(); trail(); expect(ui.modal.innerHTML).toBe(main);
@@ -339,7 +340,7 @@ describe('Race against', () => {
     expect(ids()).toEqual(['own', 'ghost-cat', 'ghost-ann', 'ghost-bob', 'back']);
     expect([words('own'), words('ghost-cat'), words('ghost-bob')]).toEqual([
       [RIVAL_TEXT.own, 'Chosen', RIVAL_TEXT.noOwn], ['Cat', '0:30.00', RIVAL_TEXT.both], ['Bob', '0:26.02', RIVAL_TEXT.best]]);
-    press(rowOf('ghost-bob')); expect(words('ghost-bob')).toEqual(['Bob', '0:26.02 · Loading', RIVAL_TEXT.loading]);
+    press(rowOf('ghost-bob')); expect(words('ghost-bob')).toEqual(['Bob', '0:26.02 · Loading', RIVAL_TEXT.alone.loading]);
     await settled();
     expect(words('ghost-bob')).toEqual(['Bob', '0:26.02 · Chosen', RIVAL_TEXT.best]);
     expect(['own', 'ghost-bob', 'ghost-cat'].map((id) => rowOf(id).getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
@@ -364,12 +365,23 @@ describe('Race against', () => {
   });
 
   it('says that a rival did not load or cannot be shown, on both pages', async () => {
+    localStorage.setItem(GHOST_PREFIX + '4', RUN);
     const pretend = visit(); await open();
     pretend.trouble.push('offline'); tap(rowOf('ghost-bob')); await settled();
     expect(words('ghost-bob')).toEqual(['Bob', '0:26.02', RIVAL_TEXT.failed]);
     tap(rowOf('ghost-ann')); await settled(); expect(words('ghost-ann')).toEqual(['Ann', '0:31.00', RIVAL_TEXT.unreadable]); // no run in it
     tap(rowOf('back')); expect(words('rival')).toEqual([RIVAL_TEXT.row, 'Ann · 0:31.00', RIVAL_TEXT.unreadable]);
     expect(rivals.size).toBe(0);
+  });
+
+  it('promises the own best run only where this device has one', async () => {
+    const pretend = visit(), said = () => words('ghost-bob')[2]; await open();
+    let answer; pretend.gate = new Promise((done) => { answer = done; }); pretend.trouble.push('offline');
+    tap(rowOf('ghost-bob')); expect(said()).toBe(RIVAL_TEXT.alone.loading);
+    answer(); pretend.gate = null; await settled(); expect(said()).toBe(RIVAL_TEXT.alone.failed);
+    tap(rowOf('back')); expect(words('rival')[2]).toBe(RIVAL_TEXT.alone.failed);
+    localStorage.setItem(GHOST_PREFIX + '4', RUN); g.showTrail('modes'); expect(words('rival')[2]).toBe(RIVAL_TEXT.failed);
+    tap(rowOf('rival')); expect(said()).toBe(RIVAL_TEXT.failed);
   });
 
   it('keeps an empty list, one on its way and a failed one apart, and Try again keeps the focus', async () => {
@@ -400,13 +412,81 @@ describe('Race against', () => {
     } finally { delete Element.prototype.scrollIntoView; }
   });
 
-  it('a list that comes under the finger takes no tap meant for what was there', async () => {
-    const pretend = visit(); let answer; pretend.gate = new Promise((done) => { answer = done; });
-    tap(rowOf('rival')); const back = rowOf('back');
-    pointer('pointerdown', back); answer(); pretend.gate = null; await settled();
-    lift(back, { under: rowOf('ghost-cat') }); await settled();
-    expect(pretend.calls).toEqual(['ghosts.list']);
-    later(); tap(rowOf('ghost-cat')); await settled(); expect(rivals.size).toBe(1);
+  describe('with an answer that comes while the page is in use', () => {
+    // The rows stand one under the other in a page `view` high, and the small text makes a row higher. Back stays at its lower edge.
+    let view;
+    const box = (top, height) => ({ left: 0, right: 200, top, bottom: top + height });
+    const high = (row) => 50 + 15 * Math.ceil((row.querySelector('small')?.textContent.length ?? 0) / 14), leaf = () => $('.trail-leaf');
+    const place = (el) => {
+      if (el === leaf()) return box(0, view);
+      const rows = [...leaf().querySelectorAll('.trail-row')], top = rows.slice(0, rows.indexOf(el)).reduce((sum, r) => sum + high(r), 0) - leaf().scrollTop;
+      return box(el.dataset.action === 'back' ? Math.min(top, view - high(el)) : top, high(el));
+    };
+    const at = (y) => [...leaf().querySelectorAll('.trail-row')].findLast((r) => { const b = place(r); return y >= b.top && y < b.bottom; });
+    const top = (id) => place(rowOf(id)).top;
+    const MANY = { others: {}, ghosts: {} };
+    for (let i = 10; i < 30; i++) { MANY.others[`p${i}`] = { name: `P${i}`, friend: true }; MANY.ghosts[`p${i}`] = { 4: { time: 30000 + i * 1000, text: RUN } }; }
+    let answer;
+    const wait = (pretend) => { pretend.gate = new Promise((done) => { answer = () => { pretend.gate = null; done(); }; }); };
+
+    beforeEach(() => {
+      view = 300;
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () { return place(this); });
+      Element.prototype.scrollIntoView = function () {
+        const b = place(this), l = leaf();
+        if (b.top < 0) l.scrollTop += b.top; else if (b.bottom > view) l.scrollTop += b.bottom - view;
+      };
+    });
+    afterEach(() => { delete Element.prototype.scrollIntoView; });
+
+    it('takes no tap that was meant for what was there', async () => {
+      const pretend = visit(); wait(pretend); tap(rowOf('rival')); expect(ids()).toEqual(['own', 'status', 'back']);
+      const back = at(140); expect(back.dataset.action).toBe('back');
+      pointer('pointerdown', back, { x: 9, y: 140 }); answer(); await settled();
+      expect(at(140).dataset.action).toBe('ghost-cat'); lift(back, { under: at(140), x: 9, y: 140 }); await settled();
+      expect(at(200).dataset.action).toBe('ghost-ann'); lift(leaf(), { under: at(200), x: 9, y: 200 }); await settled(); // nothing was there
+      expect([pretend.calls, g.trail.page]).toEqual([['ghosts.list'], 'rivals']);
+      later(); lift(rowOf('ghost-cat'), { x: 9, y: 140 }); await settled(); expect(rivals.size).toBe(1);
+    });
+
+    it('starts no other mode when the row above has become lower', async () => {
+      view = 600; save.data.gauntlets = { g3: { found: true, polaroid: true } };
+      const pretend = visit(); await open(); wait(pretend); tap(rowOf('ghost-bob')); tap(rowOf('back'));
+      const y = place(rowOf('remix')).bottom - 5, before = at(y); expect(before.dataset.action).toBe('remix');
+      pointer('pointerdown', before, { x: 9, y }); answer(); await settled();
+      expect(words('rival')).toEqual([RIVAL_TEXT.row, 'Bob · 0:26.02']); expect([at(y).dataset.action, at(y).disabled]).toEqual(['gauntlet', false]);
+      lift(before, { under: at(y), x: 9, y }); expect(g.startLevel).not.toHaveBeenCalled(); expect(g.trail.page).toBe('modes');
+      const trial = top('trial') + 9; lift(rowOf('trial'), { x: 9, y: trial }); expect(g.startLevel).toHaveBeenCalledWith(4, { trial: true }); // it has not moved
+    });
+
+    it('takes a quick tap on a row that is where it was when the page changed', async () => {
+      view = 600; visit(); await open(); const y = top('back') + 5; tap(rowOf('ghost-bob'));
+      expect(top('back')).toBeGreaterThan(y); await settled(); expect(at(y).dataset.action).toBe('back');
+      lift(rowOf('back'), { x: 9, y }); expect(g.trail.page).toBe('modes');
+    });
+
+    it('leaves the list where a finger has scrolled it', async () => {
+      const pretend = visit(MANY); await open(); wait(pretend); tap(rowOf('ghost-p10'));
+      leaf().scrollTop = 700; const seen = at(120).dataset.action, y = top(seen);
+      expect(seen).not.toBe('ghost-p10');
+      answer(); await settled();
+      expect([words('ghost-p10')[1], at(120).dataset.action, top(seen)]).toEqual(['0:26.02 · Chosen', seen, y]);
+      // The same for a later list, in which a new friend stands above.
+      tap(rowOf('back')); later(20_000); pretend.others.new = { name: 'New', friend: true }; pretend.give('new', '4', { time: 29000, text: RUN });
+      wait(pretend); tap(rowOf('rival')); leaf().scrollTop = 700;
+      const other = at(120).dataset.action, there = top(other); answer(); await settled();
+      expect(ids()).toContain('ghost-new'); expect([at(120).dataset.action, top(other)]).toEqual([other, there]);
+    });
+
+    it('keeps the row that keys or a pad stand on in its place', async () => {
+      const pretend = visit(MANY); await open(); wait(pretend); for (let i = 0; i < 9; i++) key('down');
+      rowOf(focused()).scrollIntoView(); const id = focused(), y = top(id); expect(y).toBeGreaterThan(0);
+      later(20_000); pretend.others.new = { name: 'New', friend: true }; pretend.give('new', '4', { time: 29000, text: RUN });
+      ghostRaces.load('4'); answer(); await settled();
+      expect([ids().includes('ghost-new'), focused(), top(id)]).toEqual([true, id, y]);
+      key('confirm'); expect(ghostRaces.pick('4').userId).toBe(id.slice('ghost-'.length)); // at once
+      expect(words(id)[2]).toBe(RIVAL_TEXT.alone.loading); expect(place(rowOf(id)).bottom).toBeLessThanOrEqual(view);
+    });
   });
 
   it('forgets everything on the open page when the visit ends', async () => {

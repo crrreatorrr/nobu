@@ -45,7 +45,7 @@ import { bankAttempt, HUB_BOSSES, reportBossDefeat } from './hubRewards.js';
 import { COCONUT_CAP_PER_CLEAR, rawTicketsForWhole, wholeTicketsFromRaw } from '../config/tickets.js';
 import { TRIAL_TARGETS, trialMedal, fmtTime, trialLayout, trialVariant } from '../config/trials.js';
 import { TrialGhost } from './ghost.js';
-import { shownRival, startLine } from './rivalMenu.js';
+import { preparedRival, startLine } from './rivalMenu.js';
 import { ghostRaces } from '../hub/ghostRaces.js';
 
 // After a skipped death card, Jump and Bite presses are swallowed this long, so mashing through the card does not act.
@@ -342,7 +342,7 @@ export class Session {
     if (this.trial) {
       ghostRaces.follow(); // a rival chosen by the player before is not raced
       this._ghost('prepare');
-      this.rival = shownRival(this);
+      this.rival = preparedRival(this); // the ghost can be switched on during the run
     }
     ui.loadingProgress(0.8, 'Warming up...');
     await this._warmUp();
@@ -360,7 +360,7 @@ export class Session {
     if (this.trial) this._setupTrial();
     g.feedback?.breadcrumb('level_start', { level: String(this.level), mode: this.trial ? 'trial' : this.remix ? 'remix' : 'story' });
     if (!this.remix) {
-      g.ui.banner(this.def.name.toUpperCase(), this.trial ? `TIME TRIAL · break ice packs to freeze the clock${startLine(this.rival)}` : this.def.bonus ? 'BONUS STAGE' : `LEVEL ${this.level}`, 2.2);
+      g.ui.banner(this.def.name.toUpperCase(), this.trial ? `TIME TRIAL · break ice packs to freeze the clock${startLine(this.trialGhost?.on ? this.rival : null)}` : this.def.bonus ? 'BONUS STAGE' : `LEVEL ${this.level}`, 2.2);
       audio.play('stg_level_start'); // overlays the level track, which is never delayed (§6.3)
     }
     if (LEVEL_INTRO[this.level] && !this.trial && !this.remix) {

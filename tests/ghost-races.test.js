@@ -77,7 +77,7 @@ describe('where rivals are offered', () => {
 
   it.each([
     ['without a hub', () => {}],
-    ['with the vendored SDK', () => enter({}, { old: true })],
+    ['with an SDK from before 0.17.0', () => enter({}, { old: true })],
     ['on a hub without the feature', () => { enter().features = false; }],
     ['before the hub has answered', () => { enter(); hub.reach = 'pending'; }],
     ['without a session', () => { enter(); hub.inSession = false; }],

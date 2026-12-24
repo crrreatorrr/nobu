@@ -6,8 +6,8 @@
 // then the trial shows the own best run. The choice is for this visit only: when the session ends, or when
 // another player is signed in, it is gone, and so are the lists.
 //
-// The vendored SDK 0.16.1 has neither rpc() nor supports(). Both are looked for first: without them, or on a hub
-// without the feature, nothing is offered and nothing is sent.
+// The SDK has rpc() and supports() from 0.17.0 on. Both are looked for first: without them, or on a hub without the
+// feature, nothing is offered and nothing is sent.
 import { courseNumber } from '../config/trialLayouts.js';
 import { trialMsInBounds } from '../config/trials.js';
 import { rivals } from '../game/ghost.js';

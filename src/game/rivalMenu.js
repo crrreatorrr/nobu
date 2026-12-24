@@ -22,6 +22,12 @@ export const RIVAL_TEXT = Object.freeze({
   loading: 'Until it is here, you race your best run.',
   failed: 'It did not load, so you race your best run.',
   unreadable: 'It cannot be shown, so you race your best run.',
+  // The same where this device has no best run to race.
+  alone: Object.freeze({
+    loading: 'Until it is here, there is no ghost.',
+    failed: 'It did not load, so there is no ghost.',
+    unreadable: 'It cannot be shown, so there is no ghost.',
+  }),
   noOwn: 'No ghost on this device yet',
   asking: 'Asking the hub for ghosts…',
   empty: ['No other ghosts here yet', 'They come from friends and from the best on the board.'],
@@ -36,11 +42,15 @@ export const RIVAL_TEXT = Object.freeze({
   same: (name) => `Same time as ${name}!`,
 });
 const T = RIVAL_TEXT;
-/** Rows that have just come or moved under the finger do not take a tap that was meant for what was there before. */
+/** So long after an answer of the hub has moved the rows, a tap counts only for the row that was in its place before. */
 const SETTLE_MS = 350;
 const row = (id, label, run, extra = {}) => ({ id, label, run, ...extra });
 const said = ([label, detail]) => row('status', label, null, { locked: true, detail });
 const secs = (ms) => fmtTime(ms / 1000);
+/** The own best time that has a ghost on this device, or 0. Read once for each page. */
+const ownMs = (page, variant) => page.ownMs ??= ghosts.load(variant)?.ms ?? 0;
+/** What a chosen rival who cannot be raced now means for the trial. */
+const instead = (page, variant, { state }) => (ownMs(page, variant) ? T : T.alone)[state];
 
 /** The row under "Time trial", or none: without a hub that keeps ghosts, for a trial that is not open, or with the ghost switched off. */
 export function rivalRow(g, level) {
@@ -52,13 +62,35 @@ export function rivalRow(g, level) {
   if (!races.offered(variant)) return [row('rival', T.row, null, { locked: true, readable: true, detail: T.ended })];
   const pick = races.pick(variant);
   return [row('rival', T.row, () => openRivals(g, variant), {
-    value: pick ? `${pick.name} · ${secs(pick.time)}` : T.own, detail: pick && pick.state !== 'ready' ? T[pick.state] : '',
+    value: pick ? `${pick.name} · ${secs(pick.time)}` : T.own, detail: pick && pick.state !== 'ready' ? instead(page, variant, pick) : '',
   })];
 }
 
 // An answer that comes while a page is up is drawn at once. One watcher for the whole visit.
 function watch(g) {
-  g._rivalWatch ||= races.onChange(() => { if (g.state === 'map' && ['modes', 'rivals'].includes(g.trail?.page)) g.drawTrail(); });
+  g._rivalWatch ||= races.onChange(() => { if (g.state === 'map' && ['modes', 'rivals'].includes(g.trail?.page)) redraw(g); });
+}
+
+/** Draws the page again and leaves what the player looks at in its place: the row with the focus, or if he has scrolled on, the first one in view. */
+function redraw(g) {
+  const page = g.trail, now = performance.now(), leaf = () => g.ui.modal.querySelector('.trail-leaf');
+  const places = () => [...g.ui.modal.querySelectorAll('.trail-leaf .trail-row')].map((el) => [el.dataset.action, el.getBoundingClientRect(), el]);
+  const before = places(), view = leaf()?.getBoundingClientRect();
+  page.was = { rows: now < page.was?.until ? page.was.rows : before, until: now + SETTLE_MS };
+  const seen = before.filter(([id, at]) => id !== 'back' && at.bottom > view.top && at.top < view.bottom); // Back does not scroll
+  g.drawTrail();
+  const after = places(), find = (id) => after.find(([other]) => other === id);
+  const keep = [...seen.filter(([id]) => id === page.focus), ...seen].find(([id]) => find(id));
+  if (!keep) return;
+  const [id, at, el] = find(keep[0]);
+  leaf().scrollTop += at.top - keep[1].top;
+  if (id === page.focus) el.scrollIntoView?.({ block: 'nearest' }); // it may be higher now
+}
+
+/** Whether this click was meant for something else: another row, or none, was there when the player aimed. */
+export function movedUnder(page, id, { detail = 0, clientX: x, clientY: y } = {}) {
+  if (!detail || !(performance.now() < page.was?.until)) return false; // 0: not a finger or a mouse
+  return page.was.rows.findLast(([, at]) => x >= at.left && x < at.right && y >= at.top && y < at.bottom)?.[0] !== id;
 }
 
 const idOf = (userId) => `ghost-${userId}`;
@@ -73,13 +105,13 @@ export function rivalsPage(g, back) {
   const page = g.trail, variant = trialVariant(g.mapSel);
   if (!races.offered(variant)) return { title: T.row, rows: [said([T.ended]), back] };
   const { state } = races.list(variant), choices = races.choices(variant), pick = races.pick(variant);
-  page.ownMs ??= ghosts.load(variant)?.ms ?? 0;
-  const rows = [row('own', T.own, () => choose(g, variant, null), {
-    value: [page.ownMs ? secs(page.ownMs) : '', pick ? '' : T.chosen].filter(Boolean).join(' · '), detail: page.ownMs ? '' : T.noOwn, current: !pick,
+  const own = ownMs(page, variant);
+  const rows = [row('own', T.own, () => races.choose(variant, null), {
+    value: [own ? secs(own) : '', pick ? '' : T.chosen].filter(Boolean).join(' · '), detail: own ? '' : T.noOwn, current: !pick,
   })];
   // He stays on the page also when a newer list does not have him.
   const missing = pick && !choices?.some((c) => c.userId === pick.userId) ? [pick] : [];
-  for (const rival of [...missing, ...(choices ?? [])]) rows.push(rivalChoice(g, variant, rival, pick));
+  for (const rival of [...missing, ...(choices ?? [])]) rows.push(rivalChoice(page, variant, rival, pick));
   // After a failure these two keep their places while it asks again, and the focus stays on the second.
   page.again = state === 'failed' || (page.again === true && state === 'loading');
   if (!choices) rows.push(said(page.again ? T.noList : [T.asking]));
@@ -87,27 +119,20 @@ export function rivalsPage(g, back) {
   if (state === 'failed') rows.push(row('again', T.again, () => races.load(variant)));
   else if (page.again) rows.push(row('again', T.trying, null, { locked: true, readable: true }));
   rows.push(back);
-  const ids = rows.map(({ id }) => id).join();
-  if (page.ids !== undefined && page.ids !== ids) page.since = performance.now();
-  page.ids = ids;
   return { title: T.row, rows, note: state === 'failed' && choices ? T.oldList : T.note };
 }
 
-function rivalChoice(g, variant, rival, pick) {
+function rivalChoice(page, variant, rival, pick) {
   const mine = pick?.userId === rival.userId, state = mine ? pick.state : null;
   const value = [secs(mine ? pick.time : rival.time), state === 'loading' ? T.waiting : state === 'ready' ? T.chosen : ''].filter(Boolean).join(' · ');
-  const detail = state && state !== 'ready' ? T[state] : rival.friend ? (rival.best ? T.both : T.friend) : rival.best ? T.best : '';
-  return row(idOf(rival.userId), rival.name, () => choose(g, variant, rival), { value, detail, current: mine });
+  const detail = state && state !== 'ready' ? instead(page, variant, pick) : rival.friend ? (rival.best ? T.both : T.friend) : rival.best ? T.best : '';
+  return row(idOf(rival.userId), rival.name, () => races.choose(variant, rival), { value, detail, current: mine });
 }
 
-function choose(g, variant, rival) {
-  if (performance.now() - (g.trail.since ?? -Infinity) >= SETTLE_MS) races.choose(variant, rival);
-}
-
-/** Right after the ghost was prepared: { name, ms } of the rival this trial shows, or null. The choice may change later. */
-export function shownRival(session) {
+/** Right after the ghost was prepared: { name, ms } of the rival this trial has, or null. The choice may change later. */
+export function preparedRival(session) {
   const ghost = session.trialGhost;
-  if (session._ghostOff || !ghost?.on || ghost.rivalMs === null) return null;
+  if (session._ghostOff || !ghost || ghost.rivalMs === null) return null;
   const pick = races.pick(ghost.variant);
   return pick ? { name: pick.name, ms: ghost.rivalMs } : null;
 }

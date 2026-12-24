@@ -96,7 +96,7 @@ export class GhostsHub {
     return { accepted: true, value };
   }
 
-  /** `old`: an SDK like the vendored 0.16.1, which has neither supports() nor rpc(). */
+  /** `old`: an SDK from before 0.17.0, which has neither supports() nor rpc(). */
   sdk(old = false) {
     const submitScore = (...args) => this.submitScore(...args);
     if (old) return { submitScore };

@@ -13,7 +13,7 @@ import { MAIN_STORY_ORDER } from './mainProgression.js';
 import { REMIX_TEXT, RUSH_TEXT } from '../story/script.js';
 import { remixAvailable } from './remix.js';
 import { itemsPage, itemsRow } from './itemsMenu.js';
-import { rivalRow, rivalsPage } from './rivalMenu.js';
+import { movedUnder, rivalRow, rivalsPage } from './rivalMenu.js';
 import { fullscreen } from '../ui/fullscreen.js';
 
 const sections = ['Audio', 'Display', 'Controls', 'General'];
@@ -470,8 +470,8 @@ export const TRAIL_METHODS = {
           btn.parentElement.querySelector('output').textContent = btn.value + '%';
         };
       } else
-        btn.onclick = () => {
-          if (this.held || this.controlsScreen || !this.trail) return;
+        btn.onclick = (e) => {
+          if (this.held || this.controlsScreen || !this.trail || movedUnder(this.trail, it.id, e)) return;
           if (it.id === 'fullscreen') fullscreen.toggle(true);
           this.activateTrail(it);
         };

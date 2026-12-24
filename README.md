@@ -324,9 +324,12 @@ trial" on the page of a trail. It lists the ghosts of friends and of the best on
 are in the banner at the start, and the results say who was faster. Ghosts give nothing: no Tickets, tags or records.
 
 - The start never waits for the hub. While the rival's run is not here, or cannot be read, the trial shows the own
-  best run, and the row says so.
+  best run, or no ghost where this device has none, and the row says which.
+- An answer of the hub that comes while a page is open leaves the list where the player has scrolled it. For a moment
+  after it a tap counts only for the row that was in its place before.
 - The own ghost goes to the hub after the score has its answer, and only if it is faster than the one there. A God Mode
-  run and a guest's run are never sent. A ghost that is not taken is not queued: a later fast run sends its own.
+  run and a guest's run are never sent. A ghost that is not taken is not queued: a later fast run sends its own. It
+  is sent also while the ghost is switched off here, as the time is.
 - The choice and the lists belong to this visit of this player. They are not saved, and go when the session ends.
 - Level 2 has no rivals, because its loose stones lie differently on every visit. Boss arenas have no ghosts at all.
 - Without such a hub, or with the ghost switched off, there is no row, and the game is as it was.
