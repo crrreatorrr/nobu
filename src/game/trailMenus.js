@@ -1,5 +1,6 @@
 // The trail sign and notebook share one set of buttons for mouse, touch, keyboard and gamepad.
 import '../ui/trail.css';
+import { tooSoon } from './accountPages.js';
 import { audio } from '../audio/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
@@ -11,7 +12,6 @@ import { LEVELS, MAP_ORDER, isOpen, levelDef } from '../levels/registry.js';
 import { MAIN_STORY_ORDER } from './mainProgression.js';
 import { REMIX_TEXT, RUSH_TEXT } from '../story/script.js';
 import { remixAvailable } from './remix.js';
-import { tooSoon } from './accountPages.js';
 import { fullscreen } from '../ui/fullscreen.js';
 
 const sections = ['Audio', 'Display', 'Controls', 'General'];
