@@ -14,6 +14,7 @@ import { dressNobuModel, setCollarGlow } from './accessories.js';
 import { makeShadow, placeShadow } from '../entities/fx.js';
 import { advanceHang } from './hang.js';
 import { stepRide, setPlayerRide } from './rideMotion.js';
+import { anchorSave } from './marinaAnchor.js';
 import { applyBossFling } from './bossFling.js';
 import { MOON_JUMP, advanceMoonCharge, cancelMoonCharge } from './moonJump.js';
 import { createGodTally, tickGodTally, countGodHit } from '../game/godTally.js';
@@ -476,7 +477,7 @@ export class Player {
       const type = wy != null && stage.waterDeath && !this.god ? stage.waterDeath : 'fall';
       // Water splashes (it used to play `land`). A splash death plays the splash itself.
       if (wy != null) { this.game.fx?.splash(this.pos.x, wy, this.pos.z); if (type !== 'splash') audio.play('sfx_nobu_splash'); }
-      this.die(type);
+      if (!anchorSave(this, stage)) this.die(type);
     }
 
     this._animate(dt);
@@ -905,6 +906,11 @@ export class Player {
       const flood = stage.risingHazards.find((h) => (h.covers(s) ? h.drowns(s, to.y) : h.drowns(at, this.pos.y)));
       if (flood) { flood.onRespawn(); to = this.lastDry || to; this.lastSafe?.copy(to); }
     }
+    this.popBack(to);
+  }
+
+  // Out of the pit or the water and back over `to`. Whoever calls it decides what that costs.
+  popBack(to) {
     this.game.fx?.puff(this.pos.x, this.pos.y, this.pos.z, { count: 8, size: 0.4, color: 0xffe68a, up: 2, speed: 2, life: 0.6 });
     this.pos.set(to.x, to.y + 0.6, to.z);
     this.vel.set(0, 6, 0);

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { BANDANA_BLUE } from './nobuPrims.js';
 import {gauntletCosmetics} from '../game/gauntletRewards.js';
+import { SPEED_TRAIL, sharedItems } from '../hub/sharedItems.js';
 const disposeGroup=g=>g?.traverse(o=>{o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();});
 export function clearGauntletLook(player){
  const look=player.gauntletLook;if(!look)return;
@@ -45,7 +46,8 @@ export function updateGauntletLook(player,data,session={},dt=0){
  }
  const look=player.gauntletLook;look.t+=dt;
  if(look.blink)look.blink.emissiveIntensity=.4+.6*Math.abs(Math.sin(look.t*Math.PI*2));
- const moving=Math.hypot(player.vel?.x||0,player.vel?.z||0)>.5;
+ // Not together with the Speed Trail (sharedLook.js): one trail at a time.
+ const moving=Math.hypot(player.vel?.x||0,player.vel?.z||0)>.5&&!sharedItems.shows('trail',SPEED_TRAIL);
  // Player.root already rotates with facing: keep the trail behind its local forward axis.
  look.trails.forEach((m,i)=>{m.visible=moving;m.position.set(0,.3+Math.sin(look.t*9-i)*.08,-(i+1)*.15);});
 }
