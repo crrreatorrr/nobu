@@ -16,6 +16,8 @@ import { LEVELS } from '../src/levels/registry.js';
 import { KENNEL_TEXT } from '../src/story/script.js';
 import { resetWorld } from './helpers.js';
 import { lift, mouse, pointer } from './pointer.js';
+import { ITEMS_TEXT } from '../src/game/itemsMenu.js';
+import { ItemsHub, enterHub, settle } from './itemsHub.js';
 
 let ui, canvas, now, g;
 const $ = (q) => document.querySelector(q);
@@ -122,6 +124,105 @@ describe('the island atlas', () => {
     save.data.beaten[1] = true; save.data.beaten[5] = true; g._drawMap();
     tap($('[data-atlas="remix"]')); expect(g.mapRemix).toBe(true); expect($('[data-atlas="remix"]').textContent).toBe('Smog Remix: On');
     tap($('[data-atlas="remix"]')); expect(g.mapRemix).toBe(false);
+  });
+});
+
+describe('the Items page', () => {
+  const map = (items, o) => { if (items) enterHub(items, o); game({ state: 'map', mapSel: 1, loadout: { ranked: false } }); g.showTrail('junction', 'levels'); return items; };
+  const planks = () => [...document.querySelectorAll('.trail-planks [data-action]')].map((b) => b.dataset.action);
+  const rowOf = (id) => $(`.trail-rows [data-action="${id}"]`);
+  const value = (id) => rowOf(id)?.querySelector('b')?.textContent;
+  const settled = async () => { await settle(); frame(); };
+  // The list takes no tap in its first moment (its own test below), so the others come a little later.
+  const later = () => { const now = performance.now(); vi.spyOn(performance, 'now').mockReturnValue(now + 1000); };
+  const open = async () => { tap($('[data-action="items"]')); await settled(); later(); };
+  const wearable = { owned: ['marina_anchor', 'hpos_speed_trail', 'fighter_duelist_title', 'pet_kennel_pup'], plaza: { title: 'fighter_duelist_title' } };
+
+  it('has its plank beside the Wardrobe, only where the hub has items', () => {
+    map(new ItemsHub()); expect(planks()).toEqual(['levels', 'kennel', 'wardrobe', 'items', 'exchange', 'atlas', 'system']);
+    map(new ItemsHub(), { old: true }); expect(planks()).not.toContain('items'); // the vendored SDK
+    const before = new ItemsHub(); before.features = false; map(before); expect(planks()).not.toContain('items');
+  });
+
+  it.each([['finger', pointer], ['mouse', mouse]])('lists each item with its words, and a %s puts it on and takes it off', async (_, send) => {
+    const press = (el) => { send('pointerdown', el); frame(5); if (send === pointer) lift(el); else { mouse('pointerup', el); el.click(); } frame(); };
+    const items = map(new ItemsHub(wearable)); await open();
+    expect([...document.querySelectorAll('.trail-rows [data-action]')].map((b) => [b.dataset.action, b.querySelector('b')?.textContent, b.disabled])).toEqual([
+      ['marina_anchor', 'Owned', false], ['hpos_speed_trail', 'Owned', false], ['pet_kennel_pup', 'Owned', true],
+      ['racer_racing_stripes', 'Locked', true], ['fighter_duelist_title', 'Worn', true], ['back', undefined, false]]);
+    expect(rowOf('marina_anchor').textContent).toContain('Saves you from one raft fall. Solo only.');
+    expect(rowOf('marina_anchor').textContent).toContain(ITEMS_TEXT.perk);
+    expect(rowOf('racer_racing_stripes').textContent).toContain('Win an online race in Sproto Racer.');
+    expect(rowOf('fighter_duelist_title').textContent).toContain('Titles are chosen in the plaza.');
+    expect(rowOf('pet_kennel_pup').textContent).toContain('Use it in the plaza, HPOS10I.');
+    press(rowOf('marina_anchor')); expect(value('marina_anchor')).toBe('Saving…'); await settled();
+    expect([value('marina_anchor'), rowOf('marina_anchor').getAttribute('aria-pressed'), items.row]).toEqual(['Worn', 'true', { raft: 'marina_anchor' }]);
+    press(rowOf('marina_anchor')); await settled();
+    expect([value('marina_anchor'), items.row]).toEqual(['Owned', { raft: null }]);
+    press(rowOf('back')); expect(g.trail.page).toBe('junction'); expect(document.activeElement.dataset.action).toBe('items');
+  });
+
+  it('works with keys: Items, an item, Back', async () => {
+    const items = map(new ItemsHub(wearable));
+    const key = (action) => { input._pressed.add(action); g.updateTrail(); input._pressed.clear(); };
+    while (document.activeElement.dataset.action !== 'items') key('down');
+    key('confirm'); await settled(); later();
+    expect(document.activeElement.dataset.action).toBe('back'); // the list came while Back had the focus, and it kept it
+    key('up');
+    expect(document.activeElement.dataset.action).toBe('hpos_speed_trail');
+    key('confirm'); await settled(); expect(items.row).toEqual({ trail: 'hpos_speed_trail' });
+    expect(document.activeElement.dataset.action).toBe('hpos_speed_trail');
+    key('back'); expect(g.trail.page).toBe('junction');
+  });
+
+  it('that did not load says so and offers Try again; a later failure keeps the list', async () => {
+    const items = map(new ItemsHub(wearable));
+    items.trouble.getInventory.push('empty'); await open();
+    expect($('.trail-leaf').textContent).toContain('Your items did not load'); expect(rowOf('marina_anchor')).toBeNull();
+    tap(rowOf('again')); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.loading); await settled();
+    expect(value('marina_anchor')).toBe('Owned'); expect(rowOf('again')).toBeNull();
+    tap(rowOf('back')); items.trouble.getInventory.push('offline'); await open();
+    expect(value('marina_anchor')).toBe('Owned'); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.oldList); expect(rowOf('again')).not.toBeNull();
+  });
+
+  it('gives each refusal its own words', async () => {
+    const items = map(new ItemsHub(wearable)); await open();
+    for (const [how, words] of [['not_owned', 'not_owned'], ['bad_slot', 'bad_slot'], ['stale_seq', 'stale_seq']]) {
+      items.reason = how; tap(rowOf('marina_anchor')); await settled(); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused[words]);
+    }
+    for (const [how, words] of [['rate_limited', 'too_many'], ['inventory_unavailable', 'no_answer'], ['session_closed', 'no_session']]) {
+      items.trouble.equipItem.push(how); tap(rowOf('marina_anchor')); await settled(); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused[words]);
+    }
+    tap(rowOf('marina_anchor')); await settled(); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.note); // said once
+  });
+
+  it('says why without a hub visit, while connecting, and once the visit has ended', async () => {
+    const items = new ItemsHub(wearable); items.session = false; map(items); await open();
+    expect($('.trail-leaf').textContent).toContain('Enter NOBU from the hub'); expect(rowOf('again')).toBeNull(); expect(items.calls).toEqual([]);
+    const { hub } = await import('../src/hub/hubBridge.js');
+    hub.reach = 'pending'; g.drawTrail(); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.connecting);
+    const live = map(new ItemsHub(wearable)); await open(); live.status = 'ended'; g.drawTrail();
+    expect(rowOf('marina_anchor').disabled).toBe(true); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused.no_session);
+  });
+
+  it('a list that comes under the finger takes no tap meant for Back', async () => {
+    const items = map(new ItemsHub(wearable)); let let_; items.gate = new Promise((r) => { let_ = r; });
+    tap($('[data-action="items"]')); const back = rowOf('back');
+    pointer('pointerdown', back); let_(); items.gate = null; await settled();
+    lift(back, { under: rowOf('marina_anchor') }); await settled();
+    expect(items.calls).toEqual(['getInventory']);
+    later(); tap(rowOf('marina_anchor')); await settled(); expect(items.row).toEqual({ raft: 'marina_anchor' });
+  });
+
+  it('writes its texts as text', async () => {
+    const { CATALOG } = await import('./itemsHub.js'); const row = CATALOG.find((d) => d.id === 'hpos_speed_trail'), { name } = row;
+    row.name = '<img src=x onerror=alert(1)>'; map(new ItemsHub(wearable)); await open(); row.name = name;
+    expect($('.trail-leaf img')).toBeNull(); expect(rowOf('hpos_speed_trail').textContent).toContain('<img');
+  });
+
+  it('shows the Anchor as off in a Ranked visit', async () => {
+    map(new ItemsHub({ ...wearable, row: { raft: 'marina_anchor' } })); g.loadout.ranked = true; await open();
+    expect(value('marina_anchor')).toBe('Worn, off in Ranked');
   });
 });
 
