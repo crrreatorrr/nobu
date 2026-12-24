@@ -68,9 +68,9 @@ function itemRow(g, def) {
   const owned = items.owns(def.id), slot = items.slotOf(def), worn = items.isWorn(def), use = items.useHere(def);
   const off = slot && use.kind === 'perk' && !usableHere(def, TARGET, competitiveRun(null, g.loadout));
   const value = items.saving === def.id ? 'Saving…' : worn ? (off ? 'Worn, off in Ranked' : 'Worn') : owned ? 'Owned' : 'Locked';
-  const extra = { value, detail: about(def, owned, slot, use) };
+  const extra = { value, detail: about(def, owned, slot, use), current: worn };
   if (!owned || !slot || !items.live) return row(def.id, def.name, null, { ...extra, locked: true });
-  return row(def.id, def.name, () => choose(g, def, slot, worn), { ...extra, current: worn });
+  return row(def.id, def.name, () => choose(g, def, slot, worn), extra);
 }
 
 function about(def, owned, slot, use) {
