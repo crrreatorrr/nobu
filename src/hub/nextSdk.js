@@ -3,4 +3,9 @@
 // users import from the SDK.
 import * as hubSdk from '@metaverse/hub-sdk';
 
-export const { beginHubVisit, reportGoal, announceEarned, IMPORT_TEXT, SESSION_ENDED_TEXT } = { ...hubSdk };
+// One by one: a spread of the namespace would put the whole SDK into the bundle.
+export const beginHubVisit = hubSdk.beginHubVisit;
+export const reportGoal = hubSdk.reportGoal;
+export const announceEarned = hubSdk.announceEarned;
+export const IMPORT_TEXT = hubSdk.IMPORT_TEXT;
+export const SESSION_ENDED_TEXT = hubSdk.SESSION_ENDED_TEXT;

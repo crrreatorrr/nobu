@@ -5,6 +5,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import * as vendored from '../vendor/hub-sdk/dist/index.js';
+import { later } from './sdkLater.js';
 
 const own = path.resolve('vendor/hub-sdk/dist');
 const folder = [own, process.env.HUB_SDK_NEXT].find((dir) => dir && existsSync(path.join(dir, 'mock/hub.js')));
@@ -18,7 +19,7 @@ export const sdks = [['the SDK with the mock hub', next], ['the vendored SDK', v
 /** What stands in for the browser page the SDK is on. */
 export const page = { sdk: next ?? vendored, env: {}, visit: {} };
 export function mockedSdk() {
-  const module = { ...page.sdk };
+  const module = { ...later, ...page.sdk };
   module.createHubSdk = (opts) => page.sdk.createHubSdk({ ...opts, ...page.env });
   if (next) module.beginHubVisit = (game, env) => next.beginHubVisit(game, { ...env, ...page.visit });
   return module;
