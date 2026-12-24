@@ -2,9 +2,11 @@
 // tests/trial-ghost-session.test.js runs it inside real trials.
 import * as THREE from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CATCH_UP, FLAG, GhostPlayback, GhostRecorder, runTimeAt } from '../src/game/ghost.js';
+import { CATCH_UP, FLAG, GhostPlayback, GhostRecorder, rivals, runTimeAt, TrialGhost } from '../src/game/ghost.js';
 import { decodeGhost, encodeGhost, GhostStore, GHOST_MAX_SECS, GHOST_PREFIX, GHOST_STEP } from '../src/game/ghostStore.js';
+import { device } from '../src/core/device.js';
 import { save } from '../src/core/save.js';
+import { courseNumber } from '../src/config/trialLayouts.js';
 import { TRIAL_CEIL_MS, TRIAL_FLOOR_MS } from '../src/config/trials.js';
 
 const DT = 1 / 60;
@@ -28,8 +30,27 @@ function record({ secs = 30, variant = '4', holds = [], at = (p, t) => p.pos.set
 }
 const blocked = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
 const key = GHOST_PREFIX + '4';
+const text = encodeGhost(record({ holds: [[5, 2]] }).run);
+const change = (fields) => JSON.stringify({ ...JSON.parse(text), ...fields });
+const DAMAGED = [
+  ['nothing', null], ['empty text', ''], ['not JSON', '{'], ['null', 'null'], ['a list', '[]'], ['a number', '7'],
+  ['another version', change({ v: 2 })], ['another variant', change({ variant: '5' })],
+  ['text cut short', text.slice(0, -40)], ['samples cut short', change({ d: JSON.parse(text).d.slice(0, -400) })],
+  ['samples that are not base64', change({ d: '%%%' })], ['no samples', change({ d: undefined })],
+  ['a wrong sample count', change({ n: 12 })], ['a huge sample count', change({ n: 1e9 })], ['a fractional count', change({ n: 10.5 })],
+  ['oversized text', change({ pad: 'x'.repeat(100_000) })],
+  ['a NaN origin', change({ o: [NaN, 0, 0] })], ['a huge origin', change({ o: [1e12, 0, 0] })], ['a short origin', change({ o: [0] })],
+  ['a huge scale', change({ q: 1e6 })], ['a zero scale', change({ q: 0 })], ['a text scale', change({ q: '0.01' })],
+  ['a time under the floor', change({ ms: TRIAL_FLOOR_MS[4] - 1 })], ['a time over the ceiling', change({ ms: TRIAL_CEIL_MS + 1 })],
+  ['a time that is not a number', change({ ms: 'fast' })], ['a time its samples do not cover', change({ ms: 60000 })],
+  ['holds that are not a list', change({ holds: 7 })], ['a broken hold', change({ holds: [[5000]] })],
+  ['a hold after the finish', change({ holds: [[99000, 2000]] })], ['too many holds', change({ holds: Array(500).fill([0, 0]) })],
+  ['cuts that are not a list', change({ cuts: undefined })], ['a broken cut', change({ cuts: [[5000, 1, 2]] })],
+  ['a cut to nowhere', change({ cuts: [[5000, 0, 0, 0, 0, null, 0]] })], ['a cut after the finish', change({ cuts: [[99000, 0, 0, 0, 0, 0, 0]] })],
+  ['cuts out of order', change({ cuts: [[5000, 0, 0, 0, 0, 0, 0], [4000, 0, 0, 0, 0, 0, 0]] })], ['too many cuts', change({ cuts: Array(500).fill([0, 0, 0, 0, 0, 0, 0]) })],
+];
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => { localStorage.clear(); rivals.clear(); device.set('ghost', true); });
 
 describe('format', () => {
   it('reads back what was recorded to about a centimetre', () => {
@@ -63,25 +84,7 @@ describe('format', () => {
     expect(encodeGhost(run)).toBe(null);
   });
 
-  const text = encodeGhost(record({ holds: [[5, 2]] }).run);
-  const change = (fields) => JSON.stringify({ ...JSON.parse(text), ...fields });
-  it.each([
-    ['nothing', null], ['empty text', ''], ['not JSON', '{'], ['null', 'null'], ['a list', '[]'], ['a number', '7'],
-    ['another version', change({ v: 2 })], ['another variant', change({ variant: '5' })],
-    ['text cut short', text.slice(0, -40)], ['samples cut short', change({ d: JSON.parse(text).d.slice(0, -400) })],
-    ['samples that are not base64', change({ d: '%%%' })], ['no samples', change({ d: undefined })],
-    ['a wrong sample count', change({ n: 12 })], ['a huge sample count', change({ n: 1e9 })], ['a fractional count', change({ n: 10.5 })],
-    ['oversized text', change({ pad: 'x'.repeat(100_000) })],
-    ['a NaN origin', change({ o: [NaN, 0, 0] })], ['a huge origin', change({ o: [1e12, 0, 0] })], ['a short origin', change({ o: [0] })],
-    ['a huge scale', change({ q: 1e6 })], ['a zero scale', change({ q: 0 })], ['a text scale', change({ q: '0.01' })],
-    ['a time under the floor', change({ ms: TRIAL_FLOOR_MS[4] - 1 })], ['a time over the ceiling', change({ ms: TRIAL_CEIL_MS + 1 })],
-    ['a time that is not a number', change({ ms: 'fast' })], ['a time its samples do not cover', change({ ms: 60000 })],
-    ['holds that are not a list', change({ holds: 7 })], ['a broken hold', change({ holds: [[5000]] })],
-    ['a hold after the finish', change({ holds: [[99000, 2000]] })], ['too many holds', change({ holds: Array(500).fill([0, 0]) })],
-    ['cuts that are not a list', change({ cuts: undefined })], ['a broken cut', change({ cuts: [[5000, 1, 2]] })],
-    ['a cut to nowhere', change({ cuts: [[5000, 0, 0, 0, 0, null, 0]] })], ['a cut after the finish', change({ cuts: [[99000, 0, 0, 0, 0, 0, 0]] })],
-    ['cuts out of order', change({ cuts: [[5000, 0, 0, 0, 0, 0, 0], [4000, 0, 0, 0, 0, 0, 0]] })], ['too many cuts', change({ cuts: Array(500).fill([0, 0, 0, 0, 0, 0, 0]) })],
-  ])('ignores %s, and the next good run may replace it', (_name, damaged) => {
+  it.each(DAMAGED)('ignores %s, and the next good run may replace it', (_name, damaged) => {
     expect(decodeGhost(damaged, '4')).toBe(null);
     if (damaged !== null) localStorage.setItem(key, damaged);
     const store = new GhostStore();
@@ -306,5 +309,92 @@ describe('playback', () => {
       ['normal', false, false, false, false, null, true, false],
       ['normal', true, false, false, false, null, false, true],
     ]);
+  });
+});
+
+describe('a rival', () => {
+  const course = courseNumber('4');
+  const rival = (secs) => encodeGhost(record({ secs }).run);
+  /** Level 4's trial without the level, with an own best of `best` s, 0 for none: `finish` ends it after `secs`. */
+  function trial(best = 40) {
+    if (best) localStorage.setItem(key, rival(best));
+    const player = nobu(), session = { level: 4, trialT: 0, deaths: 0, godUsed: false, game: { player } };
+    const ghost = new TrialGhost(session, new GhostStore());
+    session._ghost = (method, value) => ghost[method](value);
+    ghost.prepare();
+    ghost.start();
+    return { shown: ghost.play.run.ms, session, finish(secs) {
+      while (session.trialT < secs - 1e-9) { session.trialT += DT; player.pos.z -= 8 * DT; ghost.tick(DT); }
+      return ghost.finish(Math.round(session.trialT * 1000), session.godUsed);
+    } };
+  }
+  const stored = () => localStorage.getItem(key);
+
+  it('is shown instead of the own best and never changes it', () => {
+    rivals.set('4', { text: rival(30), course });
+    const slow = trial(), own = stored();
+    expect(slow.shown).toBe(30000);
+    expect(slow.finish(45).run.ms).toBe(45000); // handed out, though it is not the fastest
+    expect(stored()).toBe(own);
+    const { run } = trial().finish(35); // slower than the rival, faster than the own best
+    expect(stored()).toBe(encodeGhost(run));
+    expect(decodeGhost(stored(), '4').ms).toBe(35000);
+  });
+
+  it('is shown also when he is slower than the own best', () => {
+    rivals.set('4', { text: rival(50), course });
+    const slow = trial(), own = stored();
+    expect(slow.shown).toBe(50000);
+    expect(slow.finish(45).race).toEqual({ winner: 'player', byMs: 5000 });
+    expect(stored()).toBe(own); // he was beaten, the own best was not
+  });
+
+  it('is shown also when there is no own best, and the run becomes the first one', () => {
+    rivals.set('4', { text: rival(30), course });
+    const first = trial(0);
+    expect(stored()).toBe(null);
+    expect(first.shown).toBe(30000);
+    const { run, race } = first.finish(35);
+    expect(race).toEqual({ winner: 'rival', byMs: 5000 });
+    expect(run.ms).toBe(35000);
+    expect(stored()).toBe(encodeGhost(run));
+  });
+
+  it.each([
+    ...DAMAGED.map(([name, damaged]) => [name, { text: damaged, course }]),
+    ['a run that is not text', { text: JSON.parse(text), course }], ['no run', { course }], ['no rival', null], ['only a text', text],
+    ['another course', { text, course: course + 1 }], ['no course', { text }], ['a course that is text', { text, course: String(course) }],
+  ])('gives way to the own best with %s', (_name, bad) => {
+    rivals.set('4', bad);
+    const it = trial();
+    expect(it.shown).toBe(40000);
+    expect(it.finish(30)).toMatchObject({ run: { ms: 30000 }, race: null });
+  });
+
+  it('counts only for its own trial', () => {
+    rivals.set('5', { text, course });
+    expect(trial().shown).toBe(40000);
+  });
+
+  it.each([[28, 'player', 2000], [30, null, 0], [33, 'rival', 3000], [GHOST_MAX_SECS + 1, 'rival', 271000]])(
+    'says who won after %i s against 30 s', (secs, winner, byMs) => {
+      rivals.set('4', { text: rival(30), course });
+      const { run, race } = trial().finish(secs);
+      expect(race).toEqual({ winner, byMs });
+      expect(run === null).toBe(secs > GHOST_MAX_SECS); // too long to keep or to send
+    });
+
+  it('has no result while the ghost is switched off', () => {
+    rivals.set('4', { text: rival(30), course });
+    device.set('ghost', false);
+    expect(trial().finish(28)).toMatchObject({ run: { ms: 28000 }, race: null });
+  });
+
+  it('gets nothing from a God Mode run', () => {
+    rivals.set('4', { text: rival(30), course });
+    const god = trial(), own = stored();
+    god.session.godUsed = true;
+    expect(god.finish(28)).toBe(null);
+    expect(stored()).toBe(own);
   });
 });

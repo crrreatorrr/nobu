@@ -8,9 +8,10 @@ vi.mock('../src/audio/audio.js', () => ({ audio: new Proxy({ musicTime: () => nu
 import { Assets } from '../src/art/assets.js';
 import { Session } from '../src/game/session.js';
 import { RushSession } from '../src/game/rushSession.js';
-import { GhostRecorder, TrialGhost } from '../src/game/ghost.js';
+import { GhostRecorder, rivals, TrialGhost } from '../src/game/ghost.js';
 import { encodeGhost, ghosts, GHOST_PREFIX } from '../src/game/ghostStore.js';
 import { mulberry32 } from '../src/game/rng.js';
+import { courseNumber } from '../src/config/trialLayouts.js';
 import { Stage } from '../src/world/stage.js';
 import { Player } from '../src/player/player.js';
 import { Backpack } from '../src/entities/breakables.js';
@@ -43,7 +44,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   for (const s of sessions.splice(0)) s.dispose();
-  ghosts.unsaved.clear();
+  ghosts.unsaved.clear(); rivals.clear();
   vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(noop); // as tests/setup.js left it
   input.state = { x: 0, y: 0 }; input._pressed.clear(); input.down.clear();
@@ -74,17 +75,25 @@ function trial({ start = true, ...modes } = { trial: true }) {
   if (s.trial && start) s._setupTrial();
   return { game, s, stage, p: game.player, root: () => stage.scene.getObjectByName('trial-ghost') };
 }
-/** A stored best run that stays `away` from the player, so its ghost is always in view. */
-function storeBest(ms = 60000, away = -14) {
+/** A run that stays `away` from the player, so its ghost is always in view. */
+function runText(ms, away) {
   const p = { pos: new THREE.Vector3(0, 0, away), facing: 0, mode: 'normal', body: { grounded: true }, jumpT: 1, landT: 1, flipT: -1, biteT: -1 };
   const rec = new GhostRecorder('4', p);
   let clock = 0;
   while (clock * 1000 < ms - 1e-6) { clock += DT; p.pos.x = Math.sin(clock) * 6; rec.step(DT, clock, p); }
   const text = encodeGhost(rec.finish(ms, p));
   expect(text).toBeTruthy();
+  return text;
+}
+/** Such a run as the stored best. */
+function storeBest(ms = 60000, away = -14) {
+  const text = runText(ms, away);
   localStorage.setItem(KEY, text);
   return text;
 }
+const chooseRival = (text, course = courseNumber('4')) => rivals.set('4', { text, course });
+/** What the ghost handed to the session at the finish. `calls` is a spy on its `_ghost`. */
+const handedOut = (calls) => calls.mock.results[calls.mock.calls.findIndex(([method]) => method === 'finish')].value;
 const step = (f, secs) => { for (let i = 0; i < Math.round(secs / DT); i++) { f.s.update(DT); input._pressed.clear(); } };
 
 /** Plays the same scripted trial: running, jumps, bites, slides, a Freeze Pack and a death. */
@@ -114,14 +123,17 @@ async function play(f, secs = 26) {
 /** The whole trial from a clean save, with one thing different about the ghost. */
 async function whole(change = noop) {
   resetWorld();
+  rivals.clear();
   hub.submitScore.mockClear();
   save.data.beaten = { 1: true, 2: true, 3: true, 4: true, 5: true };
   device.set('ghost', true);
   storeBest();
   change();
-  const f = trial();
+  const f = trial(), calls = vi.spyOn(f.s, '_ghost');
   const out = await play(f);
-  out.kept = JSON.parse(localStorage.getItem(KEY)).ms;
+  out.stored = localStorage.getItem(KEY);
+  out.kept = JSON.parse(out.stored).ms;
+  out.handed = handedOut(calls);
   f.s.dispose();
   return out;
 }
@@ -153,6 +165,33 @@ describe('a trial', () => {
     expect(refused.result).toEqual(on.result);
   });
 
+  it('comes out the same with a rival, a broken one, a noisy one and none', async () => {
+    const text = runText(25000, -16), noise = JSON.parse(text), random = mulberry32(3);
+    noise.d = btoa(Array.from(atob(noise.d), () => String.fromCharCode(random() * 256)).join(''));
+    const none = await whole(), ms = none.kept;
+    expect(none.result).toMatchObject({ deaths: 1, done: [[none.result.trialT, 'platinum', true]] });
+    expect(none.handed.race).toBe(null);
+    expect(encodeGhost(none.handed.run)).toBe(none.stored);
+
+    const lost = { winner: 'rival', byMs: ms - 25000 };
+    for (const [name, change, race] of [
+      ['a rival', () => chooseRival(text), lost],
+      ['a noisy one', () => chooseRival(JSON.stringify(noise)), lost],
+      ['a broken one', () => chooseRival(text.slice(0, -40)), null],
+      ['one from another course', () => chooseRival(text, courseNumber('4') + 1), null],
+      ['the ghost off', () => { chooseRival(text); device.set('ghost', false); }, null],
+    ]) {
+      const out = await whole(change);
+      expect(out.result, name).toEqual(none.result);
+      expect(out.stored, name).toBe(none.stored);
+      expect(encodeGhost(out.handed.run), name).toBe(none.stored);
+      expect(out.handed.race, name).toEqual(race);
+      if (name === 'a rival') expect(out.visible).toBeGreaterThan(600);
+      if (name === 'the ghost off') expect(out.visible).toBe(0);
+    }
+    expect(console.warn.mock.calls.filter(([m]) => String(m).includes('[ghost]'))).toEqual([]);
+  });
+
   it('saves the ghost only after the result is saved, banked and posted', async () => {
     const order = [], f = trial();
     vi.spyOn(ghosts, 'save').mockImplementation(() => { order.push('ghost'); throw new Error('disk'); });
@@ -167,13 +206,15 @@ describe('a trial', () => {
     ghosts.save.mockRestore(); save.write.mockRestore();
   });
 
-  it('never keeps a God Mode run, not even one that switched it off again', async () => {
-    const f = trial();
+  it('never keeps or hands out a God Mode run, not even one that switched it off again', async () => {
+    chooseRival(runText(25000, -16));
+    const f = trial(), calls = vi.spyOn(f.s, '_ghost');
     step(f, 1);
     save.data.godMode = true; step(f, 0.1); save.data.godMode = false;
     await play(f);
     expect(f.game.trialDone).toHaveBeenCalledOnce();
     expect(localStorage.getItem(KEY)).toBe(null);
+    expect(handedOut(calls)).toBe(null);
   });
 
   it('drops an abandoned run', () => {
@@ -248,6 +289,21 @@ describe('what the ghost is', () => {
     device.set('ghost', false); device.set('ghost', true); // nothing listens any more
     expect(f.root()).toBeUndefined();
     expect(console.warn.mock.calls.filter(([m]) => String(m).includes('[ghost]'))).toEqual([]);
+  });
+
+  it('is the chosen rival when there is one, and the setting hides him too', () => {
+    storeBest();
+    chooseRival(runText(70000, -18)); // slower than the own best, and shown all the same
+    const f = trial();
+    step(f, 1);
+    expect(f.root().visible).toBe(true);
+    expect(f.root().position.z).toBeCloseTo(-18, 1);
+    device.set('ghost', false);
+    step(f, 1);
+    expect(f.root().visible).toBe(false);
+    device.set('ghost', true);
+    expect(f.root().visible).toBe(true);
+    expect(f.root().position.z).toBeCloseTo(-18, 1);
   });
 
   it('stays hidden when the setting is switched on after the finish', async () => {

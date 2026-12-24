@@ -295,8 +295,8 @@ holds that time or a better one.
 The map can show Classic records and a total of all six current trial bests once each exists.
 
 Each variant also has a **course number** (`COURSE` in `src/config/trialLayouts.js`), which goes up when a change
-to its level can change a time. The variant, its board and its records stay as they are. Nothing uses the number
-yet: it is there so that a later race against another player's ghost can tell whether both ran the same route.
+to its level can change a time. The variant, its board and its records stay as they are. The number tells whether
+another player's ghost ran the same route: a rival with another number is not shown.
 `tests/trial-course.test.js` pins a hash of each level (the ground, the walls, the finish and whatever moves,
 throws, pushes or chases, but not art or sound) and says what to do when one changes.
 
@@ -314,6 +314,8 @@ it on later shows one at once.
 - It keeps its own best time. A record set before this feature, or on another device, has no ghost until a run is
   finished here, and that first run is kept even if it is slower than the record.
 - It fades out close to Nobu and to the camera, so it never covers the way ahead.
+- A rival's run can take its place (`rivals` in `src/game/ghost.js`), for this visit only. One that cannot be read or
+  ran another course gives way to the own best, which a rival never changes. No menu offers this yet.
 
 ## Saves and New Game
 
