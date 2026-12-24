@@ -12,6 +12,7 @@ import { LEVELS, MAP_ORDER, isOpen, levelDef } from '../levels/registry.js';
 import { MAIN_STORY_ORDER } from './mainProgression.js';
 import { REMIX_TEXT, RUSH_TEXT } from '../story/script.js';
 import { remixAvailable } from './remix.js';
+import { itemsPage, itemsRow } from './itemsMenu.js';
 import { fullscreen } from '../ui/fullscreen.js';
 
 const sections = ['Audio', 'Display', 'Controls', 'General'];
@@ -249,6 +250,7 @@ function trailInfo(g) {
           g.dismissTrail();
           g.openWardrobe('map');
         }),
+        ...itemsRow(g),
         action('exchange', 'Ticket exchange', () => {
           g.dismissTrail();
           g.openExchange();
@@ -261,6 +263,7 @@ function trailInfo(g) {
         action('system', 'Map menu', () => g.openSystemMenu('map')),
       ],
     };
+  if (page === 'items') return itemsPage(g, back);
   if (page === 'stages')
     return {
       title: 'Choose a trail',
@@ -370,7 +373,7 @@ function itemHtml(it, i) {
     '" data-action="' +
     esc(it.id) +
     '"' +
-    (it.locked ? ' disabled' : '') +
+    (!it.locked ? '' : it.readable ? ' aria-disabled="true"' : ' disabled') +
     (it.current != null ? ' aria-pressed="' + it.current + '"' : '') +
     '><span>' +
     esc(it.label) +
@@ -409,8 +412,8 @@ export const TRAIL_METHODS = {
       this.showTrail('stages', String(this.mapSel));
       return;
     }
-    if (page === 'stages') {
-      this.showTrail('junction', 'levels');
+    if (page === 'stages' || page === 'items') {
+      this.showTrail('junction', page === 'items' ? 'items' : 'levels');
       return;
     }
     if (page === 'junction') {
@@ -467,6 +470,8 @@ export const TRAIL_METHODS = {
         };
     }
     selected?.focus({ preventScroll: true });
+    // The Items list comes while Back has the focus: it starts at its top, not at its end.
+    if (this.trail.page === 'items' && selected?.dataset.action === 'back') return;
     selected?.scrollIntoView?.({ block: 'nearest' });
   },
   activateTrail(it) {

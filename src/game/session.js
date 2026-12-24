@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { ddaFor, armCheckpointPity } from './dda.js';
 import { awardGauntlet, GAUNTLET_FIRST_CLEAR_TICKETS } from './gauntletRewards.js';
 import {updateGauntletLook,clearGauntletLook} from '../player/gauntletLook.js';
+import { updateSharedLook, clearSharedLook } from '../player/sharedLook.js';
 import { sessionModes, remixAvailable, remixGateResult, applyRemixResult } from './remix.js';
 import { masteryTrialMedal, trialMastery, mergeTrialMastery, perfectRun } from './mastery.js';
 import { addBuddy } from '../entities/buddy.js';
@@ -274,6 +275,7 @@ export class Session {
     g.player.spawnAt(info.spawn, info.facing);
     g.applyKennelTint?.(g.player.model, this);
     updateGauntletLook(g.player,save.data,this);
+    updateSharedLook(g.player, this);
     g.mask.setLevel(this.mask, this.mask);
     g.mask.snapTo(g.player);
     stage.defaultCamera = info.camera;
@@ -1315,6 +1317,7 @@ export class Session {
     updateGauntletLook(g.player,save.data,this,dt);
     this.stage.update(dt, g.player);
     g.player.update(dt, this.stage, g.camera.basis);
+    updateSharedLook(g.player, this, dt);
     if (import.meta.env.DEV) g.devTuning?.update(this, dt);
     updateSessionChain(this, dt);
     if (this.rain) this._updateRain(dt);
@@ -1383,6 +1386,7 @@ export class Session {
     this.game.ui.cancelSay?.(this._goalIntroDialog);
     this._cancelGoalRain();
     clearGauntletLook(this.game.player);
+    clearSharedLook(this.game.player);
     if (this.def?.gauntlet) audio.setRate(1);
     this._ghost('dispose'); // before the stage, which frees whatever is still in its scene
     if (this.stage) this.stage.dispose();

@@ -27,6 +27,7 @@ import { LEVELS, MAP_ORDER, levelDef, isOpen } from '../levels/registry.js';
 import { RUSH_TEXT, MASTERY_TEXT, KENNEL_TEXT, REWARD_TEXT, BONE_TEXT, INTRO, RESCUE, ENDING, BETWEEN, TRIAL_TEXT, CHAPTER2, MAIN_UNLOCK_TEXT, QUEEN_ENDING, SECRET_ENDING, SECRET_ENDING_HINT, GAUNTLET_TEXT } from '../story/script.js';
 import { crashGuard } from '../core/crashGuard.js';
 import { hub, TICKETS_PER_VERSE, maxExchangeTickets } from '../hub/hubBridge.js';
+import { sharedItems } from '../hub/sharedItems.js';
 import { hubVisitStarting } from '@metaverse/hub-sdk';
 import { beginVisit } from '../hub/account.js';
 import { ACCOUNT_METHODS, signInRow } from './accountPages.js';
@@ -510,6 +511,7 @@ export class Game {
   _applyHubGear() {
     if (!this.loadout) return;
     const lost = this.loadout.resync();
+    sharedItems.load(); // in the background: what is worn is known already, from init
     this.player?.applyGear({ refill: false });
     this._dressTitleNobuGear();
     if (lost.length && this.ui) this.ui.banner('Gear unavailable', lost.join(', '), 2.4);
