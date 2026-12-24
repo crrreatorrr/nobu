@@ -369,6 +369,30 @@ Tripo model (`public/assets/models/nobu_champions_crown.glb`, asset id `model_no
 meshes are procedural (`src/player/accessories.js`) until a GLB is added as `public/assets/models/<item id>.glb`
 under the asset id `model_<item id>`. Every item keeps its procedural mesh as the fallback when its GLB is missing.
 
+### Items from the other games
+
+Three things won in the hub's other games can be used here. They are not wardrobe gear: the hub keeps
+them, and nothing about them is written to the save. The Island map has an **Items** plank beside the
+Wardrobe. It lists them with the hub's own names and texts, the player's titles (chosen in the plaza), and
+the Kennel Pup, which this game gives for use in others.
+
+| Item | Slot | Won in | Here |
+| --- | --- | --- | --- |
+| Speed Trail | `trail` | HPOS10I | A look: a ribbon of light behind Nobu. A trail won in the Box Gauntlets is not drawn with it. |
+| Racing Stripes | `raft` | Sproto Racer | A look: stripes on the raft. |
+| Marina Anchor | `raft` | Sproto Coop Battle | A perk: saves one fall off the raft per level run. |
+
+The Anchor puts Nobu back on the water before the drop. That costs no life, counts as a death for Good Boy
+and Perfect, and does not mark the run as assisted. It is off, and not drawn, in time trials, Smog Remix,
+Boss Rush, Box Gauntlets and Ranked. Looks stay on everywhere, and a run or a fight with them is tick for
+tick the same as without (`tests/shared-same-run.test.js`). What is worn comes with the hub's answer at the
+start, so a level never waits for the list; a list that did not load says so and is never shown as empty.
+
+The code is `src/hub/sharedItems.js` (what is worn, owned and listed), `src/game/itemsMenu.js` (the page),
+`src/player/sharedLook.js` and `src/player/marinaAnchor.js`. All three looks are drawn in code until there is
+art for them. The hub calls for this come with hub SDK 0.17.0: with an older SDK, or a hub without items,
+there is no Items plank and nothing is worn.
+
 ## Code map
 
 ```
