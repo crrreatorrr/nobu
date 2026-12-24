@@ -370,7 +370,8 @@ Signing in, the question about old progress, the notes about the session and the
   **Not mine** is final for this account on this device. **Not now** stores nothing, so the next page
   load asks again. Guests are not asked.
 - **The session ends** (time is up, another device took over, signed out). Play goes on without a break. The
-  next menu says it once, with the hub's own words and a way to sign in again. Until then no reward and no
+  next menu says it once, with the hub's own words and a way to sign in again. "Saved" is only said when the
+  last save has arrived, and a browser that cannot store anything says so. Until then no reward and no
   exchange is sent; what is played stays with the account and is there after signing in again.
 - **Kennel Pup.** With every dog home, the hub gives this pet for the plaza, once per account. It counts from
   the save, so dogs freed earlier or on another device count too. A God Mode run sends nothing itself, but the

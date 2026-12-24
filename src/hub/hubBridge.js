@@ -5,6 +5,7 @@
 import { createHubSdk, HubEvent, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
 import { SESSION_ENDED_TEXT } from './nextSdk.js';
 import { save } from '../core/save.js';
+import { SAVE_TEXT } from '../story/script.js';
 import { CARRY_MAX, LEVEL_END_MAX_AMOUNT } from '../config/tickets.js';
 import { TRIAL_BOARD, trialLayout, trialVariant, canUploadTrial } from '../config/trials.js';
 import { enqueue as enqueueScore, flushQueue as flushScoreQueue, knownBest, retryDelay } from './scoreQueue.js';
@@ -800,17 +801,19 @@ class HubBridge {
   }
 
   /**
-   * The hub session of this visit has ended (hub-sdk 0.17.0): `{ reason, text }`, with the hub's words
-   * for the player. Play goes on, rewards wait for the next session, and the progress stays the
-   * account's (never save.release() here). Null while the session is live, and without one.
+   * The hub session of this visit has ended (hub-sdk 0.17.0): `{ reason, savesContinue, text }`, with the
+   * hub's words for the player, or NOBU's own where the browser keeps nothing. Play goes on, rewards wait
+   * for the next session, and the progress stays the account's (never save.release() here). Null while the
+   * session is live, and without one.
    */
   sessionOver() {
     const state = this._sdk?.sessionState?.();
     if (state?.status !== 'ended') return null;
     // Later saves go on, but that does not say that the last one arrived.
-    const saved = !['offline', 'error'].includes(save.sync());
-    const words = state.savesContinue ? (saved ? 'saved' : 'device') : state.atLoad ? 'loaded' : 'device';
-    return { reason: state.reason, text: SESSION_ENDED_TEXT?.[words] ?? '' };
+    const saved = state.savesContinue && !['offline', 'error'].includes(save.sync());
+    const words = saved ? 'saved' : state.atLoad && !state.savesContinue ? 'loaded' : 'device';
+    const text = saved || save.storageOk() ? SESSION_ENDED_TEXT?.[words] : SAVE_TEXT.ended;
+    return { reason: state.reason, savesContinue: state.savesContinue, text: text ?? '' };
   }
 
   // Resolves once init has fully finished, including the outbox, carry and score flushes.

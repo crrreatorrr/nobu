@@ -592,7 +592,7 @@ export class Game {
 
   /** True when progress goes to a hub account's cloud save, so a browser that cannot save loses none. */
   _savesToHub() {
-    return save.owner().kind === 'account';
+    return save.owner().kind === 'account' && hub.sessionOver()?.savesContinue !== false;
   }
 
   /** A save this browser cannot keep (full or blocked storage): one banner, and a note on the title. */
