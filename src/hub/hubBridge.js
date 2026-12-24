@@ -2,8 +2,7 @@
 // the page when storage refuses it, NOBU-ON-007). Keys are written before any RPC. If the hub is unreachable, play continues
 // and unacked writes stay queued for the next init. Only clears played inside a
 // hub session are queued: standalone play keeps its Tickets locally and pays none.
-import { createHubSdk, HubEvent, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
-import { SESSION_ENDED_TEXT } from './nextSdk.js';
+import { createHubSdk, HubEvent, SESSION_ENDED_TEXT, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
 import { save } from '../core/save.js';
 import { SAVE_TEXT } from '../story/script.js';
 import { CARRY_MAX, LEVEL_END_MAX_AMOUNT } from '../config/tickets.js';
@@ -812,9 +811,9 @@ class HubBridge {
     // Later saves go on, but that does not say that the last one arrived.
     const saved = state.savesContinue && !['offline', 'error'].includes(save.sync());
     const words = saved ? 'saved' : state.atLoad && !state.savesContinue ? 'loaded' : 'device';
-    const text = saved || save.storageOk() ? SESSION_ENDED_TEXT?.[words]
+    const text = saved || save.storageOk() ? SESSION_ENDED_TEXT[words]
       : state.savesContinue ? SAVE_TEXT.ended : SAVE_TEXT.endedUnsaved;
-    return { reason: state.reason, savesContinue: state.savesContinue, text: text ?? '' };
+    return { reason: state.reason, savesContinue: state.savesContinue, text };
   }
 
   // Resolves once init has fully finished, including the outbox, carry and score flushes.

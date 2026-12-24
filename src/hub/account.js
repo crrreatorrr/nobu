@@ -1,20 +1,19 @@
 // The player's hub account, as NOBU uses it: how a page load began, when "Sign in" makes sense, and
 // NOBU's own reward for the other games. What the player sees of it is in src/game/accountPages.js.
-// Everything here needs hub SDK 0.17.0 (nextSdk.js) and does nothing with an older one.
+import { announceEarned, beginHubVisit, reportGoal } from '@metaverse/hub-sdk';
 import { save } from '../core/save.js';
 import { LEVELS } from '../levels/registry.js';
 import { kennelStatus } from '../game/kennelData.js';
 import { hub, HUB_URL } from './hubBridge.js';
-import { announceEarned, beginHubVisit, reportGoal } from './nextSdk.js';
 
 /** Before anything reads the address: after a sign-in this puts back what stood there when the player left. */
 export function beginVisit() {
-  beginHubVisit?.('nobu', { hubUrl: HUB_URL });
+  beginHubVisit('nobu', { hubUrl: HUB_URL });
 }
 
-/** What the button to the hub's sign-in says, or null for none: signed in already, not known yet, or an SDK that cannot. */
+/** What the button to the hub's sign-in says, or null for none: signed in already, or not known yet. */
 export function signInLabel() {
-  if (!beginHubVisit || hub.reach === 'pending') return null;
+  if (hub.reach === 'pending') return null;
   if (!hub.inSession || hub.sessionOver()) return 'SIGN IN';
   return hub.profile?.account?.guest === true ? 'CREATE ACCOUNT' : null;
 }
@@ -34,7 +33,7 @@ export const kennelComplete = () => kennelStatus(save.data, LEVELS).unlocks.incl
 export async function reportKennel(show) {
   let init = hub.profile;
   const sdk = hub._sdk;
-  if (!reportGoal || hub.reach !== 'ready' || !hub.inSession || !sdk || !init) return false;
+  if (hub.reach !== 'ready' || !hub.inSession || !sdk || !init) return false;
   // A goal from before a reload can go out while init runs: then he has the pup already, but nobody told him.
   const isNew = init.newItems?.includes(PUP) === true;
   if (isNew) init = { ...init, items: init.items?.filter((id) => id !== PUP) };

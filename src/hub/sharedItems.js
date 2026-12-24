@@ -4,9 +4,7 @@
 // What is worn comes with init(), so a level never waits for it. The inventory (names, texts, what is
 // owned) loads in the background and is asked for again when the Items page opens. The hub owns all of
 // it: nothing here is ever written to the save, and none of it is wardrobe gear (src/gear).
-//
-// The vendored SDK 0.16.1 has none of these calls. Each is looked for first: without them nothing is
-// worn and the Island map has no Items row. Once 0.17.0 is vendored this starts by itself.
+import { readLook, usableHere } from '@metaverse/hub-sdk';
 import { checkpointHelpAllowed } from '../game/dda.js';
 import { hub } from './hubBridge.js';
 
@@ -27,21 +25,6 @@ const REFUSALS = {
   not_owned: 'not_owned', bad_slot: 'bad_slot', stale_seq: 'stale_seq', rate_limited: 'too_many',
   no_session: 'no_session', session_closed: 'no_session', unauthorized: 'no_session', unauthenticated: 'no_session',
 };
-const ID = /^[a-z0-9_]{1,48}$/;
-
-/** Slot to item id, from an answer nobody has checked. Anything else in it is dropped. */
-export function readLook(value) {
-  const look = {};
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return look;
-  for (const [slot, id] of Object.entries(value)) if (ID.test(slot) && typeof id === 'string' && ID.test(id)) look[slot] = id;
-  return look;
-}
-
-/** How this game uses the item now, or null: no use here, or a perk in `competitive` play. As the SDK's own from 0.17.0 on. */
-export function usableHere(def, target, competitive) {
-  const use = def?.uses?.[target];
-  return use && !(competitive && use.kind === 'perk') ? use : null;
-}
 
 /** Titles are worn in the plaza and go with the player's name everywhere. */
 export const isTitle = (def) => def?.uses?.hub?.slot === 'title';
@@ -59,7 +42,6 @@ export class SharedItems {
     this.hub = bridge;
     this.listeners = new Set();
     this._source = null; // the init answer all of this belongs to; null without a session
-    this._stamp = 0;     // a new visit and every change raise it: an inventory asked for before that is dropped
     this._clear();
   }
 
@@ -90,10 +72,9 @@ export class SharedItems {
     const hub = this.hub, source = hub.reach === 'ready' && hub.inSession ? hub.profile : null;
     if (source === this._source) return;
     this._source = source;
-    // The visit can end while the Items page is open: then the page has to say so (SDK 0.17.0).
+    // The visit can end while the Items page is open: then the page has to say so.
     this._unwatch?.();
     this._unwatch = source ? hub._sdk?.onSessionState?.(() => this._tell()) : null;
-    this._stamp++;
     this._clear();
     this.look = readLook(source?.worn);
   }
@@ -107,11 +88,10 @@ export class SharedItems {
     return !!this._source && !this.ended && this.hub._sdk?.supports?.('items.v1') === true;
   }
 
-  /** Whether the map has an Items row: not with an SDK, nor on a hub, from before there were items. */
+  /** Whether the map has an Items row: not on a hub from before there were items. */
   get offered() {
     this._follow();
-    const sdk = this.hub._sdk;
-    return typeof sdk?.getInventory === 'function' && (!this._source || this.ended || sdk.supports?.('items.v1') === true);
+    return !this._source || this.ended || this.hub._sdk?.supports?.('items.v1') === true;
   }
 
   /** The item in a slot ('' for none), whether or not it does anything now. */
@@ -159,14 +139,18 @@ export class SharedItems {
   // Anything but a clear yes is a no.
   _mayShow(def) { return !def.mature || this.inventory?.matureOk === true; }
 
-  /** Asks the hub for the inventory. The last copy stays in use meanwhile, and if this fails. */
+  /**
+   * Asks the hub for the inventory. The last copy stays in use meanwhile, and if this fails. One that was
+   * asked for before a change is not older than that change when it comes: the SDK sees to it.
+   */
   async load() {
     if (!this.live || this.state === 'loading' || this.saving !== null) return;
-    const stamp = ++this._stamp;
+    const source = this._source;
     this.state = 'loading';
     this._tell();
     const inventory = await this._ask();
-    if (stamp === this._stamp) this._take(inventory);
+    this._follow();
+    if (source === this._source) this._take(inventory);
   }
 
   // The inventory, or null when there is none to trust: no answer, no session behind it, no catalog in it, or
@@ -182,7 +166,6 @@ export class SharedItems {
   }
 
   _take(inventory) {
-    this._follow();
     if (inventory) {
       this.inventory = inventory;
       this.look = readLook(inventory.shown);
@@ -195,9 +178,8 @@ export class SharedItems {
   async wear(slot, id) {
     if (!this.live) return 'no_session';
     if (this.saving !== null) return 'too_many';
-    const stamp = ++this._stamp;
+    const source = this._source;
     this.saving = id ?? this.worn(slot);
-    this.state = this.inventory ? 'ready' : 'idle';
     this._tell();
     let result, row = null;
     try {
@@ -208,14 +190,14 @@ export class SharedItems {
       result = REFUSALS[err?.code] ?? 'no_answer';
     }
     this._follow();
-    if (stamp !== this._stamp) return 'no_session';
+    if (source !== this._source) return 'no_session'; // another visit
     // The answer has the hub's own row also when it refused: another device may have changed it.
     if (row && result !== 'no_session') this._applyRow(row);
     if (result === 'no_answer' || result === 'not_owned') {
       // Saved with the answer lost, or this list is old: the hub knows, if it answers now.
       const inventory = await this._ask();
       this._follow();
-      if (stamp !== this._stamp) return 'no_session';
+      if (source !== this._source) return 'no_session';
       this.saving = null;
       this._take(inventory);
       if (!inventory || result !== 'no_answer') return result;

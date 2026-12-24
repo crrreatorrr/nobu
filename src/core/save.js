@@ -849,7 +849,7 @@ export const save = {
    * The question whether this browser's progress may go to the account (hub-sdk 0.17.0), or null when
    * there is nothing to ask. `accept()` answers 'imported', 'pending' or 'failed'. Never throws.
    */
-  async importOffer() { return typeof store.importOffer === 'function' ? store.importOffer() : null; },
+  importOffer() { return store.importOffer(); },
   owner() { return store.owner(); },
   sync() { return store.sync(); },
   /** Another tab changed localStorage. */
@@ -865,6 +865,20 @@ export const save = {
    * reaches its cloud save.
    */
   storageOk() { return storageOk; },
+  /**
+   * Whether this page has progress or Tickets that are in no storage: not in this browser's, and for a hub
+   * account not in its cloud save either. They are gone when the page is left. What has only been seen (the
+   * intro, a tutorial) does not count.
+   */
+  onlyHere() {
+    if (storageOk) return false;
+    const owner = store.owner();
+    if (owner.kind !== 'device') return store.sync() !== 'synced';
+    const kept = normalizeProgress(readJson(PROGRESS_KEY) ?? readLegacySave());
+    // After NEW GAME nothing of the older story is missed.
+    const base = mergeProgress(kept, { ...progressModel.empty(), playthrough: data.playthrough });
+    return worth(normalizeProgress(data)) !== worth(base) || data.tickets > (readLocal(owner)?.tickets ?? 0);
+  },
   /** listener(ok) whenever storageOk() changes. Returns an unsubscribe. */
   onStorage(listener) { storageListeners.add(listener); return () => storageListeners.delete(listener); },
 

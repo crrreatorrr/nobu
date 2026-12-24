@@ -6,17 +6,17 @@
 // A list that did not load is never shown as an empty one: the page says so and offers Try again.
 // Rows that cannot be chosen take the focus all the same: keys and pads scroll by it, and each says how to
 // get the item.
+import { usableHere } from '@metaverse/hub-sdk';
 import { audio } from '../audio/audio.js';
 import { QUIET_MS } from './accountPages.js';
-import { TARGET, competitiveRun, isTitle, sharedItems as items, usableHere } from '../hub/sharedItems.js';
+import { TARGET, competitiveRun, isTitle, sharedItems as items } from '../hub/sharedItems.js';
 
 export const ITEMS_TEXT = Object.freeze({
   title: 'Items',
   note: 'Choose an item to wear it or take it off. The raft holds one at a time.',
   connecting: 'Connecting to the hub…',
   loading: 'Asking the hub for your items…',
-  noVisit: ['No items without the hub', 'Enter NOBU from the hub to use what you won in the other games.'],
-  noVisitSignIn: ['No items without the hub', 'Sign in, or enter NOBU from the hub, to use what you won in the other games.'],
+  noVisit: ['No items without the hub', 'Sign in, or enter NOBU from the hub, to use what you won in the other games.'],
   endedSignIn: 'Your hub visit has ended. Sign in again to change items.',
   signIn: 'Sign in',
   failed: ['Your items did not load', 'Nothing is lost. The hub did not answer.'],
@@ -68,7 +68,7 @@ export function itemsPage(g, back) {
     if (items.state === 'failed') note ||= T.oldList;
     if (!items.live) note = ended;
   } else if (items.hub.reach === 'pending') rows.push(said([T.connecting]));
-  else if (!items.live) rows.push(said(items.ended ? [ended] : signIn ? T.noVisitSignIn : T.noVisit));
+  else if (!items.live) rows.push(said(items.ended ? [ended] : T.noVisit));
   else if (items.state === 'failed') rows.push(said(T.failed));
   else rows.push(said([T.loading]));
   if (items.live && items.state === 'failed') rows.push(row('again', T.again, () => { page.said = ''; items.load(); }));

@@ -1,6 +1,6 @@
-// A pretend hub with items for the tests: the calls hub SDK 0.17.0 adds (init's `worn` and `account`,
-// supports, getInventory, equipItem), answered by the rules of the hub's contract, for one account.
-// The hub's own mock comes with 0.17.0: tests/shared-items-sdk.test.js checks the same things on it.
+// A pretend hub with items for the tests: init's `worn` and `account`, supports, getInventory and equipItem,
+// answered by the rules of the hub's contract, for one account. It can go wrong in ways that the SDK's own
+// mock hub cannot. tests/shared-items-sdk.test.js checks the same things on that one.
 import { hub } from '../src/hub/hubBridge.js';
 import { hubError } from './sdkState.js';
 
@@ -70,9 +70,7 @@ export class ItemsHub {
     return { ok: true, slots: { ...this.row } };
   }
 
-  /** `old`: an SDK like the vendored 0.16.1, without any of the new members. */
-  sdk(old = false) {
-    if (old) return {};
+  sdk() {
     return {
       supports: (feature) => this.session && this.features && feature === 'items.v1',
       sessionState: () => ({ status: this.session ? this.status : 'none' }),
@@ -85,12 +83,12 @@ export class ItemsHub {
   }
 }
 
-/** The game was opened from this hub. `old`: with an SDK that knows nothing of items. */
-export function enterHub(items, { old = false, bridge = hub } = {}) {
-  bridge._sdk = items.sdk(old);
+/** The game was opened from this hub. */
+export function enterHub(items, { bridge = hub } = {}) {
+  bridge._sdk = items.sdk();
   bridge.reach = 'ready';
   bridge.inSession = items.session;
-  bridge.profile = { playerId: 'player-1', ranked: items.ranked, relics: [], ...(old ? {} : { account: { guest: items.guest }, worn: items.session ? items.shown() : undefined }) };
+  bridge.profile = { playerId: 'player-1', ranked: items.ranked, relics: [], account: { guest: items.guest }, worn: items.session ? items.shown() : undefined };
   return items;
 }
 

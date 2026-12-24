@@ -14,7 +14,7 @@ import { resetWorld, SESSION_KEY } from './helpers.js';
 import { asGame, keysOf, newHub, next } from './hubNext.js';
 import { closePage, cutWires, openGame, settle } from './nextGame.js';
 
-const { IMPORT_TEXT, SESSION_ENDED_TEXT } = next ?? {};
+const { IMPORT_TEXT, SESSION_ENDED_TEXT } = next;
 const T = ACCOUNT_TEXT;
 const ME = 'player-1', PUP = 'pet_kennel_pup', GOAL = 'nobu.kennel_complete';
 const DOGS = Object.entries(LEVEL_DOGS).flatMap(([id, dogs]) => Object.keys(dogs).map((dog) => `${id}:${dog}`));
@@ -22,7 +22,7 @@ const LAST = '1:' + Object.keys(LEVEL_DOGS[1])[0];
 const all = (ids) => Object.fromEntries(ids.map((id) => [id, true]));
 
 let hub;
-beforeEach(() => { resetWorld(); if (next) hub = newHub(); });
+beforeEach(() => { resetWorld(); hub = newHub(); });
 afterEach(() => { closePage(); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
 
 /** What this browser has from playing without the hub. */
@@ -74,7 +74,7 @@ async function toMap(page) {
   await page.frames(2);
 }
 
-describe.skipIf(!next)('signing in', () => {
+describe('signing in', () => {
   it('the title and the map menu offer it on a page without a session, and it leads to the hub\'s sign-in once', async () => {
     const page = await openGame(hub);
     expect(page.rows()).toContain('SIGN IN');
@@ -167,6 +167,97 @@ describe.skipIf(!next)('signing in', () => {
     expect(page.game.unloadWarns()).toBe(true);
   });
 
+  describe('in a browser that cannot save', () => {
+    const asked = (page) => page.text().includes(T.leaveText);
+    /** Nothing more gets into this browser's storage. */
+    function noRoom() {
+      const real = Storage.prototype.setItem;
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function setItem(...args) {
+        if (this === globalThis.localStorage) throw new DOMException('full', 'QuotaExceededError');
+        return real.apply(this, args);
+      });
+    }
+    /** The intro, the map, and back to the title. */
+    async function begun(page) {
+      await page.click('Skip scene');
+      expect([page.game.state, save.data.seenIntro, save.data.beaten]).toEqual(['map', true, {}]);
+      page.game.toTitle();
+      await page.frames();
+    }
+    const played = () => { Object.assign(save.data, { seenIntro: true }); save.data.beaten[1] = true; save.write(); };
+
+    it.each([
+      ['the title', async () => 'SIGN IN'],
+      ['the map menu', async (page) => { await toMap(page); page.game.openSystemMenu('map'); return 'SIGN IN'; }],
+      ['the Items page', async (page) => { await toMap(page); await page.click('Items'); return 'Sign in'; }],
+    ])('%s asks before the game is lost, and staying keeps it', async (_, goTo) => {
+      noRoom();
+      const page = await openGame(hub);
+      played();
+      const label = await goTo(page);
+      await page.click(label);
+      await page.click(T.leave); // a second press on the way: the page hears nothing yet
+      expect(asked(page)).toBe(true);
+      expect(document.activeElement.textContent).toBe(T.goOn);
+      await page.ready();
+      await page.press('back');
+      expect(page.game.ui.modalOpen && asked(page)).toBe(false);
+      expect(page.went).toEqual([]);
+      expect(save.data.beaten).toEqual({ 1: true });
+
+      await page.click(await goTo(page));
+      await page.ready();
+      await page.click(T.leave);
+      await settle();
+      expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+    });
+
+    it.each([
+      ['nothing has been played', async () => {}],
+      ['only the intro has been seen', async (page) => { await page.click('NEW GAME'); await begun(page); }],
+      ['everything was stored while there was room', async () => {}, () => devicePlay()],
+      ['a new adventure has only been started', async (page) => { await page.click('NEW GAME'); await page.ready(); await page.click('Start a new adventure'); await begun(page); }, () => devicePlay()],
+    ])('it goes at once when %s', async (_, play, before) => {
+      before?.();
+      noRoom();
+      const page = await openGame(hub);
+      save.write();
+      await play(page);
+      expect(save.storageOk()).toBe(false);
+      await page.click('SIGN IN');
+      await settle();
+      expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+    });
+
+    it('it asks when something was played after the room ran out, a time or Tickets alone too', async () => {
+      devicePlay();
+      const page = await openGame(hub);
+      noRoom();
+      for (const more of [() => { save.data.beaten[4] = true; }, () => { save.data.tickets += 40; }]) {
+        save.load();
+        expect(save.onlyHere()).toBe(false);
+        more();
+        save.write();
+        expect(save.onlyHere()).toBe(true);
+      }
+      await page.click('SIGN IN');
+      expect(asked(page)).toBe(true);
+      expect(page.went).toEqual([]);
+    });
+
+    it('it never asks a guest: his progress goes to the hub', async () => {
+      noRoom();
+      hub.player('visitor').guest = true;
+      const page = await fromPlaza({ player: 'visitor' });
+      played();
+      page.game._drawTitleMenu();
+      await page.click('CREATE ACCOUNT');
+      await settle();
+      expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+      expect(hub.calls('save.put').at(-1).body.data.beaten).toEqual({ 1: true });
+    });
+  });
+
   it('a page on the map can ask whether signing in helps: without a session, and once it has ended', async () => {
     let page = await openGame(hub);
     expect(page.game.canSignIn()).toBe(true);
@@ -185,7 +276,7 @@ describe.skipIf(!next)('signing in', () => {
     let page = await openGame(hub);
     await toMap(page);
     await page.click('Items');
-    expect(page.text()).toContain(ITEMS_TEXT.noVisitSignIn[1]);
+    expect(page.text()).toContain(ITEMS_TEXT.noVisit[1]);
     await page.click('Sign in');
     page = await openGame(hub, await hub.signIn(page.went[0]));
     await toMap(page);
@@ -221,7 +312,7 @@ describe.skipIf(!next)('signing in', () => {
   });
 });
 
-describe.skipIf(!next)('this device\'s progress', () => {
+describe('this device\'s progress', () => {
   const question = () => IMPORT_TEXT.question({ accountName: hub.player(ME).name, summary: ['3 levels', '12 dogs'] });
   /** The question is on the screen and listens. */
   async function asked(opts) {
@@ -331,8 +422,8 @@ describe.skipIf(!next)('this device\'s progress', () => {
     expect(save.data.beaten).toEqual({ 1: true, 2: true, 3: true });
   });
 
-  // The SDK reads the account's save first. (The first preview of 0.17.0 did not, and said that it was waiting.)
-  it.skipIf(!next?.rewardWaits)('is not added while the hub cannot be reached at all: it says so, and asks again next time', async () => {
+  // The SDK reads the account's save first.
+  it('is not added while the hub cannot be reached at all: it says so, and asks again next time', async () => {
     devicePlay();
     const down = cutWires(hub), before = deviceCopy();
     const page = await asked();
@@ -424,7 +515,7 @@ describe.skipIf(!next)('this device\'s progress', () => {
   });
 });
 
-describe.skipIf(!next)('a session that ends', () => {
+describe('a session that ends', () => {
   const asks = () => { hub.advance(61_000); document.dispatchEvent(new Event('visibilitychange')); };
   const ENDINGS = {
     expired: ['saved', async () => { hub.advance(6 * 3600_000 + 1000); }],
@@ -557,8 +648,7 @@ describe.skipIf(!next)('a session that ends', () => {
     await again.ready();
     expect(save.owner()).toEqual(owner);
     expect(save.data.beaten).toEqual(owner.kind === 'account' ? { 1: true } : { 6: true });
-    // The first preview of 0.17.0 has no sentence of its own for a page that loads after signing out.
-    if (words) expect(again.text()).toContain(SESSION_ENDED_TEXT[words] ?? SESSION_ENDED_TEXT.device);
+    if (words) expect(again.text()).toContain(SESSION_ENDED_TEXT[words]);
     else expect(again.game.ui.modalOpen).toBe(false);
     again.game.closeAccountPage();
     expect(again.rows()).toContain('SIGN IN');
@@ -646,7 +736,7 @@ describe.skipIf(!next)('a session that ends', () => {
   });
 });
 
-describe.skipIf(!next)('every dog home', () => {
+describe('every dog home', () => {
   const earned = 'You earned Kennel Pup.';
   const owned = (player = ME) => hub.player(player).items.filter((id) => id === PUP);
   const full = () => ({ beaten: all([1, 2, 3, 4, 5, 6]), seenIntro: true, dogsFreed: all(DOGS) });
@@ -718,7 +808,7 @@ describe.skipIf(!next)('every dog home', () => {
     expect(owned()).toEqual([PUP]);
   });
 
-  // 0.17.0 sends what waited while init runs. `init().newItems` names what that gave; the first preview has no such field.
+  // The SDK sends what waited while init runs. `init().newItems` names what that gave.
   it('a pup that arrived while the page was starting is told once, and nothing is sent for it', async () => {
     let newItems = [PUP];
     hub = newHub({ ...next, createHubSdk: (env) => { const sdk = next.createHubSdk(env); return { ...sdk, init: async (game) => ({ ...await sdk.init(game), newItems }) }; } });
