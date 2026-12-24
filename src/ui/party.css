@@ -1,0 +1,6 @@
+/* The one line for a player who came with a party (src/game/partyPages.js). It lies over the heading of the title and
+   the map, never over their rows, and over any page (.screen.modal has 4). */
+.party-line { position: absolute; z-index: 5; top: max(8px, var(--st)); left: max(8px, var(--sl)); right: max(8px, var(--sr)); display: flex; justify-content: center; pointer-events: none; }
+.party-line button { pointer-events: auto; cursor: pointer; box-sizing: border-box; max-width: 620px; min-height: 44px; padding: 8px 16px; border: 2px solid #6a4e30; border-radius: 4px; background: #f3e6c5; color: #362617; box-shadow: 2px 4px 8px #100c0990; font: 700 clamp(15px, 1.5vw, 19px)/1.25 system-ui, sans-serif; text-align: center; text-wrap: balance; }
+/* A phone on its side: the first row of the map begins 42px from the top. */
+@media (max-height: 480px) { .party-line { top: max(2px, var(--st)); } .party-line button { min-height: 38px; padding-block: 4px; } }

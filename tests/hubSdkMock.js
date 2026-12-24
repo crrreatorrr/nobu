@@ -5,7 +5,7 @@ import { SAVE_MAX_BYTES } from '../vendor/hub-sdk/dist/types.js';
 // The progress store is the vendored SDK's own code, so tests run what ships.
 export { createProgressStore, hubVisitStarting } from '../vendor/hub-sdk/dist/progress.js';
 // So are the words and helpers that need no hub of their own.
-export { announceEarned, beginHubVisit, IMPORT_TEXT, readLook, reportGoal, SESSION_ENDED_TEXT, usableHere } from '../vendor/hub-sdk/dist/index.js';
+export { announceEarned, beginHubVisit, IMPORT_TEXT, readLook, reportGoal, runPartyArrival, SESSION_ENDED_TEXT, socialFromSdk, usableHere } from '../vendor/hub-sdk/dist/index.js';
 export { SAVE_MAX_BYTES };
 
 export const HubEvent = {

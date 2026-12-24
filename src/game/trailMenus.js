@@ -197,7 +197,7 @@ function lockHint(id) {
 }
 function trailInfo(g) {
   const { page } = g.trail;
-  if (page === 'account') return g.trail.model;
+  if (page === 'account' || page === 'party') return g.trail.model;
   const back = action('back', 'Back', () => g.backTrail());
   if (page === 'overwrite')
     return {
@@ -398,6 +398,10 @@ export const TRAIL_METHODS = {
     const { page } = this.trail;
     if (page === 'account') {
       this.closeAccountPage();
+      return;
+    }
+    if (page === 'party') {
+      this.trail.items.find((it) => it.id === 'back').run();
       return;
     }
     if (this.trail.parentSystem) {

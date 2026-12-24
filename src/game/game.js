@@ -45,6 +45,9 @@ import { fullscreen } from '../ui/fullscreen.js';
 import { graphics } from '../core/graphics.js';
 import { TRAIL_METHODS, notebook, signpost, trailList, bindTrailList, applyReducedMotion, onSystemMotion } from './trailMenus.js';
 import { MENU_METHODS, MAIN_MENU, CONTROLS, exitHub, fullscreenItems, menuHtml, bindMenu, ensureMenuTip } from './menus.js';
+import { PARTY_METHODS } from './partyPages.js';
+import { party } from '../hub/party.js';
+import { flushBeforeExit } from './exitFlush.js';
 
 const HUB_GAME_ID = 'nobu'; // hub SDK game id (src/hub/hubBridge.js)
 
@@ -145,16 +148,7 @@ function pressFocused(game) {
 /** The atlas shows the selected level's Smog Remix, or the level itself again. */
 function toggleRemix(game) { game.mapRemix = !game.mapRemix; audio.play('ui_move'); game._drawMap(); }
 
-// Exit to Hub waits this long at most for the cloud save before leaving the page.
-export const EXIT_FLUSH_MS = 800;
-
-/** Resolves when `flush()` settles or after `ms`, whichever is first. Never rejects. */
-export function flushBeforeExit(flush, ms = EXIT_FLUSH_MS) {
-  let timer;
-  const sent = Promise.resolve().then(flush).catch((err) => console.warn('[save] flush before exit failed', err));
-  const timeout = new Promise((resolve) => { timer = setTimeout(resolve, ms); });
-  return Promise.race([sent, timeout]).finally(() => clearTimeout(timer));
-}
+export { EXIT_FLUSH_MS, flushBeforeExit } from './exitFlush.js';
 
 // Where the title stage (Nobu, mound, mask) stands, as [x, y] in the title scene. The title camera
 // has a 40 degree lens 6.2 m back, so half the view at the stage is tan(20 deg) * 6.2 * aspect wide.
@@ -315,6 +309,7 @@ export class Game {
       this.ui.godBadge(save.data.godMode, hub.inSession);
       this._applyHubGear();
       this._redrawProgress();
+      party.begin();
     }, () => {});
     // The wallet sync and flushes finish later: show their balance on the open menu too.
     if (hubInit !== hubReady) hubInit.then(() => this._redrawProgress(), () => {});
@@ -414,11 +409,12 @@ export class Game {
   }
 
   update(dt) {
+    if (this.partyTick(dt)) return;
     if (entering(this) && this.state !== 'play') return;
     // CONTROLLER SETTINGS and the system menu sit on top of whatever screen opened them.
     if (this.controlsScreen) { this.controlsScreen.update(dt); return; }
     if (this.sysMenu) { this.updateSysMenu(dt); return; }
-    if (this.accountTick()) return;
+    if (!this.partyLine && this.accountTick()) return;
     if (this.trail) { this.updateTrail(); return; }
     if (this.state !== 'play' && pressFocused(this)) return;
     switch (this.state) {
@@ -1654,4 +1650,4 @@ export class Game {
   }
 }
 
-Object.assign(Game.prototype, MENU_METHODS, TRAIL_METHODS, ACCOUNT_METHODS);
+Object.assign(Game.prototype, MENU_METHODS, TRAIL_METHODS, ACCOUNT_METHODS, PARTY_METHODS);
