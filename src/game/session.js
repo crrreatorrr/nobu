@@ -400,7 +400,7 @@ export class Session {
     if (this._ghostOff || (!this.trialGhost && method !== 'prepare')) return;
     try {
       this.trialGhost ||= new TrialGhost(this);
-      this.trialGhost[method](a, b);
+      return this.trialGhost[method](a, b);
     } catch (err) {
       this._ghostOff = true;
       console.warn('[ghost] switched off for this run', err);

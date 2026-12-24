@@ -1,4 +1,4 @@
-// The time trial ghost: this device's fastest run of the trial, replayed as a translucent Nobu.
+// The time trial ghost: this device's fastest run of the trial, or a chosen rival's, replayed as a translucent Nobu.
 // It is only a picture. It is never a stage entity, reads the player and the clock and changes neither,
 // makes no sound or particles, and draws no random numbers while the trial runs. Session calls it
 // through Session._ghost(), which switches it off for the run if it throws.
@@ -7,10 +7,11 @@ import { device } from '../core/device.js';
 import { angleLerp, clamp, damp } from '../core/util.js';
 import { TUNING } from '../config/movement.js';
 import { trialVariant, trialVariantInfo } from '../config/trials.js';
+import { courseNumber } from '../config/trialLayouts.js';
 import { createNobuModel } from '../player/player.js';
 import { NobuAnimator } from '../player/nobuAnim.js';
 import { MOON_JUMP } from '../player/moonJump.js';
-import { GHOST_MAX_CUTS, GHOST_MAX_HOLDS, GHOST_MAX_SAMPLES, GHOST_SLACK_SECS, GHOST_STEP, ghostDuration, ghosts } from './ghostStore.js';
+import { GHOST_MAX_CUTS, GHOST_MAX_HOLDS, GHOST_MAX_SAMPLES, GHOST_SLACK_SECS, GHOST_STEP, decodeGhost, ghostDuration, ghosts } from './ghostStore.js';
 
 // A sample's pose byte: a posture in the low bits, flags above it.
 const POSTURE = Object.freeze({ normal: 0, slide: 1, flopWind: 2, flopFall: 3, flopLand: 4, hang: 5, raft: 6, crouch: 7 });
@@ -343,6 +344,16 @@ export class GhostLook {
 }
 
 // ---------- one trial ----------
+/** Chosen rivals, for this visit only: trial variant -> { text, course }. `text` is a run as encodeGhost() writes it,
+ *  `course` the course number it was run on. Both come from outside, so they are checked like a stored run. */
+export const rivals = new Map();
+
+/** The rival's run, or null when none is chosen, it cannot be read or it ran another course. Never throws. */
+function loadRival(variant) {
+  const rival = rivals.get(variant);
+  return rival?.course === courseNumber(variant) ? decodeGhost(rival.text, variant) : null;
+}
+
 export class TrialGhost {
   constructor(session, store = ghosts) {
     this.session = session;
@@ -352,15 +363,18 @@ export class TrialGhost {
     this.rec = null;
     this.play = null;
     this.look = null;
+    this.rivalMs = null; // the finish time of the rival shown, if it is one
     this.on = device.get('ghost') !== false;
     this.unwatch = device.onChange((key, value) => { if (key === 'ghost') session._ghost('show', value); });
   }
 
-  /** While the level loads: read the best run and build its Nobu, so the shader warm-up includes him. Once per trial. */
+  /** While the level loads: read the rival or else the best run and build its Nobu, so the shader warm-up includes him.
+   *  Once per trial. */
   prepare() {
     if (this.prepared || !this.variant) return;
     this.prepared = true;
-    const run = this.store.load(this.variant);
+    const rival = loadRival(this.variant), run = rival || this.store.load(this.variant);
+    if (rival) this.rivalMs = rival.ms;
     if (run) this.play = new GhostPlayback(run);
     if (this.on) this._build();
   }
@@ -389,12 +403,21 @@ export class TrialGhost {
     if (this.look && this.play) this._draw(0, true);
   }
 
-  /** The run is settled: hide the ghost and keep the recording if it is the fastest here. */
+  /** The run is settled: hide the ghost and keep the recording if it is the fastest here. Hands out `run`, this
+   *  recording also when it was not the fastest, and `race`, how it went against the rival. Null after God Mode. */
   finish(ms, godUsed) {
     const run = godUsed ? null : this.rec?.finish(ms, this.session.game.player);
     this._end();
     this.rec = null;
     if (run) this.store.save(run);
+    return godUsed ? null : { run, race: this._race(ms) };
+  }
+
+  /** { winner: 'player', 'rival' or null for the same time, byMs }, or null when no rival was shown. */
+  _race(ms) {
+    if (this.rivalMs === null || !this.on) return null;
+    const ahead = this.rivalMs - ms;
+    return { winner: ahead > 0 ? 'player' : ahead < 0 ? 'rival' : null, byMs: Math.abs(ahead) };
   }
 
   _build() {
