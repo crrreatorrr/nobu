@@ -19,7 +19,10 @@ export const OWN_REWARD = 'pet_kennel_pup';
 /** Known to change play even before the catalog is here to say so. */
 const PERKS = new Set([MARINA_ANCHOR]);
 
-/** `saved`, a refusal by the hub, or `no_answer`: nobody knows whether it was saved. */
+/**
+ * `saved`, a refusal by the hub, `not_saved`: the answer was lost and the hub's list does not have it, or
+ * `no_answer`: the list did not come either, so nobody knows.
+ */
 const REFUSALS = {
   not_owned: 'not_owned', bad_slot: 'bad_slot', stale_seq: 'stale_seq', rate_limited: 'too_many',
   no_session: 'no_session', session_closed: 'no_session', unauthorized: 'no_session', unauthenticated: 'no_session',
@@ -87,6 +90,9 @@ export class SharedItems {
     const hub = this.hub, source = hub.reach === 'ready' && hub.inSession ? hub.profile : null;
     if (source === this._source) return;
     this._source = source;
+    // The visit can end while the Items page is open: then the page has to say so (SDK 0.17.0).
+    this._unwatch?.();
+    this._unwatch = source ? hub._sdk?.onSessionState?.(() => this._tell()) : null;
     this._stamp++;
     this._clear();
     this.look = readLook(source?.worn);
@@ -205,13 +211,14 @@ export class SharedItems {
     // The answer has the hub's own row also when it refused: another device may have changed it.
     if (row && result !== 'no_session') this._applyRow(row);
     if (result === 'no_answer' || result === 'not_owned') {
-      // Saved with the answer lost, or this list is old: the hub knows.
+      // Saved with the answer lost, or this list is old: the hub knows, if it answers now.
       const inventory = await this._ask();
       this._follow();
       if (stamp !== this._stamp) return 'no_session';
       this.saving = null;
       this._take(inventory);
-      return inventory && result === 'no_answer' && this.worn(slot) === (id ?? '') ? 'saved' : result;
+      if (!inventory || result !== 'no_answer') return result;
+      return this.worn(slot) === (id ?? '') ? 'saved' : 'not_saved';
     }
     this.saving = null;
     this._tell();

@@ -160,7 +160,7 @@ describe('a change', () => {
       expect([sharedItems.saving, sharedItems.worn('raft')]).toEqual([null, reason === 'no_session' ? '' : RACING_STRIPES]);
     });
 
-  it.each([['session_closed', 'no_session'], ['unauthorized', 'no_session'], ['rate_limited', 'too_many'], ['offline', 'no_answer'], ['inventory_unavailable', 'no_answer']])(
+  it.each([['session_closed', 'no_session'], ['unauthorized', 'no_session'], ['rate_limited', 'too_many'], ['offline', 'not_saved'], ['inventory_unavailable', 'not_saved']])(
     'refused by an error (%s) is told apart and leaves what is worn', async (how, result) => {
       const items = await ready({ row: { raft: RACING_STRIPES } });
       items.trouble.equipItem.push(how);
@@ -176,6 +176,16 @@ describe('a change', () => {
     items.trouble.equipItem.push('lost_answer'); items.trouble.getInventory.push('offline');
     expect(await sharedItems.wear('raft', null)).toBe('no_answer');
     expect([sharedItems.worn('raft'), sharedItems.state, sharedItems.owns(MARINA_ANCHOR)]).toEqual([MARINA_ANCHOR, 'failed', true]);
+  });
+
+  it('a page that is open hears that the visit has ended, and only of its own visit', async () => {
+    const heard = vi.fn(), off = sharedItems.onChange(heard);
+    const before = await ready({}), items = await ready({});
+    heard.mockClear();
+    before.end(); expect(heard).not.toHaveBeenCalled();
+    items.end(); expect(heard).toHaveBeenCalledOnce();
+    expect(sharedItems.live).toBe(false);
+    off();
   });
 });
 

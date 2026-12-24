@@ -30,7 +30,11 @@ export class ItemsHub {
     Object.assign(this, { ranked, guest, matureOk, session: true, features: true, status: 'live', gate: null, calls: [] });
     /** The next calls go wrong like this, one each: 'offline', 'lost_answer', 'empty', or a code. */
     this.trouble = { getInventory: [], equipItem: [] };
+    this.watching = new Set();
   }
+
+  /** The hub session is over, and the SDK has learned of it. */
+  end() { this.status = 'ended'; for (const fn of [...this.watching]) fn({ status: 'ended' }); }
 
   shown() {
     const out = {};
@@ -69,6 +73,7 @@ export class ItemsHub {
     return {
       supports: (feature) => this.session && this.features && feature === 'items.v1',
       sessionState: () => ({ status: this.session ? this.status : 'none' }),
+      onSessionState: (fn) => { this.watching.add(fn); return () => this.watching.delete(fn); },
       getInventory: () => this._answer('getInventory', () => (this.session
         ? { catalogVersion: 'v1', defs: new Map(CATALOG.map((d) => [d.id, d])), targetNames, matureOk: this.matureOk, items: [...this.owned].map((id) => ({ id, qty: 1 })), worn: { hub: { slots: this.plaza }, game: { slots: this.row } }, shown: this.shown() }
         : { catalogVersion: '', defs: new Map(), targetNames: {}, matureOk: false, items: [], worn: { hub: { slots: {} }, game: null }, shown: {} })),

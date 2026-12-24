@@ -19,14 +19,15 @@ export const ITEMS_TEXT = Object.freeze({
   perk: 'Off in time trials, Smog Remix, Boss Rush, Gauntlets and Ranked.',
   titles: 'Titles are chosen in the plaza.',
   use: (places) => `Yours. Use it in ${places}.`,
-  // What became of a change that was not saved.
+  // What became of a change, unless it was saved.
   refused: Object.freeze({
     not_owned: 'Not saved: the hub says you do not have this item.',
     bad_slot: 'Not saved: the hub says this cannot be worn here.',
     stale_seq: 'Not saved: it was changed on another device meanwhile. Try again.',
     no_session: 'Your hub visit has ended. Enter NOBU from the hub again to change items.',
     too_many: 'Not saved: too many changes at once. Wait a moment.',
-    no_answer: 'Not saved: the hub did not answer. Try again.',
+    not_saved: 'Not saved: the hub did not answer. Try again.',
+    no_answer: 'The hub did not answer, so we do not know if this was saved. Try again.',
   }),
 });
 const T = ITEMS_TEXT;

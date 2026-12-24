@@ -65,6 +65,25 @@ describe.skipIf(!sdk)('on the SDK that has items', () => {
     expect(await poor.wear('raft', MARINA_ANCHOR)).toBe('not_owned');
   });
 
+  it('does not say "not saved" when both answers are lost: the hub has it, and the next list shows it', async () => {
+    const hub = newHub(), items = await visit(hub); await items.load();
+    hub.fail('loadout.equip', 'lost_answer'); hub.fail('inventory.get', 'offline');
+    expect(await items.wear('trail', SPEED_TRAIL)).toBe('no_answer');
+    expect(items.worn('trail')).toBe('');
+    await items.load();
+    expect(items.worn('trail')).toBe(SPEED_TRAIL);
+    hub.fail('loadout.equip', 'offline'); // never reached the hub, and its list says so
+    expect(await items.wear('raft', RACING_STRIPES)).toBe('not_saved');
+  });
+
+  it('tells the page when the visit ends', async () => {
+    const hub = newHub(), items = await visit(hub), heard = vi.fn(); await items.load();
+    items.onChange(heard);
+    hub.advance(6 * 3600_000 + 1000); document.dispatchEvent(new Event('visibilitychange'));
+    await vi.waitFor(() => expect(items.ended).toBe(true));
+    expect(heard).toHaveBeenCalled();
+  });
+
   it('has nothing on a hub from before items, and nothing without a session', async () => {
     const old = await visit(newHub({ features: [] }));
     expect([old.offered, old.live, old.worn('raft')]).toEqual([false, false, '']);

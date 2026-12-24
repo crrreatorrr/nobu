@@ -190,10 +190,21 @@ describe('the Items page', () => {
     for (const [how, words] of [['not_owned', 'not_owned'], ['bad_slot', 'bad_slot'], ['stale_seq', 'stale_seq']]) {
       items.reason = how; tap(rowOf('marina_anchor')); await settled(); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused[words]);
     }
-    for (const [how, words] of [['rate_limited', 'too_many'], ['inventory_unavailable', 'no_answer'], ['session_closed', 'no_session']]) {
+    for (const [how, words] of [['rate_limited', 'too_many'], ['inventory_unavailable', 'not_saved'], ['session_closed', 'no_session']]) {
       items.trouble.equipItem.push(how); tap(rowOf('marina_anchor')); await settled(); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused[words]);
     }
     tap(rowOf('marina_anchor')); await settled(); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.note); // said once
+  });
+
+  it('says "not saved" only when that is known', async () => {
+    const items = map(new ItemsHub(wearable)); await open(); const footer = () => $('.trail-book footer').textContent;
+    items.trouble.equipItem.push('lost_answer'); items.trouble.getInventory.push('offline');
+    tap(rowOf('hpos_speed_trail')); await settled();
+    expect(items.row).toEqual({ trail: 'hpos_speed_trail' }); // the hub did save it
+    expect(footer()).toBe(ITEMS_TEXT.refused.no_answer); expect(footer()).not.toMatch(/not saved/i);
+    tap(rowOf('again')); await settled(); expect(value('hpos_speed_trail')).toBe('Worn'); expect(footer()).toBe(ITEMS_TEXT.note);
+    items.trouble.equipItem.push('offline'); tap(rowOf('marina_anchor')); await settled(); // the list came, without it
+    expect(footer()).toBe(ITEMS_TEXT.refused.not_saved); expect(footer()).toMatch(/^Not saved/);
   });
 
   it('says why without a hub visit, while connecting, and once the visit has ended', async () => {
