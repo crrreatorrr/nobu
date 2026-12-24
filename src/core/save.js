@@ -882,9 +882,9 @@ export const save = {
    */
   storageOk() { return storageOk; },
   /**
-   * Whether this page has progress or Tickets that are in no storage: not in this browser's, and for a hub
-   * account not in its cloud save either. They are gone when the page is left. What has only been seen (the
-   * intro, a tutorial) does not count. After save.flush() this is the last word for an account.
+   * Whether this page has progress, or without a hub account Tickets, that are in no storage: not in this
+   * browser's, and for an account not in its cloud save either. They are gone when the page is left. What has
+   * only been seen (the intro, a tutorial) does not count. After save.flush() this is the last word for an account.
    */
   onlyHere() {
     if (storageOk) return false;
@@ -892,7 +892,7 @@ export const save = {
     const kept = normalizeProgress(device ? readJson(PROGRESS_KEY) ?? readLegacySave() : readJson(`${PROGRESS_KEY}@${owner.playerId}`));
     // After NEW GAME nothing of the older story is missed.
     const base = mergeProgress(hubCopy ? mergeProgress(kept, hubCopy) : kept, { ...progressModel.empty(), playthrough: data.playthrough });
-    // An account's Tickets are the hub's to keep.
+    // An account's Tickets are not in the save: hub.ticketsOnlyHere() (src/hub/hubBridge.js).
     return worth(normalizeProgress(data)) !== worth(base) || (device && data.tickets > localBase.tickets);
   },
   /** listener(ok) whenever storageOk() changes. Returns an unsubscribe. */

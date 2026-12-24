@@ -816,6 +816,23 @@ class HubBridge {
     return { reason: state.reason, savesContinue: state.savesContinue, text };
   }
 
+  /**
+   * Whether Tickets the hub has not paid are in this page's memory alone: the browser refused the key store, and
+   * they are lost when the page is left. The SDK gets one part of a clear at a time, the next one only after an
+   * answer. That one part it keeps itself, so it does not count here (the SDK does not say whether IndexedDB
+   * took it). What waits for room under a cap counts, unless the day's cap is full: then it ends with the day.
+   */
+  ticketsOnlyHere() {
+    if (!keyStoreInMemory()) return false;
+    // What the browser still has from before it was full, the next page sends under the same keys.
+    const { earns, carry, ...rest } = readStore(), disk = readDisk(activeKey());
+    const rows = Object.keys(earns).filter((id) => !disk.earns[id]).map((id) => earns[id]).filter((row) => !row.acked && !row.dropped);
+    if (rows.some((row) => !row.halted && row.amount - paidTickets(row.credited) > (row.chunkSize || LEVEL_END_MAX_AMOUNT))) return true;
+    if (this.dailyCapLeft === 0) return false;
+    const elsewhere = Math.max(paidTickets(earns[carry?.key]?.amount), disk.carry?.key === carry?.key ? paidTickets(disk.carry?.amount) : 0);
+    return rows.some(waitsForRoom) || pendingTotal(rest) > 0 || paidTickets(carry?.amount) > elsewhere;
+  }
+
   // Resolves once init has fully finished, including the outbox, carry and score flushes.
   // Every hub write waits for this.
   init() {

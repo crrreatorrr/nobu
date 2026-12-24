@@ -26,6 +26,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   goOn: 'Keep playing',
   leaveTitle: 'Leave without saving?',
   leaveText: 'This browser cannot save. Signing in leaves this page, and your unsaved progress is lost.',
+  leaveTickets: 'This browser cannot save. Signing in leaves this page, and Tickets the hub has not paid yet are lost.',
   leave: 'Sign in anyway',
 });
 const T = ACCOUNT_TEXT;
@@ -62,7 +63,7 @@ function open(g, model) {
 const endedPage = (g, over) => ({ title: T.endedTitle, text: over.text,
   rows: [...(signInLabel() ? [row('signin', T.signIn, () => g.leaveToSignIn(over.text === SAVE_TEXT.endedUnsaved))] : []), goOn(g)] });
 
-const leavePage = (g) => ({ title: T.leaveTitle, text: T.leaveText, rows: [row('leave', T.leave, () => g.leaveToSignIn(true)), goOn(g)] });
+const leavePage = (g, text) => ({ title: T.leaveTitle, text, rows: [row('leave', T.leave, () => g.leaveToSignIn(true)), goOn(g)] });
 
 const importPage = (g, offer) => ({ title: T.importTitle, text: IMPORT_TEXT.question(offer), rows: [
   row('add', IMPORT_TEXT.accept, () => { void addProgress(g, offer); }),
@@ -141,12 +142,14 @@ export const ACCOUNT_METHODS = {
 
   /**
    * To the hub's sign-in page and back to this address. Offered where no run can be lost: the title and the map.
-   * Where neither the browser nor the hub has the whole save by then, the player is asked first. `told`: he knows.
+   * Where neither the browser nor the hub has the whole save or all Tickets by then, the player is asked first.
+   * `told`: he knows.
    */
   leaveToSignIn(told = false) {
     return this.exitToHub(() => {
       // Asked only now: the hub has just had its chance to take the save.
-      if (!told && save.onlyHere()) { open(this, leavePage(this)); return false; }
+      const lost = told ? null : save.onlyHere() ? T.leaveText : hub.ticketsOnlyHere() ? T.leaveTickets : null;
+      if (lost) { open(this, leavePage(this, lost)); return false; }
       if (!hub.signIn()) return false;
       // "Back" to this page as the browser kept it: the player may be signed in by now, so it loads again.
       window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.reload(); }, { once: true });

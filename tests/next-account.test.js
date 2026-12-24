@@ -11,7 +11,7 @@ import { LEVELS, levelDef } from '../src/levels/registry.js';
 import { LEVEL_DOGS } from '../src/levels/metadata.js';
 import { SAVE_TEXT } from '../src/story/script.js';
 import { resetWorld, SESSION_KEY } from './helpers.js';
-import { asGame, keysOf, newHub, next } from './hubNext.js';
+import { asGame, keysOf, newHub, next, visit } from './hubNext.js';
 import { closePage, cutWires, openGame, settle } from './nextGame.js';
 
 const { IMPORT_TEXT, SESSION_ENDED_TEXT } = next;
@@ -48,7 +48,7 @@ const asks = () => { hub.advance(61_000); document.dispatchEvent(new Event('visi
 /** Nothing more gets into this browser's storage. */
 function noRoom() {
   const real = Storage.prototype.setItem;
-  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function setItem(...args) {
+  return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function setItem(...args) {
     if (this === globalThis.localStorage) throw new DOMException('full', 'QuotaExceededError');
     return real.apply(this, args);
   });
@@ -321,6 +321,78 @@ describe('signing in', () => {
         await page.click(T.leave);
         await page.game._hubExiting;
         expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+      });
+    });
+
+    // The SDK takes one part of a clear at a time and keeps that one itself. The others are the game's to keep.
+    describe('Tickets the hub has not paid', () => {
+      let full;
+      const fill = () => { full = noRoom(); };
+      const clear = async (level, amount) => { const { id, ok } = await bridge.beginAttempt(level); await bridge.bank(id, amount, ok); };
+      const ended = async () => { const page = await fromPlaza(); hub.advance(6 * 3600_000 + 1000); asks(); await page.ready(); await page.click(T.goOn); return page; };
+      const guest = () => { hub.player(ME).guest = true; return fromPlaza(); };
+      const paidOut = () => hub.player(ME).tickets.nobu ?? 0;
+      const leave = async (page) => { page.game.toTitle(); await page.frames(); await page.click(page.rows().at(-1)); await page.game._hubExiting; await settle(); };
+
+      it.each([
+        ['a clear after the session has run out', 0, async () => { fill(); const page = await ended(); await clear(1, 90); return page; }],
+        ['more than one visit pays', 200, async () => { fill(); const page = await guest(); await clear(1, 150); await clear(2, 90); return page; }],
+        ['the last part was refused, because another tab was paid first', 200, async () => {
+          fill();
+          const { rpc } = hub.client;
+          let parts = 0;
+          hub.client.rpc = async (id, ...rest) => { if (id === 'tickets.earn' && (parts += 1) === 10) await rpc(id, { ...rest[0], key: 'tab' }, ...rest.slice(1)); return rpc(id, ...rest); };
+          const page = await guest();
+          await clear(1, 200);
+          return page;
+        }],
+        ['more than the visit pays, while the rest of the last visit has no answer yet', 400, async () => {
+          const down = cutWires(hub);
+          await guest();
+          await clear(1, 240);
+          down.add('tickets.earn');
+          const page = await fromPlaza();
+          down.clear();
+          fill();
+          await clear(2, 205);
+          return page;
+        }],
+      ])('%s: he is asked, and once the browser has room again he is not', async (_, sent, play) => {
+        const page = await play();
+        await leave(page);
+        expect(page.went).toEqual([]);
+        expect(page.text()).toContain(T.leaveTickets);
+        expect(document.activeElement.textContent).toBe(T.goOn);
+        expect(paidOut()).toBe(sent);
+        await page.ready();
+        await page.click(T.goOn);
+
+        full.mockRestore();
+        await clear(3, 10); // the next thing written takes the rest along
+        await leave(page);
+        expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+      });
+
+      it.each([
+        ['everything is paid', 90, async () => { fill(); const page = await guest(); await clear(1, 90); return page; }],
+        ['the SDK has the rest', 20, async () => { fill(); const page = await ended(); await clear(1, 20); return page; }],
+        ['the browser has the rest from before it was full', 110, async () => { const page = await ended(); await clear(1, 90); fill(); await clear(2, 20); return page; }],
+        ['the browser has what the visit did not pay', 240, async () => { const page = await guest(); await clear(1, 240); fill(); await bridge.beginAttempt(2); return page; }],
+        ['the day pays no more', 1000, async () => {
+          for (let n = 0; n < 50; n++) { if (n % 10 === 0) await visit(hub); await asGame(hub, 'tickets.earn', { amount: 20, reason: 'level_end', key: `early-${n}` }); }
+          fill();
+          const page = await guest();
+          await clear(1, 90);
+          return page;
+        }],
+      ])('goes at once when %s', async (_, paid, play) => {
+        const page = await play();
+        expect(bridge.view().inSession).toBe(true);
+        await leave(page);
+        expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+        const back = await openGame(hub, await hub.signIn(page.went[0]));
+        await back.ready();
+        expect(paidOut()).toBe(paid);
       });
     });
   });
