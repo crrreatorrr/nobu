@@ -26,6 +26,7 @@ describe('with an SDK from before the hub account', () => {
     expect(hub.sessionOver()).toBeNull();
     for (const state of ['title', 'map']) {
       const g = menu(state);
+      expect(g.canSignIn()).toBe(false);
       g.kennelDone();
       for (let i = 0; i < 5; i++) {
         g._launchEpoch++;

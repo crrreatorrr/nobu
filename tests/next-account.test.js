@@ -159,6 +159,20 @@ describe.skipIf(!next)('signing in', () => {
     expect(page.game.unloadWarns()).toBe(true);
   });
 
+  it('a page on the map can ask whether signing in helps: without a session, and once it has ended', async () => {
+    let page = await openGame(hub);
+    expect(page.game.canSignIn()).toBe(true);
+    page = await fromPlaza();
+    expect(page.game.canSignIn()).toBe(false);
+    hub.advance(6 * 3600_000 + 1000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    expect(page.game.canSignIn()).toBe(true);
+    hub.player('visitor').guest = true;
+    page = await fromPlaza({ player: 'visitor' });
+    expect(page.game.canSignIn()).toBe(false); // CREATE ACCOUNT is not what an item page needs
+  });
+
   it('while the hub has not answered yet nothing is offered', async () => {
     const page = await openGame(hub);
     bridge.reach = 'pending';

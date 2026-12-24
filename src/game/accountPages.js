@@ -129,6 +129,9 @@ export const ACCOUNT_METHODS = {
     void askKennel(this);
   },
 
+  /** Whether SIGN IN is offered now. For a page on the map that needs a hub visit: the Items page (itemsMenu.js) asks. */
+  canSignIn() { return signInLabel() === 'SIGN IN'; },
+
   /** To the hub's sign-in page and back to this address. Offered where no run can be lost: the title and the map. */
   leaveToSignIn() {
     return this.exitToHub(() => {
