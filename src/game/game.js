@@ -893,6 +893,7 @@ export class Game {
 
   _exchangeHtml() {
     const view = hub.view();
+    this.exReach = view.reach;
     const pending = view.pending;
     const spendable = view.inSession ? hub.exchangeableTickets() : save.data.tickets;
     const max = maxExchangeTickets(spendable);
@@ -948,6 +949,7 @@ export class Game {
       return;
     }
     const view = hub.view();
+    if (view.reach !== this.exReach) this._drawMap(); // the session ended meanwhile: close EXCHANGE and say why
     if (view.pending || this.exBusy) return;
     const spendable = view.inSession ? hub.exchangeableTickets() : save.data.tickets;
     const max = maxExchangeTickets(spendable);

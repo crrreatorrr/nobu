@@ -467,6 +467,58 @@ describe.skipIf(!next)('a session that ends', () => {
     expect(bridge.view().pending).toBeNull();
     expect([...hub.calls()].filter((call) => call.rpc.includes('exchange'))).toEqual([]);
   });
+
+  describe('with the exchange open', () => {
+    const closed = () => document.querySelector('[data-exchange="confirm"]').disabled;
+    const endNow = async (page) => { await asGame(hub, 'session.close'); asks(); await page.ready(); };
+    const status = () => document.querySelector('.exchange-panel').textContent;
+    async function atExchange() {
+      hub.player(ME).tickets.nobu = 50;
+      const page = await fromPlaza();
+      await toMap(page);
+      page.game.dismissTrail();
+      page.game.openExchange();
+      return page;
+    }
+    async function openAgain(page) {
+      await page.click('Back');
+      page.game.dismissTrail();
+      page.game.openExchange();
+    }
+
+    it.each([
+      ['went through', 'Exchanged', null],
+      ['was refused', 'Exchange failed.', { error: 'insufficient_tickets' }],
+    ])('says why it closes, also when an exchange before that %s', async (_, before, refusal) => {
+      const page = await atExchange();
+      if (refusal) hub.fail('tickets.exchange', refusal);
+      await page.click('EXCHANGE');
+      expect(status()).toContain(before);
+      expect(closed()).toBe(false);
+      await endNow(page); // nobody has pressed anything since
+      for (let i = 0; i < 2; i++) {
+        expect(status()).toContain(SESSION_ENDED_TEXT.saved);
+        expect(status()).not.toContain(before);
+        expect(closed()).toBe(true);
+        await openAgain(page);
+      }
+    });
+
+    it('an exchange that is only answered after the end still says that it went through', async () => {
+      const page = await atExchange();
+      hub.fail('tickets.exchange', 'lost_answer');
+      await page.click('EXCHANGE');
+      expect(status()).toContain('Exchange pending');
+      await endNow(page);
+      expect(status()).toContain('Exchange pending');
+      await openAgain(page); // asks again under the same key
+      await settle();
+      expect(bridge.view().pending).toBeNull();
+      expect(status()).toContain('Exchanged. ' + SESSION_ENDED_TEXT.saved);
+      expect(closed()).toBe(true);
+      expect(hub.player(ME).tickets.nobu).toBe(40);
+    });
+  });
 });
 
 describe.skipIf(!next)('every dog home', () => {

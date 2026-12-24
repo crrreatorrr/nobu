@@ -227,14 +227,14 @@ describe.skipIf(!next)('an exchange after the session ended', () => {
   });
 
   it.each([
-    ['this call finds out', 'Nothing was exchanged', async () => { await asGame(hub, 'session.close'); }],
+    ['this call finds out', 'Session ended. Nothing was exchanged.', async () => { await asGame(hub, 'session.close'); }],
     ['the page knows already', next?.SESSION_ENDED_TEXT.saved, async () => {
       await asGame(hub, 'session.close');
       hub.advance(61_000);
       document.dispatchEvent(new Event('visibilitychange')); // the SDK asks when the page is looked at again
       await vi.waitFor(() => expect(bridge.sdk.sessionState().status).toBe('ended'));
     }],
-    ['the player signed out everywhere', 'Nothing was exchanged', async () => {
+    ['the player signed out everywhere', 'Session ended. Nothing was exchanged.', async () => {
       await hub.plaza().rpc('account.sign_out');
       hub.advance(3 * 3_600_000);
     }],
@@ -242,10 +242,25 @@ describe.skipIf(!next)('an exchange after the session ended', () => {
     await end();
     await bridge.exchange(40);
     expect(bridge.view().pending).toBeNull();
-    expect(bridge.view().status).toContain(words);
+    expect(bridge.view().status).toBe(words);
     await settle();
     expect(hub.player().tickets.nobu).toBe(40);
     expect(hub.player().verse).toBe(0);
+  });
+
+  it('keeps its words when the hub says why the session is over only after the refusal', async () => {
+    const { rpc } = hub.client;
+    let answer, later;
+    hub.client.rpc = async (id, ...rest) => { if (id === 'profile.get') await later; return rpc(id, ...rest); };
+    await visit(hub);
+    later = new Promise((done) => { answer = done; });
+    await asGame(hub, 'session.close');
+    await bridge.exchange(40);
+    expect(bridge.sessionOver()).toBeNull();
+    expect(bridge.view().status).toBe('Session ended. Nothing was exchanged.');
+    answer();
+    await vi.waitFor(() => expect(bridge.sessionOver()).not.toBeNull());
+    expect(bridge.view().status).toBe('Session ended. Nothing was exchanged.');
   });
 
   it('stays pending when an earlier send of it had no answer, and is settled once by the next session', async () => {

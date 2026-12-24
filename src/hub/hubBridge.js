@@ -716,6 +716,8 @@ function isCap(code) {
 // An exchange the hub has refused for good. It stays refused: sent again days later, when the wallet has
 // filled up, it would be a purchase nobody asked for any more.
 const EXCHANGE_REFUSED = new Set(['insufficient_tickets', 'below_rate', 'bad_amount', 'exchange_not_allowed']);
+/** An exchange that the end of the session stopped. */
+const NOT_EXCHANGED = 'Session ended. Nothing was exchanged.';
 
 function isTerminal(code) {
   if (typeof code !== 'string' || code === 'rpc_failed' || code === 'rejected') return false;
@@ -756,6 +758,7 @@ class HubBridge {
     this.serverBalance = null;
     this.serverDay = null;
     this.status = '';
+    this._late = false; // status is how an exchange went that was answered after the session had ended
     this.keyWarning = null; // shown instead of status: see missingServerKeyWarning
     this.serverKey = NAKAMA_SERVER_KEY;
     this._sdk = null;
@@ -945,11 +948,25 @@ class HubBridge {
     return Math.max(0, Math.floor(this.serverBalance));
   }
 
+  /** How an exchange went. */
+  _exchangeWent(status) {
+    this.status = status;
+    this._late = !!this.sessionOver();
+  }
+
+  // Once the session is over, that is why nothing can be exchanged, and how an exchange before it went is old
+  // news. One that was answered only after the end is not, and NOT_EXCHANGED names the end itself.
+  _statusLine(over) {
+    if (this.keyWarning) return this.keyWarning;
+    if (!over?.text || this.status === NOT_EXCHANGED) return this.status;
+    return this._late && this.status ? `${this.status.replace(/\.$/, '')}. ${over.text}` : over.text;
+  }
+
   view() {
     const pending = pendingExchange(), over = this.sessionOver();
     return {
       pending,
-      status: pending ? 'Exchange pending' : this.keyWarning || this.status || over?.text || '',
+      status: pending ? 'Exchange pending' : this._statusLine(over),
       verseCapLeft: this.verseCapLeft,
       reach: over && this.reach === 'ready' ? 'ended' : this.reach,
       inSession: this.inSession,
@@ -1678,14 +1695,14 @@ class HubBridge {
       const dropped = await this._failWrite(err, current.id);
       if (dropped && pendingExchange()?.id !== current.id) {
         const info = errorInfo(err);
-        this.status = info.code.endsWith('_cap') ? 'Daily Verse cap reached.' : 'Exchange failed.';
+        this._exchangeWent(info.code.endsWith('_cap') ? 'Daily Verse cap reached.' : 'Exchange failed.');
       }
     }
   }
 
-  async _forgetExchange(id, status = 'Session ended. Nothing was exchanged.') {
+  async _forgetExchange(id, status = NOT_EXCHANGED) {
     await this._dropKey(id);
-    if (pendingExchange()?.id !== id) this.status = status;
+    if (pendingExchange()?.id !== id) this._exchangeWent(status);
   }
 
   async _applyReceipt(slotId, norm) {
@@ -1713,7 +1730,7 @@ class HubBridge {
       save.write();
       this._notifyBalance();
     }
-    this.status = Number.isFinite(norm.verseCredited) ? `Verse +${norm.verseCredited}` : 'Exchanged';
+    this._exchangeWent(Number.isFinite(norm.verseCredited) ? `Verse +${norm.verseCredited}` : 'Exchanged');
   }
 
   _noteVerseCap(result) {
