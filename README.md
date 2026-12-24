@@ -335,6 +335,8 @@ Progress belongs to whoever earned it (`src/core/save.js`):
 - **Hub Tickets** are paid only for clears played inside a hub session (opened from the hub). A clear
   in a standalone tab keeps its local Tickets (and their extra lives) but queues nothing for the hub, so
   a later hub visit does not bank it. A session whose hub is briefly unreachable still queues its clears.
+  What is over the hub's limit for the visit or the day waits (up to 100, until the hub's day ends) and goes out
+  when there is room. Waiting Tickets keep their keys when they are split, so they are paid exactly once.
 - **Wallet and run state** (local Tickets, lives, last level and its misses, equipped gear, the Kennel
   buddy and fur) can go down, so they never sync. Each owner keeps its own copy in this browser
   (`nobu-saviour-dog-local-v1`, or `...@<playerId>` for an account).

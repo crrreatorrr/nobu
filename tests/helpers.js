@@ -17,6 +17,13 @@ export function writeHubStore(store) {
   localStorage.setItem(HUB_STORAGE_KEY, JSON.stringify(store));
 }
 
+/** The Tickets of `clear` (or of every clear) that wait for room: their rows `[id, row]`, and how many they are. */
+export function waitingRest(clear = '') {
+  const { attempts = {}, earns = {} } = readHubStore() ?? {};
+  const rows = Object.entries(earns).filter(([id, row]) => !attempts[id] && id.startsWith(clear) && !row.acked && !row.dropped);
+  return { rows, tickets: rows.reduce((sum, [, row]) => sum + row.amount - (row.credited ?? 0), 0) };
+}
+
 export function resetHub(h = hub) {
   h._sdk = null;
   h._initing = null;
@@ -29,7 +36,6 @@ export function resetHub(h = hub) {
   h.rejectionRemaining = null;
   h.serverBalance = null;
   h.serverDay = null;
-  h._flushing = false;
   h.status = '';
   h.cancelScoreRetry?.();
   h._scoreJob = null;

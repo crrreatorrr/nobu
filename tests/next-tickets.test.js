@@ -5,7 +5,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hub as bridge } from '../src/hub/hubBridge.js';
-import { HUB_STORAGE_KEY, readHubStore, resetWorld } from './helpers.js';
+import { HUB_STORAGE_KEY, levelEndCalls, readHubStore, resetWorld, waitingRest } from './helpers.js';
 import { asGame, keysOf, loadPage, newHub, next, visit } from './hubNext.js';
 
 vi.mock('@metaverse/hub-sdk', async () => (await import('./hubNextSdk.js')).mockedSdk());
@@ -67,15 +67,15 @@ function start() {
 describe('kept Tickets on the mock hub', () => {
   start();
 
-  it('a carry that was paid without an answer is not paid again when the cap then fills up', async () => {
+  it('a rest that was paid without an answer is not paid again when the cap then fills up', async () => {
     await fillCap();
     await clear(20);
-    const { key } = readHubStore().carry;
+    const [[id, row]] = waitingRest().rows;
     loadPage(hub, await hub.enter('nobu'));
     hub.fail('tickets.earn', 'lost_answer', 2);
     await bridge.init();
-    expect(own()).toBe(20);
-    expect(readHubStore().earns[key]).toMatchObject({ acked: false });
+    expect(own()).toBe(row.amount);
+    expect(readHubStore().earns[id]).toMatchObject({ acked: false });
 
     await fillCap();
     loadPage(hub);
@@ -84,10 +84,10 @@ describe('kept Tickets on the mock hub', () => {
     expect(own()).toBe(20);
   });
 
-  it('a carry that never arrived and then meets a full cap is paid once, under its first key', async () => {
+  it('a rest that never arrived and then meets a full cap is paid once, under its first keys', async () => {
     await fillCap();
     await clear(50);
-    const { key } = readHubStore().carry;
+    const { rows } = waitingRest();
     loadPage(hub, await hub.enter('nobu'));
     hub.fail('tickets.earn', 'offline', 2);
     await bridge.init();
@@ -95,11 +95,11 @@ describe('kept Tickets on the mock hub', () => {
     await fillCap();
     loadPage(hub);
     await bridge.init();
-    expect(readHubStore().carry).toMatchObject({ key, amount: 50 });
+    expect(waitingRest().tickets).toBe(50);
     await settle();
     expect(own()).toBe(50);
-    expect(readHubStore().carry).toBeNull();
-    expect(keysOf(hub, 'tickets.earn').filter((k) => !k.startsWith(FILL))).toEqual([0, 1, 2].map((i) => `${key}:${i}`));
+    expect(waitingRest().tickets).toBe(0);
+    expect(keysOf(hub, 'tickets.earn').filter((k) => !k.startsWith(FILL)).sort()).toEqual(rows.flatMap(([id, row]) => levelEndCalls(id, row.amount).map((call) => call.key)).sort());
   });
 
   it('a level clear that never arrived and then meets a full cap is paid once, under its first key', async () => {
@@ -121,7 +121,7 @@ describe('kept Tickets on the mock hub', () => {
     await fillCap();
     bridge.sessionCapLeft = 0;
     await bridge.bank(attempt.id, 20, true);
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
     await settle();
     expect(own()).toBe(20);
   });
@@ -132,10 +132,10 @@ describe('kept Tickets on the mock hub', () => {
     await bridge.bank(attempt.id, 15, attempt.ok);
     await settle();
     expect(own()).toBe(12);
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
   });
 
-  it('Tickets a full cap refused wait for the rest of the hub day, as a carry does', async () => {
+  it('Tickets a full cap refused wait for the rest of the hub day', async () => {
     // The game believes there is room, so the clear is sent and refused.
     const attempt = await bridge.beginAttempt(1);
     await fillCap();
@@ -144,8 +144,7 @@ describe('kept Tickets on the mock hub', () => {
     await bridge.bank(attempt.id, 50, attempt.ok);
     vi.restoreAllMocks();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(readHubStore().earns[attempt.id]).toMatchObject({ halted: true, refused: 20, dropped: false });
-    expect(readHubStore().carry).toMatchObject({ amount: 30 });
+    expect(readHubStore().earns[attempt.id]).toMatchObject({ refused: 50, dropped: false });
     hub.advance(DAY);
     await settle();
     expect(own()).toBe(0);
