@@ -8,6 +8,7 @@ import { hub } from '../src/hub/hubBridge.js';
 import { pendingRows } from '../src/hub/scoreQueue.js';
 import { GhostRecorder, rivals } from '../src/game/ghost.js';
 import { decodeGhost, encodeGhost } from '../src/game/ghostStore.js';
+import { device } from '../src/core/device.js';
 import { COURSE, courseNumber } from '../src/config/trialLayouts.js';
 import { enterGhosts, GhostsHub } from './ghostsHub.js';
 import { resetWorld } from './helpers.js';
@@ -36,7 +37,7 @@ const row = (id) => races.choices('4').find((r) => r.userId === id);
 const finish = (ms, { variant = '4', level = 4 } = {}) => races.send(variant, run(ms, variant), hub.submitScore(ms, level));
 
 beforeEach(() => { resetWorld(); races = new GhostRaces(hub); vi.spyOn(console, 'info').mockImplementation(() => {}); });
-afterEach(() => { hub.cancelScoreRetry(); vi.restoreAllMocks(); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
+afterEach(() => { hub.cancelScoreRetry(); device.set('ghost', true); vi.restoreAllMocks(); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
 
 describe('the pretend hub', () => {
   it.each(samples.map((sample) => [sample.name, sample]))('answers as the contract says: %s', async (_name, { rpc, request, steps = [], given = {}, answer }) => {
@@ -186,7 +187,7 @@ describe('the choice', () => {
 
   it.each([
     ['no answer', 'offline', 'failed'], ['a refusal', 'rate_limited', 'failed'],
-    ['no ghost any more', { answer: { time: null } }, 'unreadable'], ['nothing', { answer: null }, 'unreadable'],
+    ['nothing', { answer: null }, 'unreadable'], ['no time in it', { answer: {} }, 'unreadable'],
     ['a damaged text', { answer: { time: 29000, text: PEOPLE.ghosts.bob[4].text.slice(0, -40) } }, 'unreadable'],
     ['a text of another trial', { answer: { time: 29000, text: text(29000, '6') } }, 'unreadable'],
   ])('with %s leaves the own best run, and can be made again', async (_name, how, state) => {
@@ -205,6 +206,84 @@ describe('the choice', () => {
     pretend.give('bob', '4', { time: 28000, text: text(28000) });
     await races.choose('4', row('bob'));
     expect(pickOf()).toEqual(['Bob', 28000, 'ready']);
+  });
+
+  // The hub answers a block, whoever made it, as it answers for a player without a ghost.
+  const GONE = [['blocks the player', (hub_) => { hub_.others.bob.blocksYou = true; }], ['is blocked by him', (hub_) => { hub_.others.bob.blockedByYou = true; }],
+    ['has lost his row on the board', (hub_) => { hub_.board.delete('4:bob'); }]];
+
+  it.each(GONE)('falls back to the own best run, and he leaves the list, when he %s before the choice', async (_name, change) => {
+    const pretend = enter(PEOPLE); await races.load('4'); change(pretend);
+    await races.choose('4', row('cat')); await races.choose('4', row('bob'));
+    expect([races.pick('4'), rivals.size, names().map(([name]) => name)]).toEqual([null, 0, ['Cat', 'Ann']]);
+    expect(console.info).not.toHaveBeenCalled();
+  });
+
+  it.each(GONE)('ends with the next list when he %s after it', async (_name, change) => {
+    const pretend = enter(PEOPLE); await races.load('4'); await races.choose('4', row('bob')); change(pretend);
+    const told = vi.fn(() => [races.list('4').state, pickOf()?.[0]]); races.onChange(told);
+    const at = performance.now(); vi.spyOn(performance, 'now').mockReturnValue(at + 11_000);
+    await races.load('4');
+    expect([races.pick('4'), rivals.size, names().map(([name]) => name)]).toEqual([null, 0, ['Cat', 'Ann']]);
+    expect(told.mock.results.map(({ value }) => value)).toEqual([['loading', 'Bob'], ['ready', undefined]]); // the new list never shows him
+    expect(pretend.calls).toEqual(['ghosts.list', 'ghosts.get', 'ghosts.list', 'ghosts.get']);
+  });
+
+  /** Bob is the rival, and then five are faster than he is. */
+  const outOfTheBest = async () => {
+    const pretend = enter(PEOPLE); await races.load('4'); await races.choose('4', row('bob'));
+    for (let i = 0; i < 5; i++) { pretend.others[`f${i}`] = { name: `F${i}` }; pretend.give(`f${i}`, '4', { time: 25000 + i }); }
+    const at = performance.now(); vi.spyOn(performance, 'now').mockReturnValue(at + 11_000);
+    return pretend;
+  };
+
+  it('stays when he has only fallen out of the best five, with his newest run', async () => {
+    const pretend = await outOfTheBest(); pretend.give('bob', '4', { time: 28500, text: text(28500) });
+    await races.load('4');
+    expect(names().map(([name]) => name)).not.toContain('Bob');
+    expect([pickOf(), JSON.parse(rivals.get('4').text).ms]).toEqual([['Bob', 28500, 'ready'], 28500]);
+  });
+
+  it('stays as it is when the hub cannot say, and the next list asks again', async () => {
+    const pretend = await outOfTheBest(); pretend.others.bob.blocksYou = true;
+    const { rpc } = pretend; let down = true;
+    pretend.rpc = (id, body) => { if (down && id === 'ghosts.get') pretend.trouble.unshift('rate_limited'); return rpc.call(pretend, id, body); };
+    await races.load('4');
+    expect([races.list('4').state, pickOf(), rivals.size]).toEqual(['ready', ['Bob', 29000, 'ready'], 1]);
+    down = false; performance.now.mockReturnValue(performance.now() + 11_000);
+    await races.load('4');
+    expect([races.pick('4'), rivals.size]).toEqual([null, 0]);
+  });
+
+  it('is not shown any more when his newest run cannot be read', async () => {
+    const pretend = await outOfTheBest(); pretend.give('bob', '4', { time: 28500, text: 'ghost' });
+    await races.load('4');
+    expect([pickOf()[2], rivals.size]).toEqual(['unreadable', 0]);
+  });
+
+  it('is asked about once: not while his run is on its way, nor after a list that did not come', async () => {
+    const pretend = await outOfTheBest(), { rpc } = pretend; let answer; const held = new Promise((done) => { answer = done; });
+    await races.choose('4', null); pretend.calls.length = 0;
+    pretend.rpc = async (id, body) => { if (id === 'ghosts.get') await held; return rpc.call(pretend, id, body); };
+    const choosing = races.choose('4', { userId: 'bob', name: 'Bob', time: 29000 });
+    await races.load('4'); expect(races.list('4').state).toBe('ready'); answer(); await choosing;
+    expect([pretend.calls, pickOf()]).toEqual([['ghosts.list', 'ghosts.get'], ['Bob', 29000, 'ready']]);
+    performance.now.mockReturnValue(performance.now() + 11_000); pretend.trouble.push('offline');
+    await races.load('4');
+    expect([races.list('4').state, pretend.calls, pickOf()[2]]).toEqual(['failed', ['ghosts.list', 'ghosts.get', 'ghosts.list'], 'ready']);
+  });
+
+  it('is not asked about when the list still has him, and another choice made meanwhile counts', async () => {
+    const pretend = enter(PEOPLE); await races.load('4'); await races.choose('4', row('bob'));
+    const at = performance.now(); vi.spyOn(performance, 'now').mockReturnValue(at + 11_000);
+    await races.load('4');
+    expect(pretend.calls).toEqual(['ghosts.list', 'ghosts.get', 'ghosts.list']);
+    pretend.others.bob.blocksYou = true; performance.now.mockReturnValue(at + 22_000);
+    const { rpc } = pretend; let answer, asked; const held = new Promise((done) => { answer = done; }), asking = new Promise((done) => { asked = done; });
+    pretend.rpc = async (id, body) => { if (body.userId === 'bob') { asked(); await held; } return rpc.call(pretend, id, body); };
+    const loading = races.load('4'); await asking;
+    await races.choose('4', row('cat')); answer(); await loading;
+    expect([pickOf(), rivals.size, races.list('4').state]).toEqual([['Cat', 30000, 'ready'], 1, 'ready']);
   });
 
   it('asks no more often than the hub allows', async () => {
@@ -294,6 +373,51 @@ describe('the own ghost', () => {
       if (name.endsWith('meanwhile')) expect(pretend.calls).toEqual(['score.submit']);
       expect(pretend.ghosts.size).toBe(0);
     } finally { if (!flush) delete hub.flushScores; }
+  });
+
+  it('is not sent while its own score still waits here, also when an older time is on the board', async () => {
+    const pretend = enter(); await finish(28000);
+    expect([pretend.board.get('4:player-1'), pretend.calls.at(-1)]).toEqual([28000, 'ghosts.put']);
+    pretend.calls.length = 0; pretend.scoreError = 'network';
+    const at = performance.now(); vi.spyOn(performance, 'now').mockReturnValue(at + 6000);
+    await finish(27000);
+    expect(pendingRows('player-1').map(({ ms }) => ms)).toEqual([27000]);
+    expect(pretend.calls).toEqual(['score.submit']);
+    expect(pretend.ghosts.get('4:player-1').time).toBe(28000);
+  });
+
+  it.each([
+    ['the visit ends', (pretend) => pretend.end()], ['another player is signed in', () => enter({ me: 'player-2' })],
+    ['the ghost is switched off', () => device.set('ghost', false)],
+  ])('is not sent when %s while the hub says which one it has', async (_name, change) => {
+    const pretend = enter(), rpc = vi.fn(async (id) => { change(pretend); return id === 'ghosts.list' ? { mine: null, friends: [], best: [] } : { kept: true, time: 27000 }; });
+    hub._sdk.rpc = rpc;
+    await finish(27000);
+    expect(rpc.mock.calls.map(([id]) => id)).toEqual(['ghosts.list']);
+  });
+
+  it('is not sent while the ghost is switched off, also when that comes before the answer for the score', async () => {
+    const pretend = enter(); device.set('ghost', false);
+    await finish(27000);
+    expect(pretend.calls).toEqual(['score.submit']);
+    device.set('ghost', true);
+    let answer; pretend.scoreGate = new Promise((done) => { answer = done; });
+    const sending = finish(26900); device.set('ghost', false); answer(); await sending;
+    expect(pretend.calls).toEqual(['score.submit', 'score.submit']);
+    // Nor is a run that ended while it was off.
+    pretend.scoreGate = new Promise((done) => { answer = done; });
+    const off = finish(26850); device.set('ghost', true); answer(); await off;
+    expect(pretend.calls).toEqual(['score.submit', 'score.submit', 'score.submit']);
+    await finish(26800);
+    expect(pretend.ghosts.get('4:player-1').time).toBe(26800);
+  });
+
+  it('is only for a hub that takes it: a signed-in player on a live visit', () => {
+    const takes = (o, how) => { enter(o, how); return races.takes; };
+    expect([takes(), takes({ guest: true }), takes({}, { old: true })]).toEqual([true, false, false]);
+    enter().features = false; expect(races.takes).toBe(false);
+    enter().end(); expect(races.takes).toBe(false);
+    resetWorld(); expect(races.takes).toBe(false);
   });
 
   it('is not sent without a recording, nor when the score itself was refused', async () => {

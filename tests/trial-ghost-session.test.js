@@ -430,6 +430,18 @@ describe('a race through the hub', () => {
     expect(f.s.rival).toBe(null);
   });
 
+  it('races a rival whom the hub hides meanwhile no more than once, also when the list is not opened again', async () => {
+    storeBest();
+    const pretend = await visit(); pretend.others.mika.blocksYou = true;
+    const f = await started(); // the start does not wait for the hub
+    expect([f.s.rival, f.s.trialGhost.play.run.ms]).toEqual([{ name: NAME, ms: 25000 }, 25000]);
+    f.s.dispose();
+    const next = await started();
+    expect([next.words, next.s.rival, next.s.trialGhost.play.run.ms]).toEqual([plain, null, 60000]);
+    next.s.dispose(); pretend.calls.length = 0;
+    await started(); expect(pretend.calls).toEqual([]); // without a rival nothing is asked
+  });
+
   it('says nothing about a rival while the ghost is switched off', async () => {
     await visit(); device.set('ghost', false);
     expect((await started()).words).toBe(plain);
@@ -474,6 +486,14 @@ describe('a race through the hub', () => {
       f.s.dispose();
     }
     expect(console.warn.mock.calls.filter(([m]) => String(m).includes('[ghost'))).toEqual([]);
+  });
+
+  it('sends no ghost for a run that posted no score', async () => {
+    await visit(); const send = vi.spyOn(ghostRaces, 'send'), f = trial();
+    step(f, 26); hub.submitScore.mockClear();
+    vi.spyOn(hub, 'playerId').mockReturnValueOnce(null); f.s._finishTrial();
+    expect([hub.submitScore.mock.calls, send.mock.calls]).toEqual([[], []]);
+    hub.playerId.mockRestore(); send.mockRestore();
   });
 
   it('never sends a God Mode run, nor one played on in God Mode for a moment', async () => {

@@ -10,6 +10,7 @@
 // feature, nothing is offered and nothing is sent.
 import { courseNumber } from '../config/trialLayouts.js';
 import { trialMsInBounds } from '../config/trials.js';
+import { device } from '../core/device.js';
 import { rivals } from '../game/ghost.js';
 import { GHOST_VERSION, decodeGhost, encodeGhost } from '../game/ghostStore.js';
 import { hub } from './hubBridge.js';
@@ -94,13 +95,18 @@ export class GhostRaces {
     this._unwatch = visit ? sdk?.onSessionState?.(() => { this.follow(); this._tell(); }) : null;
   }
 
-  /** A live visit to a hub that keeps ghosts, and a trial that has them. */
-  _open(variant) {
+  /** A live visit to a hub that keeps ghosts. */
+  _live() {
     this.follow();
     const sdk = this.hub._sdk;
-    return !!this._visit && !NO_RIVALS.has(variant) && courseNumber(variant) !== null
-      && typeof sdk?.rpc === 'function' && sdk.supports?.('ghosts.v1') === true;
+    return !!this._visit && typeof sdk?.rpc === 'function' && sdk.supports?.('ghosts.v1') === true;
   }
+
+  /** The same, and a trial that has them. */
+  _open(variant) { return !NO_RIVALS.has(variant) && courseNumber(variant) !== null && this._live(); }
+
+  /** Whether this hub takes the ghosts of this player. A guest can only race those of others. */
+  get takes() { return this._live() && this._visit.account?.guest === false; }
 
   /** Whether a rival can be chosen for this trial. */
   offered(variant) { return this._open(variant); }
@@ -135,7 +141,8 @@ export class GhostRaces {
     return this.hub._sdk.rpc(id, { track: variant, course: courseNumber(variant), ...body });
   }
 
-  /** Asks for the list. The last one stays in use meanwhile, and if this fails. */
+  /** Asks for the list. The last one stays in use meanwhile, and if this fails. A chosen rival who is not in the new one
+   *  is asked for once more before it is shown: he may only have fallen out of the best, or the hub hides him now. */
   async load(variant) {
     if (!this._open(variant)) return;
     const list = this.list(variant);
@@ -151,7 +158,11 @@ export class GhostRaces {
       list.state = 'failed';
     }
     this.follow();
-    if (this.lists.get(variant) === list) this._tell();
+    if (this.lists.get(variant) !== list) return;
+    const pick = this.picks.get(variant), { rows } = list;
+    const missing = list.state === 'ready' && pick && ![...rows.friends, ...rows.best].some((row) => row.userId === pick.userId);
+    if (missing && pick.state !== 'loading') await this._fetch(variant, pick);
+    else this._tell();
   }
 
   /** Takes `row` of the list as the rival, or null for the own best run. He is raced once his run is here. */
@@ -164,32 +175,52 @@ export class GhostRaces {
     const pick = row && { userId: row.userId, name: row.name, time: row.time, state: 'loading' };
     if (pick) this.picks.set(variant, pick);
     this._tell();
-    if (!pick) return;
-    let text = null, state = 'failed';
+    if (pick) await this._fetch(variant, pick);
+  }
+
+  /**
+   * Asks for the run of `pick`, the chosen rival. { time: null } is the hub's word for a player without a ghost and for
+   * a block, whoever made it. Then he is off the choice and the list, and nobody is told why.
+   */
+  async _fetch(variant, pick) {
+    let answer, failed = false;
     try {
-      const answer = await this._call('ghosts.get', variant, { format: GHOST_VERSION, userId: row.userId });
-      const run = decodeGhost(answer?.text, variant);
-      state = run ? 'ready' : 'unreadable';
-      if (run) { text = answer.text; pick.time = run.ms; } // he may have been faster since the list
+      answer = await this._call('ghosts.get', variant, { format: GHOST_VERSION, userId: pick.userId });
     } catch (err) {
       console.info('[ghosts] the ghost did not load', err?.code ?? err);
+      failed = true;
     }
     this.follow();
     if (this.picks.get(variant) !== pick) return; // another choice, or another player
-    pick.state = state;
-    if (text) rivals.set(variant, { text, course: courseNumber(variant) });
+    if (failed) {
+      if (pick.state === 'loading') pick.state = 'failed'; // a run that is here already stays
+    } else if (answer?.time === null) {
+      const { rows } = this.list(variant);
+      for (const part of rows ? ['friends', 'best'] : []) rows[part] = rows[part].filter((row) => row.userId !== pick.userId);
+      this.picks.delete(variant);
+      rivals.delete(variant);
+    } else {
+      const run = decodeGhost(answer?.text, variant);
+      pick.state = run ? 'ready' : 'unreadable';
+      if (run) {
+        pick.time = run.ms; // he may have been faster since the list
+        rivals.set(variant, { text: answer.text, course: courseNumber(variant) });
+      } else rivals.delete(variant);
+    }
     this._tell();
   }
 
   /**
    * Sends the ghost of a finished run, if it is faster than the one the hub has. `answered` settles when the hub
    * has answered for the score, which comes first: a ghost needs its time on the board. Asked once and never
-   * queued: a ghost that is not taken is lost, and the next fast run sends another one. Never rejects.
+   * queued: a ghost that is not taken is lost, and the next fast run sends another one. With "Time trial ghost" off
+   * nothing is sent. Never rejects.
    */
   async send(variant, run, answered) {
     try {
-      if (!run || !this._open(variant) || this._visit.account?.guest !== false) return;
-      const visit = this._visit, same = () => this._open(variant) && this._visit === visit;
+      const may = () => this._open(variant) && this.takes && device.get('ghost') !== false;
+      if (!run || !may()) return;
+      const visit = this._visit, same = () => may() && this._visit === visit;
       await answered;
       if (!same()) return;
       const board = postedBest(this.hub.playerId(), variant);

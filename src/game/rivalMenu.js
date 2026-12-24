@@ -13,6 +13,13 @@ export const RIVAL_TEXT = Object.freeze({
   row: 'Race against',
   own: 'My best run',
   note: 'A ghost only shows the way. It changes nothing in your run.',
+  // What leaves this device, said where it does: here and at "Time trial ghost" in the settings.
+  sent: 'Your best run goes to the hub with your name, so others can race it.',
+  setting: Object.freeze({
+    here: 'Race your best run on this device.',
+    on: 'Race your best run. It also goes to the hub with your name, so others can race it.',
+    off: 'No ghost is shown, and no new one of yours goes to the hub.',
+  }),
   friend: 'Friend',
   best: 'One of the best',
   both: 'Friend and one of the best',
@@ -52,6 +59,9 @@ const ownMs = (page, variant) => page.ownMs ??= ghosts.load(variant)?.ms ?? 0;
 /** What a chosen rival who cannot be raced now means for the trial. */
 const instead = (page, variant, { state }) => (ownMs(page, variant) ? T : T.alone)[state];
 
+/** What the settings say under "Time trial ghost". */
+export const ghostSetting = () => T.setting[races.takes ? (device.get('ghost') === false ? 'off' : 'on') : 'here'];
+
 /** The row under "Time trial", or none: without a hub that keeps ghosts, for a trial that is not open, or with the ghost switched off. */
 export function rivalRow(g, level) {
   const page = g.trail, variant = trialVariant(level.id);
@@ -68,7 +78,18 @@ export function rivalRow(g, level) {
 
 // An answer that comes while a page is up is drawn at once. One watcher for the whole visit.
 function watch(g) {
-  g._rivalWatch ||= races.onChange(() => { if (g.state === 'map' && ['modes', 'rivals'].includes(g.trail?.page)) redraw(g); });
+  g._rivalWatch ||= races.onChange(() => {
+    if (g.state !== 'map' || !['modes', 'rivals'].includes(g.trail?.page)) return;
+    if (g.held) g.trail.due = true; // drawing would take the focus out of the feedback window
+    else redraw(g);
+  });
+}
+
+/** Draws what came while the game was held. updateTrail() calls it, which only runs once the game goes on. */
+export function drawDue(g) {
+  if (!g.trail.due) return;
+  g.trail.due = false;
+  redraw(g);
 }
 
 /** Draws the page again and leaves what the player looks at in its place: the row with the focus, or if he has scrolled on, the first one in view. */
@@ -109,7 +130,7 @@ export function rivalsPage(g, back) {
   const rows = [row('own', T.own, () => races.choose(variant, null), {
     value: [own ? secs(own) : '', pick ? '' : T.chosen].filter(Boolean).join(' · '), detail: own ? '' : T.noOwn, current: !pick,
   })];
-  // He stays on the page also when a newer list does not have him.
+  // He stays on the page also when he has fallen out of the best.
   const missing = pick && !choices?.some((c) => c.userId === pick.userId) ? [pick] : [];
   for (const rival of [...missing, ...(choices ?? [])]) rows.push(rivalChoice(page, variant, rival, pick));
   // After a failure these two keep their places while it asks again, and the focus stays on the second.
@@ -119,7 +140,7 @@ export function rivalsPage(g, back) {
   if (state === 'failed') rows.push(row('again', T.again, () => races.load(variant)));
   else if (page.again) rows.push(row('again', T.trying, null, { locked: true, readable: true }));
   rows.push(back);
-  return { title: T.row, rows, note: state === 'failed' && choices ? T.oldList : T.note };
+  return { title: T.row, rows, note: state === 'failed' && choices ? T.oldList : races.takes ? `${T.note} ${T.sent}` : T.note };
 }
 
 function rivalChoice(page, variant, rival, pick) {

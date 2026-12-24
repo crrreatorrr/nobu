@@ -343,6 +343,7 @@ export class Session {
       ghostRaces.follow(); // a rival chosen by the player before is not raced
       this._ghost('prepare');
       this.rival = preparedRival(this); // the ghost can be switched on during the run
+      if (this.rival) ghostRaces.load(trialVariant(this.level)); // whether the hub still shows him, for the next trial
     }
     ui.loadingProgress(0.8, 'Warming up...');
     await this._warmUp();

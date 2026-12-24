@@ -13,7 +13,7 @@ import { MAIN_STORY_ORDER } from './mainProgression.js';
 import { REMIX_TEXT, RUSH_TEXT } from '../story/script.js';
 import { remixAvailable } from './remix.js';
 import { itemsPage, itemsRow } from './itemsMenu.js';
-import { movedUnder, rivalRow, rivalsPage } from './rivalMenu.js';
+import { drawDue, ghostSetting, movedUnder, rivalRow, rivalsPage } from './rivalMenu.js';
 import { fullscreen } from '../ui/fullscreen.js';
 
 const sections = ['Audio', 'Display', 'Controls', 'General'];
@@ -115,7 +115,7 @@ function settingsRows(g, category) {
       }),
       action('ghost', 'Time trial ghost', () => device.cycle('ghost'), {
         value: toggleText(device.get('ghost')),
-        detail: 'Race your best run on this device.',
+        detail: ghostSetting(),
       }),
       action(
         'pixel',
@@ -499,6 +499,7 @@ export const TRAIL_METHODS = {
       this.drawTrail(it.id);
   },
   updateTrail() {
+    drawDue(this);
     if (tooSoon(this.trail)) return;
     if (this.trail.page === 'junction') {
       for (const id of ['exchange', 'wardrobe', 'hub'])

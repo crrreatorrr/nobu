@@ -328,8 +328,13 @@ are in the banner at the start, and the results say who was faster. Ghosts give 
 - An answer of the hub that comes while a page is open leaves the list where the player has scrolled it. For a moment
   after it a tap counts only for the row that was in its place before.
 - The own ghost goes to the hub after the score has its answer, and only if it is faster than the one there. A God Mode
-  run and a guest's run are never sent. A ghost that is not taken is not queued: a later fast run sends its own. It
-  is sent also while the ghost is switched off here, as the time is.
+  run and a guest's run are never sent. A ghost that is not taken is not queued: a later fast run sends its own.
+- With the ghost switched off none is sent, only the time. One that the hub has already stays there. Where the hub
+  takes ghosts, the setting and the page say that the best run goes there with the player's name.
+- A new list comes when the page opens and when a trial against a rival starts. If the chosen rival is not in it, the
+  hub is asked for his ghost once more. If there is none (he may have blocked the player or been blocked), he is off
+  the page and the own best run is back, without a message. If he has only fallen out of the best, he stays chosen.
+- Nothing is drawn behind the feedback window. What came meanwhile is shown once it is closed.
 - The choice and the lists belong to this visit of this player. They are not saved, and go when the session ends.
 - Level 2 has no rivals, because its loose stones lie differently on every visit. Boss arenas have no ghosts at all.
 - Without such a hub, or with the ghost switched off, there is no row, and the game is as it was.

@@ -14,7 +14,7 @@ const byTime = (a, b) => a.time - b.time;
 export class GhostsHub {
   /** `others`: { id: { name, friend, blocksYou, blockedByYou } }, `ghosts`: { id: { track: { time, course, format, text, board } } }. */
   constructor({ others = {}, ghosts = {}, guest = false, me = 'player-1' } = {}) {
-    this.others = { ...others };
+    this.others = structuredClone(others);
     Object.assign(this, { guest, me, features: true, status: 'live', gate: null, scoreGate: null, scoreError: null, calls: [], bodies: [] });
     /** The next calls go wrong like this, one each: 'offline', a code of the hub, or { answer } to say something else. */
     this.trouble = [];

@@ -496,10 +496,52 @@ describe('Race against', () => {
     tap(rowOf('back')); expect([g.trail.page, ids()]).toEqual(['modes', MAIN]);
   });
 
-  it('shows a rival who has dropped off the list', async () => {
+  it('shows a chosen rival who has only fallen out of the best five', async () => {
     const pretend = visit(); await open(); tap(rowOf('ghost-bob')); await settled(); tap(rowOf('back'));
-    pretend.ghosts.delete('4:bob'); later(20_000); await open();
-    expect(ids()).toEqual(['own', 'ghost-bob', 'ghost-cat', 'ghost-ann', 'back']);
+    for (let i = 0; i < 5; i++) { pretend.others[`f${i}`] = { name: `F${i}` }; pretend.give(`f${i}`, '4', { time: 25000 + i }); }
+    later(20_000); await open();
+    expect(ids()).toEqual(['own', 'ghost-bob', 'ghost-cat', 'ghost-ann', 'ghost-f0', 'ghost-f1', 'ghost-f2', 'ghost-f3', 'ghost-f4', 'back']);
+    expect(words('ghost-bob')).toEqual(['Bob', '0:26.02 · Chosen']); expect(rivals.size).toBe(1);
+  });
+
+  it.each([
+    ['blocks the player', (pretend) => { pretend.others.bob.blocksYou = true; }], ['is blocked', (pretend) => { pretend.others.bob.blockedByYou = true; }],
+    ['has no ghost any more', (pretend) => { pretend.ghosts.delete('4:bob'); }],
+  ])('says nothing more about a chosen rival who %s, on both pages', async (_name, change) => {
+    localStorage.setItem(GHOST_PREFIX + '4', RUN);
+    const gone = () => {
+      expect([ids(), focused(), rivals.size]).toEqual([['own', 'ghost-cat', 'ghost-ann', 'back'], 'own', 0]);
+      expect(words('own')).toEqual([RIVAL_TEXT.own, '0:26.02 · Chosen']); expect(ui.modal.textContent).not.toContain('Bob');
+      tap(rowOf('back')); expect(words('rival')).toEqual([RIVAL_TEXT.row, RIVAL_TEXT.own]);
+    };
+    const pretend = visit(); await open(); tap(rowOf('ghost-bob')); await settled(); expect(words('ghost-bob')[1]).toContain('Chosen');
+    tap(rowOf('back')); change(pretend); later(20_000); await open(); gone();
+    // The same when it comes between the list and the choice.
+    const again = visit(); await open(); change(again);
+    tap(rowOf('ghost-bob')); await settled(); gone();
+  });
+
+  it('tells the player what goes to the hub, there and in the settings, and only where something does', () => {
+    const footer = () => $('.trail-book footer').textContent;
+    const setting = () => { g.showTrail('settings'); g.trail.category = 'Display'; g.drawTrail(); return words('ghost').at(-1); };
+    trail(); expect(setting()).toBe(RIVAL_TEXT.setting.here);
+    visit(PEOPLE, { old: true }); expect(setting()).toBe(RIVAL_TEXT.setting.here);
+    visit({ ...PEOPLE, guest: true }); tap(rowOf('rival')); expect(footer()).toBe(RIVAL_TEXT.note); expect(setting()).toBe(RIVAL_TEXT.setting.here);
+    visit(); tap(rowOf('rival')); expect(footer()).toBe(`${RIVAL_TEXT.note} ${RIVAL_TEXT.sent}`);
+    expect(setting()).toBe(RIVAL_TEXT.setting.on); tap(rowOf('ghost')); expect(words('ghost').at(-1)).toBe(RIVAL_TEXT.setting.off);
+  });
+
+  it('draws nothing behind the feedback window, and what came meanwhile once it is closed', async () => {
+    const pretend = visit(); await open(); let answer; pretend.gate = new Promise((done) => { answer = done; });
+    rowOf('ghost-bob').focus(); key('confirm'); const token = g.hold(), note = document.body.appendChild(document.createElement('textarea')); note.focus();
+    answer(); pretend.gate = null; await settled();
+    expect(rivals.size).toBe(1); expect(document.activeElement).toBe(note); expect(words('ghost-bob')[1]).toBe('0:26.02 · Loading');
+    note.remove(); g.release(token); frame();
+    expect([words('ghost-bob')[1], focused()]).toEqual(['0:26.02 · Chosen', 'ghost-bob']);
+    const drawn = rowOf('ghost-bob'); frame(3); expect(rowOf('ghost-bob')).toBe(drawn); // once
+    // The visit ends behind the window: that is shown too.
+    const again = g.hold(); pretend.end(); expect(ids()).toContain('ghost-bob'); g.release(again); frame();
+    expect([ids(), words('status')]).toEqual([['status', 'back'], [RIVAL_TEXT.ended]]);
   });
 
   it('writes names as text, cut to one line, and never as a key of another device', async () => {
