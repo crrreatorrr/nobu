@@ -3,9 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@metaverse/hub-sdk', async () => (await import('./hubNextSdk.js')).mockedSdk());
 import { hub as bridge } from '../src/hub/hubBridge.js';
-import { PROGRESS_KEY, progressImport, save } from '../src/core/save.js';
+import { PROGRESS_KEY, progressImport, progressModel, save } from '../src/core/save.js';
 import { settleClear } from '../src/game/clearSettlement.js';
 import { ACCOUNT_TEXT } from '../src/game/accountPages.js';
+import { ITEMS_TEXT } from '../src/game/itemsMenu.js';
 import { LEVELS, levelDef } from '../src/levels/registry.js';
 import { LEVEL_DOGS } from '../src/levels/metadata.js';
 import { resetWorld, SESSION_KEY } from './helpers.js';
@@ -41,6 +42,17 @@ async function signIn(page, opts = {}) {
 }
 /** A tab that was closed: only what the device keeps is left. */
 const closeTab = () => sessionStorage.clear();
+
+/** How often the page had left already, each time the hub had stored a save. Before the page is opened. */
+function whenSaved(page) {
+  const { rpc } = hub.client, left = [];
+  hub.client.rpc = async (id, ...rest) => {
+    const answer = await rpc(id, ...rest);
+    if (id === 'save.put') left.push(page().went.length);
+    return answer;
+  };
+  return left;
+}
 
 /** The clear that brings home the last dog. */
 function lastDog(page, { god = false } = {}) {
@@ -117,12 +129,7 @@ describe.skipIf(!next)('signing in', () => {
 
   it('a guest is offered an account instead, and what he has is saved before he leaves', async () => {
     hub.player('visitor').guest = true;
-    const { rpc } = hub.client, leftWhenSaved = [];
-    hub.client.rpc = async (id, ...rest) => {
-      const answer = await rpc(id, ...rest);
-      if (id === 'save.put') leftWhenSaved.push(page.went.length);
-      return answer;
-    };
+    const leftWhenSaved = whenSaved(() => page);
     const page = await fromPlaza({ player: 'visitor' });
     expect(page.rows()).toContain('CREATE ACCOUNT');
     expect(page.rows()).not.toContain('SIGN IN');
@@ -171,6 +178,25 @@ describe.skipIf(!next)('signing in', () => {
     hub.player('visitor').guest = true;
     page = await fromPlaza({ player: 'visitor' });
     expect(page.game.canSignIn()).toBe(false); // CREATE ACCOUNT is not what an item page needs
+  });
+
+  it('the Items page offers it too, without a visit and once it has ended, and lists the items after it', async () => {
+    let page = await openGame(hub);
+    await toMap(page);
+    await page.click('Items');
+    expect(page.text()).toContain(ITEMS_TEXT.noVisitSignIn[1]);
+    await page.click('Sign in');
+    page = await openGame(hub, await hub.signIn(page.went[0]));
+    await toMap(page);
+    await page.click('Items');
+    expect(page.text()).toContain('Speed Trail');
+    expect(page.button('Sign in')).toBeNull();
+    await asGame(hub, 'session.close');
+    hub.advance(61_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await page.ready(); // nobody has pressed anything
+    expect(page.text()).toContain(ITEMS_TEXT.endedSignIn);
+    expect(page.button('Sign in')).not.toBeNull();
   });
 
   it('while the hub has not answered yet nothing is offered', async () => {
@@ -439,12 +465,37 @@ describe.skipIf(!next)('a session that ends', () => {
     expect(JSON.parse(deviceCopy()).beaten).toEqual({ 6: true });
   });
 
+  it.each([
+    ['the note', async () => 'Sign in'],
+    ['the title', async (page) => { await page.click(T.goOn); return 'SIGN IN'; }],
+    ['the map menu', async (page) => { await page.click(T.goOn); await toMap(page); page.game.openSystemMenu('map'); return 'SIGN IN'; }],
+    ['the Items page', async (page) => { await page.click(T.goOn); await toMap(page); await page.click('Items'); return 'Sign in'; }],
+  ])('signing in from %s waits until the last save has arrived', async (_, goTo) => {
+    const left = whenSaved(() => page);
+    const page = await fromPlaza();
+    save.data.beaten[1] = true;
+    save.write();
+    await save.flush();
+    await ENDINGS.closed[1]();
+    asks();
+    await page.ready();
+    const label = await goTo(page);
+    left.length = 0;
+    save.data.beaten[2] = true;
+    save.write(); // in the cloud after 1.5 s, but he leaves at once
+    await page.click(label);
+    await settle();
+    expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
+    expect(hub.calls('save.put').at(-1).body.data.beaten).toEqual({ 1: true, 2: true });
+    expect(left).toEqual([0]);
+  });
+
   // Whoever loads the page after a sign-out may be somebody else: he gets this browser's own progress.
   it.each([
     ['expired', 'learned before', { kind: 'account', playerId: ME }, 'saved'],
     ['closed', 'not yet known', { kind: 'account', playerId: ME }, 'saved'],
     ['signed_out', 'learned before', { kind: 'device' }, null],
-    ['signed_out', 'not yet known', { kind: 'device' }, 'device'],
+    ['signed_out', 'not yet known', { kind: 'device' }, 'loaded'],
   ])('%s (%s), then a reload: the right save, and the right words', async (reason, when, owner, words) => {
     devicePlay({ beaten: { 6: true } });
     const page = await fromPlaza();
@@ -459,10 +510,23 @@ describe.skipIf(!next)('a session that ends', () => {
     await again.ready();
     expect(save.owner()).toEqual(owner);
     expect(save.data.beaten).toEqual(owner.kind === 'account' ? { 1: true } : { 6: true });
-    if (words) expect(again.text()).toContain(SESSION_ENDED_TEXT[words]);
+    // The first preview of 0.17.0 has no sentence of its own for a page that loads after signing out.
+    if (words) expect(again.text()).toContain(SESSION_ENDED_TEXT[words] ?? SESSION_ENDED_TEXT.device);
     else expect(again.game.ui.modalOpen).toBe(false);
     again.game.closeAccountPage();
     expect(again.rows()).toContain('SIGN IN');
+  });
+
+  it('does not say "saved" while the last save has not arrived', async () => {
+    const down = cutWires(hub), page = await fromPlaza();
+    down.add('save.put').add('save.get');
+    save.data.beaten[1] = true;
+    save.write();
+    await save.flush();
+    hub.advance(6 * 3600_000 + 1000);
+    asks();
+    await page.ready();
+    expect(page.text()).toContain(SESSION_ENDED_TEXT.device);
   });
 
   it('the exchange says why it is closed, and nothing is written down or sent', async () => {
@@ -605,6 +669,27 @@ describe.skipIf(!next)('every dog home', () => {
     await toMap(page);
     expect(page.text()).toContain(earned);
     expect(owned()).toEqual([PUP]);
+  });
+
+  // 0.17.0 sends what waited while init runs. `init().newItems` names what that gave; the first preview has no such field.
+  it('a pup that arrived while the page was starting is told once, and nothing is sent for it', async () => {
+    let newItems = [PUP];
+    hub = newHub({ ...next, createHubSdk: (env) => { const sdk = next.createHubSdk(env); return { ...sdk, init: async (game) => ({ ...await sdk.init(game), newItems }) }; } });
+    hub.player(ME).give(PUP);
+    hub.player(ME).save('nobu', { ...progressModel.toCloud(progressModel.empty()), ...full() });
+    const page = await fromPlaza();
+    await page.ready();
+    expect(page.text()).toContain(earned);
+    expect(goals()).toEqual([]);
+    await page.click(T.goOn);
+    await toMap(page);
+    await page.ready();
+    expect(page.game.trail.page).toBe('junction');
+    newItems = [];
+    closeTab();
+    const later = await fromPlaza();
+    await later.ready();
+    expect(later.game.ui.modalOpen).toBe(false);
   });
 
   it('counts dogs that came home before: on another device, or while the game could not tell the hub', async () => {

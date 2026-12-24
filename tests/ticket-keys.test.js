@@ -115,6 +115,20 @@ describe('an exchange when the session is over', () => {
     expect(sdk.exchangeLedger.size).toBe(1);
   });
 
+  // The SDK could not take back what it had stored, and may send it again: a second exchange would be one too many.
+  it.each(['insufficient_tickets', 'verse_cap', 'session_closed'])('that the SDK still holds stays pending under its key, whatever the refusal says (%s)', async (code) => {
+    sdk.exchangeError = Object.assign(hubError(code), { details: { queued: true } });
+    await hub.exchange(40);
+    const { id } = hub.view().pending;
+    await hub.exchange(20); // another amount has to wait
+    expect(hub.view()).toMatchObject({ pending: { id, tickets: 40 }, status: 'Exchange pending' });
+    expect(sdk.calls.exchange.every((call) => call.key === id && call.tickets === 40)).toBe(true);
+    sdk.exchangeError = null;
+    await nextSession();
+    expect(hub.view().pending).toBeNull();
+    expect([...sdk.exchangeLedger.keys()]).toEqual([id]);
+  });
+
   it('stays pending with an SDK that keeps the row and does not say so (0.16.1)', async () => {
     sdk.exchangeError = hubError('session_closed');
     await hub.exchange(40);

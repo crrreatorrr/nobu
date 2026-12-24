@@ -807,7 +807,10 @@ class HubBridge {
   sessionOver() {
     const state = this._sdk?.sessionState?.();
     if (state?.status !== 'ended') return null;
-    return { reason: state.reason, text: SESSION_ENDED_TEXT?.[state.savesContinue ? 'saved' : 'device'] ?? '' };
+    // Later saves go on, but that does not say that the last one arrived.
+    const saved = !['offline', 'error'].includes(save.sync());
+    const words = state.savesContinue ? (saved ? 'saved' : 'device') : state.atLoad ? 'loaded' : 'device';
+    return { reason: state.reason, text: SESSION_ENDED_TEXT?.[words] ?? '' };
   }
 
   // Resolves once init has fully finished, including the outbox, carry and score flushes.
@@ -1689,7 +1692,9 @@ class HubBridge {
     } catch (err) {
       // SDK 0.12.0 keeps the server's error fields in `details` (a Verse cap refusal names verseCapLeft).
       if (err?.details) this._noteVerseCap(err.details);
-      // 0.17.0 says when the session was over and nothing is left that could still be answered.
+      // 0.17.0 says whether it still holds the exchange. Then it may send it again, whatever this refusal was:
+      // the key stays, and no other amount goes out. If not, the session was over and nothing is left to answer.
+      if (err?.details?.queued === true) return;
       if (err?.details?.queued === false) return this._forgetExchange(current.id);
       if (EXCHANGE_REFUSED.has(err?.code)) return this._forgetExchange(current.id, 'Exchange failed.');
       const dropped = await this._failWrite(err, current.id);

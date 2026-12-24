@@ -20,6 +20,8 @@ export const CATALOG = [
   def({ id: 'test_gone', name: 'Gone', sort: 271, status: 'retired', uses: { nobu: look('raft', 'An old raft.') } }),
 ];
 export const ALL_THREE = ['hpos_speed_trail', 'racer_racing_stripes', 'marina_anchor'];
+/** Every account has it, so a list without anything is one the hub could not read. */
+const STARTER = 'pet_starter';
 const targetNames = { hub: 'the plaza', nobu: 'NOBU: Saviour Dog', hpos10i: 'HPOS10I', 'sproto-racer': 'Sproto Racer' };
 
 export class ItemsHub {
@@ -28,7 +30,7 @@ export class ItemsHub {
     this.row = { ...row };   // what the player chose for this game; null is empty on purpose
     this.plaza = { ...plaza }; // what he wears in the plaza
     Object.assign(this, { ranked, guest, matureOk, session: true, features: true, status: 'live', gate: null, calls: [] });
-    /** The next calls go wrong like this, one each: 'offline', 'lost_answer', 'empty', or a code. */
+    /** The next calls go wrong like this, one each: 'offline', 'lost_answer', 'empty', 'no_items', or a code. */
     this.trouble = { getInventory: [], equipItem: [] };
     this.watching = new Set();
   }
@@ -51,6 +53,7 @@ export class ItemsHub {
     const how = this.trouble[call].shift();
     if (how === 'offline') throw new TypeError('Failed to fetch');
     if (how === 'empty') return { ...work(), defs: new Map(), items: [], shown: {} };
+    if (how === 'no_items') return { ...work(), items: [], shown: {} };
     if (how && how !== 'lost_answer') throw hubError(how);
     const result = work();
     if (how === 'lost_answer') throw hubError('timeout');
@@ -75,7 +78,7 @@ export class ItemsHub {
       sessionState: () => ({ status: this.session ? this.status : 'none' }),
       onSessionState: (fn) => { this.watching.add(fn); return () => this.watching.delete(fn); },
       getInventory: () => this._answer('getInventory', () => (this.session
-        ? { catalogVersion: 'v1', defs: new Map(CATALOG.map((d) => [d.id, d])), targetNames, matureOk: this.matureOk, items: [...this.owned].map((id) => ({ id, qty: 1 })), worn: { hub: { slots: this.plaza }, game: { slots: this.row } }, shown: this.shown() }
+        ? { catalogVersion: 'v1', defs: new Map(CATALOG.map((d) => [d.id, d])), targetNames, matureOk: this.matureOk, items: [STARTER, ...this.owned].map((id) => ({ id, qty: 1 })), worn: { hub: { slots: this.plaza }, game: { slots: this.row } }, shown: this.shown() }
         : { catalogVersion: '', defs: new Map(), targetNames: {}, matureOk: false, items: [], worn: { hub: { slots: {} }, game: null }, shown: {} })),
       equipItem: (input) => this._answer('equipItem', () => this._equip(input)),
     };

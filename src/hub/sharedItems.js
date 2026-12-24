@@ -169,11 +169,12 @@ export class SharedItems {
     if (stamp === this._stamp) this._take(inventory);
   }
 
-  // The inventory, or null when there is none to trust: no answer, no session behind it, or no catalog in it.
+  // The inventory, or null when there is none to trust: no answer, no session behind it, no catalog in it, or
+  // nothing owned, because every account has the starter items.
   async _ask() {
     try {
       const inventory = await this.hub._sdk.getInventory();
-      return inventory?.worn?.game && inventory.defs?.size > 0 && Array.isArray(inventory.items) ? inventory : null;
+      return inventory?.worn?.game && inventory.defs?.size > 0 && inventory.items?.length > 0 ? inventory : null;
     } catch (err) {
       console.info('[items] the inventory did not load', err?.code ?? err);
       return null;

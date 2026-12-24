@@ -83,7 +83,7 @@ describe('the inventory', () => {
     expect([sharedItems.state, sharedItems.shows('trail', SPEED_TRAIL), items.calls]).toEqual(['ready', true, ['getInventory']]);
   });
 
-  it.each(['offline', 'timeout', 'session_closed', 'inventory_unavailable', 'empty'])('that failed (%s) is not an empty one', async (how) => {
+  it.each(['offline', 'timeout', 'session_closed', 'inventory_unavailable', 'empty', 'no_items'])('that failed (%s) is not an empty one', async (how) => {
     const items = enterHub(new ItemsHub({ row: { trail: SPEED_TRAIL } }));
     items.trouble.getInventory.push(how); await sharedItems.load();
     expect([sharedItems.state, sharedItems.inventory, sharedItems.shows('trail', SPEED_TRAIL)]).toEqual(['failed', null, true]);

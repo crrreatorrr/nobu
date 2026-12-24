@@ -32,10 +32,14 @@ export const kennelComplete = () => kennelStatus(save.data, LEVELS).unlocks.incl
  * Safe to call again: the SDK sends the goal once per page load, and once more only if no answer came.
  */
 export async function reportKennel(show) {
-  const init = hub.profile, sdk = hub._sdk;
+  let init = hub.profile;
+  const sdk = hub._sdk;
   if (!reportGoal || hub.reach !== 'ready' || !hub.inSession || !sdk || !init) return false;
-  if (init.items?.includes(PUP)) return true;
-  const granted = await reportGoal(sdk, init, GOAL);
+  // A goal from before a reload can go out while init runs: then he has the pup already, but nobody told him.
+  const isNew = init.newItems?.includes(PUP) === true;
+  if (isNew) init = { ...init, items: init.items?.filter((id) => id !== PUP) };
+  else if (init.items?.includes(PUP)) return true;
+  const granted = isNew ? [PUP] : await reportGoal(sdk, init, GOAL);
   // Nothing granted can also mean a lost answer, or a first send that went through before a reload. Then the
   // inventory knows, but only next to a list of what was owned at the start: an empty one could not be read.
   const look = granted.length ? granted : init.items?.length ? [PUP] : [];
