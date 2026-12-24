@@ -694,6 +694,7 @@ class HubBridge {
     this._initing = null;
     this._carryJob = null;
     this._atSdk = new Set(); // the rows of which the SDK has a part that was not answered yet
+    this._unwritten = new Set(); // clears that are banked, but have no row yet
     this._scoreJob = null;
     this._scoreDirty = false;
     this._scoreFailures = 0;
@@ -750,8 +751,11 @@ class HubBridge {
    * they are lost when the page is left. The SDK gets one part of a clear at a time, the next one only after an
    * answer. That one part it keeps itself, so it does not count here (the SDK does not say whether IndexedDB
    * took it). What waits for room under a cap counts, unless the day's cap is full: then it ends with the day.
+   * So does a clear that has no row yet, because the hub is still asked how much room there is.
    */
   ticketsOnlyHere() {
+    if (this.browserKeepsAll()) return false;
+    if (this._unwritten.size && this.inSession && this.dailyCapLeft !== 0) return true;
     if (!keyStoreInMemory()) return false;
     // What the browser still has from before it was full, the next page sends under the same keys.
     const { earns } = readStore(), disk = readDisk(activeKey()).earns;
@@ -761,6 +765,9 @@ class HubBridge {
       return ticketsLeft(row) > (this._atSdk.has(id) ? row.chunkSize || LEVEL_END_MAX_AMOUNT : 0);
     });
   }
+
+  /** False while this browser refuses the save or the key store: leaving the page may then lose something. */
+  browserKeepsAll() { return save.storageOk() && !keyStoreInMemory(); }
 
   // Resolves once init has fully finished, including the outbox, carry and score flushes.
   // Every hub write waits for this.
@@ -814,6 +821,7 @@ class HubBridge {
     this.serverBalance = null;
     this.serverDay = null;
     this._atSdk.clear();
+    this._unwritten.clear();
     try {
       this.profile = await this.sdk.init(GAME_ID);
       this._noteServerDay(this.profile);
@@ -948,6 +956,11 @@ class HubBridge {
   async bank(attemptId, amount, durable) {
     const earned = Math.floor(Number(amount)) || 0;
     if (!attemptId || earned <= 0) return;
+    if (durable) this._unwritten.add(attemptId);
+    try { await this._bank(attemptId, earned, durable); } finally { this._unwritten.delete(attemptId); }
+  }
+
+  async _bank(attemptId, earned, durable) {
     if (this._carryJob) await this._carryJob;
     // Only a clear played inside a hub session pays (owner decision, 2026-12-01). A standalone
     // tab keeps its local Tickets and queues nothing, so a later hub visit cannot bank it.
@@ -1186,7 +1199,9 @@ class HubBridge {
 
   async _bankAmount(id, earned) {
     await this._syncRoom();
-    if (await this._commitEarn(id, earned)) await this._sendRows([id], true);
+    const stored = await this._commitEarn(id, earned);
+    this._unwritten.delete(id); // from here on its rows say what is open
+    if (stored) await this._sendRows([id], true);
   }
 
   _carryStamp() {

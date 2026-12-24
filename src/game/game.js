@@ -1005,17 +1005,18 @@ export class Game {
   // renders (like the feedback hold): no menu or key can start something the navigation would cut
   // off. A second press returns the same exit. `leave` makes the page change; false when it did not.
   // Without it the page goes to the hub, and where that would lose something the player is asked first.
-  // Until he says yes nothing ends, so that whoever stays finds the level or the menu as it was.
+  // Until he says yes nothing ends, so that whoever stays finds the level or the menu as it was. In a browser that
+  // cannot save this is decided after the wait: what the hub answers meanwhile changes what would be lost.
   exitToHub(leave = null) {
     if (this._hubExiting) return this._hubExiting;
-    const asks = !leave && (save.onlyHere() || hub.ticketsOnlyHere());
+    const asks = !leave && !hub.browserKeepsAll();
     if (!asks) this._retireForExit();
     this.hubExit = true;
     const exiting = this._hubExiting = flushBeforeExit(() => save.flush()).then(() => {
       save.flushKeepalive();
       if (asks) {
         if (this.askBeforeHub()) { this.hubExit = false; return; }
-        this._retireForExit(); // the hub has it now
+        this._retireForExit(); // nothing is lost
       }
       if ((leave || toHub)() === false) this.hubExit = false;
     });

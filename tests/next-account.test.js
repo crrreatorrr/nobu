@@ -373,6 +373,21 @@ describe('signing in', () => {
         expect(page.went).toEqual([expect.stringContaining('#signin=nobu')]);
       });
 
+      it('a clear whose room the hub has not told yet: he is asked', async () => {
+        fill();
+        const { rpc } = hub.client;
+        let slow = false;
+        hub.client.rpc = (id, ...rest) => (slow && id === 'tickets.balance' ? new Promise(() => {}) : rpc(id, ...rest));
+        const page = await guest();
+        slow = true;
+        const { id, ok } = await bridge.beginAttempt(1);
+        void bridge.bank(id, 90, ok);
+        await settle();
+        await leave(page);
+        expect([page.went, paidOut()]).toEqual([[], 0]);
+        expect(page.text()).toContain(T.leaveTickets);
+      });
+
       it.each([
         ['everything is paid', 90, async () => { fill(); const page = await guest(); await clear(1, 90); return page; }],
         ['the SDK has the rest', 20, async () => { fill(); const page = await ended(); await clear(1, 20); return page; }],

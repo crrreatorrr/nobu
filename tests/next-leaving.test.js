@@ -231,6 +231,72 @@ describe('leaving for the hub', () => {
     expect(page.went).toEqual(TO_HUB);
   });
 
+  /** From `hold(rpc)` until `open(rpc)` these calls do not reach the hub. Before the page is opened. */
+  function slowHub() {
+    const { client } = hub, { rpc: real } = client, gates = new Map();
+    client.rpc = async (id, ...rest) => { await gates.get(id)?.shut; return real(id, ...rest); };
+    return {
+      real,
+      hold(id) { let open; gates.set(id, { shut: new Promise((done) => { open = done; }), open }); },
+      open(id) { gates.get(id).open(); gates.delete(id); },
+    };
+  }
+  const paidOut = () => hub.player('player-1').tickets.nobu ?? 0;
+
+  it('asks about a clear whose room the hub has not told yet, and whoever stays is paid', async () => {
+    noRoom();
+    const wire = slowHub(), page = await fromPlaza();
+    wire.hold('tickets.balance');
+    const { id, ok } = await bridge.beginAttempt(1);
+    const banked = bridge.bank(id, 180, ok);
+    await settle();
+    await exit(page);
+    expect(page.text()).toContain(T.hubTickets);
+    expect([page.went, paidOut()]).toEqual([[], 0]);
+    wire.open('tickets.balance');
+    await banked;
+    expect(paidOut()).toBe(180);
+    await page.ready();
+    await page.click(T.goOn);
+    await exit(page);
+    expect(page.went).toEqual(TO_HUB);
+  });
+
+  it('asks when the hub refuses, on the way out, the part that it still had', async () => {
+    noRoom();
+    const wire = slowHub(), page = await fromPlaza();
+    wire.hold('tickets.earn');
+    wire.hold('save.put');
+    const { id, ok } = await bridge.beginAttempt(1);
+    const banked = bridge.bank(id, 20, ok);
+    await settle();
+    // Another tab gets all that this visit pays.
+    const { token } = JSON.parse(sessionStorage.getItem('hub:nobu:session'));
+    for (let i = 0; i < 10; i++) await wire.real('tickets.earn', { amount: 20, reason: 'level_end', key: `tab-${i}` }, { token });
+    save.data.seenIntro = true; // nothing to lose, but it has to be sent
+    save.write();
+    page.game._drawTitleMenu();
+    expect([save.onlyHere(), bridge.ticketsOnlyHere()]).toEqual([false, false]);
+    await page.click('RETURN TO HUB');
+    wire.open('tickets.earn');
+    await banked;
+    wire.open('save.put');
+    await page.game._hubExiting;
+    expect(page.text()).toContain(T.hubTickets);
+    expect([page.went, paidOut()]).toEqual([[], 200]);
+  });
+
+  it('says nothing of a browser that cannot save where it can, also while the hub is slow', async () => {
+    const wire = slowHub(), page = await fromPlaza();
+    wire.hold('tickets.balance');
+    const { id, ok } = await bridge.beginAttempt(1);
+    void bridge.bank(id, 180, ok);
+    await settle();
+    expect(paidOut()).toBe(0);
+    await exit(page);
+    expect(page.went).toEqual(TO_HUB);
+  });
+
   it('goes at once when all Tickets are paid', async () => {
     noRoom();
     const page = await fromPlaza();
