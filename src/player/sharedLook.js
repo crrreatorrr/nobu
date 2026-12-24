@@ -100,14 +100,15 @@ export class SpeedTrail {
 
 /** Once a tick, and once when Nobu enters a stage. The trail is made on the first call, worn or not. */
 export function updateSharedLook(player, session, dt = 0) {
-  const trail = player.speedTrail ||= new SpeedTrail(), scene = player.root.parent;
+  const trail = player.speedTrail ||= new SpeedTrail(), scene = player.root?.parent;
   if (scene && trail.mesh.parent !== scene) { scene.add(trail.mesh); trail.clear(); }
   if (!player.dead && sharedItems.shows('trail', SPEED_TRAIL)) trail.update(player, dt);
   else if (trail.n || trail.mesh.visible) trail.clear();
 
   const stripes = sharedItems.shows('raft', RACING_STRIPES), anchor = anchorReady(session);
   if (player.ride?.meshKind === 'raft') dressRaft(player.ride.mesh, stripes, anchor);
-  for (const boat of session?.stage?.raftController?.boats ?? []) {
+  const parked = session?.stage?.raftController?.boats;
+  if (parked) for (const boat of parked) {
     dressRaft(boat.moored, stripes, anchor);
     dressRaft(boat.beached, stripes, anchor);
   }
