@@ -73,12 +73,16 @@ const REFERENCE_TARBALL_SHA256 = '634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a6
 // 0.16.1 / hub b67ac08 (metaverse-hub#257: rewards without IndexedDB, unanswered tickets, the last save
 // on exit, empty answers; 0.14.0 dropped the sproto-shooter game id), vendored with the hub's
 // scripts/vendor-sdk.mjs.
+//   561c83f7b6e10869d63965306bcd1f500f3a102ff741c2f3923b41487ce5634f
+//   iife 20816f2b4334afbe63f46001575270cd7f8ce20c89f5bd84369d98b6343fe9d2
+// 0.17.0 / hub main 3ef8171c (metaverse-hub#275: signing in, old progress, the end of a session, items and goals),
+// vendored with `--with-mock-module`: the tests on the SDK's mock hub need it.
 // The copy in vendor/. A new one changes these four, the content manifest last: it covers VENDOR.md too.
-const VERSION = '0.16.1';
-const HUB_SHA = 'b67ac08';
-const CONTENT_MANIFEST_SHA256 = '561c83f7b6e10869d63965306bcd1f500f3a102ff741c2f3923b41487ce5634f';
+const VERSION = '0.17.0';
+const HUB_SHA = '3ef8171c';
+const CONTENT_MANIFEST_SHA256 = '6188ad319560c38a4d90bcb9bba533857a48199318a32ec1d9f37c9c1add1d41';
 /** File sha256 of dist/hub-sdk.iife.js. */
-const IIFE_SHA256 = '20816f2b4334afbe63f46001575270cd7f8ce20c89f5bd84369d98b6343fe9d2';
+const IIFE_SHA256 = 'e00f8d989115b9421e9d7ebdd24869c24bd06a110c6425fea3603baf6a0949da';
 
 function listFiles(dir) {
   const out = [];
