@@ -1,0 +1,144 @@
+// What the hub account has to ask or to tell the player: whether this browser's progress may go to the
+// account, that the hub session has ended, and that every dog brought home gave a pet for the plaza.
+// Such a page opens by itself, but only over the title menu or the Island map, never during play.
+// What needs an answer from the hub is asked for in the background; play never waits for it.
+// Game.prototype gets ACCOUNT_METHODS (see the end of game.js), so `this` is the Game. The pages are drawn
+// and steered like the other trail pages (trailMenus.js). Texts the games share come from the SDK.
+import { audio } from '../audio/audio.js';
+import { save } from '../core/save.js';
+import { hub } from '../hub/hubBridge.js';
+import { hubHasItems, kennelComplete, reportKennel, signInLabel } from '../hub/account.js';
+import { IMPORT_TEXT } from '../hub/nextSdk.js';
+
+export const ACCOUNT_TEXT = Object.freeze({
+  importTitle: 'Your progress',
+  later: 'Not now',
+  adding: 'Adding your progress...',
+  imported: 'Added. The progress from this device is on your account now. This device keeps its own copy too.',
+  pending: 'Added here, but your account does not have all of it yet. The game tries again the next time you come from the hub.',
+  failed: 'That did not work, and nothing was changed. The game asks again another time.',
+  endedTitle: 'Hub session ended',
+  signIn: 'Sign in',
+  earnedTitle: 'Every dog is home',
+  // The pet's own name is the hub's to say, once it has confirmed it.
+  unconfirmed: 'The hub has not confirmed your reward yet. The game asks again by itself.',
+  goOn: 'Keep playing',
+});
+const T = ACCOUNT_TEXT;
+
+/** A page nobody asked for hears nothing at first: that press was meant for what was there before. */
+export const QUIET_MS = 500;
+export const tooSoon = (page) => performance.now() < (page?.quietUntil ?? 0);
+/** How often one page load asks about the Kennel's reward. The next visit starts again. */
+const GOAL_TRIES = 5;
+
+/** The last row of the title and the map menu, so that it never moves another one. */
+export function signInRow() {
+  const label = signInLabel();
+  return label ? [{ id: 'signin', label }] : [];
+}
+
+const row = (id, label, run) => ({ id, label, run });
+const goOn = (g, label = T.goOn) => row('back', label, () => g.closeAccountPage());
+const note = (g, title, text) => ({ title, text, rows: [goOn(g)] });
+
+/** What waits for the next menu. */
+const desk = (g) => (g._account ||= { notes: [], offer: null, asked: false, endShown: false, due: false, fresh: false, has: false, tries: 0, askedAt: null, busy: false, watching: false });
+const atMenu = (g) => (g.state === 'title' && !!g.titleMenu && !g.trail)
+  || (g.state === 'map' && !g.exchangeOpen && (!g.trail || g.trail.page === 'junction'));
+
+// The way out has the focus: closing a page stores nothing and changes nothing.
+function open(g, model) {
+  g.trail = { page: 'account', model, focus: 'back', quietUntil: performance.now() + QUIET_MS };
+  audio.play('ui_move');
+  g.drawTrail('back');
+}
+
+const endedPage = (g, over) => ({ title: T.endedTitle, text: over.text,
+  rows: [...(signInLabel() ? [row('signin', T.signIn, () => g.leaveToSignIn())] : []), goOn(g)] });
+
+const importPage = (g, offer) => ({ title: T.importTitle, text: IMPORT_TEXT.question(offer), rows: [
+  row('add', IMPORT_TEXT.accept, () => { void addProgress(g, offer); }),
+  row('decline', IMPORT_TEXT.decline, () => { void offer.decline(); g.closeAccountPage(); }),
+  goOn(g, T.later),
+] });
+
+async function addProgress(g, offer) {
+  open(g, note(g, T.importTitle, T.adding));
+  const page = g.trail, d = desk(g);
+  const result = await offer.accept().catch((err) => { console.warn('[account] import failed', err); return 'failed'; });
+  if (result !== 'failed' && kennelComplete()) Object.assign(d, { due: true, askedAt: null });
+  const said = note(g, T.importTitle, T[result] ?? T.failed);
+  if (g.trail === page) open(g, said);
+  else d.notes.unshift(said); // the player went on meanwhile
+}
+
+async function askKennel(g) {
+  const d = desk(g);
+  if (d.has || d.busy || d.tries >= GOAL_TRIES) return;
+  d.busy = true;
+  d.tries++;
+  d.has = await reportKennel(({ text }) => d.notes.push(note(g, T.earnedTitle, text)))
+    .catch((err) => { console.warn('[account] goal not reported', err); return false; });
+  d.busy = false;
+  if (d.fresh && !d.has && hub.inSession && hubHasItems()) d.notes.push(note(g, T.earnedTitle, T.unconfirmed));
+  d.fresh = false;
+}
+
+/** Questions to the hub that do not wait for the player, each at most once per arrival at a menu. */
+function askHub(g, d) {
+  if (hub.reach !== 'ready' || !hub.inSession) return;
+  if (!d.watching) {
+    d.watching = true;
+    // Dogs that came home before this visit count too, also those of assisted runs.
+    void Promise.resolve(hub.progressReady).then(() => { d.due ||= kennelComplete(); });
+  }
+  if (!d.asked && save.sync() === 'synced') {
+    d.asked = true;
+    void save.importOffer().then((offer) => { d.offer = offer; });
+  }
+  if (d.due && !d.busy && d.askedAt !== g._launchEpoch) {
+    d.askedAt = g._launchEpoch;
+    void askKennel(g);
+  }
+}
+
+export const ACCOUNT_METHODS = {
+  /** Every frame of a menu. True when a page has opened over it. */
+  accountTick() {
+    if (!atMenu(this)) return false;
+    const d = desk(this), over = hub.sessionOver();
+    let page = null;
+    if (over && !d.endShown) { d.endShown = true; page = endedPage(this, over); }
+    askHub(this, d);
+    if (over) d.offer = null; // it comes back with the next session
+    page ||= d.notes.shift() ?? null;
+    if (!page && d.offer) { page = importPage(this, d.offer); d.offer = null; }
+    if (page) open(this, page);
+    return !!page;
+  },
+
+  closeAccountPage() {
+    this.dismissTrail();
+    this._redrawProgress();
+  },
+
+  /** A run without God Mode has just brought the last dog home (clearSettlement.js). */
+  kennelDone() {
+    Object.assign(desk(this), { due: true, fresh: true });
+    void askKennel(this);
+  },
+
+  /** Whether SIGN IN is offered now. For a page on the map that needs a hub visit: the Items page (itemsMenu.js) asks. */
+  canSignIn() { return signInLabel() === 'SIGN IN'; },
+
+  /** To the hub's sign-in page and back to this address. Offered where no run can be lost: the title and the map. */
+  leaveToSignIn() {
+    return this.exitToHub(() => {
+      if (!hub.signIn()) return false;
+      // "Back" to this page as the browser kept it: the player may be signed in by now, so it loads again.
+      window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.reload(); }, { once: true });
+      return true;
+    });
+  },
+};

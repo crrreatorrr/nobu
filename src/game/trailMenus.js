@@ -1,5 +1,6 @@
 // The trail sign and notebook share one set of buttons for mouse, touch, keyboard and gamepad.
 import '../ui/trail.css';
+import { tooSoon } from './accountPages.js';
 import { audio } from '../audio/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
@@ -195,6 +196,7 @@ function lockHint(id) {
 }
 function trailInfo(g) {
   const { page } = g.trail;
+  if (page === 'account') return g.trail.model;
   const back = action('back', 'Back', () => g.backTrail());
   if (page === 'overwrite')
     return {
@@ -391,6 +393,10 @@ export const TRAIL_METHODS = {
   },
   backTrail() {
     const { page } = this.trail;
+    if (page === 'account') {
+      this.closeAccountPage();
+      return;
+    }
     if (this.trail.parentSystem) {
       const { sys, trail } = this.trail.parentSystem;
       this.dismissTrail();
@@ -427,6 +433,7 @@ export const TRAIL_METHODS = {
         tabs.map(itemHtml).join('') +
         '</div>'
       : '';
+    const textHtml = model.text ? '<p class="trail-text">' + esc(model.text) + '</p>' : '';
     const rows =
       '<div class="' +
       (model.sign ? 'trail-planks' : 'trail-rows') +
@@ -434,7 +441,7 @@ export const TRAIL_METHODS = {
       model.rows.map((it, i) => itemHtml(it, tabs.length + i)).join('') +
       '</div>';
     this.ui.setModal(
-      model.sign ? signpost(model.title, rows, menuHint()) : notebook(model.title, tabHtml + rows, model.note),
+      model.sign ? signpost(model.title, rows, menuHint()) : notebook(model.title, textHtml + tabHtml + rows, model.note),
       'trail-overlay ' + (model.sign ? 'trail-scenic' : 'trail-paper'),
       { raw: true, list: `${this.trail.page}/${this.trail.category}` },
     );
@@ -463,7 +470,7 @@ export const TRAIL_METHODS = {
     selected?.scrollIntoView?.({ block: 'nearest' });
   },
   activateTrail(it) {
-    if (!it || it.locked || it.range) return;
+    if (!it || it.locked || it.range || tooSoon(this.trail)) return;
     if (this.trail.page === 'junction') this.junctionFocus = it.id;
     audio.unlock();
     audio.play(it.id === 'back' ? 'ui_back' : 'menu');
@@ -480,6 +487,7 @@ export const TRAIL_METHODS = {
       this.drawTrail(it.id);
   },
   updateTrail() {
+    if (tooSoon(this.trail)) return;
     if (this.trail.page === 'junction') {
       for (const id of ['exchange', 'wardrobe', 'hub'])
         if (input.pressed(id)) {

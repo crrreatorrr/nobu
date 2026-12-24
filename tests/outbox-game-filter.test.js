@@ -5,12 +5,10 @@ import { grantSession, resetHub, resetWorld } from './helpers.js';
 import { HUB_OUTBOX_DB, HUB_OUTBOX_DB_SCOPED } from './hubSdkMock.js';
 import { hubError, sdk } from './sdkState.js';
 
-// Every game on the production origin shares the SDK's outbox IndexedDB. Each row carries the
-// `gameId` of the session that queued it. nobu may only pick or delete its own. SDK 0.13.0 queues in
-// `hub-outbox-scoped` (key path `id`: player, game and key) and drains the 0.12.0 `hub-outbox` (key
-// path `key`) into it; a row the drain could not move stays in the old one, so both are covered.
+// Every game on the production origin shares the SDK's outbox IndexedDB (`hub-outbox-scoped` since SDK 0.13.0,
+// `hub-outbox` before). A game never deletes rows from it, its own included: the delete can fail or the page
+// can close first, so nothing may depend on it, and the SDK drops what the hub has answered for good itself.
 
-// getAll() returns rows in key order, so the other game's row sorts first.
 const OTHER_ROW = {
   key: '01900000-0000-7000-8000-000000000001',
   rpc: 'tickets.earn',
@@ -74,107 +72,39 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe.each(OUTBOXES)('shared hub outbox $name: nobu touches only its own rows', (which) => {
+describe.each(OUTBOXES)('shared hub outbox $name: nobu leaves it to the SDK', (which) => {
   beforeEach(() => { outbox = which; });
 
-  it('a terminal init error drops the nobu row, not another game queued ahead of it', async () => {
-    await seed([OTHER_ROW, NOBU_ROW]);
-    sdk.initError = hubError('daily_ticket_cap', 'daily cap');
-    sdk.initErrorOnce = true;
-
+  it.each(['daily_ticket_cap', 'session_ticket_cap', 'idempotency_mismatch', 'unknown_reason'])('a reward refused with %s deletes no row', async (code) => {
     resetHub(hub);
     await hub.init();
-
-    expect(await outboxKeys()).toEqual([OTHER_ROW.key]);
-    expect(hub.reach).toBe('ready');
+    const attempt = await hub.beginAttempt(1);
+    await seed([OTHER_ROW, NOBU_ROW, { ...NOBU_ROW, key: attempt.id }]);
+    sdk.earnError = hubError(code);
+    await hub.bank(attempt.id, 12, attempt.ok);
+    expect(sdk.calls.earn.length).toBeGreaterThan(0);
+    expect((await outboxKeys()).sort()).toEqual([OTHER_ROW.key, NOBU_ROW.key, attempt.id].sort());
   });
 
-  it('with only another game queued, a terminal init error deletes nothing', async () => {
-    await seed([OTHER_ROW]);
+  it('an init that fails plays on without the hub and deletes no row', async () => {
+    await seed([OTHER_ROW, NOBU_ROW]);
     sdk.initError = hubError('daily_ticket_cap', 'daily cap');
-    sdk.initErrorOnce = true;
-
     resetHub(hub);
     await hub.init();
-
-    expect(await outboxKeys()).toEqual([OTHER_ROW.key]);
     expect(sdk.calls.init).toBe(1);
     expect(hub.reach).toBe('offline');
-  });
-
-  it('dropping a write by key leaves a row another game queued under that key', async () => {
-    await seed([OTHER_ROW, NOBU_ROW]);
-    resetHub(hub);
-    await hub.init();
-
-    expect(await hub._failWrite(hubError('daily_ticket_cap'), OTHER_ROW.key)).toBe(true);
-    expect(await hub._failWrite(hubError('daily_ticket_cap'), NOBU_ROW.key)).toBe(true);
-
-    expect(await outboxKeys()).toEqual([OTHER_ROW.key]);
-  });
-
-  it('a row with no gameId is never treated as nobu', async () => {
-    const legacy = { ...OTHER_ROW };
-    delete legacy.gameId;
-    await seed([legacy, NOBU_ROW]);
-    sdk.initError = hubError('daily_ticket_cap', 'daily cap');
-    sdk.initErrorOnce = true;
-
-    resetHub(hub);
-    await hub.init();
-
-    expect(await outboxKeys()).toEqual([legacy.key]);
+    expect(await outboxKeys()).toEqual([OTHER_ROW.key, NOBU_ROW.key]);
   });
 });
 
-describe('scoped hub outbox (SDK 0.13.0)', () => {
-  beforeEach(() => { outbox = OUTBOXES[0]; });
-
-  // Rows are keyed by (player, game, key), so another game can hold a row under nobu's key.
-  it('forgetting a key deletes the nobu row and leaves another game row under the same key', async () => {
-    const twin = { ...OTHER_ROW, key: NOBU_ROW.key };
-    await seed([twin, NOBU_ROW]);
-    resetHub(hub);
-    await hub.init();
-
-    expect(await hub._failWrite(hubError('daily_ticket_cap'), NOBU_ROW.key)).toBe(true);
-
-    expect(await outboxKeys()).toEqual([twin.key]);
-    const db = await openOutbox();
-    const left = await new Promise((resolve) => {
-      const read = db.transaction('writes').objectStore('writes').getAll();
-      read.onsuccess = () => resolve(read.result);
-    });
-    db.close();
-    expect(left.map((row) => row.gameId)).toEqual(['hpos10i']);
-  });
-});
-
-// SDK 0.16.1: a browser that blocks site data may neither open nor refuse IndexedDB. The SDK gives up after 2 s.
-describe('a hub outbox that never answers', () => {
-  it('a refused reward and a refused init still settle, and later calls do not wait again', async () => {
-    let answer;
-    const silent = new Promise((resolve) => { answer = resolve; });
-    vi.stubGlobal('indexedDB', { databases: () => silent, open: () => ({}) });
-    resetHub(hub);
-    await hub.init();
-    const settled = (work) => Promise.race([work.then(() => true), new Promise((resolve) => { setTimeout(resolve, 6000, false); })]);
-    try {
-      expect(await settled(hub._failWrite(hubError('daily_ticket_cap'), NOBU_ROW.key))).toBe(true);
-      const from = Date.now();
-      expect(await settled(hub._failWrite(hubError('daily_ticket_cap'), NOBU_ROW.key))).toBe(true);
-      expect(Date.now() - from).toBeLessThan(500);
-      sdk.initError = hubError('daily_ticket_cap', 'daily cap'); sdk.initErrorOnce = true;
-      resetHub(hub);
-      expect(await settled(hub.init())).toBe(true);
-      expect(hub.reach).toBe('offline');
-    } finally { answer([]); await new Promise((resolve) => { setTimeout(resolve, 0); }); }
-
-    // The database answers again: nobu uses it again.
-    vi.stubGlobal('indexedDB', new IDBFactory());
-    outbox = OUTBOXES[0];
-    await seed([OTHER_ROW, NOBU_ROW]);
-    expect(await hub._failWrite(hubError('daily_ticket_cap'), NOBU_ROW.key)).toBe(true);
-    expect(await outboxKeys()).toEqual([OTHER_ROW.key]);
-  });
+// SDK 0.16.1: a browser that blocks site data may neither open nor refuse IndexedDB.
+it('a hub outbox that never answers holds nothing up', async () => {
+  const never = new Promise(() => {});
+  vi.stubGlobal('indexedDB', { databases: () => never, open: () => ({}) });
+  resetHub(hub);
+  await hub.init();
+  sdk.earnError = hubError('daily_ticket_cap');
+  const attempt = await hub.beginAttempt(1);
+  const settled = hub.bank(attempt.id, 12, attempt.ok).then(() => true);
+  expect(await Promise.race([settled, new Promise((resolve) => { setTimeout(resolve, 500, false); })])).toBe(true);
 });

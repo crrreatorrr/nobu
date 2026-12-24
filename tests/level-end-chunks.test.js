@@ -119,7 +119,9 @@ describe('level_end chunks', () => {
     ]);
     expect(creditedEarnTotal()).toBe(20);
     expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 50, halted: true, credited: 20 });
-    expect(readHubStore().carry.amount).toBe(30);
+    // K:1 was sent, so it waits under its own key. Only the last 10 are free for a new one.
+    expect(readHubStore().earns[attempt.id].refused).toBe(40);
+    expect(readHubStore().carry.amount).toBe(10);
     const tailKey = readHubStore().carry.key;
     expect(tailKey).not.toBe(attempt.id);
     expect(tailKey).not.toBe(`${attempt.id}:0`);
@@ -128,8 +130,8 @@ describe('level_end chunks', () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 0, dailyCapLeft: 0 };
     await hub.flush();
     await hub.flush();
-    expect(readHubStore().carry.amount).toBe(30);
-    expect(readHubStore().earns[attempt.id].parked).toBe(30);
+    expect(readHubStore().carry.amount).toBe(10);
+    expect(readHubStore().earns[attempt.id].parked).toBe(10);
     expect(creditedEarnTotal()).toBe(20);
     expect(sdk.calls.earn.filter((call) => call.key === `${attempt.id}:0`)).toHaveLength(1);
 
@@ -138,9 +140,10 @@ describe('level_end chunks', () => {
     await hub.bankCarry();
     await hub.flush();
     expect(creditedEarnTotal()).toBe(50);
-    expect(creditedForBase(attempt.id)).toBe(20);
-    expect(creditedForBase(tailKey)).toBe(30);
+    expect(creditedForBase(attempt.id)).toBe(40);
+    expect(creditedForBase(tailKey)).toBe(10);
     expect(sdk.earnLedger.has(`${attempt.id}:0`)).toBe(true);
+    expect(sdk.earnLedger.get(`${attempt.id}:1`).amount).toBe(20);
     expect(sdk.calls.earn.filter((call) => call.key === `${attempt.id}:0`).every((call) => call.amount === 20)).toBe(true);
   });
 

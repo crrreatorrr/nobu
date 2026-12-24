@@ -56,8 +56,10 @@ describe('hub key store is per account', () => {
     // A's session cap is spent: the clear goes to the carry.
     sdk.earnError = hubError('session_ticket_cap', 'cap');
     const attempt = await hub.beginAttempt(1);
-    await hub.bank(attempt.id, 30, attempt.ok);
+    // 20 of the 50 were sent and refused: those keep their own key. The rest is the carry.
+    await hub.bank(attempt.id, 50, attempt.ok);
     sdk.earnError = null;
+    const sentUnderA = callsFor(attempt.id).length;
     const carry = readHubStore().carry;
     expect(carry).toMatchObject({ amount: 30 });
     expect(carry.amount).toBeLessThanOrEqual(CARRY_MAX);
@@ -65,6 +67,7 @@ describe('hub key store is per account', () => {
     await openAs('player-B');
     await hub.startCarry();
     expect(callsFor(carry.key)).toEqual([]);
+    expect(callsFor(attempt.id)).toHaveLength(sentUnderA);
     expect(readHubStore().carry).toMatchObject({ key: carry.key, amount: 30 });
   });
 
