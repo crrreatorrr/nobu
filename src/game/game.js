@@ -40,6 +40,7 @@ import { goodBoyPercent, secretEndingUnlocked, kennelUnlocks, totalDogs } from '
 import { Kennel } from './kennel.js';
 import { kennelStatus, missingSecrets, selectedTint } from './kennelData.js';
 import { trialTargetLine, eligibleTrialLine, bossMedalPanel, perfectPaw } from './masteryView.js';
+import { goalLine } from './rivalMenu.js';
 import { applyFurTint } from '../player/furTint.js';
 import { fullscreen } from '../ui/fullscreen.js';
 import { graphics } from '../core/graphics.js';
@@ -1469,6 +1470,7 @@ export class Game {
     const n = session.level;
     const targets = trialTargetLine(trialVariant(n), ['gold', 'platinum'].includes(medal) ? { medal } : save.data.trials?.[n]);
     const eligible = eligibleTrialLine(save.data.trials?.[n], MASTERY_TEXT);
+    const race = goalLine(session.rival, session.race);
     this.state = 'complete';
     this.completeMode = 'trial';
     this.tally = null; this.tallyStats = null;
@@ -1482,6 +1484,7 @@ export class Game {
       <div class="sub-title">${LEVEL_NAMES[n].toUpperCase()}</div>
       <div class="big-title" style="font-size:72px;margin:2vh 0">${fmtTime(t)}</div>
       <div class="sub-title">${medal ? `${MEDAL[medal]} ${names[medal]}` : 'No tag this time'}${best ? ' · NEW BEST!' : ''}</div>
+      ${race ? `<div class="sub-title trial-race">${race}</div>` : ''}
       <div class="hint" style="margin-top:2vh">${targets}${eligible ? `<div>${esc(eligible)}</div>` : ''}</div>
       <div class="hint" style="margin-top:3vh">Press any key</div>`, 'dim');
     this.ui.screen.style.background = 'radial-gradient(circle at 50% 40%, #23599a, #05183a)';
