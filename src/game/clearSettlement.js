@@ -8,7 +8,7 @@ import { bankChain } from './rewards.js';
 import { bankPerfect } from './mastery.js';
 import { noticeKennelMilestones } from './progress.js';
 import { unlockFollowingMain } from './mainProgression.js';
-import { bankAttempt } from './hubRewards.js';
+import { bankAttempt, reportKennelClear } from './hubRewards.js';
 
 function bankBoneResults(session, st) {
   const ctx = boneContext(session, st.godUsed || session.godUsed || save.data.godMode);
@@ -58,5 +58,6 @@ export function settleClear(session, kind) {
   const result = session.clearResult = { n, st, fresh };
   save.write();
   bankAttempt(session);
+  reportKennelClear(session);
   return result;
 }

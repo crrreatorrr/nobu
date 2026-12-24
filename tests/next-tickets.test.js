@@ -227,22 +227,22 @@ describe.skipIf(!next)('an exchange after the session ended', () => {
   });
 
   it.each([
-    ['this call finds out', async () => { await asGame(hub, 'session.close'); }],
-    ['the page knows already', async () => {
+    ['this call finds out', 'Nothing was exchanged', async () => { await asGame(hub, 'session.close'); }],
+    ['the page knows already', next?.SESSION_ENDED_TEXT.saved, async () => {
       await asGame(hub, 'session.close');
       hub.advance(61_000);
       document.dispatchEvent(new Event('visibilitychange')); // the SDK asks when the page is looked at again
       await vi.waitFor(() => expect(bridge.sdk.sessionState().status).toBe('ended'));
     }],
-    ['the player signed out everywhere', async () => {
+    ['the player signed out everywhere', 'Nothing was exchanged', async () => {
       await hub.plaza().rpc('account.sign_out');
       hub.advance(3 * 3_600_000);
     }],
-  ])('is not sent in the next session: %s', async (_case, end) => {
+  ])('is not sent in the next session: %s', async (_case, words, end) => {
     await end();
     await bridge.exchange(40);
     expect(bridge.view().pending).toBeNull();
-    expect(bridge.view().status).toContain('Nothing was exchanged');
+    expect(bridge.view().status).toContain(words);
     await settle();
     expect(hub.player().tickets.nobu).toBe(40);
     expect(hub.player().verse).toBe(0);

@@ -30,6 +30,7 @@
 .trail-book header span { color: #71522f; }
 .trail-book header h1 { font: bold clamp(30px, calc(5.5 * var(--vh)), 53px)/1.08 Georgia, serif; letter-spacing: -.045em; }
 .trail-leaf { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; padding: 14px clamp(13px, 3vw, 32px); }
+.trail-text { margin: 0 0 14px; max-width: 62ch; font: 600 clamp(15px,1.7vw,19px)/1.4 system-ui, sans-serif; overflow-wrap: anywhere; }
 .trail-rows { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px 14px; }
 .trail-rows .trail-row, .trail-tabs .trail-row, .trail-atlas-nav button, .exchange-panel button { border: 1px solid #9b8057; cursor: pointer; border-radius: 3px; background: #f1e3c2; color: #42311e; padding: 9px 12px; font: 700 clamp(14px,1.6vw,20px)/1.15 Georgia, serif; min-height: 44px; }
 .trail-rows .trail-row { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; gap: 3px; }

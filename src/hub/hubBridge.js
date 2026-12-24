@@ -3,6 +3,7 @@
 // and unacked writes stay queued for the next init. Only clears played inside a
 // hub session are queued: standalone play keeps its Tickets locally and pays none.
 import { createHubSdk, HubEvent, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
+import { SESSION_ENDED_TEXT } from './nextSdk.js';
 import { save } from '../core/save.js';
 import { CARRY_MAX, LEVEL_END_MAX_AMOUNT } from '../config/tickets.js';
 import { TRIAL_BOARD, trialLayout, trialVariant, canUploadTrial } from '../config/trials.js';
@@ -33,7 +34,7 @@ export const MAX_EXCHANGE_TICKETS = VERSE_DAILY_CAP * TICKETS_PER_VERSE;
 
 // Origin path, not the Vite base. /nobu/ and /play/nobu/ both return to /hub/#from=nobu
 // unless VITE_HUB_URL sets another hub page.
-const HUB_URL = import.meta.env.VITE_HUB_URL || '/hub/';
+export const HUB_URL = import.meta.env.VITE_HUB_URL || '/hub/';
 
 // Nakama's client server key. Custom-auth ticket redeem sends it as Basic auth; it is
 // not the runtime HTTP key and not a secret. A production build takes
@@ -758,6 +759,7 @@ class HubBridge {
     this.keyWarning = null; // shown instead of status: see missingServerKeyWarning
     this.serverKey = NAKAMA_SERVER_KEY;
     this._sdk = null;
+    this._signingIn = false;
     this._initing = null;
     this._carryJob = null;
     this._scoreJob = null;
@@ -789,8 +791,20 @@ class HubBridge {
     // Every hub request gives up after HUB_REQUEST_TIMEOUT_MS (SDK 0.12.0), so a hung init settles
     // as `timeout`: the visit plays on with progress released to this browser instead of held.
     if (!this._sdk) this._sdk = createHubSdk({ serverUrl: '', serverKey: this.serverKey, hubUrl: HUB_URL, requestTimeoutMs: HUB_REQUEST_TIMEOUT_MS,
-      assign: () => {} }); // the SDK navigates only in exit(), and exit() below does that itself
+      // The SDK navigates in signIn(), and in exit(), where exit() below does it itself.
+      assign: (url) => { if (this._signingIn) window.location.assign(url); } });
     return this._sdk;
+  }
+
+  /**
+   * The hub session of this visit has ended (hub-sdk 0.17.0): `{ reason, text }`, with the hub's words
+   * for the player. Play goes on, rewards wait for the next session, and the progress stays the
+   * account's (never save.release() here). Null while the session is live, and without one.
+   */
+  sessionOver() {
+    const state = this._sdk?.sessionState?.();
+    if (state?.status !== 'ended') return null;
+    return { reason: state.reason, text: SESSION_ENDED_TEXT?.[state.savesContinue ? 'saved' : 'device'] ?? '' };
   }
 
   // Resolves once init has fully finished, including the outbox, carry and score flushes.
@@ -932,12 +946,12 @@ class HubBridge {
   }
 
   view() {
-    const pending = pendingExchange();
+    const pending = pendingExchange(), over = this.sessionOver();
     return {
       pending,
-      status: pending ? 'Exchange pending' : this.keyWarning || this.status,
+      status: pending ? 'Exchange pending' : this.keyWarning || this.status || over?.text || '',
       verseCapLeft: this.verseCapLeft,
-      reach: this.reach,
+      reach: over && this.reach === 'ready' ? 'ended' : this.reach,
       inSession: this.inSession,
     };
   }
@@ -1181,6 +1195,7 @@ class HubBridge {
         : 'Open this game from the hub to exchange.';
       return this.view();
     }
+    if (this.sessionOver()) return this.view(); // the hub would refuse it: do not even write it down
     const whole = Math.floor(Number(tickets));
     if (!(whole > 0)) return this.view();
     const slot = { id: uuidv7(), tickets: whole, acked: false, dropped: false };
@@ -1223,6 +1238,20 @@ class HubBridge {
       if (window.location.href !== abs.href) window.location.assign(abs.href);
     } catch {
       window.location.assign(target);
+    }
+  }
+
+  /** Leaves for the hub's sign-in page, which brings the player back to this address. False when that failed. */
+  signIn() {
+    this._signingIn = true;
+    try {
+      this.sdk.signIn(GAME_ID);
+      return true;
+    } catch (err) {
+      console.warn('[hub] sign-in failed', errorInfo(err).message);
+      return false;
+    } finally {
+      this._signingIn = false;
     }
   }
 
