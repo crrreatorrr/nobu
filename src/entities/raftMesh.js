@@ -15,7 +15,7 @@ function raftItems(root){
  const tilt=(w,h,x,y,r)=>new THREE.BoxGeometry(w,h,.07).rotateZ(r).translate(x,y,0);
  const shapes=[new THREE.TorusGeometry(.085,.028,6,14).translate(0,.36,0),boxAt(.075,.6,.07,0,0,0),boxAt(.36,.065,.07,0,.2,0),
   new THREE.TorusGeometry(.26,.042,6,16,Math.PI*.8).rotateZ(Math.PI*1.1).translate(0,-.04,0),tilt(.15,.06,-.25,-.09,.75),tilt(.15,.06,.25,-.09,-.75)];
- part(root,'anchor',0x2ee6c8,shapes.map(g=>g.translate(0,.36,-.79)));
+ part(root,'anchor',0xffc93c,shapes.map(g=>g.scale(1.15,1.15,1).translate(0,.4,-.79)));
 }
 /** Shows on this raft what is worn. Hidden meshes cost nothing to draw. */
 export function dressRaft(root,stripes,anchor){const at=root?.userData;if(!at?.stripes)return;at.stripes.visible=stripes;at.anchor.visible=anchor;}

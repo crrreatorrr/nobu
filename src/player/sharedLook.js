@@ -7,11 +7,14 @@ import { dressRaft } from '../entities/raftMesh.js';
 import { RACING_STRIPES, SPEED_TRAIL, sharedItems } from '../hub/sharedItems.js';
 import { anchorReady } from './marinaAnchor.js';
 
-const POINTS = 18, STEP = 0.24, LIFE = 0.42; // sections of the ribbon, metres between two, seconds one stays
-const WIDTH = 0.3, HEIGHT = 0.2, ALPHA = 0.62;
+const POINTS = 18, STEP = 0.24, LIFE = 0.5; // sections of the ribbon, metres between two, seconds one stays
+const WIDTH = 0.42, HEIGHT = 0.2, ALPHA = 0.85;
 const JUMP = 3;            // further than this in one tick is a respawn or a warp, not a step
-const HEAD = new THREE.Color(0xe9fff8), MID = new THREE.Color(0x3fe8b4), TAIL = new THREE.Color(0x2f8dff);
+const HEAD = new THREE.Color(0xffffff), MID = new THREE.Color(0x58e6ff), TAIL = new THREE.Color(0x5a6bff);
 const color = new THREE.Color();
+// Before every other see-through thing: shots, warnings and the trial ghost are drawn over it. The river is
+// such a thing too, so behind a raft it comes after the water, and still before warnings (2 and up).
+const UNDER = -1, ON_WATER = 1;
 
 /** One flat, soft-edged ribbon through the places Nobu has just been. One mesh, one draw call, for the whole visit. */
 export class SpeedTrail {
@@ -37,8 +40,7 @@ export class SpeedTrail {
     this.mesh.name = 'SpeedTrail';
     this.mesh.userData.noShadow = true;
     this.mesh.frustumCulled = false;
-    // Before every other see-through thing: shots, warnings and the trial ghost are drawn over it.
-    this.mesh.renderOrder = -1;
+    this.mesh.renderOrder = UNDER;
     this.mesh.visible = false;
   }
 
@@ -63,6 +65,7 @@ export class SpeedTrail {
       last.copy(at);
     }
     this.mesh.visible = this.n > 1; // steady while Nobu blinks after a hit
+    this.mesh.renderOrder = player.ride?.meshKind === 'raft' ? ON_WATER : UNDER;
     if (this.mesh.visible) this._write(at, player.ride ? 0.95 : 0.28);
   }
 

@@ -57,6 +57,14 @@ describe('the Speed Trail', () => {
     expect(mesh.geometry.index.count / 3).toBeLessThanOrEqual(72);
   });
 
+  it('is drawn over the river behind the raft, and still under every warning', async () => {
+    const s = enter({ trail: 'hpos_speed_trail' });
+    await onRaft(s); for (let i = 0; i < 30; i++) await tick(s);
+    expect([trailOf(s).visible, trailOf(s).renderOrder]).toEqual([true, 1]);
+    s.game.player.setRide(null); await tick(s);
+    expect(trailOf(s).renderOrder).toBe(-1);
+  }, 60000);
+
   it('is one mesh for the whole visit: a new level takes it over, and a left one lets it go', async () => {
     const s = enter({ trail: 'hpos_speed_trail' }), p = s.game.player, mesh = trailOf(s), gone = vi.fn();
     mesh.geometry.addEventListener('dispose', gone); mesh.material.addEventListener('dispose', gone);
