@@ -45,6 +45,8 @@ import { bankAttempt, HUB_BOSSES, reportBossDefeat } from './hubRewards.js';
 import { COCONUT_CAP_PER_CLEAR, rawTicketsForWhole, wholeTicketsFromRaw } from '../config/tickets.js';
 import { TRIAL_TARGETS, trialMedal, fmtTime, trialLayout, trialVariant } from '../config/trials.js';
 import { TrialGhost } from './ghost.js';
+import { shownRival, startLine } from './rivalMenu.js';
+import { ghostRaces } from '../hub/ghostRaces.js';
 
 // After a skipped death card, Jump and Bite presses are swallowed this long, so mashing through the card does not act.
 const RESPAWN_GUARD_SEC = 0.3, RESPAWN_GUARD_ACTIONS = ['jump', 'bite', 'confirm'];
@@ -337,7 +339,11 @@ export class Session {
     this._attachActors(info);
     this.breakablesTotal = stage.entities.filter((e) => e instanceof Breakable && e.countable).length;
     this.dogsTotal = stage.entities.filter((e) => e instanceof ConedDog).length;
-    if (this.trial) this._ghost('prepare');
+    if (this.trial) {
+      ghostRaces.follow(); // a rival chosen by the player before is not raced
+      this._ghost('prepare');
+      this.rival = shownRival(this);
+    }
     ui.loadingProgress(0.8, 'Warming up...');
     await this._warmUp();
     if (abandoned()) return false;
@@ -354,7 +360,7 @@ export class Session {
     if (this.trial) this._setupTrial();
     g.feedback?.breadcrumb('level_start', { level: String(this.level), mode: this.trial ? 'trial' : this.remix ? 'remix' : 'story' });
     if (!this.remix) {
-      g.ui.banner(this.def.name.toUpperCase(), this.trial ? 'TIME TRIAL · break ice packs to freeze the clock' : this.def.bonus ? 'BONUS STAGE' : `LEVEL ${this.level}`, 2.2);
+      g.ui.banner(this.def.name.toUpperCase(), this.trial ? `TIME TRIAL · break ice packs to freeze the clock${startLine(this.rival)}` : this.def.bonus ? 'BONUS STAGE' : `LEVEL ${this.level}`, 2.2);
       audio.play('stg_level_start'); // overlays the level track, which is never delayed (§6.3)
     }
     if (LEVEL_INTRO[this.level] && !this.trial && !this.remix) {
@@ -545,19 +551,22 @@ export class Session {
     if (merged) d.trials[this.level] = merged;
     save.write();
     bankAttempt(this);
+    let posted = null;
     if (incoming && !godUsed && pid) {
       // A local god/practice best never replaces the integer time this clean run posts.
       const rec = d.trials[this.level];
       const own = !best && rec && !rec.godUsed && (rec.layout ?? 1) === layout && rec.pid === pid && Number.isInteger(rec.ms) && rec.ms <= ms;
-      if (own) hub.submitScore(rec.ms, this.level, { deaths: rec.deaths | 0, freezeMs: rec.freezeMs | 0 }).catch(() => {});
-      else hub.submitScore(ms, this.level, { deaths, freezeMs }).catch(() => {});
+      if (own) posted = hub.submitScore(rec.ms, this.level, { deaths: rec.deaths | 0, freezeMs: rec.freezeMs | 0 }).catch(() => {});
+      else posted = hub.submitScore(ms, this.level, { deaths, freezeMs }).catch(() => {});
     }
     g.ui.trialTime(null);
     g.player.frozen = true;
     audio.play(medal ? 'sfx_pickup_1up' : 'sfx_pickup_checkpoint');
     if (best) audio.play('stg_new_record');
     this._afterFadeOut(() => { if (this._pipelineCurrent(stage, null, epoch)) g.trialDone(this, t, medal, best); });
-    this._ghost('finish', ms, godUsed); // last: the result is saved, banked and posted by now
+    const ghost = this._ghost('finish', ms, godUsed); // last: the result is saved, banked and posted by now
+    this.race = ghost?.race ?? null; // for trialDone, after the fade
+    if (posted && ghost?.run) ghostRaces.send(variant, ghost.run, posted);
   }
 
   _startChase(s, delay, first, { banner = true } = {}) {

@@ -315,7 +315,25 @@ it on later shows one at once.
   finished here, and that first run is kept even if it is slower than the record.
 - It fades out close to Nobu and to the camera, so it never covers the way ahead.
 - A rival's run can take its place (`rivals` in `src/game/ghost.js`), for this visit only. One that cannot be read or
-  ran another course gives way to the own best, which a rival never changes. No menu offers this yet.
+  ran another course gives way to the own best, which a rival never changes.
+
+### Racing other players' ghosts
+
+On a visit from a hub that keeps ghosts (feature `ghosts.v1`, hub SDK 0.17.0), **Race against** stands under "Time
+trial" on the page of a trail. It lists the ghosts of friends and of the best on the board. The rival's name and time
+are in the banner at the start, and the results say who was faster. Ghosts give nothing: no Tickets, tags or records.
+
+- The start never waits for the hub. While the rival's run is not here, or cannot be read, the trial shows the own
+  best run, and the row says so.
+- The own ghost goes to the hub after the score has its answer, and only if it is faster than the one there. A God Mode
+  run and a guest's run are never sent. A ghost that is not taken is not queued: a later fast run sends its own.
+- The choice and the lists belong to this visit of this player. They are not saved, and go when the session ends.
+- Level 2 has no rivals, because its loose stones lie differently on every visit. Boss arenas have no ghosts at all.
+- Without such a hub, or with the ghost switched off, there is no row, and the game is as it was.
+
+The code is `src/hub/ghostRaces.js` (what is asked, chosen and sent) and `src/game/rivalMenu.js` (the row, the page
+and the words). `tests/ghostsHub.js` is a pretend hub that answers as `tests/ghosts-contract.json` says, which are the
+samples of the hub's contract for this game.
 
 ## Saves and New Game
 
@@ -460,6 +478,7 @@ src/
   art/procedural.js    code-drawn textures for the bonus stages and the newer tutorial icons
   gear/                hub Relic items: catalog, ownership (from hub init), local loadout
   hub/                 hubBridge.js (SDK wrapper, Ticket outbox), scoreQueue.js (offline trial score queue),
+                       ghostRaces.js (rivals for time trials; its page is game/rivalMenu.js),
                        feedback.js (adapter for the hub SDK's feedback window: N twice), account.js (signing in,
                        the Kennel Pup); its pages are game/accountPages.js
   config/              tickets.js (Ticket tuning), trials.js (trial board, bounds, medal targets)

@@ -181,6 +181,8 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .screen h1 { margin: 0; }
 .big-title { font-family: var(--font-display); font-size: 84px; color: var(--gold); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); text-align: center; line-height: 1; }
 .sub-title { font-family: var(--font-display); font-size: 34px; color: var(--cream); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); text-align: center; }
+/* The race against another player's ghost: it holds a name, which may be long. */
+.sub-title.trial-race { max-width: 100%; margin-top: .4vh; font-size: 26px; overflow-wrap: anywhere; }
 .menu { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .menu-item { font-family: var(--font-display); font-size: 38px; color: var(--cream); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); opacity: 0.75; transition: transform 0.12s; }
 .menu-item.sel { color: var(--gold); opacity: 1; transform: scale(1.12); }
@@ -373,6 +375,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
 .banner { position: absolute; top: 28%; width: 100%; text-align: center; font-family: var(--font-display); font-size: min(76px, 11.5vw); /* SCRATCHPOST fits, also in the wider fallback font */ color: var(--gold); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); transform: scale(0); transition: transform 0.4s cubic-bezier(.2,1.6,.4,1); }
 .banner.show { transform: scale(1); }
 .banner small { display: block; font-size: min(34px, 5.5vw); color: var(--cream); }
+.banner-rival { overflow-wrap: anywhere; } /* another player's name, which may be one long word */
 /* the boss-fight "FIGHT!": small, in a band clear of the boss (UI.banner with avoidBoss), and quick */
 .banner.edge { top: auto; bottom: 5%; font-size: 52px; -webkit-text-stroke: 2.5px var(--ink); text-shadow: 0 4px 0 var(--ink); transition: transform 0.25s cubic-bezier(.2,1.4,.4,1); }
 .banner.edge.high { top: 24%; bottom: auto; }
@@ -603,6 +606,7 @@ button.ctl-cell { min-width: 0; }
 @media (max-height: 480px) {
   .big-title { font-size: 40px; -webkit-text-stroke-width: 2px; text-shadow: 0 3px 0 var(--ink); }
   .sub-title { font-size: 21px; text-shadow: 0 2px 0 var(--ink); }
+  .sub-title.trial-race { font-size: 18px; }
   .hint { font-size: 14px; line-height: 1.25; }
   .key { font-size: 0.95em; padding: 0 5px; }
   /* Results write their time and medals larger than the title, inline. */
@@ -755,6 +759,7 @@ button.ctl-cell { min-width: 0; }
 @media (max-width: 480px) {
   .hint { font-size: 16px; }
   .sub-title { font-size: 24px; }
+  .sub-title.trial-race { font-size: 20px; }
   .big-title { font-size: min(52px, 13vw); }
   .screen > .hint, .screen > .sub-title { padding-inline: 10px; }
   .menu-tip, .title-footer { font-size: 13px; }
@@ -833,6 +838,7 @@ html.touch-controls #bossbar.show ~ .popup img { display: none; }
    two bands: a slim one on the bottom edge, between the thumbs, or a high one under the boss bar. */
 html.touch-controls .banner { top: max(24%, var(--line-3)); font-size: min(44px, 8vw); -webkit-text-stroke-width: 2px; text-shadow: 0 3px 0 var(--ink); }
 html.touch-controls .banner small { font-size: 17px; }
+html.touch-controls .banner-rival { font-size: 14px; } /* also a long name stays clear of the buttons */
 html.touch-controls .banner.edge { top: auto; bottom: calc(4px + var(--sb)); font-size: 28px; }
 html.touch-controls .banner.edge.high { top: max(24%, var(--line-3)); bottom: auto; }
 html.touch-controls .popup.show.dodge ~ .banner { top: calc(var(--line-2) + 100px); font-size: 26px; }

@@ -13,6 +13,7 @@ import { MAIN_STORY_ORDER } from './mainProgression.js';
 import { REMIX_TEXT, RUSH_TEXT } from '../story/script.js';
 import { remixAvailable } from './remix.js';
 import { itemsPage, itemsRow } from './itemsMenu.js';
+import { rivalRow, rivalsPage } from './rivalMenu.js';
 import { fullscreen } from '../ui/fullscreen.js';
 
 const sections = ['Audio', 'Display', 'Controls', 'General'];
@@ -264,6 +265,7 @@ function trailInfo(g) {
       ],
     };
   if (page === 'items') return itemsPage(g, back);
+  if (page === 'rivals') return rivalsPage(g, back);
   if (page === 'stages')
     return {
       title: 'Choose a trail',
@@ -314,6 +316,7 @@ function trailInfo(g) {
               locked: !save.beatenOf(level.id),
               detail: save.beatenOf(level.id) ? 'Race the clock' : 'Finish this level first.',
             }),
+            ...rivalRow(g, level),
           ]
         : []),
       ...(!level.bonus && !level.meta
@@ -412,6 +415,10 @@ export const TRAIL_METHODS = {
       this.showTrail('stages', String(this.mapSel));
       return;
     }
+    if (page === 'rivals') {
+      this.showTrail('modes', 'rival');
+      return;
+    }
     if (page === 'stages' || page === 'items') {
       this.showTrail('junction', page === 'items' ? 'items' : 'levels');
       return;
@@ -470,8 +477,8 @@ export const TRAIL_METHODS = {
         };
     }
     selected?.focus({ preventScroll: true });
-    // The Items list comes while Back has the focus: it starts at its top, not at its end.
-    if (this.trail.page === 'items' && selected?.dataset.action === 'back') return;
+    // A list that comes from the hub while Back has the focus starts at its top, not at its end.
+    if (['items', 'rivals'].includes(this.trail.page) && selected?.dataset.action === 'back') return;
     selected?.scrollIntoView?.({ block: 'nearest' });
   },
   activateTrail(it) {

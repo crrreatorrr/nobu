@@ -18,10 +18,12 @@ import { Backpack } from '../src/entities/breakables.js';
 import { FreezePack } from '../src/entities/secrets.js';
 import { TicketSystem } from '../src/entities/tickets.js';
 import { hub } from '../src/hub/hubBridge.js';
+import { ghostRaces } from '../src/hub/ghostRaces.js';
 import { input } from '../src/core/input.js';
 import { save } from '../src/core/save.js';
 import { device } from '../src/core/device.js';
 import { resetWorld } from './helpers.js';
+import { enterGhosts, GhostsHub } from './ghostsHub.js';
 
 const noop = () => {}, DT = 1 / 60, KEY = GHOST_PREFIX + '4';
 const sessions = [];
@@ -44,7 +46,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   for (const s of sessions.splice(0)) s.dispose();
-  ghosts.unsaved.clear(); rivals.clear();
+  ghosts.unsaved.clear(); rivals.clear(); hub.cancelScoreRetry();
   vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(noop); // as tests/setup.js left it
   input.state = { x: 0, y: 0 }; input._pressed.clear(); input.down.clear();
@@ -368,5 +370,113 @@ describe('what the ghost is', () => {
     expect(freed).toEqual(['ghost material', 'ghost material']);
     expect(skins[0].skeleton.dispose).toHaveBeenCalled();
     expect(root.parent).toBe(null);
+  });
+});
+
+describe('a race through the hub', () => {
+  const NAME = 'Mika <b>';
+  const html = (name) => `<bdi>${[...name].map((c) => `&#${c.codePointAt(0)};`).join('')}</bdi>`;
+  const plain = 'TIME TRIAL · break ice packs to freeze the clock';
+  /** On a visit to a hub with one rival, who is chosen. */
+  async function visit({ ms = 25000, text = runText(ms, -16), ...o } = {}) {
+    hub.playerId.mockRestore?.(); hub.submitScore.mockRestore?.();
+    vi.spyOn(hub, 'submitScore');
+    vi.spyOn(console, 'info').mockImplementation(noop);
+    const pretend = enterGhosts(new GhostsHub({ others: { mika: { name: 'Mika' } }, ghosts: { mika: { 4: { time: ms, text } } }, ...o }));
+    ghostRaces.follow();
+    ghostRaces._calls = {}; // the trial before was seconds ago on this test's clock
+    ghostRaces.choose('4', { userId: 'mika', name: NAME, time: ms });
+    await vi.advanceTimersByTimeAsync(0);
+    return pretend;
+  }
+  /** A trial started the way the menu does it. Resolves without waiting for anything but the level. */
+  async function started() {
+    const f = trial({ trial: true, start: false });
+    f.game.ui.banner = vi.fn();
+    f.s.def = { ...f.s.def, build: (g, stage) => { stage.block(-20, -1, -20, 20, 0, 20); return { spawn: new THREE.Vector3(), facing: 0, camera: { mode: 'arena' } }; } };
+    f.s._warmUp = async () => {};
+    let begun = false; f.s.startLevel().then(() => { begun = true; });
+    await vi.advanceTimersByTimeAsync(500);
+    expect([begun, f.s.trialRunning]).toEqual([true, true]);
+    return { ...f, words: f.game.ui.banner.mock.calls.find(([, sub]) => sub?.startsWith('TIME TRIAL'))[1] };
+  }
+
+  it('names the rival and his time at the start, and shows him', async () => {
+    storeBest();
+    await visit();
+    const f = await started();
+    expect(f.words).toBe(`${plain}<br><span class="banner-rival">Rival: ${html(NAME)} · 0:25.00</span>`);
+    expect(f.s.trialGhost.play.run.ms).toBe(25000);
+  });
+
+  it.each([
+    ['without a hub', async () => {}],
+    ['with the own best run chosen', async () => { await visit(); ghostRaces.choose('4', null); }],
+    ['with a rival who cannot be read', () => visit({ text: 'ghost' })],
+    ['with a rival whose answer never comes', async () => {
+      const pretend = await visit(); pretend.give('late', '4', { time: 24000 });
+      pretend.gate = new Promise(noop);
+      ghostRaces.choose('4', { userId: 'late', name: 'Late', time: 24000 });
+    }],
+    ['once the session of the choice has ended', async () => { (await visit()).end(); }],
+    ['once another player is signed in', async () => { await visit(); enterGhosts(new GhostsHub({ me: 'player-2' })); }],
+  ])('starts at once with the own best run and the words of before %s', async (_name, arrive) => {
+    storeBest();
+    await arrive();
+    const f = await started();
+    expect(f.words).toBe(plain);
+    expect(f.s.trialGhost.play.run.ms).toBe(60000);
+    expect(f.s.rival).toBe(null);
+  });
+
+  it('says nothing about a rival while the ghost is switched off', async () => {
+    await visit(); device.set('ghost', false);
+    expect((await started()).words).toBe(plain);
+  });
+
+  it('comes out the same as a trial without one, and only then sends the own ghost', async () => {
+    const none = await whole();
+    const lost = { winner: 'rival', byMs: none.kept - 25000 };
+    for (const [name, change, race, sends] of [
+      ['a rival', () => visit(), lost, true],
+      ['a broken rival', () => visit({ text: 'ghost' }), null, true],
+      ['no rival', async () => { await visit(); ghostRaces.choose('4', null); }, null, true],
+      ['a hub that cannot say what it has', async () => { (await visit()).trouble.push('rate_limited'); }, lost, false],
+    ]) {
+      resetWorld(); rivals.clear();
+      save.data.beaten = { 1: true, 2: true, 3: true, 4: true, 5: true };
+      device.set('ghost', true); storeBest();
+      await change();
+      const pretend = hub._sdk, f = trial(), asked = [];
+      const { rpc, submitScore } = pretend;
+      pretend.rpc = (id, body) => { asked.push([id, body]); return rpc(id, body); };
+      pretend.submitScore = (...a) => { asked.push(['score', a[1]]); return submitScore(...a); };
+      const { result } = await play(f);
+      const { submitted, trials, ...same } = result, { submitted: wasSubmitted, trials: wasTrials, ...before } = none.result;
+      expect(same, name).toEqual(before);
+      expect(submitted, name).toEqual(wasSubmitted);
+      expect({ ...trials[4], pid: 0 }, name).toEqual({ ...wasTrials[4], pid: 0 });
+      const stored = localStorage.getItem(KEY);
+      expect(stored, name).toBe(none.stored);
+      expect(asked.filter(([id]) => id === 'ghosts.put'), name).toEqual(sends ? [['ghosts.put', { track: '4', course: courseNumber('4'), text: stored }]] : []);
+      expect(asked[0], name).toEqual(['score', none.kept]);
+      expect(f.s.race, name).toEqual(race);
+      f.s.dispose();
+    }
+    expect(console.warn.mock.calls.filter(([m]) => String(m).includes('[ghost'))).toEqual([]);
+  });
+
+  it('never sends a God Mode run, nor one played on in God Mode for a moment', async () => {
+    for (const moment of [true, false]) {
+      const pretend = await visit(), f = trial();
+      step(f, 1);
+      save.data.godMode = true; step(f, 0.1); if (moment) save.data.godMode = false;
+      await play(f);
+      save.data.godMode = false;
+      expect(f.game.trialDone).toHaveBeenCalledOnce();
+      expect(pretend.calls.filter((id) => id !== 'ghosts.get')).toEqual([]);
+      expect(f.s.race).toBe(null);
+      f.s.dispose();
+    }
   });
 });
