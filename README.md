@@ -294,6 +294,12 @@ scoped to player and variant, with network retries; an accepted acknowledgement 
 holds that time or a better one.
 The map can show Classic records and a total of all six current trial bests once each exists.
 
+Each variant also has a **course number** (`COURSE` in `src/config/trialLayouts.js`), which goes up when a change
+to its level can change a time. The variant, its board and its records stay as they are. Nothing uses the number
+yet: it is there so that a later race against another player's ghost can tell whether both ran the same route.
+`tests/trial-course.test.js` pins a hash of each level (the ground, the walls, the finish and whatever moves,
+throws, pushes or chases, but not art or sound) and says what to do when one changes.
+
 ### The ghost of your best run
 
 The fastest finished run of each trial is recorded on this device, and the next attempt shows it as a
