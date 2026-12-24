@@ -14,11 +14,12 @@ export function touchEnd(target, left = 0, type = 'touchend') {
   target.dispatchEvent(e);
   return e;
 }
-/** The end of a finger's tap. The browser sends the click only if nobody cancelled the touchend, to whatever is there by then. */
+/** The end of a finger's tap. The browser sends the click only if nobody cancelled the touchend, to whatever is there by then.
+ *  With `x` and `y` the click has a place, as in a browser. */
 export function lift(target, { under = target, ...o } = {}) {
   pointer('pointerup', target, o);
-  const end = touchEnd(target);
-  if (!end.defaultPrevented && under?.isConnected) under.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  const end = touchEnd(target), place = 'x' in o ? { clientX: o.x, clientY: o.y, detail: 1 } : {};
+  if (!end.defaultPrevented && under?.isConnected) under.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...place }));
   return end;
 }
 export function mouse(type, target, o) { return pointer(type, target, { pointerType: 'mouse', ...o }); }

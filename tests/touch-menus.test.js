@@ -18,6 +18,13 @@ import { resetWorld } from './helpers.js';
 import { lift, mouse, pointer } from './pointer.js';
 import { ITEMS_TEXT } from '../src/game/itemsMenu.js';
 import { ItemsHub, enterHub, settle } from './itemsHub.js';
+import { RIVAL_TEXT, startLine } from '../src/game/rivalMenu.js';
+import { ghostRaces } from '../src/hub/ghostRaces.js';
+import { hub } from '../src/hub/hubBridge.js';
+import { GhostsHub, enterGhosts } from './ghostsHub.js';
+import { rivals } from '../src/game/ghost.js';
+import { GHOST_PREFIX } from '../src/game/ghostStore.js';
+import samples from './ghosts-contract.json';
 
 let ui, canvas, now, g;
 const $ = (q) => document.querySelector(q);
@@ -274,6 +281,291 @@ describe('the Items page', () => {
   it('shows the Anchor as off in a Ranked visit', async () => {
     map(new ItemsHub({ ...wearable, row: { raft: 'marina_anchor' } })); g.loadout.ranked = true; await open();
     expect(value('marina_anchor')).toBe('Worn, off in Ranked');
+  });
+});
+
+describe('Race against', () => {
+  // A whole run that the game can read, from the hub's contract: trial 4, 0:26.02.
+  const RUN = samples.find((s) => s.name === 'a ghost to race, as its own page sent it').answer.text;
+  const PEOPLE = {
+    others: { ann: { name: 'Ann', friend: true }, bob: { name: 'Bob' }, cat: { name: 'Cat', friend: true } },
+    ghosts: { ann: { 4: { time: 31000 } }, bob: { 4: { time: 26017, text: RUN } }, cat: { 4: { time: 30000, text: RUN } } },
+  };
+  const MAIN = ['story', 'trial', 'remix', 'gauntlet', 'atlas', 'back'], WITH = MAIN.toSpliced(2, 0, 'rival');
+  const trail = (level = 4) => { save.data.beaten = { 1: true, 2: true, 3: true, 4: true }; game({ state: 'map', mapSel: level, loadout: { ranked: false }, startLevel: vi.fn() }); g.showTrail('modes'); };
+  const ids = () => [...document.querySelectorAll('.trail-rows [data-action]')].map((b) => b.dataset.action);
+  const rowOf = (id) => $(`.trail-rows [data-action="${id}"]`);
+  const words = (id) => [...rowOf(id).children].map((part) => part.textContent);
+  const focused = () => document.activeElement.dataset.action;
+  const key = (action) => { input._pressed.add(action); g.updateTrail(); input._pressed.clear(); };
+  const settled = async () => { await settle(); frame(); };
+  let clock; const later = (ms = 1000) => { clock += ms; };
+  const visit = (o = PEOPLE, how) => { const pretend = enterGhosts(new GhostsHub(o), how); trail(); return pretend; };
+  const open = async () => { tap(rowOf('rival')); await settled(); later(); };
+
+  beforeEach(() => {
+    clock = performance.now(); vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    vi.spyOn(console, 'info').mockImplementation(() => {}); device.set('ghost', true); ghostRaces._calls = {}; ghostRaces.follow();
+  });
+  afterEach(() => { hub._sdk = null; hub.reach = 'offline'; ghostRaces.follow(); ghostRaces.listeners.clear(); device.set('ghost', true); });
+
+  it('has its row under the time trial, and only where a rival can be raced', () => {
+    trail(); expect(ids()).toEqual(MAIN); // without a hub
+    const main = ui.modal.innerHTML;
+    visit(PEOPLE, { old: true }); expect(ui.modal.innerHTML).toBe(main); // an SDK from before 0.17.0
+    enterGhosts(new GhostsHub(PEOPLE)).features = false; trail(); expect(ui.modal.innerHTML).toBe(main);
+    enterGhosts(new GhostsHub(PEOPLE)); hub.reach = 'pending'; trail(); expect(ui.modal.innerHTML).toBe(main);
+    enterGhosts(new GhostsHub(PEOPLE)).end(); trail(); expect(ui.modal.innerHTML).toBe(main);
+    visit(); expect(ids()).toEqual(WITH); expect(words('rival')).toEqual([RIVAL_TEXT.row, RIVAL_TEXT.own]);
+    trail(2); expect(ids()).toContain('trial'); expect(ids()).not.toContain('rival'); // its stones lie differently on every visit
+    device.set('ghost', false); trail(); expect(ids()).toEqual(MAIN); device.set('ghost', true);
+    save.data.beaten = {}; g.showTrail('modes'); expect(ids()).toEqual(MAIN); // the trial itself is still locked
+    enterGhosts(new GhostsHub({ ...PEOPLE, guest: true })); trail(); expect(ids()).toEqual(WITH);
+  });
+
+  it('never moves the rows of an open page: a hub that answers late, a visit that ends', () => {
+    trail(); enterGhosts(new GhostsHub(PEOPLE)); g._redrawProgress(); expect(ids()).toEqual(MAIN);
+    g.showTrail('modes'); expect(ids()).toEqual(WITH);
+    rowOf('rival').focus(); hub._sdk.sessionState = () => ({ status: 'ended' }); g._redrawProgress();
+    expect([ids(), focused(), words('rival')]).toEqual([WITH, 'rival', [RIVAL_TEXT.row, RIVAL_TEXT.ended]]);
+    tap(rowOf('rival')); expect(g.trail.page).toBe('modes');
+  });
+
+  it.each([['finger', pointer], ['mouse', mouse]])('lists friends and the best ones, and a %s chooses one and takes it back', async (_, send) => {
+    const press = (el) => { send('pointerdown', el); frame(5); if (send === pointer) lift(el); else { mouse('pointerup', el); el.click(); } frame(); };
+    visit(); press(rowOf('rival')); await settled(); later();
+    expect(ids()).toEqual(['own', 'ghost-cat', 'ghost-ann', 'ghost-bob', 'back']);
+    expect([words('own'), words('ghost-cat'), words('ghost-bob')]).toEqual([
+      [RIVAL_TEXT.own, 'Chosen', RIVAL_TEXT.noOwn], ['Cat', '0:30.00', RIVAL_TEXT.both], ['Bob', '0:26.02', RIVAL_TEXT.best]]);
+    press(rowOf('ghost-bob')); expect(words('ghost-bob')).toEqual(['Bob', '0:26.02 · Loading', RIVAL_TEXT.alone.loading]);
+    await settled();
+    expect(words('ghost-bob')).toEqual(['Bob', '0:26.02 · Chosen', RIVAL_TEXT.best]);
+    expect(['own', 'ghost-bob', 'ghost-cat'].map((id) => rowOf(id).getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+    expect(rivals.get('4').text).toBe(RUN);
+    press(rowOf('back')); expect([g.trail.page, focused(), words('rival')]).toEqual(['modes', 'rival', [RIVAL_TEXT.row, 'Bob · 0:26.02']]);
+    press(rowOf('rival')); expect(focused()).toBe('ghost-bob'); later(); press(rowOf('own')); expect(rivals.size).toBe(0);
+    press(rowOf('back')); expect(words('rival')).toEqual([RIVAL_TEXT.row, RIVAL_TEXT.own]);
+    press(rowOf('trial')); expect(g.startLevel).toHaveBeenCalledWith(4, { trial: true });
+  });
+
+  it('works with keys: every row down and up again, a rival, Back, and the trial', async () => {
+    visit(); for (let i = 0; i < 6 && focused() !== 'rival'; i++) key('down');
+    key('confirm'); await settled(); later();
+    const all = ['own', 'ghost-cat', 'ghost-ann', 'ghost-bob', 'back'];
+    expect(focused()).toBe('own');
+    for (const id of [...all.slice(1), 'own']) { key('down'); expect(focused()).toBe(id); }
+    for (const id of all.toReversed()) { key('up'); expect(focused()).toBe(id); }
+    key('up'); key('up'); expect(focused()).toBe('ghost-bob'); key('confirm'); await settled();
+    expect([rivals.size, focused()]).toEqual([1, 'ghost-bob']);
+    key('back'); expect([g.trail.page, focused()]).toEqual(['modes', 'rival']);
+    key('up'); key('confirm'); expect(g.startLevel).toHaveBeenCalledWith(4, { trial: true });
+  });
+
+  it('says that a rival did not load or cannot be shown, on both pages', async () => {
+    localStorage.setItem(GHOST_PREFIX + '4', RUN);
+    const pretend = visit(); await open();
+    pretend.trouble.push('offline'); tap(rowOf('ghost-bob')); await settled();
+    expect(words('ghost-bob')).toEqual(['Bob', '0:26.02', RIVAL_TEXT.failed]);
+    tap(rowOf('ghost-ann')); await settled(); expect(words('ghost-ann')).toEqual(['Ann', '0:31.00', RIVAL_TEXT.unreadable]); // no run in it
+    tap(rowOf('back')); expect(words('rival')).toEqual([RIVAL_TEXT.row, 'Ann · 0:31.00', RIVAL_TEXT.unreadable]);
+    expect(rivals.size).toBe(0);
+  });
+
+  it('promises the own best run only where this device has one', async () => {
+    const pretend = visit(), said = () => words('ghost-bob')[2]; await open();
+    let answer; pretend.gate = new Promise((done) => { answer = done; }); pretend.trouble.push('offline');
+    tap(rowOf('ghost-bob')); expect(said()).toBe(RIVAL_TEXT.alone.loading);
+    answer(); pretend.gate = null; await settled(); expect(said()).toBe(RIVAL_TEXT.alone.failed);
+    tap(rowOf('back')); expect(words('rival')[2]).toBe(RIVAL_TEXT.alone.failed);
+    localStorage.setItem(GHOST_PREFIX + '4', RUN); g.showTrail('modes'); expect(words('rival')[2]).toBe(RIVAL_TEXT.failed);
+    tap(rowOf('rival')); expect(said()).toBe(RIVAL_TEXT.failed);
+  });
+
+  it('keeps an empty list, one on its way and a failed one apart, and Try again keeps the focus', async () => {
+    const pretend = visit({}); let answer; pretend.gate = new Promise((done) => { answer = done; });
+    await open(); expect([ids(), words('status')]).toEqual([['own', 'status', 'back'], [RIVAL_TEXT.asking]]);
+    answer(); pretend.gate = null; await settled(); expect(words('status')).toEqual(RIVAL_TEXT.empty);
+    enterGhosts(new GhostsHub(PEOPLE)).trouble.push('rate_limited', 'offline'); g.showTrail('modes'); await open();
+    expect([ids(), words('status')]).toEqual([['own', 'status', 'again', 'back'], RIVAL_TEXT.noList]);
+    rowOf('again').focus(); key('confirm'); expect([words('again'), focused(), ids()]).toEqual([[RIVAL_TEXT.trying], 'again', ['own', 'status', 'again', 'back']]);
+    await settled(); expect([words('again'), focused()]).toEqual([[RIVAL_TEXT.again], 'again']);
+    key('confirm'); await settled(); expect(ids()).toEqual(['own', 'ghost-cat', 'ghost-ann', 'ghost-bob', 'back']);
+  });
+
+  it('keeps the rows of before when a later list does not come, and says how old they are', async () => {
+    const pretend = visit(); await open(); tap(rowOf('back')); later(20_000);
+    pretend.trouble.push('offline'); await open();
+    expect(ids()).toEqual(['own', 'ghost-cat', 'ghost-ann', 'ghost-bob', 'again', 'back']);
+    expect($('.trail-book footer').textContent).toBe(RIVAL_TEXT.oldList);
+  });
+
+  it('starts a list at its top when it comes while Back has the focus', async () => {
+    const pretend = visit(), scrolled = []; let answer; pretend.gate = new Promise((done) => { answer = done; });
+    tap(rowOf('rival')); key('up'); expect(focused()).toBe('back');
+    Element.prototype.scrollIntoView = function () { if (this.isConnected) scrolled.push(this.dataset.action); };
+    try {
+      answer(); pretend.gate = null; await settled(); expect([ids().length, focused(), scrolled]).toEqual([5, 'back', []]);
+      key('up'); expect(focused()).toBe('ghost-bob');
+    } finally { delete Element.prototype.scrollIntoView; }
+  });
+
+  describe('with an answer that comes while the page is in use', () => {
+    // The rows stand one under the other in a page `view` high, and the small text makes a row higher. Back stays at its lower edge.
+    let view;
+    const box = (top, height) => ({ left: 0, right: 200, top, bottom: top + height });
+    const high = (row) => 50 + 15 * Math.ceil((row.querySelector('small')?.textContent.length ?? 0) / 14), leaf = () => $('.trail-leaf');
+    const place = (el) => {
+      if (el === leaf()) return box(0, view);
+      const rows = [...leaf().querySelectorAll('.trail-row')], top = rows.slice(0, rows.indexOf(el)).reduce((sum, r) => sum + high(r), 0) - leaf().scrollTop;
+      return box(el.dataset.action === 'back' ? Math.min(top, view - high(el)) : top, high(el));
+    };
+    const at = (y) => [...leaf().querySelectorAll('.trail-row')].findLast((r) => { const b = place(r); return y >= b.top && y < b.bottom; });
+    const top = (id) => place(rowOf(id)).top;
+    const MANY = { others: {}, ghosts: {} };
+    for (let i = 10; i < 30; i++) { MANY.others[`p${i}`] = { name: `P${i}`, friend: true }; MANY.ghosts[`p${i}`] = { 4: { time: 30000 + i * 1000, text: RUN } }; }
+    let answer;
+    const wait = (pretend) => { pretend.gate = new Promise((done) => { answer = () => { pretend.gate = null; done(); }; }); };
+
+    beforeEach(() => {
+      view = 300;
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () { return place(this); });
+      Element.prototype.scrollIntoView = function () {
+        const b = place(this), l = leaf();
+        if (b.top < 0) l.scrollTop += b.top; else if (b.bottom > view) l.scrollTop += b.bottom - view;
+      };
+    });
+    afterEach(() => { delete Element.prototype.scrollIntoView; });
+
+    it('takes no tap that was meant for what was there', async () => {
+      const pretend = visit(); wait(pretend); tap(rowOf('rival')); expect(ids()).toEqual(['own', 'status', 'back']);
+      const back = at(140); expect(back.dataset.action).toBe('back');
+      pointer('pointerdown', back, { x: 9, y: 140 }); answer(); await settled();
+      expect(at(140).dataset.action).toBe('ghost-cat'); lift(back, { under: at(140), x: 9, y: 140 }); await settled();
+      expect(at(200).dataset.action).toBe('ghost-ann'); lift(leaf(), { under: at(200), x: 9, y: 200 }); await settled(); // nothing was there
+      expect([pretend.calls, g.trail.page]).toEqual([['ghosts.list'], 'rivals']);
+      later(); lift(rowOf('ghost-cat'), { x: 9, y: 140 }); await settled(); expect(rivals.size).toBe(1);
+    });
+
+    it('starts no other mode when the row above has become lower', async () => {
+      view = 600; save.data.gauntlets = { g3: { found: true, polaroid: true } };
+      const pretend = visit(); await open(); wait(pretend); tap(rowOf('ghost-bob')); tap(rowOf('back'));
+      const y = place(rowOf('remix')).bottom - 5, before = at(y); expect(before.dataset.action).toBe('remix');
+      pointer('pointerdown', before, { x: 9, y }); answer(); await settled();
+      expect(words('rival')).toEqual([RIVAL_TEXT.row, 'Bob · 0:26.02']); expect([at(y).dataset.action, at(y).disabled]).toEqual(['gauntlet', false]);
+      lift(before, { under: at(y), x: 9, y }); expect(g.startLevel).not.toHaveBeenCalled(); expect(g.trail.page).toBe('modes');
+      const trial = top('trial') + 9; lift(rowOf('trial'), { x: 9, y: trial }); expect(g.startLevel).toHaveBeenCalledWith(4, { trial: true }); // it has not moved
+    });
+
+    it('takes a quick tap on a row that is where it was when the page changed', async () => {
+      view = 600; visit(); await open(); const y = top('back') + 5; tap(rowOf('ghost-bob'));
+      expect(top('back')).toBeGreaterThan(y); await settled(); expect(at(y).dataset.action).toBe('back');
+      lift(rowOf('back'), { x: 9, y }); expect(g.trail.page).toBe('modes');
+    });
+
+    it('leaves the list where a finger has scrolled it', async () => {
+      const pretend = visit(MANY); await open(); wait(pretend); tap(rowOf('ghost-p10'));
+      leaf().scrollTop = 700; const seen = at(120).dataset.action, y = top(seen);
+      expect(seen).not.toBe('ghost-p10');
+      answer(); await settled();
+      expect([words('ghost-p10')[1], at(120).dataset.action, top(seen)]).toEqual(['0:26.02 · Chosen', seen, y]);
+      // The same for a later list, in which a new friend stands above.
+      tap(rowOf('back')); later(20_000); pretend.others.new = { name: 'New', friend: true }; pretend.give('new', '4', { time: 29000, text: RUN });
+      wait(pretend); tap(rowOf('rival')); leaf().scrollTop = 700;
+      const other = at(120).dataset.action, there = top(other); answer(); await settled();
+      expect(ids()).toContain('ghost-new'); expect([at(120).dataset.action, top(other)]).toEqual([other, there]);
+    });
+
+    it('keeps the row that keys or a pad stand on in its place', async () => {
+      const pretend = visit(MANY); await open(); wait(pretend); for (let i = 0; i < 9; i++) key('down');
+      rowOf(focused()).scrollIntoView(); const id = focused(), y = top(id); expect(y).toBeGreaterThan(0);
+      later(20_000); pretend.others.new = { name: 'New', friend: true }; pretend.give('new', '4', { time: 29000, text: RUN });
+      ghostRaces.load('4'); answer(); await settled();
+      expect([ids().includes('ghost-new'), focused(), top(id)]).toEqual([true, id, y]);
+      key('confirm'); expect(ghostRaces.pick('4').userId).toBe(id.slice('ghost-'.length)); // at once
+      expect(words(id)[2]).toBe(RIVAL_TEXT.alone.loading); expect(place(rowOf(id)).bottom).toBeLessThanOrEqual(view);
+    });
+  });
+
+  it('forgets everything on the open page when the visit ends', async () => {
+    const pretend = visit(); await open(); tap(rowOf('ghost-bob')); await settled();
+    pretend.end();
+    expect([ids(), words('status'), rivals.size]).toEqual([['status', 'back'], [RIVAL_TEXT.ended], 0]);
+    tap(rowOf('back')); expect([g.trail.page, ids()]).toEqual(['modes', MAIN]);
+  });
+
+  it('shows a chosen rival who has only fallen out of the best five', async () => {
+    const pretend = visit(); await open(); tap(rowOf('ghost-bob')); await settled(); tap(rowOf('back'));
+    for (let i = 0; i < 5; i++) { pretend.others[`f${i}`] = { name: `F${i}` }; pretend.give(`f${i}`, '4', { time: 25000 + i }); }
+    later(20_000); await open();
+    expect(ids()).toEqual(['own', 'ghost-bob', 'ghost-cat', 'ghost-ann', 'ghost-f0', 'ghost-f1', 'ghost-f2', 'ghost-f3', 'ghost-f4', 'back']);
+    expect(words('ghost-bob')).toEqual(['Bob', '0:26.02 · Chosen']); expect(rivals.size).toBe(1);
+  });
+
+  it.each([
+    ['blocks the player', (pretend) => { pretend.others.bob.blocksYou = true; }], ['is blocked', (pretend) => { pretend.others.bob.blockedByYou = true; }],
+    ['has no ghost any more', (pretend) => { pretend.ghosts.delete('4:bob'); }],
+  ])('says nothing more about a chosen rival who %s, on both pages', async (_name, change) => {
+    localStorage.setItem(GHOST_PREFIX + '4', RUN);
+    const gone = () => {
+      expect([ids(), focused(), rivals.size]).toEqual([['own', 'ghost-cat', 'ghost-ann', 'back'], 'own', 0]);
+      expect(words('own')).toEqual([RIVAL_TEXT.own, '0:26.02 · Chosen']); expect(ui.modal.textContent).not.toContain('Bob');
+      tap(rowOf('back')); expect(words('rival')).toEqual([RIVAL_TEXT.row, RIVAL_TEXT.own]);
+    };
+    const pretend = visit(); await open(); tap(rowOf('ghost-bob')); await settled(); expect(words('ghost-bob')[1]).toContain('Chosen');
+    tap(rowOf('back')); change(pretend); later(20_000); await open(); gone();
+    // The same when it comes between the list and the choice.
+    const again = visit(); await open(); change(again);
+    tap(rowOf('ghost-bob')); await settled(); gone();
+  });
+
+  it('tells the player what goes to the hub, there and in the settings, and only where something does', () => {
+    const footer = () => $('.trail-book footer').textContent;
+    const setting = () => { g.showTrail('settings'); g.trail.category = 'Display'; g.drawTrail(); return words('ghost').at(-1); };
+    trail(); expect(setting()).toBe(RIVAL_TEXT.setting.here);
+    visit(PEOPLE, { old: true }); expect(setting()).toBe(RIVAL_TEXT.setting.here);
+    visit({ ...PEOPLE, guest: true }); tap(rowOf('rival')); expect(footer()).toBe(RIVAL_TEXT.note); expect(setting()).toBe(RIVAL_TEXT.setting.here);
+    visit(); tap(rowOf('rival')); expect(footer()).toBe(`${RIVAL_TEXT.note} ${RIVAL_TEXT.sent}`);
+    expect(setting()).toBe(RIVAL_TEXT.setting.on); tap(rowOf('ghost')); expect(words('ghost').at(-1)).toBe(RIVAL_TEXT.setting.off);
+  });
+
+  it('draws nothing behind the feedback window, and what came meanwhile once it is closed', async () => {
+    const pretend = visit(); await open(); let answer; pretend.gate = new Promise((done) => { answer = done; });
+    rowOf('ghost-bob').focus(); key('confirm'); const token = g.hold(), note = document.body.appendChild(document.createElement('textarea')); note.focus();
+    answer(); pretend.gate = null; await settled();
+    expect(rivals.size).toBe(1); expect(document.activeElement).toBe(note); expect(words('ghost-bob')[1]).toBe('0:26.02 · Loading');
+    note.remove(); g.release(token); frame();
+    expect([words('ghost-bob')[1], focused()]).toEqual(['0:26.02 · Chosen', 'ghost-bob']);
+    const drawn = rowOf('ghost-bob'); frame(3); expect(rowOf('ghost-bob')).toBe(drawn); // once
+    // The visit ends behind the window: that is shown too.
+    const again = g.hold(); pretend.end(); expect(ids()).toContain('ghost-bob'); g.release(again); frame();
+    expect([ids(), words('status')]).toEqual([['status', 'back'], [RIVAL_TEXT.ended]]);
+  });
+
+  it('writes names as text, cut to one line, and never as a key of another device', async () => {
+    const list = (name) => ({ answer: { mine: null, friends: [], best: [{ userId: 'x', name, time: 30000 }] } });
+    for (const [name, shown] of [['<img src=x onerror=alert(1)>', '<img src=x onerror=aler…'], ['with SPACE', 'with SPACE'], ['A&amp;B "q"', 'A&amp;B "q"']]) {
+      const pretend = visit(); pretend.trouble.push(list(name)); await open();
+      expect(words('ghost-x')[0]).toBe(shown); expect($('.trail-leaf img')).toBeNull();
+      const rival = { name: shown, ms: 30000 };
+      for (const lastDevice of ['touch', 'pad', 'keyboard']) {
+        input.lastDevice = lastDevice;
+        g.session = { level: 4, rival, race: { winner: 'player', byMs: 1230 } }; g.fade = () => {};
+        g.trialDone(g.session, 28.77, 'gold', true);
+        expect($('.trial-race').textContent).toBe(`You beat ${shown} by 1.23 s!`); expect($('.trial-race img')).toBeNull();
+        ui.banner('X', `TIME TRIAL${startLine(rival)}`); expect(ui.bannerEl.textContent).toContain(`Rival: ${shown} · 0:30.00`);
+      }
+      g.session = null; g.completeMode = null; ui.clearScreen(); hub._sdk = null; ghostRaces.follow();
+    }
+  });
+
+  it.each([
+    [{ winner: 'player', byMs: 12340 }, 'You beat Bob by 12.34 s!'], [{ winner: 'rival', byMs: 4 }, 'Bob was 0.004 s faster'],
+    [{ winner: null, byMs: 0 }, 'Same time as Bob!'], [null, null],
+  ])('the result says how the race went: %j', (race, line) => {
+    game(); g.session = { level: 4, rival: { name: 'Bob', ms: 30000 }, race };
+    g.trialDone(g.session, 28, 'gold', false);
+    expect($('.trial-race')?.textContent ?? null).toBe(line);
+    delete g.session.rival; g.trialDone(g.session, 28, 'gold', false); expect($('.trial-race')).toBeNull();
   });
 });
 

@@ -65,6 +65,9 @@ function postedMs(q, playerId, level) {
   return Number.isInteger(v) ? v : null;
 }
 
+/** Fastest time for (player, level) that the hub has confirmed, or null. A queued one does not count. */
+export const postedBest = (playerId, level) => postedMs(readQueue(), playerId, level);
+
 /** Fastest time for (player, level) that is queued or known to be on the hub, or null. */
 export function knownBest(playerId, level) {
   const q = readQueue();

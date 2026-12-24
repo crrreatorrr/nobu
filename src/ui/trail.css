@@ -46,6 +46,8 @@
 .volume output { font: 700 13px system-ui; }
 .volume input { grid-column: 1 / -1; width: 100%; accent-color: #815a2d; margin: 3px 0; cursor: pointer; }
 .trail-rows .trail-row b { font: 700 12px/1.2 system-ui, sans-serif; }
+/* Rows with another player's name, which may be one long word. */
+.trail-rows .trail-row:is([data-action=rival],[data-action^=ghost-]) { min-width: 0; overflow-wrap: anywhere; }
 [data-menu=pause] .trail-row:first-child { grid-column: 1/-1; }
 .trail-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; margin-bottom: 14px; }
 .trail-tabs .trail-row { padding: 5px 3px; min-height: 40px; text-align: center; }
