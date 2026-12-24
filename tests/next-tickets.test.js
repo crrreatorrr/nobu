@@ -1,12 +1,12 @@
 // Tickets that were sent once keep their key and their amount, also after a refusal, and a purchase does
 // not happen by itself days later (docs/contracts/sign-in-import.md §3.4). The SDK keeps a waiting
 // `tickets.earn` in its own outbox, so the same Tickets under a second key are paid twice. The bridge
-// itself, on the SDK's fake hub, with the SDK that has it and with the vendored one.
+// itself, on the SDK's fake hub.
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hub as bridge } from '../src/hub/hubBridge.js';
 import { HUB_STORAGE_KEY, readHubStore, resetWorld } from './helpers.js';
-import { asGame, keysOf, loadPage, newHub, next, sdks, visit } from './hubNext.js';
+import { asGame, keysOf, loadPage, newHub, next, visit } from './hubNext.js';
 
 vi.mock('@metaverse/hub-sdk', async () => (await import('./hubNextSdk.js')).mockedSdk());
 
@@ -51,21 +51,21 @@ async function settle() {
   for (let i = 0; i < 5; i += 1) await visit(hub);
 }
 
-function start(sdk) {
+function start() {
   beforeEach(async () => {
     vi.stubGlobal('indexedDB', new IDBFactory());
     resetWorld();
     filled = 0;
     filledTickets = 0;
     // The SDK keeps a queued row in memory too: another player, so no test sends the row of the one before.
-    hub = newHub(sdk, { player: { id: `player-${players += 1}` } });
+    hub = newHub(next, { player: { id: `player-${players += 1}` } });
     await visit(hub);
   });
   afterEach(() => vi.unstubAllGlobals());
 }
 
-describe.skipIf(!next).each(sdks)('kept Tickets on the mock hub, %s', (_name, sdk) => {
-  start(sdk);
+describe('kept Tickets on the mock hub', () => {
+  start();
 
   it('a carry that was paid without an answer is not paid again when the cap then fills up', async () => {
     await fillCap();
@@ -189,8 +189,8 @@ describe.skipIf(!next).each(sdks)('kept Tickets on the mock hub, %s', (_name, sd
   });
 });
 
-describe.skipIf(!next).each(sdks)('an exchange on the mock hub, %s', (_name, sdk) => {
-  start(sdk);
+describe('an exchange on the mock hub', () => {
+  start();
   beforeEach(async () => {
     await clear(40);
     await clear(40, 2);
@@ -219,8 +219,8 @@ describe.skipIf(!next).each(sdks)('an exchange on the mock hub, %s', (_name, sdk
   });
 });
 
-describe.skipIf(!next)('an exchange after the session ended', () => {
-  start(next);
+describe('an exchange after the session ended', () => {
+  start();
   beforeEach(async () => {
     await clear(40);
     expect(hub.player().tickets.nobu).toBe(40);
@@ -228,7 +228,7 @@ describe.skipIf(!next)('an exchange after the session ended', () => {
 
   it.each([
     ['this call finds out', 'Session ended. Nothing was exchanged.', async () => { await asGame(hub, 'session.close'); }],
-    ['the page knows already', next?.SESSION_ENDED_TEXT.saved, async () => {
+    ['the page knows already', next.SESSION_ENDED_TEXT.saved, async () => {
       await asGame(hub, 'session.close');
       hub.advance(61_000);
       document.dispatchEvent(new Event('visibilitychange')); // the SDK asks when the page is looked at again

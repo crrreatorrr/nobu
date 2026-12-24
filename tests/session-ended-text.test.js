@@ -1,7 +1,6 @@
-// Which of the hub's sentences the game shows when the session is over (SESSION_ENDED_TEXT, hub SDK 0.17.0).
-// With stand-ins for the SDK's state and words, so all of it is held with every SDK that is vendored.
+// Which of the hub's sentences the game shows when the session is over (SESSION_ENDED_TEXT).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-vi.mock('../src/hub/nextSdk.js', async () => ({ ...(await import('./sdkLater.js')).later, SESSION_ENDED_TEXT: { saved: 'saved', device: 'device', loaded: 'loaded' } }));
+import { SESSION_ENDED_TEXT } from '@metaverse/hub-sdk';
 import { hub } from '../src/hub/hubBridge.js';
 import { save } from '../src/core/save.js';
 import { Game } from '../src/game/game.js';
@@ -21,12 +20,12 @@ it.each([
 ])('%s', (_, state, sync, words) => {
   hub._sdk = { ...hub._sdk, sessionState: () => ({ status: 'ended', reason: 'closed', ...state }) };
   vi.spyOn(save, 'sync').mockReturnValue(sync);
-  expect(hub.sessionOver().text).toBe(words);
+  expect(hub.sessionOver().text).toBe(SESSION_ENDED_TEXT[words]);
 });
 
 // "On this device" would be wrong where the browser keeps nothing (private mode, storage full).
 it.each([
-  ['the hub has all of it', { savesContinue: true }, 'synced', 'saved', SAVE_TEXT.noteHub],
+  ['the hub has all of it', { savesContinue: true }, 'synced', SESSION_ENDED_TEXT.saved, SAVE_TEXT.noteHub],
   ['the last save did not arrive', { savesContinue: true }, 'offline', SAVE_TEXT.ended, SAVE_TEXT.noteHub],
   // The hub takes no more saves either, so signing in brings nothing of it to the account.
   ['the player signed out', { savesContinue: false }, 'error', SAVE_TEXT.endedUnsaved, SAVE_TEXT.noteLocal],

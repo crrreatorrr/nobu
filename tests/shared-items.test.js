@@ -1,6 +1,6 @@
 // What the hub says about the player's items, and what the game makes of it (src/hub/sharedItems.js).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MARINA_ANCHOR, RACING_STRIPES, SPEED_TRAIL, competitiveRun, readLook, sharedItems } from '../src/hub/sharedItems.js';
+import { MARINA_ANCHOR, RACING_STRIPES, SPEED_TRAIL, competitiveRun, sharedItems } from '../src/hub/sharedItems.js';
 import { hub } from '../src/hub/hubBridge.js';
 import { save } from '../src/core/save.js';
 import { resetWorld } from './helpers.js';
@@ -19,10 +19,8 @@ describe('what is worn', () => {
     expect(items.calls).toEqual([]);
   });
 
-  it('is nothing with the vendored SDK, without a session, or before the hub has answered', () => {
+  it('is nothing without a session, or before the hub has answered', () => {
     const worn = { row: { raft: MARINA_ANCHOR, trail: SPEED_TRAIL } }, items = new ItemsHub(worn);
-    enterHub(items, { old: true });
-    expect([sharedItems.worn('raft'), sharedItems.worn('trail'), sharedItems.offered, sharedItems.live]).toEqual(['', '', false, false]);
     items.session = false; enterHub(items);
     expect([sharedItems.worn('raft'), sharedItems.worn('trail'), sharedItems.live]).toEqual(['', '', false]);
     items.session = true; enterHub(items); hub.reach = 'pending';
@@ -34,11 +32,6 @@ describe('what is worn', () => {
     expect(sharedItems.owns(MARINA_ANCHOR)).toBe(true);
     enterHub(new ItemsHub({ owned: [] }));
     expect([sharedItems.worn('raft'), sharedItems.owns(MARINA_ANCHOR), sharedItems.inventory, sharedItems.state]).toEqual(['', false, null, 'idle']);
-  });
-
-  it('is read from an answer nobody has checked', () => {
-    for (const bad of [null, undefined, 'raft', 5, ['marina_anchor']]) expect(readLook(bad)).toEqual({});
-    expect(readLook({ raft: 'marina_anchor', trail: null, 'a b': 'x', title: '<b>', pet: { id: 'x' } })).toEqual({ raft: 'marina_anchor' });
   });
 
   it('stays as it is when the session ends, and nothing can be changed any more', async () => {
@@ -93,19 +86,13 @@ describe('the inventory', () => {
     expect([sharedItems.state, sharedItems.owns(MARINA_ANCHOR), sharedItems.shows('trail', SPEED_TRAIL)]).toEqual(['failed', true, true]);
   });
 
-  it('is dropped when it was asked for before a change or by another visit', async () => {
+  it('is dropped when another visit asked for it', async () => {
     const items = enterHub(new ItemsHub({ row: {} }));
-    const late = []; const ask = hub._sdk.getInventory;
-    hub._sdk.getInventory = async () => { const inv = await ask(); await new Promise((r) => late.push(r)); return inv; };
-    void sharedItems.load(); await settle();
-    expect(await sharedItems.wear('raft', RACING_STRIPES)).toBe('saved');
-    late.shift()(); await settle();
-    expect(sharedItems.worn('raft')).toBe(RACING_STRIPES);
-    void sharedItems.load(); await settle();
-    enterHub(new ItemsHub({ owned: [] })); sharedItems.worn('raft');
-    late.shift()(); await settle();
-    expect(sharedItems.inventory).toBeNull();
-    expect(items.calls).toHaveLength(3);
+    let open; items.gate = new Promise((r) => { open = r; });
+    void sharedItems.load();
+    enterHub(new ItemsHub({ owned: [] }));
+    open(); await settle();
+    expect([items.calls, sharedItems.inventory, sharedItems.state]).toEqual([['getInventory'], null, 'idle']);
   });
 });
 

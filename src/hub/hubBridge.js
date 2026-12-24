@@ -2,8 +2,7 @@
 // the page when storage refuses it, NOBU-ON-007). Keys are written before any RPC. If the hub is unreachable, play continues
 // and unacked writes stay queued for the next init. Only clears played inside a
 // hub session are queued: standalone play keeps its Tickets locally and pays none.
-import { createHubSdk, HubEvent, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
-import { SESSION_ENDED_TEXT } from './nextSdk.js';
+import { createHubSdk, HubEvent, SESSION_ENDED_TEXT, TICKETS_PER_VERSE, VERSE_DAILY_CAP } from '@metaverse/hub-sdk';
 import { save } from '../core/save.js';
 import { SAVE_TEXT } from '../story/script.js';
 import { CARRY_MAX, LEVEL_END_MAX_AMOUNT } from '../config/tickets.js';
@@ -812,9 +811,26 @@ class HubBridge {
     // Later saves go on, but that does not say that the last one arrived.
     const saved = state.savesContinue && !['offline', 'error'].includes(save.sync());
     const words = saved ? 'saved' : state.atLoad && !state.savesContinue ? 'loaded' : 'device';
-    const text = saved || save.storageOk() ? SESSION_ENDED_TEXT?.[words]
+    const text = saved || save.storageOk() ? SESSION_ENDED_TEXT[words]
       : state.savesContinue ? SAVE_TEXT.ended : SAVE_TEXT.endedUnsaved;
-    return { reason: state.reason, savesContinue: state.savesContinue, text: text ?? '' };
+    return { reason: state.reason, savesContinue: state.savesContinue, text };
+  }
+
+  /**
+   * Whether Tickets the hub has not paid are in this page's memory alone: the browser refused the key store, and
+   * they are lost when the page is left. The SDK gets one part of a clear at a time, the next one only after an
+   * answer. That one part it keeps itself, so it does not count here (the SDK does not say whether IndexedDB
+   * took it). What waits for room under a cap counts, unless the day's cap is full: then it ends with the day.
+   */
+  ticketsOnlyHere() {
+    if (!keyStoreInMemory()) return false;
+    // What the browser still has from before it was full, the next page sends under the same keys.
+    const { earns, carry, ...rest } = readStore(), disk = readDisk(activeKey());
+    const rows = Object.keys(earns).filter((id) => !disk.earns[id]).map((id) => earns[id]).filter((row) => !row.acked && !row.dropped);
+    if (rows.some((row) => !row.halted && row.amount - paidTickets(row.credited) > (row.chunkSize || LEVEL_END_MAX_AMOUNT))) return true;
+    if (this.dailyCapLeft === 0) return false;
+    const elsewhere = Math.max(paidTickets(earns[carry?.key]?.amount), disk.carry?.key === carry?.key ? paidTickets(disk.carry?.amount) : 0);
+    return rows.some(waitsForRoom) || pendingTotal(rest) > 0 || paidTickets(carry?.amount) > elsewhere;
   }
 
   // Resolves once init has fully finished, including the outbox, carry and score flushes.
