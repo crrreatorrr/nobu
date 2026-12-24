@@ -35,6 +35,10 @@
 .trail-rows .trail-row { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; gap: 3px; }
 .trail-rows .trail-row:is(:focus,.sel,:hover):enabled, .trail-tabs .trail-row[aria-pressed=true], .trail-tabs .trail-row:focus-visible { background: #54452d; border-color: #48351e; color: #fff1c6; }
 .trail-rows .trail-row:disabled { color: #79694c; border-style: dashed; background: #e4d8b8; cursor: default; }
+/* Items: what is worn, and rows that cannot be pressed but say how to get an item or what went wrong. */
+[data-menu=items] .trail-row[aria-pressed=true] { box-shadow: inset 6px 0 #c4812a; padding-left: 18px; }
+[data-menu=items] .trail-row[aria-pressed=true]:not(:focus,.sel,:hover) { background: #f8df9e; border-color: #a5691f; }
+[data-menu=items] .trail-row:disabled { color: #594729; }
 .trail-rows .trail-row:focus-visible, .trail-tabs .trail-row:focus-visible, .volume:focus-within { outline: 2px solid #8e531a; outline-offset: 2px; }
 .trail-rows .volume { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; cursor: default; }
 .volume output { font: 700 13px system-ui; }
