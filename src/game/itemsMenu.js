@@ -4,6 +4,8 @@
 // on or takes it off, and the row changes once the hub has saved that. A title is chosen in the plaza.
 //
 // A list that did not load is never shown as an empty one: the page says so and offers Try again.
+// Rows that cannot be chosen take the focus all the same: keys and pads scroll by it, and each says how to
+// get the item.
 import { audio } from '../audio/audio.js';
 import { TARGET, competitiveRun, isTitle, sharedItems as items, usableHere } from '../hub/sharedItems.js';
 
@@ -13,6 +15,9 @@ export const ITEMS_TEXT = Object.freeze({
   connecting: 'Connecting to the hub…',
   loading: 'Asking the hub for your items…',
   noVisit: ['No items without the hub', 'Enter NOBU from the hub to use what you won in the other games.'],
+  noVisitSignIn: ['No items without the hub', 'Sign in, or enter NOBU from the hub, to use what you won in the other games.'],
+  endedSignIn: 'Your hub visit has ended. Sign in again to change items.',
+  signIn: 'Sign in',
   failed: ['Your items did not load', 'Nothing is lost. The hub did not answer.'],
   oldList: 'The hub did not answer. This is the list from before.',
   again: 'Try again',
@@ -35,6 +40,10 @@ const SETTLE_MS = 350;
 const row = (id, label, run, extra = {}) => ({ id, label, run, ...extra });
 const said = ([label, detail]) => row('status', label, null, { locked: true, detail });
 
+// Signing in comes with the hub account (accountPages.js). Without it, or while it leads nowhere, the hub is
+// the only way in.
+const canSignIn = (g) => g.canSignIn?.() === true;
+
 /** The row of the Island map, or none where the hub has no items at all. */
 export function itemsRow(g) {
   return items.offered ? [row('items', T.title, () => openItems(g))] : [];
@@ -49,6 +58,7 @@ function openItems(g) {
 
 export function itemsPage(g, back) {
   const page = g.trail, listed = items.inventory ? items.listed() : null, rows = [];
+  const signIn = !items.live && canSignIn(g), ended = signIn ? T.endedSignIn : T.refused.no_session;
   if (!listed) page.waited = true;
   // The list has just come under the player's finger: a tap on its way to Back must not put something on.
   else if (page.waited && !page.since) page.since = performance.now();
@@ -56,12 +66,13 @@ export function itemsPage(g, back) {
   if (listed) {
     rows.push(...listed.map((def) => itemRow(g, def)));
     if (items.state === 'failed') note ||= T.oldList;
-    if (!items.live) note = T.refused.no_session;
+    if (!items.live) note = ended;
   } else if (items.hub.reach === 'pending') rows.push(said([T.connecting]));
-  else if (!items.live) rows.push(said(items.ended ? [T.refused.no_session] : T.noVisit));
+  else if (!items.live) rows.push(said(items.ended ? [ended] : signIn ? T.noVisitSignIn : T.noVisit));
   else if (items.state === 'failed') rows.push(said(T.failed));
   else rows.push(said([T.loading]));
   if (items.live && items.state === 'failed') rows.push(row('again', T.again, () => { page.said = ''; items.load(); }));
+  if (signIn) rows.push(row('signin', T.signIn, () => g.leaveToSignIn()));
   return { title: T.title, rows: [...rows, back], note: note || (listed ? T.note : '') };
 }
 
@@ -70,7 +81,7 @@ function itemRow(g, def) {
   const off = slot && use.kind === 'perk' && !usableHere(def, TARGET, competitiveRun(null, g.loadout));
   const value = items.saving === def.id ? 'Saving…' : worn ? (off ? 'Worn, off in Ranked' : 'Worn') : owned ? 'Owned' : 'Locked';
   const extra = { value, detail: about(def, owned, slot, use), current: worn };
-  if (!owned || !slot || !items.live) return row(def.id, def.name, null, { ...extra, locked: true });
+  if (!owned || !slot || !items.live) return row(def.id, def.name, null, { ...extra, locked: true, readable: true });
   return row(def.id, def.name, () => choose(g, def, slot, worn), extra);
 }
 

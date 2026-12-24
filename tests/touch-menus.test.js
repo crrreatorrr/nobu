@@ -132,6 +132,9 @@ describe('the Items page', () => {
   const planks = () => [...document.querySelectorAll('.trail-planks [data-action]')].map((b) => b.dataset.action);
   const rowOf = (id) => $(`.trail-rows [data-action="${id}"]`);
   const value = (id) => rowOf(id)?.querySelector('b')?.textContent;
+  const shut = (b) => b.getAttribute('aria-disabled') === 'true'; // reads, but cannot be chosen
+  const key = (action) => { input._pressed.add(action); g.updateTrail(); input._pressed.clear(); };
+  const focused = () => document.activeElement.dataset.action;
   const settled = async () => { await settle(); frame(); };
   // The list takes no tap in its first moment (its own test below), so the others come a little later.
   const later = () => { const now = performance.now(); vi.spyOn(performance, 'now').mockReturnValue(now + 1000); };
@@ -147,9 +150,11 @@ describe('the Items page', () => {
   it.each([['finger', pointer], ['mouse', mouse]])('lists each item with its words, and a %s puts it on and takes it off', async (_, send) => {
     const press = (el) => { send('pointerdown', el); frame(5); if (send === pointer) lift(el); else { mouse('pointerup', el); el.click(); } frame(); };
     const items = map(new ItemsHub(wearable)); await open();
-    expect([...document.querySelectorAll('.trail-rows [data-action]')].map((b) => [b.dataset.action, b.querySelector('b')?.textContent, b.disabled])).toEqual([
+    expect([...document.querySelectorAll('.trail-rows [data-action]')].map((b) => [b.dataset.action, b.querySelector('b')?.textContent, shut(b)])).toEqual([
       ['marina_anchor', 'Owned', false], ['hpos_speed_trail', 'Owned', false], ['pet_kennel_pup', 'Owned', true],
       ['racer_racing_stripes', 'Locked', true], ['fighter_duelist_title', 'Worn', true], ['back', undefined, false]]);
+    for (const id of ['pet_kennel_pup', 'racer_racing_stripes', 'fighter_duelist_title']) { press(rowOf(id)); await settled(); }
+    expect([items.calls, items.row]).toEqual([['getInventory'], {}]); // a press on these does nothing
     expect(rowOf('marina_anchor').textContent).toContain('Saves you from one raft fall. Solo only.');
     expect(rowOf('marina_anchor').textContent).toContain(ITEMS_TEXT.perk);
     expect(rowOf('racer_racing_stripes').textContent).toContain('Win an online race in Sproto Racer.');
@@ -164,16 +169,30 @@ describe('the Items page', () => {
 
   it('works with keys: Items, an item, Back', async () => {
     const items = map(new ItemsHub(wearable));
-    const key = (action) => { input._pressed.add(action); g.updateTrail(); input._pressed.clear(); };
     for (let i = 0; i < 9 && document.activeElement.dataset.action !== 'items'; i++) key('down');
     key('confirm'); await settled(); later();
     expect(document.activeElement.dataset.action).toBe('back'); // the list came while Back had the focus, and it kept it
-    key('up');
-    expect(document.activeElement.dataset.action).toBe('hpos_speed_trail');
+    for (const id of ['fighter_duelist_title', 'racer_racing_stripes', 'pet_kennel_pup', 'hpos_speed_trail']) { key('up'); expect(focused()).toBe(id); }
     key('confirm'); await settled(); expect(items.row).toEqual({ trail: 'hpos_speed_trail' });
     expect(document.activeElement.dataset.action).toBe('hpos_speed_trail');
     key('back'); expect(g.trail.page).toBe('junction');
   });
+
+  it.each([['who owns none of it', { owned: [] }, false], ['whose visit has ended', wearable, true]])(
+    'opens at its top for a player %s, and keys go to every row and back', async (_, o, over) => {
+      const items = map(new ItemsHub(o)), scrolled = [];
+      Element.prototype.scrollIntoView = function () { if (this.isConnected) scrolled.push(this.dataset.action); };
+      try {
+        await open(); if (over) items.end();
+        expect(focused()).toBe('back'); expect(scrolled.slice(scrolled.lastIndexOf('items') + 1)).toEqual([]); // the list came under Back: it does not run to its end
+        const rows = ['marina_anchor', 'hpos_speed_trail', 'pet_kennel_pup', 'racer_racing_stripes', 'fighter_duelist_title'];
+        for (const id of [...rows, 'back']) { key('down'); expect(focused()).toBe(id); }
+        for (const id of rows.toReversed()) { key('up'); expect(focused()).toBe(id); key('confirm'); }
+        await settled(); expect([items.calls, focused()]).toEqual([['getInventory'], 'marina_anchor']);
+        expect(rows.every((id) => shut(rowOf(id)))).toBe(true);
+        g.showTrail('items'); expect(focused()).toBe('marina_anchor'); // opened again, the list is there already
+      } finally { delete Element.prototype.scrollIntoView; }
+    });
 
   it('that did not load says so and offers Try again; a later failure keeps the list', async () => {
     const items = map(new ItemsHub(wearable));
@@ -207,13 +226,27 @@ describe('the Items page', () => {
     expect(footer()).toBe(ITEMS_TEXT.refused.not_saved); expect(footer()).toMatch(/^Not saved/);
   });
 
+  it('names signing in where the game has it, and does it: without a visit, and once it has ended', async () => {
+    const items = new ItemsHub(wearable); items.session = false; map(items); await open();
+    expect(rowOf('signin')).toBeNull(); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.noVisit[1]); // SDK 0.16.1, or a hub that has not answered
+    // What the hub account adds to the game (accountPages.js).
+    const offer = () => Object.assign(g, { canSignIn: () => !items.session || items.status === 'ended', leaveToSignIn: vi.fn() });
+    offer(); g.drawTrail(); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.noVisitSignIn[1]);
+    tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
+    items.session = true; map(items); offer(); await open(); expect(rowOf('signin')).toBeNull(); expect(value('marina_anchor')).toBe('Owned');
+    items.trouble.equipItem.push('session_closed'); tap(rowOf('marina_anchor')); await settled();
+    items.end(); // the SDK learns the reason a moment later, and nobody has pressed anything
+    expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.endedSignIn); expect($('.trail-book').textContent).not.toContain('Enter NOBU from the hub');
+    tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
+  });
+
   it('says why without a hub visit, while connecting, and once the visit has ended', async () => {
     const items = new ItemsHub(wearable); items.session = false; map(items); await open();
     expect($('.trail-leaf').textContent).toContain('Enter NOBU from the hub'); expect(rowOf('again')).toBeNull(); expect(items.calls).toEqual([]);
     const { hub } = await import('../src/hub/hubBridge.js');
     hub.reach = 'pending'; g.drawTrail(); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.connecting);
     const live = map(new ItemsHub(wearable)); await open(); live.status = 'ended'; g.drawTrail();
-    expect(rowOf('marina_anchor').disabled).toBe(true); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused.no_session);
+    expect(shut(rowOf('marina_anchor'))).toBe(true); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused.no_session);
   });
 
   it('a list that comes under the finger takes no tap meant for Back', async () => {

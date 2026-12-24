@@ -33,12 +33,13 @@
 .trail-rows { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px 14px; }
 .trail-rows .trail-row, .trail-tabs .trail-row, .trail-atlas-nav button, .exchange-panel button { border: 1px solid #9b8057; cursor: pointer; border-radius: 3px; background: #f1e3c2; color: #42311e; padding: 9px 12px; font: 700 clamp(14px,1.6vw,20px)/1.15 Georgia, serif; min-height: 44px; }
 .trail-rows .trail-row { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; gap: 3px; }
-.trail-rows .trail-row:is(:focus,.sel,:hover):enabled, .trail-tabs .trail-row[aria-pressed=true], .trail-tabs .trail-row:focus-visible { background: #54452d; border-color: #48351e; color: #fff1c6; }
-.trail-rows .trail-row:disabled { color: #79694c; border-style: dashed; background: #e4d8b8; cursor: default; }
-/* Items (the only rows with aria-pressed): what is worn, and rows that cannot be pressed but say how to get an item or what went wrong. */
+.trail-rows .trail-row:is(:focus,.sel,:hover):enabled:not([aria-disabled=true]), .trail-tabs .trail-row[aria-pressed=true], .trail-tabs .trail-row:focus-visible { background: #54452d; border-color: #48351e; color: #fff1c6; }
+.trail-rows .trail-row:is(:disabled,[aria-disabled=true]) { color: #79694c; border-style: dashed; background: #e4d8b8; cursor: default; }
+/* Items (the only rows with aria-pressed): what is worn, and rows that cannot be chosen but say how to get an item or what went wrong. */
 .trail-rows .trail-row[aria-pressed=true] { box-shadow: inset 6px 0 #c4812a; padding-left: 18px; }
-.trail-rows .trail-row[aria-pressed=true]:not(:focus,.sel,:hover) { background: #f8df9e; border-color: #a5691f; }
-.trail-rows .trail-row:is([aria-pressed],[data-action=status]):disabled { color: #594729; }
+.trail-rows .trail-row[aria-pressed=true]:is(:not(:focus,.sel,:hover),[aria-disabled=true]) { background: #f8df9e; border-color: #a5691f; }
+.trail-rows .trail-row:is([aria-disabled=true],[data-action=status]:disabled) { color: #594729; }
+.trail-rows .trail-row[aria-disabled=true]:focus { outline: 3px solid #8e531a; outline-offset: 1px; }
 .trail-rows .trail-row:focus-visible, .trail-tabs .trail-row:focus-visible, .volume:focus-within { outline: 2px solid #8e531a; outline-offset: 2px; }
 .trail-rows .volume { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; cursor: default; }
 .volume output { font: 700 13px system-ui; }

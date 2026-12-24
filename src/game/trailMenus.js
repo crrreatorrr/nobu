@@ -371,7 +371,7 @@ function itemHtml(it, i) {
     '" data-action="' +
     esc(it.id) +
     '"' +
-    (it.locked ? ' disabled' : '') +
+    (!it.locked ? '' : it.readable ? ' aria-disabled="true"' : ' disabled') +
     (it.current != null ? ' aria-pressed="' + it.current + '"' : '') +
     '><span>' +
     esc(it.label) +
@@ -463,6 +463,8 @@ export const TRAIL_METHODS = {
         };
     }
     selected?.focus({ preventScroll: true });
+    // The Items list comes while Back has the focus: it starts at its top, not at its end.
+    if (this.trail.page === 'items' && selected?.dataset.action === 'back') return;
     selected?.scrollIntoView?.({ block: 'nearest' });
   },
   activateTrail(it) {
