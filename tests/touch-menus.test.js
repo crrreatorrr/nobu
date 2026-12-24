@@ -135,7 +135,7 @@ describe('the island atlas', () => {
 });
 
 describe('the Items page', () => {
-  const map = (items, o) => { if (items) enterHub(items, o); game({ state: 'map', mapSel: 1, loadout: { ranked: false } }); g.showTrail('junction', 'levels'); return items; };
+  const map = (items) => { if (items) enterHub(items); game({ state: 'map', mapSel: 1, loadout: { ranked: false } }); g.showTrail('junction', 'levels'); return items; };
   const planks = () => [...document.querySelectorAll('.trail-planks [data-action]')].map((b) => b.dataset.action);
   const rowOf = (id) => $(`.trail-rows [data-action="${id}"]`);
   const value = (id) => rowOf(id)?.querySelector('b')?.textContent;
@@ -150,7 +150,6 @@ describe('the Items page', () => {
 
   it('has its plank beside the Wardrobe, only where the hub has items', () => {
     map(new ItemsHub()); expect(planks()).toEqual(['levels', 'kennel', 'wardrobe', 'items', 'exchange', 'atlas', 'system']);
-    map(new ItemsHub(), { old: true }); expect(planks()).not.toContain('items'); // the vendored SDK
     const before = new ItemsHub(); before.features = false; map(before); expect(planks()).not.toContain('items');
   });
 
@@ -190,10 +189,10 @@ describe('the Items page', () => {
       const items = map(new ItemsHub(o)), scrolled = [];
       Element.prototype.scrollIntoView = function () { if (this.isConnected) scrolled.push(this.dataset.action); };
       try {
-        await open(); if (over) items.end();
+        await open(); if (over) { items.end(); later(); }
         expect(focused()).toBe('back'); expect(scrolled.slice(scrolled.lastIndexOf('items') + 1)).toEqual([]); // the list came under Back: it does not run to its end
         const rows = ['marina_anchor', 'hpos_speed_trail', 'pet_kennel_pup', 'racer_racing_stripes', 'fighter_duelist_title'];
-        for (const id of [...rows, 'back']) { key('down'); expect(focused()).toBe(id); }
+        for (const id of [...(over ? ['signin'] : []), ...rows, 'back']) { key('down'); expect(focused()).toBe(id); }
         for (const id of rows.toReversed()) { key('up'); expect(focused()).toBe(id); key('confirm'); }
         await settled(); expect([items.calls, focused()]).toEqual([['getInventory'], 'marina_anchor']);
         expect(rows.every((id) => shut(rowOf(id)))).toBe(true);
@@ -233,22 +232,20 @@ describe('the Items page', () => {
     expect(footer()).toBe(ITEMS_TEXT.refused.not_saved); expect(footer()).toMatch(/^Not saved/);
   });
 
-  it('names signing in where the game has it, and does it: without a visit, and once it has ended', async () => {
-    const items = new ItemsHub(wearable); items.session = false; map(items); await open();
-    expect(rowOf('signin')).toBeNull(); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.noVisit[1]); // SDK 0.16.1, or a hub that has not answered
-    // What the hub account adds to the game (accountPages.js).
-    const offer = () => Object.assign(g, { canSignIn: () => !items.session || items.status === 'ended', leaveToSignIn: vi.fn() });
-    offer(); g.drawTrail(); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.noVisitSignIn[1]);
-    later(); tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
-    items.session = true; map(items); offer(); await open(); expect(rowOf('signin')).toBeNull(); expect(value('marina_anchor')).toBe('Owned');
+  it('offers signing in, and does it: without a visit, and once it has ended', async () => {
+    const items = new ItemsHub(wearable); items.session = false; map(items); g.leaveToSignIn = vi.fn(); await open();
+    expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.noVisit[1]);
+    tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
+    items.session = true; map(items); g.leaveToSignIn = vi.fn(); await open(); expect(rowOf('signin')).toBeNull(); expect(value('marina_anchor')).toBe('Owned');
     items.trouble.equipItem.push('session_closed'); tap(rowOf('marina_anchor')); await settled();
+    expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused.no_session);
     items.end(); // the SDK learns the reason a moment later, and nobody has pressed anything
     expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.endedSignIn); expect($('.trail-book').textContent).not.toContain('Enter NOBU from the hub');
     later(); tap(rowOf('signin')); expect(g.leaveToSignIn).toHaveBeenCalledOnce();
   });
 
   it('a visit that ends on the open page puts no way out of the game under a tap meant for Back', async () => {
-    const items = map(new ItemsHub(wearable)); Object.assign(g, { canSignIn: () => items.status === 'ended', leaveToSignIn: vi.fn() }); await open();
+    const items = map(new ItemsHub(wearable)); g.leaveToSignIn = vi.fn(); await open();
     const ids = () => [...document.querySelectorAll('.trail-rows [data-action]')].map((b) => b.dataset.action), before = ids(), back = rowOf('back');
     pointer('pointerdown', back); items.end(); lift(back, { under: rowOf('signin') }); await settled();
     expect(ids()).toEqual([...before, 'signin']); // Back and every other row keep their places
@@ -259,11 +256,11 @@ describe('the Items page', () => {
 
   it('says why without a hub visit, while connecting, and once the visit has ended', async () => {
     const items = new ItemsHub(wearable); items.session = false; map(items); await open();
-    expect($('.trail-leaf').textContent).toContain('Enter NOBU from the hub'); expect(rowOf('again')).toBeNull(); expect(items.calls).toEqual([]);
+    expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.noVisit[1]); expect(rowOf('again')).toBeNull(); expect(items.calls).toEqual([]);
     const { hub } = await import('../src/hub/hubBridge.js');
     hub.reach = 'pending'; g.drawTrail(); expect($('.trail-leaf').textContent).toContain(ITEMS_TEXT.connecting);
     const live = map(new ItemsHub(wearable)); await open(); live.status = 'ended'; g.drawTrail();
-    expect(shut(rowOf('marina_anchor'))).toBe(true); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.refused.no_session);
+    expect(shut(rowOf('marina_anchor'))).toBe(true); expect($('.trail-book footer').textContent).toBe(ITEMS_TEXT.endedSignIn);
   });
 
   it('a list that comes under the finger takes no tap meant for Back', async () => {

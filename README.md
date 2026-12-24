@@ -384,13 +384,13 @@ remain. In a hub account, New Game starts a new playthrough on every device the 
 
 ## Hub account
 
-Signing in, the question about old progress, the notes about the session and the Kennel Pup need hub SDK
-0.17.0 (`src/hub/nextSdk.js`). With an older SDK nothing of this shows, and the game is as it was.
-
 - **Sign in.** The title and the map's system menu have **SIGN IN** when there is no hub session, **CREATE
   ACCOUNT** for a guest, and nothing for a signed-in player. It is not offered in a level, so no run can be lost.
   The save is stored first, then the page goes to the hub's own sign-in and comes back to the address it had,
-  with nothing of the sign-in left in it. Changing one's mind there changes nothing here.
+  with nothing of the sign-in left in it. Changing one's mind there changes nothing here. Where the browser keeps
+  no save, and the hub account does not have all of it either, the game asks **Leave without saving?** before it
+  goes, but only when something was played that would be lost (`save.onlyHere()`), or Tickets that the hub has not
+  paid yet (`hub.ticketsOnlyHere()`). **Keep playing** has the focus.
 - **Old progress.** After an arrival from the hub, the title or the map asks whether this browser's progress
   may be added to the account. **Add it** merges it, best of both, and never takes anything
   away from the account (`progressImport` in `src/core/save.js`). It moves no Tickets, sends no trial time, boss or
@@ -458,8 +458,7 @@ when the visit ends on the open page, Back keeps its place in the list, and no p
 
 The code is `src/hub/sharedItems.js` (what is worn, owned and listed), `src/game/itemsMenu.js` (the page),
 `src/player/sharedLook.js` and `src/player/marinaAnchor.js`. All three looks are drawn in code until there is
-art for them. The hub calls for this come with hub SDK 0.17.0: with an older SDK, or a hub without items,
-there is no Items plank and nothing is worn.
+art for them. On a hub without items there is no Items plank and nothing is worn.
 
 ## Code map
 

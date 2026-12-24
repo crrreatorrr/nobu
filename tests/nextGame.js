@@ -1,5 +1,5 @@
 // The real game on the hub SDK's own fake hub: real boot, menus, save, bridge and SDK. Only the pictures,
-// the sound and the 3D player are left out. For tests that need SDK 0.17.0 (see hubNextSdk.js).
+// the sound and the 3D player are left out.
 import { vi } from 'vitest';
 import { Assets } from '../src/art/assets.js';
 import { audio } from '../src/audio/audio.js';

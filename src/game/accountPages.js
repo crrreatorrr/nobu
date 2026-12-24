@@ -4,11 +4,12 @@
 // What needs an answer from the hub is asked for in the background; play never waits for it.
 // Game.prototype gets ACCOUNT_METHODS (see the end of game.js), so `this` is the Game. The pages are drawn
 // and steered like the other trail pages (trailMenus.js). Texts the games share come from the SDK.
+import { IMPORT_TEXT } from '@metaverse/hub-sdk';
 import { audio } from '../audio/audio.js';
 import { save } from '../core/save.js';
 import { hub } from '../hub/hubBridge.js';
 import { hubHasItems, kennelComplete, reportKennel, signInLabel } from '../hub/account.js';
-import { IMPORT_TEXT } from '../hub/nextSdk.js';
+import { SAVE_TEXT } from '../story/script.js';
 
 export const ACCOUNT_TEXT = Object.freeze({
   importTitle: 'Your progress',
@@ -23,6 +24,10 @@ export const ACCOUNT_TEXT = Object.freeze({
   // The pet's own name is the hub's to say, once it has confirmed it.
   unconfirmed: 'The hub has not confirmed your reward yet. The game asks again by itself.',
   goOn: 'Keep playing',
+  leaveTitle: 'Leave without saving?',
+  leaveText: 'This browser cannot save. Signing in leaves this page, and your unsaved progress is lost.',
+  leaveTickets: 'This browser cannot save. Signing in leaves this page, and Tickets the hub has not paid yet are lost.',
+  leave: 'Sign in anyway',
 });
 const T = ACCOUNT_TEXT;
 
@@ -54,8 +59,11 @@ function open(g, model) {
   g.drawTrail('back');
 }
 
+// Where new progress would be lost, the text of this note says so already.
 const endedPage = (g, over) => ({ title: T.endedTitle, text: over.text,
-  rows: [...(signInLabel() ? [row('signin', T.signIn, () => g.leaveToSignIn())] : []), goOn(g)] });
+  rows: [...(signInLabel() ? [row('signin', T.signIn, () => g.leaveToSignIn(over.text === SAVE_TEXT.endedUnsaved))] : []), goOn(g)] });
+
+const leavePage = (g, text) => ({ title: T.leaveTitle, text, rows: [row('leave', T.leave, () => g.leaveToSignIn(true)), goOn(g)] });
 
 const importPage = (g, offer) => ({ title: T.importTitle, text: IMPORT_TEXT.question(offer), rows: [
   row('add', IMPORT_TEXT.accept, () => { void addProgress(g, offer); }),
@@ -132,9 +140,16 @@ export const ACCOUNT_METHODS = {
   /** Whether SIGN IN is offered now. For a page on the map that needs a hub visit: the Items page (itemsMenu.js) asks. */
   canSignIn() { return signInLabel() === 'SIGN IN'; },
 
-  /** To the hub's sign-in page and back to this address. Offered where no run can be lost: the title and the map. */
-  leaveToSignIn() {
+  /**
+   * To the hub's sign-in page and back to this address. Offered where no run can be lost: the title and the map.
+   * Where neither the browser nor the hub has the whole save or all Tickets by then, the player is asked first.
+   * `told`: he knows.
+   */
+  leaveToSignIn(told = false) {
     return this.exitToHub(() => {
+      // Asked only now: the hub has just had its chance to take the save.
+      const lost = told ? null : save.onlyHere() ? T.leaveText : hub.ticketsOnlyHere() ? T.leaveTickets : null;
+      if (lost) { open(this, leavePage(this, lost)); return false; }
       if (!hub.signIn()) return false;
       // "Back" to this page as the browser kept it: the player may be signed in by now, so it loads again.
       window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.reload(); }, { once: true });

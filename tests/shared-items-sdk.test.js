@@ -1,7 +1,7 @@
-// The shared items against the hub SDK's own pretend hub. See hubNextSdk.js for when these tests run. The same
-// rules on this repo's own pretend hub, with any SDK: tests/shared-items.test.js.
+// The shared items against the hub SDK's own pretend hub. The same rules on this repo's own one, which has
+// cases that the SDK's cannot make: tests/shared-items.test.js.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MARINA_ANCHOR, OWN_REWARD, RACING_STRIPES, SPEED_TRAIL, SharedItems, usableHere } from '../src/hub/sharedItems.js';
+import { MARINA_ANCHOR, OWN_REWARD, RACING_STRIPES, SPEED_TRAIL, SharedItems } from '../src/hub/sharedItems.js';
 import { next as sdk } from './hubNextSdk.js';
 
 const OWNED = [MARINA_ANCHOR, SPEED_TRAIL, RACING_STRIPES, OWN_REWARD, 'fighter_duelist_title'];
@@ -17,7 +17,7 @@ function newHub(options) {
   return hub;
 }
 
-describe.skipIf(!sdk)('on the SDK that has items', () => {
+describe('on the SDK\'s mock hub', () => {
   beforeEach(() => { vi.spyOn(console, 'info').mockImplementation(() => {}); });
   afterEach(() => { vi.restoreAllMocks(); });
 
@@ -29,13 +29,6 @@ describe.skipIf(!sdk)('on the SDK that has items', () => {
     expect(items.listed().map((d) => d.id)).toEqual(expect.arrayContaining(OWNED));
   });
 
-  it('usableHere says what the SDK\'s own says, for every item, game and kind of play', async () => {
-    const items = await visit(newHub()); await items.load();
-    for (const def of items.inventory.defs.values()) for (const target of Object.keys(items.inventory.targetNames)) for (const competitive of [false, true]) {
-      expect(usableHere(def, target, competitive) ?? null).toEqual(sdk.usableHere(def, target, competitive) ?? null);
-    }
-  });
-
   it('puts an item on, and the next visit has it from the start', async () => {
     const hub = newHub(), items = await visit(hub); await items.load();
     expect(await items.wear('raft', MARINA_ANCHOR)).toBe('saved');
@@ -45,6 +38,24 @@ describe.skipIf(!sdk)('on the SDK that has items', () => {
     await next.load();
     expect(await next.wear('raft', null)).toBe('saved');
     expect([next.worn('raft'), next.worn('trail')]).toEqual(['', SPEED_TRAIL]);
+  });
+
+  it('a list asked for before a change does not undo it when it comes after', async () => {
+    const hub = newHub(), { rpc } = hub.client;
+    let gate = null, open;
+    // The hub has answered, and its answer takes a while to arrive.
+    hub.client.rpc = async (id, ...rest) => { const answer = await rpc(id, ...rest); if (id === 'inventory.get') await gate; return answer; };
+    const items = await visit(hub);
+    await items.load();
+    gate = new Promise((done) => { open = done; });
+    let came = false;
+    const loading = items.load().then(() => { came = true; });
+    await vi.waitFor(() => expect(hub.calls('inventory.get')).toHaveLength(2));
+    expect(await items.wear('raft', RACING_STRIPES)).toBe('saved');
+    expect(came).toBe(false);
+    open();
+    await loading;
+    expect([items.state, items.worn('raft'), hub.calls('inventory.get').length]).toEqual(['ready', RACING_STRIPES, 2]);
   });
 
   it('tells the refusals apart, and a failed read from an empty inventory', async () => {

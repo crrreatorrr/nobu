@@ -1,9 +1,9 @@
-// The bridge on the SDK's own fake hub. See hubNextSdk.js for when these tests run.
+// The bridge on the SDK's own fake hub (hubNextSdk.js).
 import { forgetMemoryKeyStores, hub as bridge } from '../src/hub/hubBridge.js';
 import { resetHub, SESSION_KEY } from './helpers.js';
 import { next, page } from './hubNextSdk.js';
 
-export { next, sdks } from './hubNextSdk.js';
+export { next } from './hubNextSdk.js';
 
 export function newHub(sdk = next, options = {}) {
   page.sdk = sdk;

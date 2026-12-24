@@ -73,9 +73,16 @@ const REFERENCE_TARBALL_SHA256 = '634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a6
 // 0.16.1 / hub b67ac08 (metaverse-hub#257: rewards without IndexedDB, unanswered tickets, the last save
 // on exit, empty answers; 0.14.0 dropped the sproto-shooter game id), vendored with the hub's
 // scripts/vendor-sdk.mjs.
-// File sha256 of dist/hub-sdk.iife.js:
-const CONTENT_MANIFEST_SHA256 = '561c83f7b6e10869d63965306bcd1f500f3a102ff741c2f3923b41487ce5634f';
-const IIFE_SHA256 = '20816f2b4334afbe63f46001575270cd7f8ce20c89f5bd84369d98b6343fe9d2';
+//   561c83f7b6e10869d63965306bcd1f500f3a102ff741c2f3923b41487ce5634f
+//   iife 20816f2b4334afbe63f46001575270cd7f8ce20c89f5bd84369d98b6343fe9d2
+// 0.17.0 / hub main 3ef8171c (metaverse-hub#275: signing in, old progress, the end of a session, items and goals),
+// vendored with `--with-mock-module`: the tests on the SDK's mock hub need it.
+// The copy in vendor/. A new one changes these four, the content manifest last: it covers VENDOR.md too.
+const VERSION = '0.17.0';
+const HUB_SHA = '3ef8171c';
+const CONTENT_MANIFEST_SHA256 = '6188ad319560c38a4d90bcb9bba533857a48199318a32ec1d9f37c9c1add1d41';
+/** File sha256 of dist/hub-sdk.iife.js. */
+const IIFE_SHA256 = 'e00f8d989115b9421e9d7ebdd24869c24bd06a110c6425fea3603baf6a0949da';
 
 function listFiles(dir) {
   const out = [];
@@ -122,9 +129,9 @@ function contentManifestSha256(sourceRoot) {
 }
 
 describe('vendored hub SDK', () => {
-  it('package.json is SDK 0.16.1', () => {
+  it(`package.json is SDK ${VERSION}`, () => {
     const pkg = JSON.parse(fs.readFileSync(path.resolve('vendor/hub-sdk/package.json'), 'utf8'));
-    expect(pkg.version).toBe('0.16.1');
+    expect(pkg.version).toBe(VERSION);
     const types = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/types.d.ts'), 'utf8');
     const index = fs.readFileSync(path.resolve('vendor/hub-sdk/dist/index.d.ts'), 'utf8');
     expect(types).toContain('getTicketBalance()');
@@ -147,14 +154,14 @@ describe('vendored hub SDK', () => {
 
   it('pins generated provenance and has no source maps or mapping URLs', () => {
     const note = fs.readFileSync(path.resolve('vendor/hub-sdk/VENDOR.md'), 'utf8');
-    expect(note).toContain('- branch: main\n- sha: b67ac08\n- package: packages/hub-sdk @ 0.16.1');
+    expect(note).toContain(`- branch: main\n- sha: ${HUB_SHA}\n- package: packages/hub-sdk @ ${VERSION}`);
     expect(note).toContain(`- iife sha256: ${IIFE_SHA256}`);
     const iifePath = path.resolve('vendor/hub-sdk/dist/hub-sdk.iife.js');
     const iife = fs.readFileSync(iifePath);
     expect(createHash('sha256').update(iife).digest('hex')).toBe(IIFE_SHA256);
     expect(iife.toString('utf8')).toContain('global HubSDK');
     const pin = JSON.parse(fs.readFileSync(path.resolve('vendor/hub-sdk/SOURCE.pin.json'), 'utf8'));
-    expect(pin).toMatchObject({ version: '0.16.1', format: 'iife', global: 'HubSDK', iifeSha256: IIFE_SHA256 });
+    expect(pin).toMatchObject({ version: VERSION, format: 'iife', global: 'HubSDK', iifeSha256: IIFE_SHA256 });
     const files = listFiles(path.resolve('vendor/hub-sdk'));
     expect(files.some(file => file.endsWith('.map'))).toBe(false);
     for (const file of files) expect(fs.readFileSync(file, 'utf8')).not.toContain('sourceMappingURL=');
@@ -288,7 +295,18 @@ describe('vendored hub SDK', () => {
     expect(live).toContain('needsAnswer: true');
   });
 
-  it('content manifest matches SDK 0.16.1 after maps and sourceMappingURL are removed', () => {
+  // 0.17.0: signing in, the question about old progress, the end of a session, items and goals. The tests on
+  // the SDK's mock hub (tests/next-*.test.js, tests/shared-items-sdk.test.js) need a copy made with --with-mock-module.
+  it('has the hub account, the items and the mock hub', async () => {
+    const sdk = await import('../vendor/hub-sdk/dist/index.js');
+    for (const name of ['announceEarned', 'beginHubVisit', 'readLook', 'reportGoal', 'usableHere']) expect(typeof sdk[name], name).toBe('function');
+    for (const name of ['saved', 'device', 'loaded']) expect(typeof sdk.SESSION_ENDED_TEXT?.[name], name).toBe('string');
+    expect(typeof sdk.IMPORT_TEXT?.question).toBe('function');
+    const mock = await import('../vendor/hub-sdk/dist/entry/mock.js');
+    expect(typeof mock.createMockHub, 'copied without --with-mock-module').toBe('function');
+  });
+
+  it(`content manifest matches SDK ${VERSION} after maps and sourceMappingURL are removed`, () => {
     expect(REFERENCE_TARBALL_SHA256).toBe('634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a66328bd8d3371909681');
     const hash = contentManifestSha256(path.resolve('vendor/hub-sdk'));
     expect(hash).toBe(CONTENT_MANIFEST_SHA256);

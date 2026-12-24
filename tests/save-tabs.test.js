@@ -158,6 +158,25 @@ describe('R-05: NEW GAME in one tab', () => {
     const C = await openTab();
     expect([C.data.tickets, C.data.lives, C.data.playthrough]).toEqual([0, 4, 2]);
   });
+
+  // The browser is full: it still has the wallet of the adventure that was given up.
+  it.each([
+    ['a level starts', (tab) => { tab.holdWallet({}); }],
+    ['another tab is heard', (tab) => { hear(tab); }],
+    ['a Boss Rush is stored', (tab) => { tab.write({ progressOnly: true }); }],
+    ['a Gauntlet ends', (tab) => tab.withGauntletEnd(() => ({ medals: [] }))],
+  ])('in a full browser the old wallet does not come back when %s, nor once there is room', async (_, happens) => {
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    A.reset();
+    A.data.tickets += 12; A.data.lives -= 1;
+    await happens(A);
+    expect([A.data.tickets, A.data.lives]).toEqual([12, 3]);
+    expect(wallet()).toEqual([250, 4]);
+    full.mockRestore();
+    A.write();
+    expect(wallet()).toEqual([12, 3]);
+    expect(disk().playthrough).toBe(1);
+  });
 });
 
 describe('stored values', () => {
