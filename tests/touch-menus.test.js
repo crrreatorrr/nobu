@@ -165,7 +165,7 @@ describe('the Items page', () => {
   it('works with keys: Items, an item, Back', async () => {
     const items = map(new ItemsHub(wearable));
     const key = (action) => { input._pressed.add(action); g.updateTrail(); input._pressed.clear(); };
-    while (document.activeElement.dataset.action !== 'items') key('down');
+    for (let i = 0; i < 9 && document.activeElement.dataset.action !== 'items'; i++) key('down');
     key('confirm'); await settled(); later();
     expect(document.activeElement.dataset.action).toBe('back'); // the list came while Back had the focus, and it kept it
     key('up');
