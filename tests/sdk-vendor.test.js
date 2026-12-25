@@ -77,12 +77,16 @@ const REFERENCE_TARBALL_SHA256 = '634de052798c2b3036bb5644df45ab3c29c43b6a4ef2a6
 //   iife 20816f2b4334afbe63f46001575270cd7f8ce20c89f5bd84369d98b6343fe9d2
 // 0.17.0 / hub main 3ef8171c (metaverse-hub#275: signing in, old progress, the end of a session, items and goals),
 // vendored with `--with-mock-module`: the tests on the SDK's mock hub need it.
+//   6188ad319560c38a4d90bcb9bba533857a48199318a32ec1d9f37c9c1add1d41
+//   iife e00f8d989115b9421e9d7ebdd24869c24bd06a110c6425fea3603baf6a0949da
+// 0.17.3 / hub main ed8c85a3 (metaverse-hub#309: back in time after a lost connection, everybody who enters a room at
+// the same moment is in its list), vendored with `--with-mock-module`.
 // The copy in vendor/. A new one changes these four, the content manifest last: it covers VENDOR.md too.
-const VERSION = '0.17.0';
-const HUB_SHA = '3ef8171c';
-const CONTENT_MANIFEST_SHA256 = '6188ad319560c38a4d90bcb9bba533857a48199318a32ec1d9f37c9c1add1d41';
+const VERSION = '0.17.3';
+const HUB_SHA = 'ed8c85a3';
+const CONTENT_MANIFEST_SHA256 = 'ec1040e60bcac48c99abb7efd0e4ee721236d5ec6b0537d0d7b2564590529dc7';
 /** File sha256 of dist/hub-sdk.iife.js. */
-const IIFE_SHA256 = 'e00f8d989115b9421e9d7ebdd24869c24bd06a110c6425fea3603baf6a0949da';
+const IIFE_SHA256 = '43c02d4e36587cf20ed51416d7f19d64da4025467a963808dd23948475d8172c';
 
 function listFiles(dir) {
   const out = [];
