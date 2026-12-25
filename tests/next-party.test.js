@@ -31,8 +31,9 @@ afterEach(() => { closePage(); party.end(); input.releaseAll(); input.lastDevice
 
 const inParty = (others = []) => next.seedSocial(hub, { party: { leader: FRIEND, members: [FRIEND, ME, ...others] } });
 const travel = (game = 'sproto-coop-battle') => hub.plaza(FRIEND).rpc('party.travel', { game });
+const tripNow = async () => (await hub.plaza(FRIEND).rpc('party.get')).party.travel;
 const callOff = () => hub.plaza(FRIEND).rpc('party.travel', { cancel: true });
-const seat = async () => (await hub.plaza(FRIEND).rpc('party.get')).party.travel?.seats.find((one) => one.userId === ME).state;
+const seat = async () => (await tripNow())?.seats.find((one) => one.userId === ME).state;
 /** The next heartbeat brings the news. The SDK has its own timer for it; coming back to the tab is another way to it. */
 async function beat(page) {
   later += 46_000;
@@ -198,6 +199,67 @@ describe('a player who comes with a party', () => {
     expect(page.text()).toContain(ACCOUNT_TEXT.importTitle);
   });
 
+  it('comes back on the next menu when the player left this one before it could be read', async () => {
+    const page = await arrive();
+    await page.frames(10);
+    expect(line()).not.toBeNull();
+    await page.click('NEW GAME');
+    expect(page.game.state).not.toBe('title');
+    expect(line()).toBeNull();
+    await toMap(page);
+    expect(line().textContent).toBe(LINE);
+    await page.frames(Math.ceil((LINE_READ + 0.2) / 0.016));
+    level(page); // read by now
+    await page.frames(2);
+    expect(line()).toBeNull();
+    await toMap(page);
+    expect(line()).toBeNull();
+  });
+
+  it('a tap closes it for good, also right at the start', async () => {
+    const page = await arrive();
+    await page.click(LINE);
+    await page.ready();
+    expect(line()).toBeNull();
+  });
+
+  it('is not put up under a loading screen', async () => {
+    const page = await arrive();
+    await page.click(LINE);
+    const entering = vi.spyOn(page.game, 'isEntering').mockReturnValue(true);
+    party.arrived = true;
+    await page.frames(5);
+    expect(line()).toBeNull();
+    entering.mockReturnValue(false);
+    await page.frames(2);
+    expect(line()).not.toBeNull();
+  });
+
+  it('also reads it when the party comes after him to NOBU, once', async () => {
+    const page = await asked(toMap, 'nobu');
+    expect(line().textContent).toBe(LINE);
+    expect(card(page)).toBeNull();
+    await page.click(LINE);
+    await hub.plaza(FRIEND).rpc('portal.enter', { game: 'nobu', travel: (await tripNow()).travelId }); // the same trip has news
+    await beat(page);
+    expect(party.arrived).toBe(false);
+    expect(line()).toBeNull();
+  });
+
+  it('is not shown any more when the party has gone on before he could read it', async () => {
+    const page = await asked(level, 'nobu');
+    expect(party.arrived).toBe(true);
+    await travel();
+    await beat(page);
+    await toMap(page);
+    expect(card(page)).toContain(COOP);
+    await listen(page);
+    await page.press('back');
+    await page.frames(3);
+    expect(card(page)).toBeNull();
+    expect(line()).toBeNull();
+  });
+
   it('says nothing to a player who came alone, or when the trip is over', async () => {
     inParty();
     let page = await fromPlaza();
@@ -236,6 +298,49 @@ describe('the party goes to another game', () => {
     expect(await seat()).toBe('held');
   });
 
+  it('a finger that was down before the card could be read does not choose from it', async () => {
+    const page = await asked(level);
+    const g = page.game;
+    const at = { x: 40, y: 200 };
+    party.go(await tripNow()); // nothing to ask yet
+    g.openPause();
+    await page.frames(40);
+    pointer('pointerdown', page.button('RESUME'), at);
+    await travel('sproto-racer');
+    await beat(page);
+    await listen(page);
+    expect(card(page)).toContain('Sproto Racer');
+    lift(g.ui.modal, { under: page.button(T.go), ...at });
+    await settle();
+    await page.frames(3);
+    expect(card(page)).toContain('Sproto Racer');
+    expect(page.went).toEqual([]);
+
+    // A click without a press is a screen reader's. A finger that scrolled has not left one behind.
+    pointer('pointerdown', page.button(T.stay), at);
+    pointer('pointercancel', page.button(T.stay), at);
+    page.game.trail.quietUntil = performance.now() + 1;
+    await page.frames(2);
+    page.button(T.go).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    await settle();
+    expect(page.went).toHaveLength(1);
+  });
+
+  it('the next tap after such a finger counts', async () => {
+    const page = await asked();
+    const at = { x: 40, y: 200 }, go = page.button(T.go);
+    pointer('pointerdown', go, at);
+    await listen(page);
+    lift(go, at);
+    await settle();
+    expect(page.went).toEqual([]);
+    pointer('pointerdown', go, at);
+    await page.frames(2);
+    lift(go, at);
+    await settle();
+    expect(page.went).toHaveLength(1);
+  });
+
   it('Stay here tells the party, closes the card, and it does not come back', async () => {
     const page = await asked(toMap);
     await listen(page);
@@ -263,6 +368,26 @@ describe('the party goes to another game', () => {
     await page.ready();
     expect(card(page)).toBeNull();
     expect(page.rows()).toContain('SETTINGS');
+  });
+
+  it('a "Stay here" that was lost goes out once more with the next heartbeat that gets through', async () => {
+    const wires = cutWires(hub);
+    const page = await asked(toMap);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = () => hub.calls('party.stay').length;
+    wires.add('party.stay').add('social.beat');
+    await listen(page);
+    await page.press('back');
+    wires.delete('party.stay');
+    await beat(page);
+    expect(sent()).toBe(0);
+    wires.delete('social.beat');
+    await beat(page);
+    expect(sent()).toBe(1);
+    expect(await seat()).toBe('declined');
+    await beat(page);
+    expect(sent()).toBe(1);
+    expect(card(page)).toBeNull();
   });
 
   it('Go stores the save first and then leaves once, to the plaza', async () => {
@@ -449,6 +574,42 @@ describe('the party goes to another game', () => {
     await page.frames(2);
     expect(card(page)).toContain(T.over);
     expect(page.went).toEqual([]);
+  });
+
+  it('says so when he has answered on another page, under the open card or before the news came', async () => {
+    const elsewhere = async () => hub.plaza(ME).rpc('party.stay', { travelId: (await tripNow()).travelId });
+    const page = await asked(toMap);
+    await elsewhere();
+    await beat(page);
+    expect(card(page)).toContain(T.answered);
+    expect(choices()).toEqual([T.goOn]);
+    await listen(page);
+    await page.press('back');
+    expect(page.game.trail.page).toBe('junction');
+
+    await travel('hpos10i');
+    await beat(page);
+    await listen(page);
+    await elsewhere();
+    await page.click(T.go);
+    await page.frames(2);
+    expect(card(page)).toContain(T.answered);
+    expect(page.went).toEqual([]);
+  });
+
+  it.each([['before this page knows it', false], ['and this page knows it', true]])('Go still leaves when the hub session has ended, %s', async (_, knows) => {
+    const page = await asked(toMap);
+    await hub.client.rpc('session.close', {}, { token: JSON.parse(sessionStorage.getItem('hub:nobu:session')).token });
+    if (knows) {
+      await beat(page);
+      expect(bridge.sessionOver()).not.toBeNull();
+    }
+    expect(card(page)).toContain(COOP);
+    await listen(page);
+    await page.click(T.go);
+    await settle();
+    expect(page.went).toHaveLength(1);
+    expect(await seat()).toBe('held');
   });
 
   it('shows the new game when the party changes its mind', async () => {

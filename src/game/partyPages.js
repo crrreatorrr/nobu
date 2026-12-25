@@ -19,6 +19,7 @@ export const PARTY_TEXT = Object.freeze({
   go: 'Go',
   stay: 'Stay here',
   over: 'This trip is over.',
+  answered: 'You have answered this on another page.',
   goOn: 'Keep playing',
   lostTitle: 'Leave without saving?',
   lostSave: 'This browser cannot save. If you go, your unsaved progress is lost.',
@@ -27,7 +28,7 @@ export const PARTY_TEXT = Object.freeze({
 });
 const T = PARTY_TEXT;
 
-/** The line can be read before a press takes it away, and goes by itself (seconds of the game's own clock). */
+/** The line counts as read after the first, and goes by itself after the second (seconds of the game's own clock). */
 export const LINE_READ = 1.5;
 export const LINE_SHOWN = 8;
 
@@ -58,7 +59,8 @@ const tripPage = (g, trip) => ({ title: T.title,
 
 const lostPage = (g, trip, text) => ({ title: T.lostTitle, text, rows: [row('go', T.goAnyway, () => leave(g, trip)), stayRow(g, trip)] });
 
-const overPage = (g) => ({ title: T.title, text: T.over, rows: [row('back', T.goOn, () => g.closePartyPage())] });
+/** `fate` is not `on`: there is nothing left to choose. */
+const endPage = (g, fate) => ({ title: T.title, text: T[fate], rows: [row('back', T.goOn, () => g.closePartyPage())] });
 
 const lost = () => (save.onlyHere() ? T.lostSave : hub.ticketsOnlyHere() ? T.lostTickets : null);
 
@@ -69,12 +71,12 @@ const lost = () => (save.onlyHere() ? T.lostSave : hub.ticketsOnlyHere() ? T.los
 async function go(g, trip) {
   const page = g.trail;
   page.trip = null;
-  let on = true;
-  await flushBeforeExit(() => Promise.all([save.flush(), party.stillOn(trip).then((still) => { on = still; })]));
+  let fate = 'on';
+  await flushBeforeExit(() => Promise.all([save.flush(), party.ask(trip).then((now) => { fate = now; })]));
   if (g.trail !== page) return;
   if (g.held) { page.trip = trip; return; } // the feedback window has opened: he can choose again after it
   const text = lost();
-  if (!on) open(g, overPage(g));
+  if (fate !== 'on') open(g, endPage(g, fate));
   else if (text) open(g, lostPage(g, trip, text), trip);
   else leave(g, trip);
 }
@@ -99,7 +101,7 @@ function showLine(g) {
   line.tabIndex = -1;
   line.textContent = T.arrived;
   line.onmousedown = (e) => e.preventDefault();
-  line.onclick = () => hideLine(g);
+  line.onclick = () => { party.arrived = false; hideLine(g); };
   box.appendChild(line);
   return { box, t: 0 };
 }
@@ -109,14 +111,17 @@ function hideLine(g) {
   g.partyLine = null;
 }
 
-/** The line belongs to the title and the map. A page that asks something comes before it or after it, never under it. */
+/**
+ * The line belongs to the title and the map. A page that asks something comes before it or after it, never under it.
+ * When he leaves that menu before it could be read, it comes again on the next one.
+ */
 function lineTick(g, dt) {
-  const at = g.state === 'title' || g.state === 'map';
+  const at = (g.state === 'title' || g.state === 'map') && !g.isEntering();
   if (g.partyLine) {
     g.partyLine.t += dt;
+    if (at && g.partyLine.t > LINE_READ) party.arrived = false;
     if (!at || g.partyLine.t > LINE_SHOWN || (g.partyLine.t > LINE_READ && input.anyPressed())) hideLine(g);
   } else if (party.arrived && at && !g.exchangeOpen && !g.controlsScreen && !g.sysMenu && (!g.trail || g.trail.page === 'junction')) {
-    party.arrived = false;
     g.partyLine = showLine(g);
   }
 }
@@ -129,8 +134,9 @@ export const PARTY_METHODS = {
     const trip = party.trip();
     if (this.trail?.page === 'party') {
       // Called off, answered on another page, or the party has picked another game meanwhile.
-      if (!this.trail.trip || this.trail.trip.travelId === trip?.travelId) return false;
-      open(this, trip ? tripPage(this, trip) : overPage(this), trip);
+      const fate = this.trail.trip ? party.fate(this.trail.trip) : 'on';
+      if (fate === 'on') return false;
+      open(this, trip ? tripPage(this, trip) : endPage(this, fate), trip);
       return true;
     }
     if (!trip || !FITS[this.state]?.(this)) return false;

@@ -24,19 +24,45 @@ export const gameName = (id) => (Object.hasOwn(NAMES, id) ? NAMES[id] : 'another
 const NO_ROOM = { versions: {}, join: () => Promise.reject(Object.assign(new Error('NOBU has no party room'), { code: 'room_failed' })) };
 
 let social = null;
-/** Trips the player has answered on this page. */
+/** Trips that are settled on this page: the player has answered, or has been told. */
 let answered = new Set();
+/** The trip whose "Stay here" did not reach the hub. */
+let unheard = null;
 
-/** The trip to another game that has a seat waiting for this player, as the hub last told it. */
-function seat() {
-  const trip = social?.party.current?.travel;
-  if (!trip || trip.game === GAME || hub.sessionOver()) return null;
+/** How this player's seat on a trip stands. `held`: the party waits for him. */
+const seatOf = (trip) => {
   const me = hub.playerId();
-  return trip.seats.some((one) => one.userId === me && one.state === 'held') ? trip : null;
+  return trip?.seats.find((one) => one.userId === me)?.state;
+};
+
+/** The hub SDK for the social part, which also looks at each answer to its heartbeat: does the party still wait for someone who stays? */
+const listening = (sdk) => ({
+  getSession: () => sdk.getSession?.(),
+  supports: (feature) => sdk.supports?.(feature),
+  rpc: sdk.rpc && (async (id, body) => {
+    const answer = await sdk.rpc(id, body), trip = answer?.party?.travel;
+    if (id === 'social.beat' && unheard && trip?.travelId === unheard) {
+      unheard = null; // once: he is not told either way, and the plaza asks him
+      if (seatOf(trip) === 'held') social?.party.stay(trip.travelId).catch(notSent);
+    }
+    return answer;
+  }),
+});
+const notSent = (err) => console.warn('[party] stay not sent', err?.code ?? err);
+
+/** News of the party, once it is known how this player came here. */
+function heard(now) {
+  const trip = now?.travel;
+  if (!now || (trip && trip.game !== GAME)) party.arrived = false; // it does not play here any more
+  else if (trip && seatOf(trip) === 'held' && !answered.has(trip.travelId)) {
+    // The party comes to where he already is. Only the plaza can take the seat, so it stays held.
+    answered.add(trip.travelId);
+    party.arrived = true;
+  }
 }
 
 export const party = {
-  /** He came here with his party, and has not been told what that means in NOBU. */
+  /** His party plays here too, and he has not read yet what that means in NOBU. */
   arrived: false,
 
   /**
@@ -46,29 +72,47 @@ export const party = {
   begin() {
     party.end();
     if (hub.reach !== 'ready' || !hub.inSession || hub.profile?.account?.guest === true) return;
-    const mine = social = socialFromSdk(hub.sdk);
+    const mine = social = socialFromSdk(listening(hub.sdk));
     if (!mine) return;
     mine.start();
-    void runPartyArrival(mine, NO_ROOM).then(({ result }) => { if (social === mine) party.arrived = result === 'solo'; });
+    void runPartyArrival(mine, NO_ROOM).then(({ result }) => {
+      if (social !== mine) return;
+      party.arrived = result === 'solo';
+      mine.onParty(heard);
+      if (mine.party.current) heard(mine.party.current);
+    });
   },
 
   end() {
     social?.stop();
     social = null;
     answered = new Set();
+    unheard = null;
     party.arrived = false;
   },
 
   /** The trip he has not answered yet, or null. */
   trip() {
-    const trip = seat();
-    return trip && !answered.has(trip.travelId) ? trip : null;
+    const trip = social?.party.current?.travel;
+    if (!trip || trip.game === GAME || hub.sessionOver()) return null;
+    return seatOf(trip) === 'held' && !answered.has(trip.travelId) ? trip : null;
   },
 
-  /** Asks the hub whether his seat is still there: this page may have old news. Without an answer it counts as there. */
-  async stillOn({ travelId }) {
+  /**
+   * What the hub last said about a trip: `on`, `over`, or `answered` when he has chosen on another page. When this
+   * page's session has ended, it hears no more news. That does not end the trip, and the plaza knows how it stands.
+   */
+  fate({ travelId }) {
+    if (hub.sessionOver()) return 'on';
+    const trip = social?.party.current?.travel, seat = trip?.travelId === travelId ? seatOf(trip) : null;
+    if (seat === 'held') return 'on';
+    return !seat || seat === 'failed' ? 'over' : 'answered';
+  },
+
+  /** Asks the hub first: this page may have old news. Without an answer the old news counts. */
+  async ask(trip) {
     await social?.party.get().catch(() => {});
-    return seat()?.travelId === travelId;
+    return party.fate(trip);
   },
 
   /** He goes. The plaza finds the seat and takes him along. */
@@ -77,6 +121,6 @@ export const party = {
   /** He stays here, and the party hears it. */
   stay({ travelId }) {
     answered.add(travelId);
-    social?.party.stay(travelId).catch((err) => console.warn('[party] stay not sent', err?.code ?? err));
+    social?.party.stay(travelId).catch((err) => { unheard = travelId; notSent(err); });
   },
 };

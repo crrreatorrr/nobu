@@ -43,6 +43,7 @@ class Input {
     /** On-screen controls: the actions each finger holds, and the two sticks (x right, y down). */
     this.touch = { fingers: new Map(), stick: [0, 0], look: [0, 0] };
     this._pointers = new Map();   // every finger or mouse button down: pointerId -> { x, y, tap }
+    this._pressAt = Infinity;     // when the last finger or mouse button went down, until its click has come
     this._settle = 0;             // frames left until the last lifted finger's click has arrived
     this._swallow = false;        // the touch that just ended was a tap on no control: it must not click
     this._padLost = false;
@@ -125,7 +126,7 @@ class Input {
     window.addEventListener('blur', (e) => { this.codes.clear(); this._pointers.clear(); this.touchRelease(e); });
     window.addEventListener('pointerdown', (e) => this._pointerDown(e));
     window.addEventListener('pointerup', (e) => this._pointerUp(e));
-    window.addEventListener('pointercancel', (e) => { this._pointers.delete(e.pointerId); }); // the browser took it for a scroll
+    window.addEventListener('pointercancel', (e) => { this._pointers.delete(e.pointerId); this._pressAt = Infinity; }); // the browser took it for a scroll
     window.addEventListener('touchend', (e) => this._touchEnd(e), { passive: false });
     window.addEventListener('touchcancel', (e) => this._touchEnd(e));
   }
@@ -138,6 +139,7 @@ class Input {
     const finger = e.pointerType === 'touch', tap = !onControl(e);
     this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, tap });
     this._swallow = false;
+    this._pressAt = performance.now();
     const device = finger ? 'touch' : e.pointerType === 'mouse' && this.lastDevice === 'touch' ? 'keyboard' : this.lastDevice;
     if (device !== this.lastDevice) { this.lastDevice = device; this._pointerSwitch = true; }
     if (tap && !finger) this.anyKeyQ = true;
@@ -157,6 +159,15 @@ class Input {
     if (this._swallow && e.cancelable && e.target?.closest?.('#app')) e.preventDefault();
     this._swallow = false;
     if (e.touches?.length === 0) this._pointers.clear(); // a browser can lose a pointerup
+  }
+  /**
+   * When the press behind this click began (performance.now()). Infinity for a click without one: Enter on a button,
+   * or a screen reader. A page that opened under a resting finger can tell by it that the click was not meant for it.
+   */
+  pressedAt(e) {
+    const at = e?.detail ? this._pressAt : Infinity;
+    this._pressAt = Infinity;
+    return at;
   }
   /** This press has already done something (it turned a dialogue line): it is not "any key" as well. */
   usePointer(e) { const p = this._pointers.get(e.pointerId); if (p) p.used = true; }

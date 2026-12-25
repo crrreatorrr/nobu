@@ -475,6 +475,7 @@ export const TRAIL_METHODS = {
         };
       } else
         btn.onclick = (e) => {
+          if (input.pressedAt(e) < this.trail?.quietUntil) return; // a finger from before the page listened
           if (this.held || this.controlsScreen || !this.trail || movedUnder(this.trail, it.id, e)) return;
           if (it.id === 'fullscreen') fullscreen.toggle(true);
           this.activateTrail(it);
