@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import { Assets } from '../src/art/assets.js';
 import { audio } from '../src/audio/audio.js';
 import { input } from '../src/core/input.js';
+import { save } from '../src/core/save.js';
 import { hub as bridge } from '../src/hub/hubBridge.js';
 import { Game } from '../src/game/game.js';
 import { loadPage } from './hubNext.js';
@@ -113,6 +114,9 @@ export async function openGame(hub, fragment = '', opts = {}) {
     },
   };
   await bridge.init().catch(() => {});
+  // The Ticket balance and the saved progress are read at the same time. When the balance comes first, the store sends
+  // the progress once more 1.5 s later, and only then may the page ask about old progress. Here that is now.
+  if (!opts.early) { await bridge.progressReady; await save.flush(); }
   if (!opts.early) for (let i = 0; i < 3; i++) await page.frames();
   return page;
 }
