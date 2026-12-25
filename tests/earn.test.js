@@ -4,7 +4,7 @@ import { Game } from '../src/game/game.js';
 import { Session } from '../src/game/session.js';
 import { hub } from '../src/hub/hubBridge.js';
 import { save, START_LIVES } from '../src/core/save.js';
-import { captureBank, creditedForBase, levelEndCalls, readHubStore, readyHub, resetHub, resetWorld } from './helpers.js';
+import { captureBank, creditedForBase, levelEndCalls, readHubStore, readyHub, resetHub, resetWorld, waitingRest } from './helpers.js';
 import { CARRY_MAX, rawTicketsForWhole } from '../src/config/tickets.js';
 import { creditedEarnTotal, hubError, sdk } from './sdkState.js';
 
@@ -149,18 +149,16 @@ describe('case 1: one attempt produces one earn key', () => {
     }
 
     // The bonus clear keeps the attempt key and the first amount. The extra 15
-    // is a carry with its own key, credited once at the next bankCarry, not added
+    // waits under keys of its own, credited once at the next bankCarry, not added
     // onto the attempt and not summed with it.
     expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 25, acked: true });
     expect(sdk.calls.earn.filter((call) => call.key === attempt.id || call.key.startsWith(`${attempt.id}:`))).toEqual(levelEndCalls(attempt.id, 25));
     expect(creditedEarnTotal()).toBe(25);
-    const carry = readHubStore().carry;
-    expect(carry.amount).toBe(15);
-    expect(carry.key).not.toBe(attempt.id);
+    expect(waitingRest(attempt.id).tickets).toBe(15);
 
     await hub.bankCarry();
     expect(creditedEarnTotal()).toBe(40);
-    expect(sdk.earnLedger.get(carry.key).amount).toBe(15);
+    expect(waitingRest().tickets).toBe(0);
     expect(creditedForBase(attempt.id)).toBe(25);
     expect(save.data.lives).toBe(START_LIVES);
     expect(CARRY_MAX).toBeGreaterThan(15);

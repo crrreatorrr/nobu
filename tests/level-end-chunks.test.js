@@ -1,15 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LEVEL_END_MAX_AMOUNT } from '../src/config/tickets.js';
 import { hub } from '../src/hub/hubBridge.js';
-import {
-  HUB_STORAGE_KEY_V1,
-  creditedForBase,
-  readHubStore,
-  readyHub,
-  resetHub,
-  resetWorld,
-  writeHubStore,
-} from './helpers.js';
+import { HUB_STORAGE_KEY_V1, readHubStore, readyHub, resetHub, resetWorld, waitingRest, writeHubStore } from './helpers.js';
 import { creditedEarnTotal, hubError, sdk } from './sdkState.js';
 
 beforeEach(async () => {
@@ -118,52 +110,42 @@ describe('level_end chunks', () => {
       `${attempt.id}:1`,
     ]);
     expect(creditedEarnTotal()).toBe(20);
-    expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 50, halted: true, credited: 20 });
-    // K:1 was sent, so it waits under its own key. Only the last 10 are free for a new one.
-    expect(readHubStore().earns[attempt.id].refused).toBe(40);
-    expect(readHubStore().carry.amount).toBe(10);
-    const tailKey = readHubStore().carry.key;
-    expect(tailKey).not.toBe(attempt.id);
-    expect(tailKey).not.toBe(`${attempt.id}:0`);
-    expect(sdk.calls.earn.filter((call) => call.key === `${attempt.id}:2`)).toHaveLength(0);
+    // K:1 was sent, so it waits under its own key, and so does what comes after it.
+    expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 50, credited: 20, refused: 50, acked: false });
 
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 0, dailyCapLeft: 0 };
     await hub.flush();
     await hub.flush();
-    expect(readHubStore().carry.amount).toBe(10);
-    expect(readHubStore().earns[attempt.id].parked).toBe(10);
+    expect(sdk.calls.earn).toHaveLength(2);
     expect(creditedEarnTotal()).toBe(20);
-    expect(sdk.calls.earn.filter((call) => call.key === `${attempt.id}:0`)).toHaveLength(1);
 
     sdk.earnImpl = (amount, reason, key) => creditChunk(amount, reason, key);
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 1000, dailyCapLeft: 1000 };
     await hub.bankCarry();
     await hub.flush();
     expect(creditedEarnTotal()).toBe(50);
-    expect(creditedForBase(attempt.id)).toBe(40);
-    expect(creditedForBase(tailKey)).toBe(10);
-    expect(sdk.earnLedger.has(`${attempt.id}:0`)).toBe(true);
-    expect(sdk.earnLedger.get(`${attempt.id}:1`).amount).toBe(20);
+    expect([...sdk.earnLedger].map(([key, rec]) => [key, rec.amount])).toEqual([[`${attempt.id}:0`, 20], [`${attempt.id}:1`, 20], [`${attempt.id}:2`, 10]]);
     expect(sdk.calls.earn.filter((call) => call.key === `${attempt.id}:0`).every((call) => call.amount === 20)).toBe(true);
   });
 
-  it('a carry over 20 is chunked the same way', async () => {
+  it('a rest is chunked the same way, and its end in halves', async () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 0, dailyCapLeft: 1000 };
     const attempt = await hub.beginAttempt(1);
     await hub.bank(attempt.id, 50, true);
     expect(sdk.calls.earn).toHaveLength(0);
-    const carry = readHubStore().carry;
-    expect(carry.amount).toBe(50);
+    expect(waitingRest(attempt.id).tickets).toBe(50);
 
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 1000, dailyCapLeft: 1000 };
     await hub.bankCarry();
-    expect(sdk.calls.earn).toEqual([
-      { amount: 20, reason: 'level_end', key: `${carry.key}:0` },
-      { amount: 20, reason: 'level_end', key: `${carry.key}:1` },
-      { amount: 10, reason: 'level_end', key: `${carry.key}:2` },
+    expect(sdk.calls.earn.map((call) => [call.key, call.amount])).toEqual([
+      [`${attempt.id}+0`, 20],
+      [`${attempt.id}+20`, 15],
+      [`${attempt.id}+35`, 8],
+      [`${attempt.id}+43`, 4],
+      [`${attempt.id}+47`, 2],
+      [`${attempt.id}+49`, 1],
     ]);
     expect(creditedEarnTotal()).toBe(50);
-    expect(sdk.earnLedger.has(carry.key)).toBe(false);
   });
 
   it('a reload mid-sequence resumes the same chunk keys and does not double-credit', async () => {
@@ -268,7 +250,7 @@ describe('level_end chunks', () => {
       || call.key.startsWith('stale-carry:')
     ))).toBe(false);
     expect(readHubStore()?.earns?.[staleId]).toBeUndefined();
-    expect(readHubStore()?.carry?.key).not.toBe('stale-carry');
+    expect(readHubStore()?.earns?.['stale-carry']).toBeUndefined();
   });
 
   it('keeps an in-flight earn on its stored chunk size when that differs from the cap', async () => {
@@ -308,18 +290,17 @@ describe('level_end chunks', () => {
     expect(sdk.earnLedger.size).toBe(2);
   });
 
-  it('a busy carry is queued, applied once, and never lost or double-paid', async () => {
+  it('a rest that is on its way does not hold up the next one, and neither is lost or paid twice', async () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 0, dailyCapLeft: 0 };
     const first = await hub.beginAttempt(1);
     await hub.bank(first.id, 10, true);
     expect(sdk.calls.earn).toHaveLength(0);
-    expect(readHubStore().carry.amount).toBe(10);
-    const carryKey = readHubStore().carry.key;
+    expect(waitingRest(first.id).tickets).toBe(10);
 
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 1000, dailyCapLeft: 1000 };
     sdk.earnError = hubError('rpc_failed', 'socket hang up');
     await hub.bankCarry();
-    expect(readHubStore().earns[carryKey]).toMatchObject({ amount: 10, acked: false, dropped: false });
+    expect(waitingRest(first.id).tickets).toBe(10);
 
     console.warn.mockClear();
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 0, dailyCapLeft: 0 };
@@ -327,24 +308,20 @@ describe('level_end chunks', () => {
     await hub.bank(second.id, 12, true);
     const discarded = console.warn.mock.calls.some((args) => String(args[0]).includes('discarded tickets'));
     expect(discarded).toBe(false);
-    expect(readHubStore().carry.amount).toBe(10);
-    const queued = readHubStore().carryQueue.reduce((sum, entry) => sum + entry.amount, 0);
-    expect(queued).toBeGreaterThanOrEqual(12);
+    expect(waitingRest(first.id).tickets).toBe(10);
+    expect(waitingRest(second.id).tickets).toBe(12);
 
     sdk.earnError = null;
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 1000, dailyCapLeft: 1000 };
     await hub.flush();
-    const afterApply = readHubStore().carry.amount;
-    expect(afterApply).toBe(12);
-    await hub.bankCarry();
-    await hub.flush();
+    expect(waitingRest().tickets).toBe(0);
     expect(creditedEarnTotal()).toBe(22);
-    expect(creditedForBase(carryKey)).toBe(10);
     await hub.bankCarry();
     expect(creditedEarnTotal()).toBe(22);
   });
 
-  it('two tabs halting on the same tail park it once and pay it once', async () => {
+  // The version before this one could leave a halted row whose tail had no place yet.
+  it('two tabs that find the same halted row keep its tail once and pay it once', async () => {
     const tabA = await import('../src/hub/hubBridge.js?park-tab-a');
     const tabB = await import('../src/hub/hubBridge.js?park-tab-b');
     resetHub(tabA.hub);
@@ -369,14 +346,11 @@ describe('level_end chunks', () => {
       tabB.hub.bank(attempt.id, 50, true),
     ]);
 
-    expect(readHubStore().carry.amount).toBe(30);
-    expect(readHubStore().earns[attempt.id].parked).toBe(30);
-
     await tabA.hub.bankCarry();
     await tabB.hub.bankCarry();
     await tabA.hub.flush();
     expect(creditedEarnTotal()).toBe(30);
-    const tailKey = readHubStore().earns && Object.keys(readHubStore().earns).find((key) => key !== attempt.id);
-    expect(creditedForBase(tailKey)).toBe(30);
+    expect([...sdk.earnLedger.keys()].every((key) => key.startsWith(`${attempt.id}+`))).toBe(true);
+    expect(waitingRest().tickets).toBe(0);
   });
 });

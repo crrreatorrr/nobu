@@ -3,7 +3,7 @@
 // is not made up for later.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { hub } from '../src/hub/hubBridge.js';
-import { readHubStore, readyHub, resetHub, resetWorld } from './helpers.js';
+import { levelEndCalls, readHubStore, readyHub, resetHub, resetWorld, waitingRest } from './helpers.js';
 import { creditedEarnTotal, hubError, sdk } from './sdkState.js';
 
 let room;
@@ -30,37 +30,40 @@ async function nextSession(left = 200) {
   resetHub(hub);
   await hub.init();
 }
-async function carryOf(amount) {
+/** A clear that finds no room at all. The keys its Tickets wait under. */
+async function restOf(amount) {
   room = 0;
   const attempt = await hub.beginAttempt(1);
   await hub.bank(attempt.id, amount, attempt.ok);
-  return readHubStore().carry;
+  const { rows, tickets } = waitingRest(attempt.id);
+  expect(tickets).toBe(amount);
+  return rows.flatMap(([id, row]) => levelEndCalls(id, row.amount).map((call) => call.key));
 }
 
 describe('Tickets that were sent keep their key', () => {
-  it('a carry whose answer got lost is not paid again once the cap is full', async () => {
-    const carry = await carryOf(20);
+  it('a rest whose answer got lost is not paid again once the cap is full', async () => {
+    const keys = await restOf(20);
     sdk.loseEarnOnce = true;
     room = 20;
     await hub.bankCarry();
-    expect(creditedEarnTotal()).toBe(20);
+    expect(creditedEarnTotal()).toBe(10); // the first of its rows; nothing more is sent without an answer
     await nextSession(0);
     await nextSession();
     await nextSession();
     expect(creditedEarnTotal()).toBe(20);
-    expect([...sdk.earnLedger.keys()]).toEqual([carry.key]);
+    expect([...sdk.earnLedger.keys()]).toEqual(keys);
   });
 
-  it('a carry a full cap refused stays whole, under its key', async () => {
-    const carry = await carryOf(50);
+  it('a rest a full cap refused stays whole, under its keys', async () => {
+    const keys = await restOf(50);
     sdk.ticketBalance = () => { throw new Error('no answer'); }; // the game cannot see that the cap is full
     resetHub(hub);
     await hub.init();
     expect(sdk.calls.earn.length).toBeGreaterThan(0);
-    expect(readHubStore().carry).toEqual(carry);
+    expect(waitingRest().tickets).toBe(50);
     sdk.ticketBalance = { sessionCapLeft: 200, dailyCapLeft: 1000 };
     await nextSession();
-    expect([...sdk.earnLedger.keys()]).toEqual([0, 1, 2].map((i) => `${carry.key}:${i}`));
+    expect([...sdk.earnLedger.keys()]).toEqual(keys);
     expect(creditedEarnTotal()).toBe(50);
   });
 
@@ -70,7 +73,7 @@ describe('Tickets that were sent keep their key', () => {
     await hub.bank(attempt.id, 15, attempt.ok);
     room = 0;
     await hub.bank(attempt.id, 15, attempt.ok);
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
     expect(readHubStore().earns[attempt.id].acked).toBe(true);
     await nextSession();
     expect(creditedEarnTotal()).toBe(15);

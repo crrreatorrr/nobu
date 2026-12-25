@@ -11,10 +11,9 @@ import { enqueue as enqueueScore, flushQueue as flushScoreQueue, knownBest, retr
 
 const GAME_ID = 'nobu';
 const EARN_REASON = 'level_end';
-// A carry is its own earnTickets call, never added to a level clear's amount.
 // The hub rejects one level_end call above LEVEL_END_MAX_AMOUNT with
-// amount_over_rule, and that code is terminal. Larger earns and carries are
-// split into chunks of at most that size so the tickets are not dropped.
+// amount_over_rule, and that code is terminal. Larger earns are split into
+// chunks of at most that size so the tickets are not dropped.
 const STORAGE_KEY = 'nobu-hub-writes-v2';
 const LEGACY_STORAGE_KEY = 'nobu-hub-writes-v1';
 const SESSION_KEY = 'hub:nobu:session';
@@ -115,10 +114,6 @@ function emptyStore() {
     earns: {},
     relics: {},
     held: {},
-    carry: null,
-    carryClearedKey: null,
-    carryQueue: [],
-    carryApplied: {},
     exchange: null,
     receipts: [],
   };
@@ -156,25 +151,20 @@ function sanitize(parsed) {
     // Frozen at the first save so a later cap change cannot reshape this earn's keys.
     const chunkSize = Math.floor(Number(rec.chunkSize));
     if (Number.isFinite(chunkSize) && chunkSize > 0) row.chunkSize = chunkSize;
-    // Halted: a chunk was refused, and what comes after it moves to the carry.
+    // Refused: a Ticket cap refused a part, and the Tickets up to here wait, until the end of `day`. See `waitsForRoom`.
+    // Halted: what lies behind that is not this row's any more.
     if (!dropped && rec.halted) row.halted = true;
-    // Refused: where the chunk ends that a Ticket cap refused, and the day of that. See `waitsForRoom`.
     const refused = Math.floor(Number(rec.refused));
     if (Number.isFinite(refused) && refused > 0) row.refused = Math.min(amount, refused);
     if (carryDay(rec.day)) row.day = rec.day;
+    // Goes up when a send had no answer and again when a cap refuses the row. See `onItsWay`.
+    if (paidTickets(rec.sends) > 0) row.sends = paidTickets(rec.sends);
     store.earns[id] = row;
   }
   for (const [id, rec] of Object.entries(asRecord(parsed.held))) {
     if (!rec || !Number.isFinite(Number(rec.amount))) continue;
     store.held[id] = { amount: Math.floor(Number(rec.amount)), dropped: !!rec.dropped };
   }
-  const carry = parsed.carry;
-    if (carry && typeof carry === 'object' && typeof carry.key === 'string' && carry.key && Number.isFinite(Number(carry.amount)) && typeof carry.day === 'string') {
-    store.carry = { key: carry.key, amount: Math.floor(Number(carry.amount)), day: carry.day };
-  }
-  store.carryClearedKey = typeof parsed.carryClearedKey === 'string' ? parsed.carryClearedKey : null;
-  store.carryQueue = sanitizeCarryQueue(parsed.carryQueue);
-  store.carryApplied = sanitizeApplied(parsed.carryApplied);
   for (const [id, rec] of Object.entries(asRecord(parsed.relics))) {
     if (!rec || typeof rec.key !== 'string' || !rec.key) continue;
     // Rows written before Bird and Cat were reported carry no boss: they are all the Cone.
@@ -193,105 +183,49 @@ function carryDay(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 
-function sanitizeCarryQueue(value) {
-  const out = new Map();
-  if (!Array.isArray(value)) return [];
-  for (const entry of value) {
-    if (!entry || typeof entry.id !== 'string' || !entry.id) continue;
-    const amount = Math.floor(Number(entry.amount));
-    if (!(amount > 0)) continue;
-    const day = carryDay(entry.day);
-    const prev = out.get(entry.id);
-    if (!prev || amount >= prev.amount) out.set(entry.id, { amount, day: day || prev?.day || null });
-    else if (!prev.day && day) prev.day = day;
-  }
-  return [...out.entries()].map(([id, rec]) => {
-    const entry = { id, amount: rec.amount };
-    if (rec.day) entry.day = rec.day;
-    return entry;
-  });
-}
-
-function appliedRecord(raw) {
-  if (typeof raw === 'number') return { amount: Math.floor(raw), day: null };
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const amount = Math.floor(Number(raw.amount));
-  if (!(amount > 0)) return null;
-  return { amount, day: carryDay(raw.day) };
-}
-
-function sanitizeApplied(value) {
-  const out = {};
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
-  for (const [id, raw] of Object.entries(value)) {
-    const rec = appliedRecord(raw);
-    if (id && rec) out[id] = rec;
-  }
-  return out;
-}
-
-function mergeApplied(left, right) {
-  const out = sanitizeApplied(left);
-  for (const [id, rec] of Object.entries(sanitizeApplied(right))) {
-    const prev = out[id];
-    if (!prev || rec.amount >= prev.amount) out[id] = { amount: rec.amount, day: rec.day || prev?.day || null };
-    else if (!prev.day && rec.day) prev.day = rec.day;
-  }
-  return out;
-}
-
-function appliedAmount(value) {
-  const rec = appliedRecord(value);
-  return rec ? rec.amount : 0;
-}
-
-// Queue entries stay in the store. `carryApplied` is how much of each id already
-// moved onto a carry, so a merge that unions the queue cannot apply it twice.
-function pendingTotal(store) {
-  const applied = sanitizeApplied(store?.carryApplied);
-  return sanitizeCarryQueue(store?.carryQueue).reduce((sum, entry) => {
-    return sum + Math.max(0, entry.amount - appliedAmount(applied[entry.id]));
-  }, 0);
-}
-
-function markQueueApplied(store) {
-  store.carryApplied = sanitizeApplied(store.carryApplied);
-  for (const entry of sanitizeCarryQueue(store.carryQueue)) {
-    const prev = store.carryApplied[entry.id];
-    const rec = { amount: Math.max(appliedAmount(prev), entry.amount) };
-    const day = entry.day || prev?.day;
-    if (day) rec.day = day;
-    store.carryApplied[entry.id] = rec;
+// Tickets that wait for room.
+//
+// A Ticket has one key for good, so that it is paid exactly once. The key says which Tickets it is for, nothing
+// else, and every page finds the same ones. So a split follows the room there is only where it is stored in the
+// same step as the clear itself. What does not fit goes into rows `<clear>+<first Ticket>`: one with whole chunks,
+// and the last 20 to 39 in halves (15, 8, 4, 2, 1), so that together they fill any room.
+function addRest(store, id, from, to, day) {
+  const size = Math.floor(LEVEL_END_MAX_AMOUNT);
+  let amount = Math.max(0, Math.floor((to - from) / size) - 1) * size;
+  for (let at = from; at < to; amount = Math.ceil((to - at) / 2)) {
+    if (amount > 0) store.earns[`${id}+${at}`] ??= { amount, acked: false, dropped: false, covers: [], chunkSize: size, day };
+    at += amount;
   }
 }
 
-// Drop queued tails from a previous server day, and the applied marks for those tails.
-function pruneCarryDays(store, today) {
-  if (!today) return;
-  const queue = sanitizeCarryQueue(store.carryQueue);
-  const stale = new Set(queue.filter((entry) => entry.day && entry.day !== today).map((entry) => entry.id));
-  store.carryQueue = queue.filter((entry) => !entry.day || entry.day === today);
-  const applied = sanitizeApplied(store.carryApplied);
-  for (const [id, rec] of Object.entries(applied)) {
-    if (stale.has(id) || (rec.day && rec.day !== today)) delete applied[id];
+// A store from before 2026-12 (`raw`) has what waits as one carry under a key of its own, with a queue behind it.
+// It is read as rows. Their ids follow from what it holds, and a carry that was not split yet keeps its key.
+function unpackCarry(store, raw) {
+  const { carry } = raw;
+  const waited = paidTickets(carry?.amount);
+  if (waited > 0 && typeof carry.key === 'string' && carry.key) {
+    const row = store.earns[carry.key], day = carryDay(carry.day);
+    if (row) addRest(store, carry.key, row.dropped ? paidTickets(row.credited) : row.halted ? keptUnderKey(row) : row.amount, waited, day);
+    else store.earns[carry.key] = { amount: waited, acked: false, dropped: false, covers: [], chunkSize: Math.floor(LEVEL_END_MAX_AMOUNT), day };
   }
-  store.carryApplied = applied;
-}
-
-// `amount` is a delta computed from the earn inside the write, never a stale remainder.
-function enqueueCarry(store, id, amount, day) {
-  if (!(amount > 0)) return;
-  if (!Array.isArray(store.carryQueue)) store.carryQueue = [];
-  const qid = id || uuidv7();
-  const prior = store.carryQueue.find((entry) => entry.id === qid);
-  if (prior) {
-    prior.amount += amount;
-    if (day) prior.day = day;
-  } else {
-    const entry = { id: qid, amount };
-    if (day) entry.day = day;
-    store.carryQueue.push(entry);
+  // How much of a queue entry had already moved to the carry. The same entry can be there twice: the larger counts.
+  const queue = new Map();
+  for (const entry of Array.isArray(raw.carryQueue) ? raw.carryQueue : []) {
+    const amount = paidTickets(entry?.amount);
+    if (typeof entry?.id === 'string' && entry.id && amount > (queue.get(entry.id)?.amount ?? 0)) queue.set(entry.id, { amount, day: carryDay(entry.day) });
   }
+  for (const [id, { amount, day }] of queue) {
+    const moved = asRecord(raw.carryApplied)[id];
+    addRest(store, `${id}+q`, paidTickets(moved?.amount ?? moved), amount, day);
+  }
+  // A refused clear handed over what it had not sent in a later step, which the page may not have reached.
+  for (const [id, row] of Object.entries(store.earns)) {
+    if (!row.halted || !store.attempts[id]) continue;
+    const kept = keptUnderKey(row);
+    addRest(store, id, kept + paidTickets(row.parked), row.amount, row.day);
+    row.parked = Math.max(paidTickets(row.parked), row.amount - kept);
+  }
+  return store;
 }
 
 // Unsent Cone relic rows from a v1 store. Each is a { key } the hub has not acked.
@@ -316,11 +250,7 @@ function discardLegacyStore() {
     if (raw == null) return;
     const relics = legacyRelics(raw);
     if (relics.length) {
-      let next = emptyStore();
-      try {
-        const cur = localStorage.getItem(STORAGE_KEY);
-        if (cur) next = sanitize(JSON.parse(cur));
-      } catch { /* an unreadable v2 store reads as empty anyway */ }
+      const next = readDisk(STORAGE_KEY);
       for (const [id, rec] of relics) if (!next.relics[id]) next.relics[id] = rec;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     }
@@ -377,7 +307,8 @@ function readDisk(key) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return emptyStore();
-    return sanitize(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    return unpackCarry(sanitize(parsed), asRecord(parsed));
   } catch {
     return emptyStore();
   }
@@ -426,7 +357,10 @@ function mergeEarns(disk = {}, ours = {}) {
     if (!dropped && (left?.halted || right?.halted)) row.halted = true;
     const refused = Math.max(paidTickets(left?.refused), paidTickets(right?.refused));
     if (refused > 0) row.refused = Math.min(amount, refused);
-    if (left?.day || right?.day) row.day = left?.day || right.day;
+    const day = [left?.day, right?.day].filter(Boolean).sort().at(-1);
+    if (day) row.day = day;
+    const sends = Math.max(paidTickets(left?.sends), paidTickets(right?.sends));
+    if (sends > 0) row.sends = sends;
     out[id] = row;
   }
   return out;
@@ -472,19 +406,6 @@ function mergeExchange(disk, ours) {
   return ours || disk || null;
 }
 
-function mergeCarry(disk, ours, diskClearedKey, oursClearedKey) {
-  // Day expiry is applied only when a server day is known. The device clock must not drop a carry here.
-  const live = (carry) => (carry && carry.key && carry.amount > 0 ? carry : null);
-  const left = live(disk);
-  const right = live(ours);
-  if (oursClearedKey && (!left || left.key === oursClearedKey)) return right && right.key !== oursClearedKey ? right : null;
-  if (!left) return right;
-  if (!right) return left;
-  if (left.key === right.key) return { key: left.key, amount: Math.min(CARRY_MAX, Math.max(left.amount, right.amount)), day: left.day };
-  if (diskClearedKey && left.key === diskClearedKey) return right;
-  return left;
-}
-
 // Hub #12 adds serverTime (epoch milliseconds) on InitResult and TicketBalanceResult.
 // SDK 0.2.0 does not send it. Absent means the server day is unknown, so expiry stays off.
 function serverDayFrom(source) {
@@ -510,10 +431,6 @@ function mergeStore(disk, ours) {
     attempts: mergeAttempts(left.attempts, right.attempts),
     earns: mergeEarns(left.earns, right.earns),
     held: mergeHeld(left.held, right.held),
-    carry: mergeCarry(left.carry, right.carry, left.carryClearedKey, right.carryClearedKey),
-    carryClearedKey: right.carryClearedKey || left.carryClearedKey || null,
-    carryQueue: sanitizeCarryQueue([...(left.carryQueue || []), ...(right.carryQueue || [])]),
-    carryApplied: mergeApplied(left.carryApplied, right.carryApplied),
     relics: mergeRelics(left.relics, right.relics),
     exchange: mergeExchange(left.exchange, right.exchange),
     receipts: [...new Set([...(left.receipts || []), ...(right.receipts || [])])],
@@ -587,32 +504,43 @@ function chunkKey(baseKey, index, count) {
   return `${baseKey}:${index}`;
 }
 
-// Tickets that were sent once keep their key and their amount, also after a refusal: the SDK may still
-// hold that key in its own outbox, and a second key for the same Tickets would be paid as well. So the
-// chunk a cap refused stays in its row (`refused` is where it ends, `credited` where it starts) and goes
-// out again under the same key when there is room. Only Tickets that were never sent get a new key.
+// The part a cap refused stays in its row under its key, and what comes after it too: `credited` is how far the row
+// is paid, `refused` how far it goes on when there is room.
 function waitsForRoom(row) {
   return !!row && !row.dropped && !row.acked && paidTickets(row.refused) > paidTickets(row.credited);
 }
 
-// How far this row's Tickets are its own business, paid or waiting. What lies behind is free for the carry.
+// How far this row's Tickets are its own business, paid or waiting.
 function keptUnderKey(row) {
   return Math.max(paidTickets(row?.credited), paidTickets(row?.refused));
 }
 
-function earnBaseId(id) {
-  if (typeof id !== 'string') return id;
-  const cut = id.lastIndexOf(':');
-  if (cut <= 0) return id;
-  if (!/^\d+$/.test(id.slice(cut + 1))) return id;
-  return id.slice(0, cut);
+/** Whether this row still has something to send, and where that ends. */
+const isOpen = (row) => !!row && row.amount > 0 && !row.acked && !row.dropped && (!row.halted || waitsForRoom(row));
+const lastTicket = (row) => (row.halted ? paidTickets(row.refused) : row.amount);
+const ticketsLeft = (row) => lastTicket(row) - paidTickets(row.credited);
+
+// A send had no answer, so the hub or the SDK may have it, and it is not over with the day. A row without a day was
+// never refused. `sends` is odd as long as that is so: of two copies of a row the higher one is the newer.
+const onItsWay = (row) => paidTickets(row.sends) % 2 === 1 || !row.day;
+
+// How many Tickets wait for room (CARRY_MAX is the most). Not counted: the one part of a clear that was refused.
+function waitingTickets(store) {
+  let sum = 0;
+  for (const [id, row] of Object.entries(store.earns)) {
+    if (!isOpen(row) || onItsWay(row)) continue;
+    sum += Math.max(0, ticketsLeft(row) - (store.attempts[id] ? row.chunkSize || LEVEL_END_MAX_AMOUNT : 0));
+  }
+  return sum;
 }
 
-function isCarryEarn(id) {
-  if (!id) return false;
-  const store = readStore();
-  const base = earnBaseId(id);
-  return !store.attempts[base] && !!store.earns[base];
+// What waits for room ends with the hub day.
+function endDay(store, today) {
+  if (!today) return;
+  for (const row of Object.values(store.earns)) {
+    // A tab that has not heard of midnight yet leaves the new day's rows alone.
+    if (isOpen(row) && !onItsWay(row) && row.day < today) { row.dropped = true; row.acked = true; }
+  }
 }
 
 function sessionPlayerId() {
@@ -765,6 +693,8 @@ class HubBridge {
     this._signingIn = false;
     this._initing = null;
     this._carryJob = null;
+    this._atSdk = new Set(); // the rows of which the SDK has a part that was not answered yet
+    this._unwritten = new Set(); // clears that are banked, but have no row yet
     this._scoreJob = null;
     this._scoreDirty = false;
     this._scoreFailures = 0;
@@ -821,17 +751,23 @@ class HubBridge {
    * they are lost when the page is left. The SDK gets one part of a clear at a time, the next one only after an
    * answer. That one part it keeps itself, so it does not count here (the SDK does not say whether IndexedDB
    * took it). What waits for room under a cap counts, unless the day's cap is full: then it ends with the day.
+   * So does a clear that has no row yet, because the hub is still asked how much room there is.
    */
   ticketsOnlyHere() {
+    if (this.browserKeepsAll()) return false;
+    if (this._unwritten.size && this.inSession && this.dailyCapLeft !== 0) return true;
     if (!keyStoreInMemory()) return false;
     // What the browser still has from before it was full, the next page sends under the same keys.
-    const { earns, carry, ...rest } = readStore(), disk = readDisk(activeKey());
-    const rows = Object.keys(earns).filter((id) => !disk.earns[id]).map((id) => earns[id]).filter((row) => !row.acked && !row.dropped);
-    if (rows.some((row) => !row.halted && row.amount - paidTickets(row.credited) > (row.chunkSize || LEVEL_END_MAX_AMOUNT))) return true;
-    if (this.dailyCapLeft === 0) return false;
-    const elsewhere = Math.max(paidTickets(earns[carry?.key]?.amount), disk.carry?.key === carry?.key ? paidTickets(disk.carry?.amount) : 0);
-    return rows.some(waitsForRoom) || pendingTotal(rest) > 0 || paidTickets(carry?.amount) > elsewhere;
+    const { earns } = readStore(), disk = readDisk(activeKey()).earns;
+    return Object.entries(earns).some(([id, row]) => {
+      if (disk[id] || !isOpen(row)) return false;
+      if (!onItsWay(row)) return this.dailyCapLeft !== 0;
+      return ticketsLeft(row) > (this._atSdk.has(id) ? row.chunkSize || LEVEL_END_MAX_AMOUNT : 0);
+    });
   }
+
+  /** False while this browser refuses the save or the key store: leaving the page may then lose something. */
+  browserKeepsAll() { return save.storageOk() && !keyStoreInMemory(); }
 
   // Resolves once init has fully finished, including the outbox, carry and score flushes.
   // Every hub write waits for this.
@@ -865,15 +801,9 @@ class HubBridge {
     return this.serverDay;
   }
 
-  // Re-read getTicketBalance().serverTime so a carry expires at 00:00 UTC on the server clock.
-  async _refreshServerDay() {
-    if (!(this.reach === 'ready' && this.inSession) || typeof this._sdk?.getTicketBalance !== 'function') {
-      return this.serverDay;
-    }
-    try {
-      this._noteServerDay(await this._sdk.getTicketBalance());
-    } catch { /* keep the last server day */ }
-    return this.serverDay;
+  /** What the hub has room for now, and its day. */
+  async _syncRoom() {
+    if (this.reach === 'ready' && this.inSession) await this._syncTicketAccount(undefined, { applyBalance: false });
   }
 
   async _doInit() {
@@ -890,6 +820,8 @@ class HubBridge {
     this.rejectionRemaining = null;
     this.serverBalance = null;
     this.serverDay = null;
+    this._atSdk.clear();
+    this._unwritten.clear();
     try {
       this.profile = await this.sdk.init(GAME_ID);
       this._noteServerDay(this.profile);
@@ -1012,8 +944,8 @@ class HubBridge {
 
   // Quit, game over, and secret warp do not call this. A finished time trial does.
   // Level start calls this instead of awaiting bankCarry, so a slow or unreachable hub
-  // never holds the next level on a black screen. bank() waits for the job, so a carry
-  // from an earlier clear still banks before this attempt's own Tickets.
+  // never holds the next level on a black screen. bank() waits for the job, so the rest
+  // of an earlier clear still banks before this attempt's own Tickets.
   startCarry() {
     const job = this.bankCarry().catch((err) => console.warn('[hub] carry failed', err));
     this._carryJob = job;
@@ -1024,6 +956,11 @@ class HubBridge {
   async bank(attemptId, amount, durable) {
     const earned = Math.floor(Number(amount)) || 0;
     if (!attemptId || earned <= 0) return;
+    if (durable) this._unwritten.add(attemptId);
+    try { await this._bank(attemptId, earned, durable); } finally { this._unwritten.delete(attemptId); }
+  }
+
+  async _bank(attemptId, earned, durable) {
     if (this._carryJob) await this._carryJob;
     // Only a clear played inside a hub session pays (owner decision, 2026-12-01). A standalone
     // tab keeps its local Tickets and queues nothing, so a later hub visit cannot bank it.
@@ -1035,87 +972,20 @@ class HubBridge {
       console.warn('[hub] earn not sent; attempt id was not saved');
       return;
     }
-    // Settled once the row was terminally dropped or its remainder moved to the carry.
+    // Settled once its rest is stored: that is sent with everything else that waits.
     if (attempt.settled) return;
-    const existing = readStore().earns[attemptId];
-    if (existing?.dropped) {
-      // Refused for good. What was never sent is parked before settling, or the tickets are lost.
-      await this._addCarry(Math.max(0, earned - paidTickets(existing.credited)), attemptId);
-      return;
-    }
-    if (existing?.halted) {
-      await this._parkOnce(attemptId, earned);
-      return;
-    }
-    if (existing && !existing.dropped) {
-      let accepted = existing.acked ? existing.amount : 0;
-      if (!existing.acked) {
-        const sent = await this._bankAmount(attemptId, existing.amount);
-        if (sent.halted || readStore().earns[attemptId]?.halted) {
-          await this._parkOnce(attemptId, earned);
-          return;
-        }
-        accepted = sent.accepted ?? 0;
-      }
-      const rest = earned - accepted;
-      if (rest > 0) await this._addCarry(rest, attemptId);
-      else if (readStore().earns[attemptId]?.dropped) await this._settleAttempt(attemptId);
-      return;
-    }
-    const sent = await this._bankAmount(attemptId, earned);
-    if (sent.halted || readStore().earns[attemptId]?.halted) {
-      await this._parkOnce(attemptId, earned);
-      return;
-    }
-    // Allowance 0 writes no earn row. The whole haul still has to reach the carry.
-    const accepted = sent.accepted || 0;
-    const rest = earned - accepted;
-    if (rest > 0) await this._addCarry(rest, attemptId);
-    else if (readStore().earns[attemptId]?.dropped) await this._settleAttempt(attemptId);
+    await this._bankAmount(attemptId, earned);
   }
 
-  _settleAttempt(id) {
-    return writeMerged((s) => {
-      if (s.attempts[id]) s.attempts[id].settled = true;
-      return s;
-    });
-  }
-
-  // Carry from an earlier clear banks before this attempt's own tickets.
-  // Its body is only the carry, under the carry's own key. A carry can be up to
-  // CARRY_MAX, so the send is split into level_end chunks of LEVEL_END_MAX_AMOUNT.
+  // What is left of earlier clears banks before this attempt's own Tickets, under its own keys.
   async bankCarry() {
-    // A carry is an in-session remainder. A standalone tab never sends or re-keys it.
-    if (!this._flushing) await this.init();
+    // It was earned in a session. A standalone tab never sends it.
+    await this.init();
     if (!this.inSession) return;
-    await this._expireCarry();
-    let carry = readStore().carry;
-    if (!carry || !(carry.amount > 0)) return;
-    const prior = readStore().earns[carry.key];
-    if (prior?.dropped) {
-      // That key can never be earned again. What it has not used up stays, under a new key.
-      await this._replaceCarry(carry.key, carry.day);
-      carry = readStore().carry;
-      if (!carry || !(carry.amount > 0)) return;
-    }
-    const fromKey = carry.key;
-    const day = carry.day;
-    const { accepted, code } = await this._bankAmount(fromKey, carry.amount);
-    // A cap is full. The carry stays as it is, under its key: some of it may have been sent before, with
-    // an answer that got lost or a row the SDK still holds. A new key here paid the same Tickets twice.
-    if (isCap(code)) return;
-    if (readStore().earns[fromKey]?.dropped) {
-      console.warn('[hub] carry dropped', code, fromKey);
-      await this._clearCarry(fromKey);
-      return;
-    }
-    if (accepted <= 0) return;
-    await this._replaceCarry(fromKey, day);
-    // Without a server day, leave the row. Deleting it here is indistinguishable
-    // from the device clock expiring a carry the server day still allows.
-    // Clear only once the earn is acked. A queued chunk sequence can still halt
-    // on a later chunk; the carry has to remain so that unpaid tail is not lost.
-    if (this.serverDay && readStore().earns[fromKey]?.acked) await this._clearCarry(fromKey);
+    await this._endDay();
+    // The balance does not hold the pickups of the level that is being played, so it must not replace the
+    // wallet now. The level's own bank (or the next init) applies it.
+    await this._sendWaiting(false);
   }
 
   // nobu.boss_defeated {boss} for one attempt (one level, so one boss). The hub matches the boss:
@@ -1296,40 +1166,17 @@ class HubBridge {
   }
 
   async flush() {
-    this._flushing = true;
-    try {
-      await this.bankCarry();
-    } finally {
-      this._flushing = false;
+    if (this.inSession) {
+      await this._endDay();
+      await this._sendWaiting(true);
     }
-    await this._applyQueuedCarry();
     const store = readStore();
-    for (const [id, rec] of Object.entries(store.earns)) {
-      if (rec.dropped || !(rec.amount > 0)) continue;
-      // A halted non-carry row stays in this loop. _parkOnce is safe to repeat:
-      // `parked` is the part already handed to the carry or its queue.
-      if (rec.halted) {
-        if (!isCarryEarn(id)) await this._parkOnce(id, rec.amount);
-        if (!waitsForRoom(rec)) continue;
-      }
-      if (rec.acked) continue;
-      const sent = await this._sendEarn(id);
-      const row = readStore().earns[id] || rec;
-      if (row.halted) {
-        if (!isCarryEarn(id)) await this._parkOnce(id, row.amount);
-        continue;
-      }
-      const accepted = sent.accepted ?? 0;
-      // A carry earn is already the carry. Do not add its unsent amount on again.
-      if (accepted < rec.amount && !isCarryEarn(id)) await this._addCarry(rec.amount - accepted, id);
-    }
+    await this._sendRows(Object.keys(store.earns).filter((id) => store.attempts[id] && !waitsForRoom(store.earns[id])), true);
     for (const [id, rec] of Object.entries(store.relics)) {
       if (!rec.acked && !rec.dropped && rec.key) await this._sendRelic(id);
     }
     const ex = pendingExchange();
     if (ex) await this._sendExchange(ex);
-    await this._applyQueuedCarry();
-    await this._clearAckedCarry();
   }
 
   _knownAllowance() {
@@ -1350,30 +1197,11 @@ class HubBridge {
     if (this.rejectionRemaining != null) this.rejectionRemaining = Math.max(0, this.rejectionRemaining - n);
   }
 
-  async _bankAmount(key, earned) {
-    if (!this._flushing) await this.init();
-    if (this.reach === 'ready' && this.inSession) {
-      await this._syncTicketAccount(undefined, { applyBalance: false });
-    }
-    const allowance = this._knownAllowance();
-    // A row that exists may have been sent, so it is sent again whatever the cap says: the hub looks the
-    // key up first, and an earn whose answer got lost is answered now.
-    const open = readStore().earns[key];
-    if (!open && allowance === 0) return { accepted: 0, code: 'session_ticket_cap' };
-    // The per-call ceiling is applied in _sendEarn. Carries up to CARRY_MAX and
-    // any planned earn above LEVEL_END_MAX_AMOUNT go out as chunks of that size.
-    const planned = open ? open.amount : Math.min(earned, allowance ?? earned);
-    if (!(planned > 0)) return { accepted: 0 };
-    const committed = await this._commitEarn(key, planned);
-    if (!committed) return { accepted: 0, code: 'persist' };
-    if (committed.dropped) return { accepted: 0, code: 'dropped' };
-    if (committed.halted) return { accepted: keptUnderKey(committed), halted: true };
-    if (committed.acked) return { accepted: committed.amount };
-    if (this.reach !== 'ready' || !this.inSession) return { accepted: committed.amount, queued: true };
-    const sent = await this._sendEarn(key);
-    if (sent.halted) return { accepted: sent.accepted ?? 0, halted: true, code: sent.code };
-    if (sent.ok || sent.queued) return { accepted: sent.accepted ?? committed.amount, queued: !!sent.queued, code: sent.code };
-    return { accepted: sent.accepted ?? 0, code: sent.code };
+  async _bankAmount(id, earned) {
+    await this._syncRoom();
+    const stored = await this._commitEarn(id, earned);
+    this._unwritten.delete(id); // from here on its rows say what is open
+    if (stored) await this._sendRows([id], true);
   }
 
   _carryStamp() {
@@ -1382,149 +1210,71 @@ class HubBridge {
     return new Date(Date.now()).toISOString().slice(0, 10);
   }
 
-  // `earned` is the haul. The amount queued is decided inside the write from
-  // the fresh earn, so two tabs cannot each add the same tail.
-  async _parkOnce(id, earned) {
-    const whole = Math.floor(Number(earned)) || 0;
-    if (!id || !(whole > 0)) return;
-    await this._addCarry(0, id, whole);
+  // Tickets that were refused, or that never had room, wait until the end of the hub's day.
+  async _endDay() {
+    if (!Object.values(readStore().earns).some((row) => isOpen(row) && !onItsWay(row))) return;
+    await this._syncRoom();
+    if (!this.serverDay) return;
+    await writeMerged((s) => { endDay(s, this.serverDay); return s; });
   }
 
-  // `parkEarned`, when set, is that haul. The producer queues only
-  // owed - parked from its own copy of the earn, and records parked there.
-  async _addCarry(amount, settleAttemptId, parkEarned) {
-    const explicit = Math.floor(Number(amount)) || 0;
-    const parking = parkEarned != null && !!settleAttemptId;
-    if (!parking && !(explicit > 0) && !pendingTotal(readStore())) return false;
-    await this._refreshServerDay();
-    let discarded = 0;
-    let parked = false;
-    let queued = false;
-    const today = this.serverDay;
+  // Stores a clear whole in one step: what fits now as the row that is sent next, the rest as rows that wait. A row
+  // that exists may have been sent, so it stays as it is, and only what a second bank adds to it is new.
+  async _commitEarn(id, earned) {
+    const room = this._knownAllowance() ?? earned;
+    let over = 0;
     const wrote = await writeMerged((s) => {
-      if (!Array.isArray(s.carryQueue)) s.carryQueue = [];
-      pruneCarryDays(s, today);
-      let add = explicit;
-      if (parking) {
-        const row = s.earns[settleAttemptId];
-        if (!row || row.dropped) return s;
-        const owed = Math.max(0, Math.floor(Number(parkEarned)) - keptUnderKey(row));
-        const delta = owed - paidTickets(row.parked);
-        if (delta > 0) {
-          add = delta;
-          row.parked = owed;
-        } else {
-          add = 0;
-        }
+      endDay(s, this.serverDay);
+      const now = s.earns[id]?.amount ?? Math.min(earned, room);
+      if (!s.earns[id] && now > 0) {
+        s.earns[id] = { amount: now, acked: false, dropped: false, covers: [], chunkSize: Math.floor(LEVEL_END_MAX_AMOUNT) };
       }
-      const previous = s.carry;
-      const cur = previous && previous.amount > 0 && (today == null || previous.day === today) ? previous : null;
-      if (previous && !cur && previous.key) s.carryClearedKey = previous.key;
-      const earn = cur ? s.earns[cur.key] : null;
-      const inFlight = earn && !earn.acked && !earn.dropped && !earn.halted;
-      if (inFlight) {
-        if (!(add > 0)) return s;
-        enqueueCarry(s, settleAttemptId, add, today);
-        if (settleAttemptId && s.attempts[settleAttemptId]) s.attempts[settleAttemptId].settled = true;
-        queued = true;
-        return s;
+      if (earned > now) {
+        const to = Math.min(earned, now + Math.max(0, CARRY_MAX - waitingTickets(s)));
+        over = earned - to;
+        addRest(s, id, now, to, this._carryStamp());
+        if (s.attempts[id]) s.attempts[id].settled = true;
       }
-      if (add > 0) enqueueCarry(s, settleAttemptId, add, today);
-      const total = pendingTotal(s);
-      markQueueApplied(s);
-      if (settleAttemptId && s.attempts[settleAttemptId] && add > 0) s.attempts[settleAttemptId].settled = true;
-      const settled = earn && (earn.acked || earn.dropped);
-      const base = cur && !settled ? cur.amount : 0;
-      const accepted = Math.min(Math.max(0, CARRY_MAX - base), total);
-      discarded = total - accepted;
-      if (!(accepted > 0)) return s;
-      const key = cur && !settled ? cur.key : uuidv7();
-      // An acked carry is already paid. Replacing it has to clear that key,
-      // or the merge keeps the old amount and the queued tail is marked applied
-      // without ever landing on the carry.
-      if (cur && settled) s.carryClearedKey = cur.key;
-      s.carry = { key, amount: base + accepted, day: cur?.day || today || this._carryStamp() };
-      // Settle only in the same write as the carry, so a failed persist can be retried.
-      parked = true;
       return s;
     });
-    if (discarded > 0) console.warn('[hub] discarded tickets above carry cap', discarded);
-    if (!wrote) return false;
-    if (queued) return true;
-    if (!parked) return false;
-    const stored = readStore();
-    return !!(stored.carry && stored.carry.amount > 0);
+    if (over > 0) console.warn('[hub] discarded tickets above carry cap', over);
+    return wrote;
   }
 
-  // Move a queued tail onto the carry once that carry is no longer in flight.
-  _applyQueuedCarry() {
-    if (!pendingTotal(readStore())) return false;
-    return this._addCarry(0);
-  }
-
-  async _expireCarry() {
-    await this._refreshServerDay();
-    const today = this.serverDay;
-    if (!today) return;
+  // A cap has no room for the part that ends at `end`. It waits under its key, and so does the rest of the row: a
+  // clear's up to CARRY_MAX (rounded up to a whole part), the rest of one is within that already.
+  async _holdEarn(id, credited, end) {
+    let over = 0;
     await writeMerged((s) => {
-      pruneCarryDays(s, today);
-      if (s.carry && s.carry.day && s.carry.day !== today) {
-        s.carryClearedKey = s.carry.key;
-        s.carry = null;
+      const row = s.earns[id];
+      if (!isOpen(row)) return s;
+      row.credited = Math.max(paidTickets(row.credited), credited);
+      if (!s.attempts[id]) row.refused = row.amount;
+      else if (!waitsForRoom(row)) {
+        const size = row.chunkSize || LEVEL_END_MAX_AMOUNT;
+        row.refused = Math.min(row.amount, end + Math.ceil(Math.max(0, CARRY_MAX - waitingTickets(s)) / size) * size);
+        over = row.amount - row.refused;
+        if (over > 0) { row.halted = true; row.parked = over; }
       }
-      // Refused Tickets wait as long as a carry does, no longer.
-      for (const row of Object.values(s.earns)) {
-        if (waitsForRoom(row) && row.day && row.day !== today) { row.dropped = true; row.acked = true; }
-      }
+      row.day = this._carryStamp();
+      if (paidTickets(row.sends) % 2 === 1) row.sends += 1;
       return s;
     });
+    if (over > 0) console.warn('[hub] discarded tickets above carry cap', over);
   }
 
-  async _clearCarry(key) {
-    await writeMerged((s) => {
-      if (!s.carry || !key || s.carry.key === key) {
-        s.carry = null;
-        s.carryClearedKey = key || s.carryClearedKey;
-      }
-      return s;
-    });
-  }
-
-  // Re-key `fromKey` only. The unpaid amount is read inside the write, so a
-  // halted carry that grew under this key is not replaced with a stale remainder.
-  _replaceCarry(fromKey, day) {
+  // The hub refuses the row for good: `used` of its Tickets have no key any more. What a clear has not sent yet, or
+  // what lies behind parts that were paid, gets one more chance in smaller parts.
+  _endEarn(id, credited, used) {
     return writeMerged((s) => {
-      if (!fromKey || s.carry?.key !== fromKey) return s;
-      const row = s.earns[fromKey];
-      let paid = row?.dropped ? paidTickets(row.credited) : keptUnderKey(row);
-      // An open earn is still going to send its whole body. A halted or dropped
-      // earn will not, so only the part it keeps counts.
-      if (row && !row.dropped && !row.halted) paid = Math.max(paid, paidTickets(row.amount));
-      const next = Math.min(CARRY_MAX, s.carry.amount - paid);
-      if (!(next > 0)) return s;
-      s.carryClearedKey = fromKey;
-      s.carry = { key: uuidv7(), amount: next, day: s.carry.day || day };
+      const row = s.earns[id];
+      if (!isOpen(row)) return s;
+      const last = lastTicket(row);
+      Object.assign(row, { credited: used, dropped: true, acked: true });
+      // All of it, whatever else waits: the split must not depend on that.
+      if (s.attempts[id] || credited > 0) addRest(s, id, used, last, this._carryStamp());
       return s;
     });
-  }
-
-  async _commitEarn(id, amount) {
-    const wrote = await writeMerged((s) => {
-      const existing = s.earns[id];
-      if (existing && Number.isFinite(existing.amount)) return s;
-      s.earns[id] = {
-        amount,
-        acked: false,
-        dropped: false,
-        covers: existing?.covers || [],
-        chunkSize: Math.floor(LEVEL_END_MAX_AMOUNT),
-      };
-      return s;
-    });
-    if (!wrote) return null;
-    const rec = readStore().earns[id];
-    if (!rec || !Number.isFinite(rec.amount)) return null;
-    return rec;
   }
 
   async _commitRelic(attemptId, boss) {
@@ -1544,32 +1294,21 @@ class HubBridge {
     return writeMerged((s) => {
       const cur = s.earns[id];
       if (!cur || cur.dropped) return s;
-      if (patch.credited != null) {
-        const next = paidTickets(patch.credited);
-        if (next > 0) cur.credited = Math.max(paidTickets(cur.credited), Math.min(cur.amount, next));
-      }
-      if (patch.parked != null) {
-        const next = paidTickets(patch.parked);
-        if (next > 0) cur.parked = Math.max(paidTickets(cur.parked), next);
-      }
-      if (patch.refused != null) {
-        cur.refused = Math.min(cur.amount, Math.max(paidTickets(cur.refused), paidTickets(patch.refused)));
-        if (!cur.day) cur.day = this._carryStamp();
-      }
-      if (patch.halted) cur.halted = true;
+      if (patch.credited > paidTickets(cur.credited)) cur.credited = Math.min(cur.amount, patch.credited);
       if (patch.acked && !cur.halted) cur.acked = true;
       return s;
     });
   }
 
-  // Carry was fully acked after a queued send. Drop it so the next bankCarry
-  // does not treat the paid amount as still waiting.
-  async _clearAckedCarry() {
-    if (!this.serverDay) return;
-    const carry = readStore().carry;
-    if (!carry?.key) return;
-    const earn = readStore().earns[carry.key];
-    if (earn?.acked && !earn.dropped && !earn.halted) await this._clearCarry(carry.key);
+  // A send had no answer: the SDK keeps it, and `ids` do not end with the day any more.
+  _markSent(ids) {
+    return writeMerged((s) => {
+      for (const id of ids) {
+        const row = s.earns[id];
+        if (isOpen(row) && paidTickets(row.sends) % 2 === 0) row.sends = paidTickets(row.sends) + 1;
+      }
+      return s;
+    });
   }
 
   async _noteCap(err, info) {
@@ -1587,90 +1326,88 @@ class HubBridge {
     }
   }
 
-  async _sendEarn(id) {
-    const rec = readStore().earns[id];
-    if (!rec || !(rec.amount > 0)) return { ok: false, accepted: 0 };
-    if (rec.acked && !rec.dropped) return { ok: true, accepted: rec.amount };
-    const waits = waitsForRoom(rec);
-    if (rec.halted && !waits) return { ok: false, accepted: keptUnderKey(rec), halted: true };
-    if (rec.dropped || this.reach !== 'ready' || !this.inSession) return { queued: !rec.dropped, accepted: rec.dropped ? 0 : rec.amount };
-    let credited = Math.min(rec.amount, paidTickets(rec.credited));
-    const allowance = this._knownAllowance();
-    if (waits && allowance != null && allowance < rec.refused - credited) {
-      return { ok: false, accepted: keptUnderKey(rec), halted: !!rec.halted, code: 'session_ticket_cap' };
-    }
-    const chunks = earnChunks(rec.amount, rec.chunkSize);
-    // Each chunk's earnTickets result updates the wallet and caps; tickets.balance is read once,
-    // after the last chunk this call sent (it was one RPC per chunk: 20 for a 200-Ticket clear).
-    let lastPaid = null, res = null;
-    // A carry banked at level start (startCarry) settles while the level is played: its balance
-    // does not hold this level's unbanked pickups, so it must not replace the wallet mid-level.
-    // The level's own bank (or the next init) applies the balance.
-    const applyBalance = this._flushing || !isCarryEarn(id);
-    try {
-      res = await this._sendEarnChunks(id, rec, chunks, credited, (result) => { lastPaid = result; }, applyBalance);
-      return res;
-    } finally {
-      // After a cap refusal _noteCap holds the newer caps: the last paid result would undo them.
-      const capped = isCap(res?.code);
-      if (lastPaid && !capped) await this._syncTicketAccount(lastPaid, { applyBalance });
-    }
+  // Everything that waits for room, the oldest first. When the hub does not answer, the others wait too, and what
+  // had room is on its way with the one that was sent.
+  async _sendWaiting(applyBalance) {
+    const { attempts, earns } = readStore();
+    let room = this._knownAllowance() ?? Infinity;
+    const ids = Object.keys(earns).filter((id) => isOpen(earns[id]) && (!attempts[id] || waitsForRoom(earns[id])));
+    const fits = ids.filter((id) => { const some = room > 0; room -= ticketsLeft(earns[id]); return some; });
+    if (!await this._sendRows(ids, applyBalance, true)) await this._markSent(fits);
   }
 
-  async _sendEarnChunks(id, rec, chunks, credited, paid, applyBalance = true) {
-    // The Tickets behind a halted row's refused chunk have moved to the carry.
-    const last = rec.halted ? paidTickets(rec.refused) : rec.amount;
+  // Sends these rows in turn and reads the balance once at the end. False when it stopped because no answer came.
+  async _sendRows(ids, applyBalance, stop = false) {
+    let paid = null, away = false;
+    for (const id of ids) {
+      const sent = await this._sendEarn(id, applyBalance);
+      // After a refusal _noteCap holds the newer caps: the last paid result would undo them.
+      paid = sent.refused ? null : sent.paid ?? paid;
+      away = stop && !!sent.away;
+      if (away) break;
+    }
+    if (paid) await this._syncTicketAccount(paid, { applyBalance });
+    return !away;
+  }
+
+  // Sends what is open of one row, part by part. Each earnTickets result updates the wallet and the caps.
+  async _sendEarn(id, applyBalance) {
+    const rec = readStore().earns[id];
+    if (!isOpen(rec) || this.reach !== 'ready' || !this.inSession) return {};
+    const chunks = earnChunks(rec.amount, rec.chunkSize);
+    let credited = paidTickets(rec.credited), paid = null;
     for (const chunk of chunks) {
       const end = chunk.offset + chunk.amount;
       if (credited >= end) continue;
-      if (chunk.offset >= last) break;
+      if (chunk.offset >= lastTicket(rec)) break;
+      // What waits goes out when it fits. The hub is asked about anything that may be on its way, whatever the caps
+      // say: it looks the key up first, and only its answer may have got lost.
+      if (!onItsWay(rec) && (this._knownAllowance() ?? chunk.amount) < chunk.amount) return { paid };
       const key = chunkKey(id, chunk.index, chunks.length);
       try {
+        this._atSdk.add(id);
         const result = await this.sdk.earnTickets(chunk.amount, EARN_REASON, key);
+        this._atSdk.delete(id);
         // SDK 0.12.0 answers { ok: false, reason: 'no_session' } when it has no live session and
         // sends nothing; the row stays queued. A server answer has no `ok`.
-        if (!result || result.ok === false || typeof result.balance !== 'number' || !hasSession()) {
-          return { queued: true, accepted: rec.amount };
-        }
+        if (!result || result.ok === false || typeof result.balance !== 'number' || !hasSession()) return { paid };
         // Boundary, not +=, so an idempotent replay of this same chunk cannot
         // count the tickets twice. A retry that lost `credited` resends `key`.
         credited = end;
         await this._markEarn(id, { credited });
-        paid(result);
+        paid = result;
         const account = await this._syncTicketAccount(result, { query: false, applyBalance });
         // Caps the earn result carries are already net of this chunk.
         const capsInPayload = account.sessionCapLeft != null || account.dailyCapLeft != null;
         if (!account.capsFromHook && !capsInPayload) this._spendAllowance(chunk.amount);
       } catch (err) {
         const info = errorInfo(err);
+        if (isTerminal(info.code) || err?.details?.queued === false) this._atSdk.delete(id);
         if (isCap(info.code)) {
           await this._noteCap(err, info);
-          // Stop here, with this chunk under its key. A carry stays whole and goes on from this chunk;
-          // a level clear hands what it has not sent yet to the carry, which has a limit and a day.
-          const halted = !isCarryEarn(id);
-          await this._markEarn(id, { credited, refused: end, halted });
-          return { ok: false, accepted: end, halted, code: info.code };
+          await this._holdEarn(id, credited, end);
+          return { refused: true };
+        }
+        if (info.code === 'idempotency_mismatch') {
+          // The key was paid with another amount. These Tickets never get another one.
+          credited = end;
+          await this._markEarn(id, { credited });
+          continue;
         }
         if (isTerminal(info.code)) {
-          // This key is used up. `idempotency_mismatch` says it was paid, with another amount, and the
-          // other codes refuse the same Tickets under any key. Only an amount that is too large may try
-          // again in smaller parts.
-          const used = info.code === 'amount_over_rule' ? credited : end;
-          if (credited > 0) {
-            // Later chunks are not sent. The caller carries them.
-            await this._markEarn(id, { credited: used, halted: true });
-            return { ok: false, accepted: used, halted: true, code: info.code };
-          }
-          await this._failWrite(err, id, used);
-          return { ok: false, accepted: used, code: info.code };
+          // The same Tickets are refused under any key. Only an amount that is too large may try again in
+          // smaller parts.
+          console.warn('[hub] acking and dropping write', info.code, key, info.message);
+          await this._endEarn(id, credited, info.code === 'amount_over_rule' ? credited : end);
+          return { paid };
         }
         console.warn('[hub] write not acked', info.code, key, info.message);
-        return { queued: true, accepted: rec.amount, code: info.code };
+        await this._markSent([id]);
+        return { paid, away: true };
       }
     }
-    if (rec.halted) return { ok: false, accepted: last, halted: true };
-    await this._markEarn(id, { credited: rec.amount, acked: true });
-    return { ok: true, accepted: rec.amount };
+    await this._markEarn(id, { credited: lastTicket(rec), acked: true });
+    return { paid };
   }
 
   async _sendRelic(attemptId) {
@@ -1763,25 +1500,19 @@ class HubBridge {
     if (norm.verseCapLeft != null) this.verseCapLeft = norm.verseCapLeft;
   }
 
-  // `used`: how many of an earn's Tickets this key has used up. They never get another key.
-  async _failWrite(err, key, used = 0) {
+  async _failWrite(err, key) {
     const info = errorInfo(err);
     if (!isTerminal(info.code)) {
       console.warn('[hub] write not acked', info.code, key, info.message);
       return false;
     }
     console.warn('[hub] acking and dropping write', info.code, key, info.message);
-    await this._dropKey(key, used);
+    await this._dropKey(key);
     return true;
   }
 
-  _dropKey(key, used = 0) {
+  _dropKey(key) {
     return writeMerged((s) => {
-      const row = s.earns[key];
-      if (row) {
-        s.earns[key] = { ...row, dropped: true, acked: true };
-        if (used > 0) s.earns[key].credited = Math.max(paidTickets(row.credited), used);
-      }
       for (const rec of Object.values(s.relics)) {
         if (rec && rec.key === key) { rec.dropped = true; rec.acked = true; }
       }

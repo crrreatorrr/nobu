@@ -3,9 +3,8 @@
 // session would credit the wrong account.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { hub } from '../src/hub/hubBridge.js';
-import { CARRY_MAX } from '../src/config/tickets.js';
-import { HUB_STORAGE_KEY, readHubStore, resetHub, resetWorld, SESSION_KEY, writeHubStore } from './helpers.js';
-import { hubError, sdk } from './sdkState.js';
+import { HUB_STORAGE_KEY, readHubStore, resetHub, resetWorld, SESSION_KEY, waitingRest, writeHubStore } from './helpers.js';
+import { creditedEarnTotal, hubError, sdk } from './sdkState.js';
 
 function signIn(playerId) {
   sessionStorage.setItem(SESSION_KEY, JSON.stringify({ game: 'nobu', token: `t-${playerId}`, playerId, sid: `s-${playerId}`, ranked: true }));
@@ -51,24 +50,25 @@ describe('hub key store is per account', () => {
     expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 15, acked: true });
   });
 
-  it("does not bank player A's carry in player B's session", async () => {
+  it("does not bank what waits for player A in player B's session", async () => {
+    sdk.ticketBalance = { balance: 0, sessionCapLeft: 20, dailyCapLeft: 1000 };
     await openAs('player-A');
-    // A's session cap is spent: the clear goes to the carry.
-    sdk.earnError = hubError('session_ticket_cap', 'cap');
+    // A's session has room for 20 of the 50: the rest waits.
     const attempt = await hub.beginAttempt(1);
-    // 20 of the 50 were sent and refused: those keep their own key. The rest is the carry.
     await hub.bank(attempt.id, 50, attempt.ok);
-    sdk.earnError = null;
     const sentUnderA = callsFor(attempt.id).length;
-    const carry = readHubStore().carry;
-    expect(carry).toMatchObject({ amount: 30 });
-    expect(carry.amount).toBeLessThanOrEqual(CARRY_MAX);
+    const { rows, tickets } = waitingRest(attempt.id);
+    expect(tickets).toBe(30);
+    sdk.ticketBalance = { balance: 0, sessionCapLeft: 200, dailyCapLeft: 1000 };
 
     await openAs('player-B');
     await hub.startCarry();
-    expect(callsFor(carry.key)).toEqual([]);
     expect(callsFor(attempt.id)).toHaveLength(sentUnderA);
-    expect(readHubStore().carry).toMatchObject({ key: carry.key, amount: 30 });
+    expect(waitingRest(attempt.id).rows).toEqual(rows);
+
+    await openAs('player-A');
+    expect(waitingRest().tickets).toBe(0);
+    expect(creditedEarnTotal()).toBe(50);
   });
 
   it('an unowned store from before this change is claimed by the first account that opens it', async () => {

@@ -1,6 +1,7 @@
 // What the hub account has to ask or to tell the player: whether this browser's progress may go to the
 // account, that the hub session has ended, and that every dog brought home gave a pet for the plaza.
-// Such a page opens by itself, but only over the title menu or the Island map, never during play.
+// Such a page opens by itself, but only over the title menu or the Island map, never during play. The question
+// before leaving for the hub opens over any menu with that exit, and only when the player has chosen it.
 // What needs an answer from the hub is asked for in the background; play never waits for it.
 // Game.prototype gets ACCOUNT_METHODS (see the end of game.js), so `this` is the Game. The pages are drawn
 // and steered like the other trail pages (trailMenus.js). Texts the games share come from the SDK.
@@ -28,6 +29,9 @@ export const ACCOUNT_TEXT = Object.freeze({
   leaveText: 'This browser cannot save. Signing in leaves this page, and your unsaved progress is lost.',
   leaveTickets: 'This browser cannot save. Signing in leaves this page, and Tickets the hub has not paid yet are lost.',
   leave: 'Sign in anyway',
+  hubText: 'This browser cannot save. Going to the hub leaves this page, and your unsaved progress is lost.',
+  hubTickets: 'This browser cannot save. Going to the hub leaves this page, and Tickets the hub has not paid yet are lost.',
+  leaveHub: 'Leave anyway',
 });
 const T = ACCOUNT_TEXT;
 
@@ -44,6 +48,8 @@ export function signInRow() {
 }
 
 const row = (id, label, run) => ({ id, label, run });
+/** Leaves for the hub's page. */
+export const toHub = () => hub.exit('exit_to_hub');
 const goOn = (g, label = T.goOn) => row('back', label, () => g.closeAccountPage());
 const note = (g, title, text) => ({ title, text, rows: [goOn(g)] });
 
@@ -63,7 +69,9 @@ function open(g, model) {
 const endedPage = (g, over) => ({ title: T.endedTitle, text: over.text,
   rows: [...(signInLabel() ? [row('signin', T.signIn, () => g.leaveToSignIn(over.text === SAVE_TEXT.endedUnsaved))] : []), goOn(g)] });
 
-const leavePage = (g, text) => ({ title: T.leaveTitle, text, rows: [row('leave', T.leave, () => g.leaveToSignIn(true)), goOn(g)] });
+const leavePage = (g, text, label, run) => ({ title: T.leaveTitle, text, rows: [row('leave', label, run), goOn(g)] });
+/** `progress` or `tickets`: what only this page has. Null when nothing is lost by leaving it. */
+const lostText = (progress, tickets) => (save.onlyHere() ? progress : hub.ticketsOnlyHere() ? tickets : null);
 
 const importPage = (g, offer) => ({ title: T.importTitle, text: IMPORT_TEXT.question(offer), rows: [
   row('add', IMPORT_TEXT.accept, () => { void addProgress(g, offer); }),
@@ -126,9 +134,12 @@ export const ACCOUNT_METHODS = {
     return !!page;
   },
 
+  /** Back to the menu the page was opened over. */
   closeAccountPage() {
     this.dismissTrail();
     this._redrawProgress();
+    if (this.state === 'pause') this._drawPause();
+    else if (this.state === 'gameover') this._drawGameOver();
   },
 
   /** A run without God Mode has just brought the last dog home (clearSettlement.js). */
@@ -148,12 +159,19 @@ export const ACCOUNT_METHODS = {
   leaveToSignIn(told = false) {
     return this.exitToHub(() => {
       // Asked only now: the hub has just had its chance to take the save.
-      const lost = told ? null : save.onlyHere() ? T.leaveText : hub.ticketsOnlyHere() ? T.leaveTickets : null;
-      if (lost) { open(this, leavePage(this, lost)); return false; }
+      const lost = told ? null : lostText(T.leaveText, T.leaveTickets);
+      if (lost) { open(this, leavePage(this, lost, T.leave, () => this.leaveToSignIn(true))); return false; }
       if (!hub.signIn()) return false;
       // "Back" to this page as the browser kept it: the player may be signed in by now, so it loads again.
       window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.reload(); }, { once: true });
       return true;
     });
+  },
+
+  /** RETURN TO HUB and EXIT TO HUB (exitToHub in game.js), by the same rules. False when there is nothing to ask. */
+  askBeforeHub() {
+    const lost = lostText(T.hubText, T.hubTickets);
+    if (lost) open(this, leavePage(this, lost, T.leaveHub, () => this.exitToHub(toHub)));
+    return !!lost;
   },
 };
