@@ -22,22 +22,22 @@ describe('wallet and hub balance', () => {
     expect(seen).toHaveBeenCalled();
   });
 
-  it('a carry banked at level start leaves the in-level wallet alone', async () => {
+  it('what waited and is banked at level start leaves the in-level wallet alone', async () => {
     sdk.earnError = hubError('session_ticket_cap', 'cap');
     const first = await hub.beginAttempt(1);
-    await hub.bank(first.id, 35, first.ok); // 20 wait under their own key, 15 are the carry
+    await hub.bank(first.id, 35, first.ok);
     sdk.earnError = null;
-    expect(readHubStore().carry).toMatchObject({ amount: 15 });
+    expect(readHubStore().earns[first.id]).toMatchObject({ amount: 35, refused: 35 });
 
     // A new hub session window: the cap has room again.
     sdk.ticketBalance = { sessionCapLeft: 200, dailyCapLeft: 1000 };
     hub.sessionCapLeft = null;
     hub.rejectionRemaining = null;
-    // Next level: the wallet already counts the carried 15 plus 7 picked up in this level.
-    save.data.tickets = 22;
+    // Next level: the wallet already counts those 35 plus 7 picked up in this level.
+    save.data.tickets = 42;
     await hub.startCarry();
     expect(sdk.calls.earn.some((call) => call.amount === 15)).toBe(true);
-    expect(save.data.tickets).toBe(22);
-    expect(hub.serverBalance).toBe(15);
+    expect(save.data.tickets).toBe(42);
+    expect(hub.serverBalance).toBe(35);
   });
 });

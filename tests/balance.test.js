@@ -15,14 +15,23 @@ import { CoconutRoller } from '../src/entities/props.js';
 import { Game } from '../src/game/game.js';
 import { Session } from '../src/game/session.js';
 import { hub, TICKETS_PER_VERSE } from '../src/hub/hubBridge.js';
-import { creditedForBase, grantSession, levelEndCalls, readHubStore, readyHub, resetHub, resetWorld } from './helpers.js';
+import {
+  creditedForBase,
+  grantSession,
+  levelEndCalls,
+  readHubStore,
+  readyHub,
+  resetHub,
+  resetWorld,
+  waitingRest,
+  writeHubStore,
+} from './helpers.js';
 import { creditedEarnTotal, hubError, sdk } from './sdkState.js';
 
 const DAY = '2026-06-15T12:00:00.000Z';
 const DAY_STAMP = '2026-06-15';
 const NEXT_DAY = '2026-06-16T00:00:00.000Z';
 const DENOM = Math.round(1 / NOBU_TICKET_SCALE);
-const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 beforeEach(async () => {
   resetWorld();
@@ -116,7 +125,7 @@ describe('ticket scale', () => {
       await hub.bank(attempt.id, session.levelTickets, true);
     }
     expect(creditedEarnTotal()).toBe(perfect.reduce((sum, whole) => sum + wholeTicketsFromRaw(rawTicketsForWhole(whole)), 0));
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
 
     const glowwormRaw = 125;
     const glowworm = playSession();
@@ -130,7 +139,7 @@ describe('ticket scale', () => {
     const attempt = await hub.beginAttempt('cave');
     await hub.bank(attempt.id, glowworm.levelTickets, true);
     expect(creditedForBase(attempt.id)).toBe(whole);
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
 
     const again = playSession();
     again.addTickets(glowwormRaw);
@@ -154,7 +163,7 @@ describe('coconuts', () => {
     const attempt = await hub.beginAttempt(1);
     await hub.bank(attempt.id, session.levelTickets, true);
     expect(creditedEarnTotal()).toBe(COCONUT_CAP_PER_CLEAR);
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
     expect(sdk.calls.earn.every((call) => call.amount <= COCONUT_CAP_PER_CLEAR)).toBe(true);
   });
 
@@ -195,13 +204,13 @@ describe('coconuts', () => {
 describe('local-only tickets', () => {
   async function expectStillLocal(amount) {
     expect(sdk.calls.earn).toHaveLength(0);
-    expect(readHubStore()?.carry ?? null).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
     expect(save.data.tickets).toBe(amount);
 
     resetHub(hub);
     await hub.init();
     expect(sdk.calls.earn).toHaveLength(0);
-    expect(readHubStore()?.carry ?? null).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
 
     const next = await hub.beginAttempt(2);
     await hub.bankCarry();
@@ -395,12 +404,12 @@ describe('local-only tickets', () => {
     resetHub(hub);
     await hub.init();
     expect(sdk.earnLedger.has(abandoned.id)).toBe(false);
-    expect(readHubStore()?.carry ?? null).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
   });
 });
 
 describe('carry', () => {
-  it('banks min(earned, allowance) in level-end chunks and carries the rest under its own key', async () => {
+  it('banks min(earned, allowance) in level-end chunks and keeps the rest under keys of its own', async () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 80, dailyCapLeft: 50 };
     resetHub(hub);
     await hub.init();
@@ -413,12 +422,15 @@ describe('carry', () => {
     expect(sdk.calls.earn).toEqual(levelEndCalls(attempt.id, sent));
     expect(sdk.calls.earn.every((call) => call.amount <= LEVEL_END_MAX_AMOUNT)).toBe(true);
     expect(sdk.calls.earn.reduce((sum, call) => sum + call.amount, 0)).toBe(sent);
-    const carry = readHubStore().carry;
-    expect(carry.key).toMatch(UUID_V7);
-    expect(carry.key).not.toBe(attempt.id);
-    expect(carry.day).toBe(DAY_STAMP);
-    expect(carry.amount).toBe(Math.min(CARRY_MAX, earned - sent));
-    expect(carry.amount).toBeLessThanOrEqual(CARRY_MAX);
+    const { rows, tickets } = waitingRest(attempt.id);
+    expect(tickets).toBe(Math.min(CARRY_MAX, earned - sent));
+    // Each row says which Ticket of the clear it starts with, and ends with the hub's day.
+    let first = sent;
+    for (const [id, row] of rows) {
+      expect(id).toBe(`${attempt.id}+${first}`);
+      expect(row.day).toBe(DAY_STAMP);
+      first += row.amount;
+    }
   });
 
   it('uses the one cap that is present, treats 0 as a hard stop, and uses capLeft only as a fallback', async () => {
@@ -446,7 +458,7 @@ describe('carry', () => {
     attempt = await hub.beginAttempt(1);
     await hub.bank(attempt.id, 50, true);
     expect(sdk.calls.earn).toHaveLength(0);
-    expect(readHubStore().carry.amount).toBe(Math.min(CARRY_MAX, 50));
+    expect(waitingRest(attempt.id).tickets).toBe(50);
 
     await isolate({ balance: 0, capLeft: 25 });
     expect(hub.sessionCapLeft).toBeNull();
@@ -489,110 +501,79 @@ describe('carry', () => {
     expect(sdk.calls.earn).toEqual(calls);
     expect(calls.every((call) => call.amount <= LEVEL_END_MAX_AMOUNT)).toBe(true);
     expect(creditedEarnTotal()).toBe(earned);
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
     expect(new Set(sdk.calls.earn.map((call) => call.key)).size).toBe(calls.length);
   });
 
-  it('the carry banks at the next level start, before that level earns', async () => {
+  it('the rest banks at the next level start, before that level earns', async () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: LEVEL_END_MAX_AMOUNT, dailyCapLeft: 1000 };
     const first = await hub.beginAttempt(1);
     await hub.bank(first.id, LEVEL_END_MAX_AMOUNT + 40, true);
-    const carryKey = readHubStore().carry.key;
-    expect(carryKey).not.toBe(first.id);
-    expect(readHubStore().carry.amount).toBe(40);
+    expect(waitingRest(first.id).tickets).toBe(40);
 
     sdk.ticketBalance = { balance: LEVEL_END_MAX_AMOUNT, sessionCapLeft: 1000, dailyCapLeft: 1000 };
     const next = await hub.beginAttempt(2);
     await hub.bankCarry();
-    const carryChunks = levelEndCalls(carryKey, 40);
-    expect(carryChunks.map((call) => call.key).every((key) => sdk.earnLedger.has(key))).toBe(true);
-    expect(creditedForBase(carryKey)).toBe(40);
+    expect(waitingRest().tickets).toBe(0);
+    expect(creditedEarnTotal()).toBe(LEVEL_END_MAX_AMOUNT + 40);
     expect(sdk.earnLedger.has(next.id)).toBe(false);
 
     await hub.bank(next.id, 5, true);
-    const keys = sdk.calls.earn.map((call) => call.key);
-    expect(keys.indexOf(carryChunks[0].key)).toBeLessThan(keys.indexOf(next.id));
-    expect(keys.indexOf(carryChunks[1].key)).toBeLessThan(keys.indexOf(next.id));
+    expect(sdk.calls.earn.at(-1).key).toBe(next.id);
+    expect(creditedEarnTotal()).toBe(LEVEL_END_MAX_AMOUNT + 45);
   });
 
-  it('a partial carry keeps the remainder on a new key and the two keys do not credit the same tickets', async () => {
+  it('a rest that has room for a part keeps its keys, and no Ticket is credited under two', async () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: LEVEL_END_MAX_AMOUNT, dailyCapLeft: 1000 };
     const first = await hub.beginAttempt(1);
     await hub.bank(first.id, LEVEL_END_MAX_AMOUNT + 90, true);
-    const original = readHubStore().carry.amount;
-    expect(original).toBe(Math.min(CARRY_MAX, 90));
-    const oldKey = readHubStore().carry.key;
-    sdk.ticketBalance = { balance: 0, sessionCapLeft: 40, dailyCapLeft: 200 };
-
+    const { rows, tickets } = waitingRest(first.id);
+    expect(tickets).toBe(90);
+    // Room for two whole chunks and 7 more: the small rows fill what the third chunk leaves free.
+    sdk.ticketBalance = { balance: 0, sessionCapLeft: 47, dailyCapLeft: 200 };
     await hub.bankCarry();
-    const remainder = readHubStore().carry;
-    expect(remainder.key).not.toBe(oldKey);
-    expect(remainder.key).toMatch(UUID_V7);
-    expect(remainder.amount).toBe(original - 40);
-    expect(creditedForBase(oldKey)).toBe(40);
-    expect(sdk.calls.earn.filter((call) => call.key === oldKey || call.key.startsWith(`${oldKey}:`))).toEqual(levelEndCalls(oldKey, 40));
-    expect(sdk.earnLedger.has(remainder.key)).toBe(false);
+    expect(waitingRest(first.id).tickets).toBe(90 - 47);
+    const [whole] = rows[0];
+    expect(sdk.earnLedger.has(`${whole}:1`)).toBe(true);
+    expect(sdk.earnLedger.has(`${whole}:2`)).toBe(false);
 
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 500, dailyCapLeft: 500 };
     await hub.bankCarry();
-    expect(creditedForBase(remainder.key)).toBe(original - 40);
-    expect(creditedForBase(oldKey)).toBe(40);
-    expect(creditedForBase(oldKey) + creditedForBase(remainder.key)).toBe(original);
+    expect(waitingRest().tickets).toBe(0);
+    expect(creditedEarnTotal()).toBe(LEVEL_END_MAX_AMOUNT + 90);
+    expect([...sdk.earnLedger.keys()].sort()).toEqual([first.id, ...rows.flatMap(([id, row]) => levelEndCalls(id, row.amount).map((call) => call.key))].sort());
   });
 
-  it('a reload between the partial ack and the re-key does not credit the acked portion again', async () => {
-    sdk.ticketBalance = { balance: 0, sessionCapLeft: LEVEL_END_MAX_AMOUNT, dailyCapLeft: 1000 };
-    const first = await hub.beginAttempt(1);
-    await hub.bank(first.id, LEVEL_END_MAX_AMOUNT + 90, true);
-    const original = readHubStore().carry.amount;
-    const oldKey = readHubStore().carry.key;
-    sdk.ticketBalance = { balance: 0, sessionCapLeft: 40, dailyCapLeft: 200 };
-    hub._replaceCarry = () => { throw new Error('reload'); };
-    await expect(hub.bankCarry()).rejects.toThrow('reload');
-    expect(readHubStore().carry).toMatchObject({ key: oldKey, amount: original });
-    expect(readHubStore().earns[oldKey]).toMatchObject({ amount: 40, acked: true });
-
+  // What the version before this one left behind when the page went away between two of its steps.
+  it('a stored carry that was paid in part is read as what is left of it', async () => {
+    const day = DAY_STAMP;
+    writeHubStore({ v: 1, attempts: {}, earns: { old: { amount: 40, acked: true, dropped: false, covers: [], credited: 40, chunkSize: 20 } }, carry: { key: 'old', amount: 90, day } });
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 500, dailyCapLeft: 500 };
-    delete hub._replaceCarry;
     resetHub(hub);
     await hub.init();
-    expect(creditedForBase(oldKey)).toBe(40);
-    const paid = levelEndCalls(oldKey, 40);
-    expect(sdk.calls.earn.filter((call) => call.key === oldKey || call.key.startsWith(`${oldKey}:`))).toEqual(paid);
-    const remainder = readHubStore().carry;
-    expect(remainder.key).not.toBe(oldKey);
-    expect(remainder.amount).toBe(original - 40);
-
+    expect(creditedEarnTotal()).toBe(50);
+    expect([...sdk.earnLedger.keys()].every((key) => key.startsWith('old+'))).toBe(true);
     await hub.bankCarry();
-    const carryCredits = [...sdk.earnLedger.entries()]
-      .filter(([key]) => key !== first.id)
-      .reduce((sum, [, rec]) => sum + rec.amount, 0);
-    expect(carryCredits).toBe(original);
+    expect(creditedEarnTotal()).toBe(50);
   });
 
-  it('a lost carry response still credits once, and the remainder is a new key', async () => {
+  it('a rest whose answer was lost still credits once', async () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: LEVEL_END_MAX_AMOUNT, dailyCapLeft: 1000 };
     const first = await hub.beginAttempt(1);
     await hub.bank(first.id, LEVEL_END_MAX_AMOUNT + 90, true);
-    const original = readHubStore().carry.amount;
-    const oldKey = readHubStore().carry.key;
+    const [[whole]] = waitingRest(first.id).rows;
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 40, dailyCapLeft: 200 };
     sdk.loseEarnOnce = true;
-
     await hub.bankCarry();
-    expect(readHubStore().earns[oldKey].acked).toBe(false);
-    expect(readHubStore().carry.key).not.toBe(oldKey);
-    expect(readHubStore().carry.amount).toBe(original - 40);
+    expect(readHubStore().earns[whole]).toMatchObject({ amount: 60, acked: false });
+    expect(waitingRest(first.id).tickets).toBe(90);
 
     sdk.ticketBalance = { balance: 0, sessionCapLeft: 500, dailyCapLeft: 500 };
     resetHub(hub);
     await hub.init();
     await hub.bankCarry();
-    const carryCredits = [...sdk.earnLedger.entries()]
-      .filter(([key]) => key !== first.id)
-      .reduce((sum, [, rec]) => sum + rec.amount, 0);
-    expect(carryCredits).toBe(original);
-    expect(creditedForBase(oldKey)).toBe(40);
+    expect(creditedEarnTotal()).toBe(LEVEL_END_MAX_AMOUNT + 90);
+    expect(creditedForBase(whole)).toBe(60);
   });
 
   it('two tabs cannot both credit the same carry', async () => {
@@ -605,7 +586,7 @@ describe('carry', () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: LEVEL_END_MAX_AMOUNT, dailyCapLeft: 1000 };
     const attempt = await tabA.hub.beginAttempt(1);
     await tabA.hub.bank(attempt.id, LEVEL_END_MAX_AMOUNT + 80, true);
-    const original = readHubStore().carry.amount;
+    const original = waitingRest(attempt.id).tickets;
     expect(original).toBe(80);
     const before = creditedEarnTotal();
     sdk.ticketBalance = { balance: LEVEL_END_MAX_AMOUNT, sessionCapLeft: 1000, dailyCapLeft: 1000 };
@@ -631,11 +612,11 @@ describe('carry', () => {
     sdk.ticketBalance = { balance: 0, sessionCapLeft: LEVEL_END_MAX_AMOUNT, dailyCapLeft: 1000 };
     const attempt = await hub.beginAttempt(1);
     await hub.bank(attempt.id, LEVEL_END_MAX_AMOUNT + 40, true);
-    const carry = readHubStore().carry;
-    expect(carry.amount).toBe(40);
-    expect(carry.day).toBe(DAY_STAMP);
+    const { rows, tickets } = waitingRest(attempt.id);
+    expect(tickets).toBe(40);
+    expect(rows.every(([, row]) => row.day === DAY_STAMP)).toBe(true);
     sdk.ticketBalance = { balance: LEVEL_END_MAX_AMOUNT, sessionCapLeft: 1000, dailyCapLeft: 1000 };
-    return { attempt, carry };
+    return { attempt, tickets, calls: rows.flatMap(([id, row]) => levelEndCalls(id, row.amount)).map((call) => [call.key, call.amount]) };
   }
 
   function carryCredits(attemptId) {
@@ -646,35 +627,33 @@ describe('carry', () => {
 
   it('drops a carry when the server day rolls even if the client clock is wound back to 06-15', async () => {
     await armServerClock(Date.parse(DAY));
-    const { attempt, carry } = await parkForty();
+    const { attempt } = await parkForty();
 
     sdk.serverNow = Date.parse(NEXT_DAY);
     Date.now.mockReturnValue(Date.parse(DAY));
     const before = creditedEarnTotal();
     await hub.bankCarry();
 
-    expect(sdk.earnLedger.has(carry.key)).toBe(false);
-    expect(sdk.earnLedger.has(`${carry.key}:0`)).toBe(false);
     expect(carryCredits(attempt.id)).toEqual([]);
     expect(creditedEarnTotal()).toBe(before);
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
   });
 
   it('credits a carry once when the client clock jumps to 06-16 and the server stays on 06-15', async () => {
     await armServerClock(Date.parse(DAY));
-    const { attempt, carry } = await parkForty();
+    const { attempt, tickets, calls } = await parkForty();
 
     Date.now.mockReturnValue(Date.parse(NEXT_DAY));
     const before = creditedEarnTotal();
     await hub.bankCarry();
 
-    expect(carryCredits(attempt.id)).toEqual(levelEndCalls(carry.key, carry.amount).map((call) => [call.key, call.amount]));
-    expect(creditedEarnTotal() - before).toBe(carry.amount);
-    expect(readHubStore().earns[carry.key]).toMatchObject({ amount: carry.amount, acked: true, dropped: false });
+    expect(carryCredits(attempt.id)).toEqual(calls);
+    expect(creditedEarnTotal() - before).toBe(tickets);
+    expect(waitingRest().tickets).toBe(0);
 
     await hub.bankCarry();
-    expect(carryCredits(attempt.id)).toEqual(levelEndCalls(carry.key, carry.amount).map((call) => [call.key, call.amount]));
-    expect(creditedEarnTotal() - before).toBe(carry.amount);
+    expect(carryCredits(attempt.id)).toEqual(calls);
+    expect(creditedEarnTotal() - before).toBe(tickets);
   });
 
   it('ignores a wound-back or wound-forward client clock when serverTime is missing or 0', async () => {
@@ -683,16 +662,16 @@ describe('carry', () => {
       Date.now.mockReturnValue(Date.parse(DAY));
       if (serverNow !== undefined) sdk.serverNow = serverNow;
       await readyHub();
-      const { attempt, carry } = await parkForty();
+      const { attempt, tickets, calls } = await parkForty();
       Date.now.mockReturnValue(Date.parse(clientIso));
       const before = creditedEarnTotal();
       await hub.bankCarry();
       await hub.bankCarry();
       return {
         delta: creditedEarnTotal() - before,
-        amount: carry.amount,
+        amount: tickets,
         credits: carryCredits(attempt.id),
-        key: carry.key,
+        calls,
       };
     }
 
@@ -702,7 +681,7 @@ describe('carry', () => {
       for (const clientIso of clocks) runs.push(await outcome(serverNow, clientIso));
       for (const run of runs) {
         expect(run.delta).toBe(run.amount);
-        expect(run.credits).toEqual(levelEndCalls(run.key, run.amount).map((call) => [call.key, call.amount]));
+        expect(run.credits).toEqual(run.calls);
       }
       expect(runs.map((run) => run.delta)).toEqual(runs.map(() => runs[0].amount));
       expect(new Set(runs.map((run) => run.delta)).size).toBe(1);
@@ -712,7 +691,7 @@ describe('carry', () => {
   it('drops a carry when the server day changes between init and bankCarry', async () => {
     await armServerClock(Date.parse(DAY));
     expect(hub.serverDay).toBe(DAY_STAMP);
-    const { attempt, carry } = await parkForty();
+    const { attempt } = await parkForty();
 
     // Init's snapshot is still 06-15. Only the getTicketBalance re-read has moved.
     sdk.serverNow = Date.parse(NEXT_DAY);
@@ -721,10 +700,8 @@ describe('carry', () => {
     await hub.bankCarry();
 
     expect(hub.serverDay).toBe('2026-06-16');
-    expect(sdk.earnLedger.has(carry.key)).toBe(false);
-    expect(sdk.earnLedger.has(`${carry.key}:0`)).toBe(false);
     expect(carryCredits(attempt.id)).toEqual([]);
     expect(creditedEarnTotal()).toBe(before);
-    expect(readHubStore().carry).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
   });
 });

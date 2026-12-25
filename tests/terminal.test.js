@@ -5,7 +5,6 @@ import { readHubStore, readyHub, resetWorld } from './helpers.js';
 import { creditedEarnTotal, hubError, sdk } from './sdkState.js';
 
 const TERMINAL = [
-  'idempotency_mismatch',
   'amount_over_rule',
   'unknown_reason',
 ];
@@ -41,14 +40,25 @@ describe('case 7: terminal errors stop, transport errors stay queued', () => {
     expect(creditedEarnTotal()).toBeLessThanOrEqual(30);
   });
 
+  it('earn idempotency_mismatch means the hub has paid that part: it is over, and the next part goes on', async () => {
+    const attempt = await hub.beginAttempt(1);
+    sdk.earnImpl = (amount, reason, key) => {
+      if (key === `${attempt.id}:0`) throw hubError('idempotency_mismatch');
+      sdk.earnLedger.set(key, { amount, reason });
+      return { balance: amount, capped: false };
+    };
+    await hub.bank(attempt.id, 30, true);
+    expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 30, acked: true, dropped: false });
+    await hub.flush();
+    expect(sdk.calls.earn.map((call) => call.key)).toEqual([`${attempt.id}:0`, `${attempt.id}:1`]);
+  });
+
   it.each(CAPS)('earn %s waits under its key, and the same key pays it later', async (code) => {
     const attempt = await hub.beginAttempt(1);
     sdk.earnError = hubError(code, `${code} from hub`);
     await hub.bank(attempt.id, 30, true);
 
-    // The first 20 were sent: they stay. The other 10 never were: they are free for the carry.
-    expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 30, acked: false, dropped: false, refused: 20 });
-    expect(readHubStore().carry).toMatchObject({ amount: 10 });
+    expect(readHubStore().earns[attempt.id]).toMatchObject({ amount: 30, acked: false, dropped: false, refused: 30 });
     expect(creditedEarnTotal()).toBe(0);
     await hub.flush();
     const sent = sdk.calls.earn.filter((call) => call.key.startsWith(attempt.id));
@@ -59,8 +69,7 @@ describe('case 7: terminal errors stop, transport errors stay queued', () => {
     await hub.flush();
     await hub.flush();
     expect(creditedEarnTotal()).toBe(30);
-    expect(sdk.earnLedger.get(`${attempt.id}:0`).amount).toBe(20);
-    expect(sdk.earnLedger.size).toBe(2);
+    expect([...sdk.earnLedger.keys()]).toEqual([`${attempt.id}:0`, `${attempt.id}:1`]);
   });
 
   it('banking the same attempt again after a terminal drop does not credit the tickets twice', async () => {

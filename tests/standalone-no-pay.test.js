@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { hub } from '../src/hub/hubBridge.js';
 import { save } from '../src/core/save.js';
-import { readHubStore, resetHub, resetWorld, SESSION_KEY } from './helpers.js';
+import { readHubStore, resetHub, resetWorld, SESSION_KEY, waitingRest } from './helpers.js';
 import { hubError, sdk } from './sdkState.js';
 
 function signIn(playerId) {
@@ -25,7 +25,7 @@ describe('standalone clears do not pay hub Tickets', () => {
     await hub.bank(attempt.id, 15, attempt.ok);
     await hub.startCarry();
     expect(readHubStore()?.earns?.[attempt.id]).toBeUndefined();
-    expect(readHubStore()?.carry ?? null).toBeNull();
+    expect(waitingRest().tickets).toBe(0);
 
     signIn('player-A');
     resetHub(hub);
@@ -34,16 +34,16 @@ describe('standalone clears do not pay hub Tickets', () => {
     expect(sdk.calls.earn).toEqual([]);
   });
 
-  it('a standalone tab does not touch an account carry left in the bare store', async () => {
+  it('a standalone tab does not touch what waits for an account in the bare store', async () => {
     signIn('player-A');
     resetHub(hub);
     await hub.init();
     sdk.earnError = hubError('session_ticket_cap', 'cap');
     const attempt = await hub.beginAttempt(1);
-    await hub.bank(attempt.id, 50, attempt.ok); // 20 were sent and wait under their key, 30 are the carry
+    await hub.bank(attempt.id, 50, attempt.ok);
     sdk.earnError = null;
-    const carry = readHubStore().carry;
-    expect(carry).toMatchObject({ amount: 30 });
+    const { earns } = readHubStore();
+    expect(earns[attempt.id]).toMatchObject({ amount: 50, refused: 50, acked: false });
     const before = sdk.calls.earn.length;
 
     sessionStorage.clear();
@@ -51,7 +51,7 @@ describe('standalone clears do not pay hub Tickets', () => {
     await hub.init();
     await hub.startCarry();
     expect(sdk.calls.earn.length).toBe(before);
-    expect(Object.keys(readHubStore().earns)).toEqual([attempt.id]);
+    expect(readHubStore().earns).toEqual(earns);
   });
 
   it('an in-session clear while the hub is unreachable still queues and banks on the next init', async () => {
