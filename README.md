@@ -413,6 +413,29 @@ remain. In a hub account, New Game starts a new playthrough on every device the 
 These pages (`src/game/accountPages.js`) open only over the title or the map, never during play, and ignore
 every key and tap for their first half second.
 
+## Friends and party trips
+
+Nothing of this shows until the hub switches friends and parties on.
+
+- **In NOBU.** While a signed-in player is here, the page tells the hub every 45 seconds, and friends see "In NOBU".
+  Nothing is sent for a guest or on a page opened without the hub.
+- **Coming with a party.** NOBU has no shared room. Everyone who travels here plays a run of their own, and the title
+  or the map says so in one line. It needs no answer: a tap on it, or any press once it could be read, takes it away,
+  and it goes by itself after 8 seconds. Left unread, it comes again on the next title or map. The same line comes when
+  the party travels to NOBU while the player is already here.
+- **The party goes to another game.** A card names the game and offers **Go** and **Stay here**, which has the focus.
+  It opens only over a menu: the title, the map, the pause menu, the finished results, a game over. In a level nothing
+  shows until then. **Go** stores the save and leaves like **EXIT TO HUB**. The plaza finds the seat and takes the
+  player along. In a pause the card says that the attempt ends. Where the browser keeps no save and something would be
+  lost, the game asks first, as it does before signing in. **Stay here** tells the party. Esc and B do the same. If that
+  does not reach the hub, it goes out once more with the next heartbeat that does.
+- News comes with the SDK's heartbeat, so a card can be up to 45 seconds late. **Go** asks the hub once more whether
+  the trip is still on. When it is over, or was answered on another page, the card says so. When the hub session has
+  ended, the page hears no more news, and **Go** still leads to the plaza.
+- A finger that was already down when the card opened chooses nothing on it. The account pages do the same.
+
+The code is `src/hub/party.js` (the link to the SDK) and `src/game/partyPages.js` (what the player sees).
+
 ## Wardrobe and hub items
 
 A Relic earned in another hub game unlocks one NOBU item. Open it from the
@@ -491,7 +514,8 @@ src/
   hub/                 hubBridge.js (SDK wrapper, Ticket outbox), scoreQueue.js (offline trial score queue),
                        ghostRaces.js (rivals for time trials; its page is game/rivalMenu.js),
                        feedback.js (adapter for the hub SDK's feedback window: N twice), account.js (signing in,
-                       the Kennel Pup); its pages are game/accountPages.js
+                       the Kennel Pup); its pages are game/accountPages.js; party.js (friends and party trips;
+                       its pages are game/partyPages.js)
   config/              tickets.js (Ticket tuning), trials.js (trial board, bounds, medal targets)
   ui/                  HUD, text boxes, pop-ups, menus (DOM); touchControls.js (on-screen stick and buttons),
                        pageGuards.js (no zoom or scroll under the thumbs)

@@ -198,7 +198,7 @@ function lockHint(id) {
 }
 function trailInfo(g) {
   const { page } = g.trail;
-  if (page === 'account') return g.trail.model;
+  if (page === 'account' || page === 'party') return g.trail.model;
   const back = action('back', 'Back', () => g.backTrail());
   if (page === 'overwrite')
     return {
@@ -403,6 +403,10 @@ export const TRAIL_METHODS = {
       this.closeAccountPage();
       return;
     }
+    if (page === 'party') {
+      this.trail.items.find((it) => it.id === 'back').run();
+      return;
+    }
     if (this.trail.parentSystem) {
       const { sys, trail } = this.trail.parentSystem;
       this.dismissTrail();
@@ -471,6 +475,7 @@ export const TRAIL_METHODS = {
         };
       } else
         btn.onclick = (e) => {
+          if (input.pressedAt(e) < this.trail?.quietUntil) return; // a finger from before the page listened
           if (this.held || this.controlsScreen || !this.trail || movedUnder(this.trail, it.id, e)) return;
           if (it.id === 'fullscreen') fullscreen.toggle(true);
           this.activateTrail(it);
