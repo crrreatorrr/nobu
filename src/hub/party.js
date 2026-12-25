@@ -35,13 +35,13 @@ const seatOf = (trip) => {
   return trip?.seats.find((one) => one.userId === me)?.state;
 };
 
-/** The hub SDK for the social part, which also looks at each answer to its heartbeat: does the party still wait for someone who stays? */
+/** The hub SDK for the social part. The next news of the party, from the heartbeat, shows whether it still waits for someone who stays. */
 const listening = (sdk) => ({
   getSession: () => sdk.getSession?.(),
   supports: (feature) => sdk.supports?.(feature),
   rpc: sdk.rpc && (async (id, body) => {
     const answer = await sdk.rpc(id, body), trip = answer?.party?.travel;
-    if (id === 'social.beat' && unheard && trip?.travelId === unheard) {
+    if (unheard && trip?.travelId === unheard) {
       unheard = null; // once: he is not told either way, and the plaza asks him
       if (seatOf(trip) === 'held') social?.party.stay(trip.travelId).catch(notSent);
     }
@@ -99,11 +99,10 @@ export const party = {
   },
 
   /**
-   * What the hub last said about a trip: `on`, `over`, or `answered` when he has chosen on another page. When this
-   * page's session has ended, it hears no more news. That does not end the trip, and the plaza knows how it stands.
+   * What the hub last said about a trip: `on`, `over`, or `answered` when he has chosen on another page. A page whose
+   * session has ended hears no more. That does not end the trip, and the plaza knows how it stands.
    */
   fate({ travelId }) {
-    if (hub.sessionOver()) return 'on';
     const trip = social?.party.current?.travel, seat = trip?.travelId === travelId ? seatOf(trip) : null;
     if (seat === 'held') return 'on';
     return !seat || seat === 'failed' ? 'over' : 'answered';

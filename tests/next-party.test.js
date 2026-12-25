@@ -246,6 +246,14 @@ describe('a player who comes with a party', () => {
     expect(line()).toBeNull();
   });
 
+  it('also when he was on the way here by himself while his party set out for NOBU', async () => {
+    inParty();
+    await travel('nobu');
+    await fromPlaza(); // through the portal, not with the party
+    expect(await seat()).toBe('held');
+    expect(line().textContent).toBe(LINE);
+  });
+
   it('is not shown any more when the party has gone on before he could read it', async () => {
     const page = await asked(level, 'nobu');
     expect(party.arrived).toBe(true);
@@ -341,6 +349,22 @@ describe('the party goes to another game', () => {
     expect(page.went).toHaveLength(1);
   });
 
+  it.each([
+    ['of a screen reader, after the finger has lifted', 1, (go, at) => lift(go, at)],
+    ['of a key, while the finger still rests', 0, () => {}],
+  ])('a click without a press counts: one %s', async (_, detail, before) => {
+    const page = await asked();
+    const at = { x: 40, y: 200 }, go = page.button(T.go);
+    pointer('pointerdown', go, at);
+    await listen(page);
+    before(go, at);
+    await settle();
+    expect(page.went).toEqual([]);
+    go.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
+    await settle();
+    expect(page.went).toHaveLength(1);
+  });
+
   it('Stay here tells the party, closes the card, and it does not come back', async () => {
     const page = await asked(toMap);
     await listen(page);
@@ -388,6 +412,26 @@ describe('the party goes to another game', () => {
     await beat(page);
     expect(sent()).toBe(1);
     expect(card(page)).toBeNull();
+  });
+
+  it.each([
+    ['is lost again', async () => { throw new TypeError('Failed to fetch'); }, 2, 'held'],
+    ['got through, and only its answer was lost', async (send) => { await send(); throw new TypeError('Failed to fetch'); }, 1, 'declined'],
+  ])('it is sent no more than that when it %s', async (_, wire, times, state) => {
+    const { rpc } = hub.client;
+    let sent = 0;
+    hub.client.rpc = (id, ...rest) => {
+      if (id !== 'party.stay') return rpc(id, ...rest);
+      sent++;
+      return wire(() => rpc(id, ...rest));
+    };
+    const page = await asked(toMap);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await listen(page);
+    await page.press('back');
+    for (let i = 0; i < 3; i++) await beat(page);
+    expect(sent).toBe(times);
+    expect(await seat()).toBe(state);
   });
 
   it('Go stores the save first and then leaves once, to the plaza', async () => {
@@ -574,6 +618,22 @@ describe('the party goes to another game', () => {
     await page.frames(2);
     expect(card(page)).toContain(T.over);
     expect(page.went).toEqual([]);
+  });
+
+  it('a seat that was given away because he came too late is not "answered"', async () => {
+    const { rpc } = hub.client;
+    let late = false;
+    hub.client.rpc = async (id, ...rest) => {
+      const answer = await rpc(id, ...rest);
+      const mine = late && answer?.party?.travel?.seats.find((one) => one.userId === ME);
+      if (mine) mine.state = 'failed';
+      return answer;
+    };
+    const page = await asked(toMap);
+    expect(card(page)).toContain(COOP);
+    late = true;
+    await beat(page);
+    expect(card(page)).toContain(T.over);
   });
 
   it('says so when he has answered on another page, under the open card or before the news came', async () => {
