@@ -99,6 +99,20 @@ describe('results', () => {
   });
 });
 
+describe('the volume sliders', () => {
+  const slide = (el, value) => { el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); };
+
+  it('keep their value when the finger on them scrolls the list, and take it when it slides', () => {
+    save.data.sfxVol = 0.89; game(); g.showTrail('settings');
+    const slider = $('[data-action="sfxVol"]'), shown = () => slider.parentElement.querySelector('output').textContent;
+    pointer('pointerdown', slider); slide(slider, 30); expect(save.data.sfxVol).toBe(0.3);
+    pointer('pointercancel', slider); expect(save.data.sfxVol).toBe(0.89); expect(shown()).toBe('89%');
+    pointer('pointerdown', slider); slide(slider, 40); pointer('pointerup', slider);
+    expect(save.data.sfxVol).toBe(0.4); expect(shown()).toBe('40%');
+    pointer('pointerdown', slider); slide(slider, 100); pointer('pointercancel', slider); expect(save.data.sfxVol).toBe(0.4);
+  });
+});
+
 describe('the Kennel', () => {
   const kennel = () => {
     const dogs = Object.values(LEVELS).flatMap((d) => Object.keys(d.dogs || {}).map((id) => `${d.id}:${id}`));

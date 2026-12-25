@@ -91,6 +91,14 @@ describe('menu option sets', () => {
     expect(titleStageSpot('credits', 16 / 9)).toEqual([titleStageSpot('title', 16 / 9)[0], -0.55]);
     expect(titleStageSpot('wardrobe', 16 / 9)).toEqual([1.1, 0]);
   });
+  it('on a phone the wardrobe leaves room for Nobu: above it upright, beside it sideways', () => {
+    for (const [w, h] of [[320, 568], [390, 844]]) {
+      const [x, y] = titleStageSpot('wardrobe', w / h, w, h);
+      expect(x).toBe(0); expect(y).toBeGreaterThan(1);
+    }
+    for (const [w, h] of [[568, 320], [844, 390]]) expect(titleStageSpot('wardrobe', w / h, w, h)).toEqual(titleStageSpot('title', w / h));
+    expect(titleStageSpot('wardrobe', 1280 / 720, 1280, 720)).toEqual([1.1, 0]);
+  });
   it('pause groups options in its notebook and game-over and system menus keep their destinations', () => {
     const g = game();
     expect(ids(g._pauseItems())).toEqual(expect.arrayContaining(['resume', 'moves', 'wardrobe', 'settings', 'controls', 'feedback', 'leave']));

@@ -243,7 +243,7 @@ button.menu-item[data-mi]:focus, .ctl-list button:focus { outline: none; }
   box-shadow: 8px 8px 0 var(--ink);
 }
 .cut-caption .speaker { font-family: var(--font-display); color: var(--purple-2); font-size: 26px; display: block; }
-.cut-skip { position: absolute; top: calc(2 * var(--vh)); right: 2vw; font-size: 18px; font-weight: 800; color: var(--cream); text-shadow: 0 2px 0 #000; opacity: 0.8; }
+.cut-skip { position: absolute; top: max(calc(2 * var(--vh)), var(--st)); right: 2vw; font-size: 18px; font-weight: 800; color: var(--cream); text-shadow: 0 2px 0 #000; opacity: 0.8; }
 
 /* ---------- Level select map ---------- */
 .map-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
@@ -679,6 +679,7 @@ button.ctl-cell { min-width: 0; }
   .exchange-panel .menu-item { font-size: 22px; }
 
   .wardrobe-panel { max-height: calc(100 * var(--vh) - 12px); overflow-y: auto; pointer-events: auto; padding: 8px 16px 0; border-width: 3px; }
+  @media (min-width: 521px) { .wardrobe-panel { width: min(460px, 58vw); min-width: 0; } } /* Nobu stands beside it */
   .wardrobe-ranked, .wardrobe-offline { margin: 2px auto; font-size: 14px; }
   .ward-row { margin-top: 4px; }
   .ward-slot { font-size: 12px; }
@@ -787,6 +788,11 @@ button.ctl-cell { min-width: 0; }
   .tally-hint { max-width: none; min-height: 0; }
 }
 
+/* Upright, Nobu tries his gear on above the wardrobe (titleStageSpot in game.js has the same numbers). */
+@media (max-width: 520px) and (max-aspect-ratio: 7/10) {
+  .wardrobe-panel { top: auto; bottom: max(8px, var(--sb)); transform: none; max-height: calc(56 * var(--vh)); }
+}
+
 /* ---------- On-screen buttons (src/ui/touch.css) ----------
    html.touch-controls is on while they show: the stick rests in the bottom corner of the moving hand,
    the buttons fill --touch-cluster in the other bottom corner, and PAUSE is in the top corner above them.
@@ -826,7 +832,8 @@ html.touch-controls .popup, html.touch-controls .popup.dodge {
   width: min(340px, 42vw); padding: 7px 10px; gap: 8px; border-width: 3px; border-radius: 14px;
 }
 html.touch-controls.touch-left .popup, html.touch-controls.touch-left .popup.dodge { right: auto; left: calc(var(--touch-cluster, 200px) + 16px + var(--sl)); }
-html.touch-controls .popup:not(.show) { transform: translateY(calc(-100% - 100px - var(--st))); }
+/* Out of sight from its lowest place too: 56px under the third line, on an upright phone. */
+html.touch-controls .popup:not(.show) { transform: translateY(calc(-100% - 70px - var(--line-3))); }
 html.touch-controls .popup img { width: 44px; height: 44px; }
 html.touch-controls .popup .p-title { font-size: 17px; line-height: 1.1; -webkit-text-stroke-width: 1px; }
 html.touch-controls .popup .p-text { font-size: 14px; line-height: 1.2; }
@@ -866,5 +873,5 @@ html.touch-controls #textbox:not(.show) { transform: translate(-50%, calc(-120% 
   html.touch-controls #bossbar.show ~ .popup, html.touch-controls #bossbar.show.dock-left ~ .popup { top: calc(var(--line-3) + 56px); left: 12px; right: 12px; width: auto; }
   html.touch-controls .popup.show.dodge ~ .banner { top: calc(var(--line-3) + 160px); }
   html.touch-controls #textbox { top: calc(62px + var(--st)); width: 94vw; }
-  html.touch-controls #textbox:not(.show) { transform: translate(-50%, calc(-120% - 80px)); }
+  html.touch-controls #textbox:not(.show) { transform: translate(-50%, calc(-120% - 80px - var(--st))); }
 }

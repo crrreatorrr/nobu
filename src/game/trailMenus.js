@@ -469,9 +469,18 @@ export const TRAIL_METHODS = {
         this.trail.focus = it.id;
       };
       if (it.range) {
-        btn.oninput = () => {
-          it.set(btn.valueAsNumber);
-          btn.parentElement.querySelector('output').textContent = btn.value + '%';
+        let level = it.range.value, before = level;
+        const setLevel = (value) => {
+          it.set((level = value));
+          btn.parentElement.querySelector('output').textContent = value + '%';
+        };
+        btn.oninput = () => setLevel(btn.valueAsNumber);
+        // A finger that scrolls the list from a slider: Chrome has moved the slider to it at the touch, so it goes back.
+        btn.onpointerdown = () => { before = level; };
+        btn.onpointercancel = () => {
+          if (level === before) return;
+          btn.value = before;
+          setLevel(before);
         };
       } else
         btn.onclick = (e) => {

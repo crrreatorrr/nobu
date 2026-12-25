@@ -154,8 +154,11 @@ export { EXIT_FLUSH_MS, flushBeforeExit } from './exitFlush.js';
 // Where the title stage (Nobu, mound, mask) stands, as [x, y] in the title scene. The title camera
 // has a 40 degree lens 6.2 m back, so half the view at the stage is tan(20 deg) * 6.2 * aspect wide.
 export const TITLE_STAGE_SIDE = 0.69;
-export function titleStageSpot(state, aspect) {
-  if (state === 'wardrobe') return [1.1, 0];
+export function titleStageSpot(state, aspect, width = 1280, height = 720) {
+  if (state === 'wardrobe') {
+    if (width <= 520 && aspect <= 0.7) return [0, 1.6]; // an upright phone: above the panel (style.css)
+    if (height > 480) return [1.1, 0]; // else a phone on its side: beside the panel, as beside the title menu
+  }
   const half = Math.tan(Math.PI / 9) * 6.2 * aspect;
   const x = Math.min(3.2, Math.max(1.1, 0.2 + TITLE_STAGE_SIDE * half));
   return [x, state === 'credits' ? -0.55 : 0];
@@ -520,7 +523,7 @@ export class Game {
   // (He used to stand at x 1.1, behind the menu items at 16:9.) The wardrobe keeps its own spot.
   _placeTitleStage() {
     if (!this.titleStage || !this.titleCam) return;
-    const [x, y] = titleStageSpot(this.state, this.titleCam.aspect);
+    const [x, y] = titleStageSpot(this.state, this.titleCam.aspect, innerWidth, innerHeight);
     this.titleStage.position.set(x, y, 0);
   }
 
