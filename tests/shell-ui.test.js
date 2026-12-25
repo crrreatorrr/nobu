@@ -26,6 +26,15 @@ afterEach(() => { input.clear(); input.captureKey = null; vi.restoreAllMocks(); 
 const game = (extra = {}) => Object.assign(Object.create(Game.prototype), { ui, state: 'title', session: null }, extra);
 
 describe('A-01: tutorial cards', () => {
+  it('on a phone the card without words waits above the screen, from its lowest place too', () => {
+    const rules = [...css.matchAll(/([^{}]*\.popup[^{}]*)\{([^{}]*)\}/g)].filter((r) => /html\.touch-controls.*\.popup\S*\s*$/.test(r[1])); // not the banner under it
+    const lowest = Math.max(...rules.map((r) => Number(/top: calc\(var\(--line-3\) \+ (\d+)px\)/.exec(r[2])?.[1] ?? 0)));
+    const up = rules.map((r) => /translateY\(calc\(-100% - (\d+)px - var\(--line-3\)\)\)/.exec(r[2])?.[1]).filter(Boolean);
+    expect(lowest).toBeGreaterThan(0);
+    expect(up).toHaveLength(1);
+    expect(Number(up[0])).toBeGreaterThan(lowest + 6); // its shadow is 6px deep
+  });
+
   it('waits, with its time stopped, while someone talks over the touch layout', () => {
     ui.tutorial('jump');
     ui.update(0.1);

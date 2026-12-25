@@ -124,3 +124,8 @@
   [data-menu] > .trail-row { flex-basis: calc(50% - 4px); }
   [data-menu=pause] > .trail-row:first-child { flex-basis: 100%; }
 }
+/* 320 px: the four tabs keep their words inside. */
+@media (max-width: 350px) {
+  .trail-tabs { gap: 3px; }
+  .trail-tabs .trail-row { padding-inline: 0; font-size: 13px; }
+}
